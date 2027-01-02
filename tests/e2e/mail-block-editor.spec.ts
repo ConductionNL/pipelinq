@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e mail-block-editor::an-existing-html-template-opens-as-before
  * @e2e mail-block-editor::reply-to-is-kept
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -52,7 +53,9 @@ test.describe('mail block editor', () => {
 		const blocks = editor.getByRole('list', { name: 'Blocks' })
 		const palette = editor.getByRole('group', { name: 'Add a block' })
 		const open = async (type: string) => {
-			const toggle = blocks.getByRole('button', { name: type, exact: true }).last()
+			const toggle = blocks
+				.getByRole('button', { name: type, exact: true })
+				.last()
 			if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
 				await toggle.click()
 			}
@@ -70,7 +73,9 @@ test.describe('mail block editor', () => {
 		await up.focus()
 		await page.keyboard.press('Enter')
 		await expect(
-			blocks.getByRole('button', { name: /^Move (up|down): Button block/ }).first(),
+			blocks
+				.getByRole('button', { name: /^Move (up|down): Button block/ })
+				.first(),
 		).toBeFocused()
 
 		await page.getByRole('button', { name: 'Preview' }).click()
@@ -93,7 +98,10 @@ test.describe('mail block editor', () => {
 			timeout: 30000,
 		})
 		await expect(
-			page.getByTestId('template-block-editor').getByRole('list', { name: 'Blocks' }).getByRole('button', { name: 'Button', exact: true }),
+			page
+				.getByTestId('template-block-editor')
+				.getByRole('list', { name: 'Blocks' })
+				.getByRole('button', { name: 'Button', exact: true }),
 		).toBeVisible()
 		await expect(page.getByLabel('Reply-to email')).toHaveValue(
 			'reply@example.nl',

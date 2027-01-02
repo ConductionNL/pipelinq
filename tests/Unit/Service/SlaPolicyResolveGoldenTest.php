@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The chosen policy and every log line, for object types, customer metadata
@@ -41,11 +44,12 @@ use RuntimeException;
  * SLA_POLICY_RESOLVE_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\SlaEngineService
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaPolicyResolveGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/SlaPolicyResolveGolden.json';
 
@@ -184,7 +188,7 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			$config = [];
 		}
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -215,7 +219,7 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $failure): object {
 				if ($failure === 'noContainer') {
@@ -226,7 +230,7 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -235,9 +239,9 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			);
 		}
 
-		$holidays = $this->createMock(originalClassName: HolidayCalendarService::class);
-		$hours = $this->createMock(originalClassName: BusinessHoursCalculator::class);
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$holidays = $this->createMock(type: HolidayCalendarService::class);
+		$hours = $this->createMock(type: BusinessHoursCalculator::class);
+		$notifications = $this->createMock(type: INotificationManager::class);
 
 		return new SlaEngineService(
 			holidays: $holidays,
@@ -245,7 +249,8 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			notifications: $notifications,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 }//end class

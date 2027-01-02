@@ -100,7 +100,7 @@ class LabelRenameJobTest extends TestCase {
 	private function admin(): IUser&MockObject {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$this->userManager->method('get')->with('admin')->willReturn($user);
+		$this->userManager->expects($this->atLeastOnce())->method('get')->with('admin')->willReturn($user);
 		return $user;
 	}//end admin()
 
@@ -110,7 +110,7 @@ class LabelRenameJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingAdministratorRewritesNothing(): void {
-		$this->userManager->method('get')->with('gone')->willReturn(null);
+		$this->userManager->expects($this->atLeastOnce())->method('get')->with('gone')->willReturn(null);
 		$this->service->expects($this->never())->method('rewriteAll');
 		$this->userSession->expects($this->never())->method('setUser');
 		$this->logger->expects($this->once())->method('warning')

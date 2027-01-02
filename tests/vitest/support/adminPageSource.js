@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -68,11 +69,10 @@ export function adminPageSource() {
  * @return {string} The scripts, root first.
  */
 export function adminPageScripts() {
-	return [
-		'Settings.vue',
-		...Object.values(TAB_COMPONENTS),
-	].map((file) => {
-		const source = settingsFile(file)
-		return source.slice(source.indexOf('<script>'))
-	}).join('\n')
+	return ['Settings.vue', ...Object.values(TAB_COMPONENTS)]
+		.map((file) => {
+			const source = settingsFile(file)
+			return source.slice(source.indexOf('<script>'))
+		})
+		.join('\n')
 }

@@ -19,28 +19,11 @@ is sent once and kept nowhere.
 		data-testid="client-brp-lookup-dialog"
 		@closing="$emit('close')">
 		<form class="client-brp" @submit.prevent="lookUp">
-			<label class="client-brp__field">
-				<span class="client-brp__label">{{ t('pipelinq', 'BSN') }}</span>
-				<input
-					v-model="bsn"
-					type="text"
-					inputmode="numeric"
-					maxlength="9"
-					autocomplete="off"
-					data-testid="client-brp-bsn">
-			</label>
-			<label class="client-brp__field">
-				<span class="client-brp__label">{{ t('pipelinq', 'Reason') }}</span>
-				<select v-model="verzoekreden" data-testid="client-brp-reason">
-					<option v-for="option in reasons" :key="option.value" :value="option.value">{{ option.label }}</option>
-				</select>
-			</label>
-			<label class="client-brp__field">
-				<span class="client-brp__label">{{ t('pipelinq', 'Purpose binding') }}</span>
-				<select v-model="purposeBinding" data-testid="client-brp-binding">
-					<option v-for="option in bindings" :key="option.value" :value="option.value">{{ option.label }}</option>
-				</select>
-			</label>
+			<BrpLookupFields
+				v-model:bsn="bsn"
+				v-model:verzoekreden="verzoekreden"
+				v-model:purposeBinding="purposeBinding"
+				testidPrefix="client-brp" />
 			<p v-if="error" class="client-brp__error" role="alert">
 				{{ error }}
 			</p>
@@ -66,10 +49,39 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
+import BrpLookupFields, {
+	DEFAULT_BINDING,
+	DEFAULT_REASON,
+} from '../components/BrpLookupFields.vue'
+
+/**
+ * Why the BRP found nobody: its own message, else a plain one.
+ *
+ * @param {object|null} data The BRP's answer.
+ * @return {string} The message.
+ */
+function notFoundMessage(data) {
+	return data?.errorMessage || t('pipelinq', 'The BRP did not find this person.')
+}
+
+/**
+ * Why the BRP could not be asked: the server's message, else a plain one.
+ *
+ * @param {object} err A caught axios error.
+ * @return {string} The message.
+ */
+function failureMessage(err) {
+	const data = err?.response?.data || {}
+	return (
+		data.errorMessage
+		|| data.error
+		|| t('pipelinq', 'The BRP could not be asked. Try again.')
+	)
+}
 
 export default {
 	name: 'ClientBrpLookupDialog',
-	components: { CnDialog, NcButton },
+	components: { BrpLookupFields, CnDialog, NcButton },
 
 	props: {
 		/** An axios-like client; the specs pass a fake. */
@@ -84,8 +96,8 @@ export default {
 	data() {
 		return {
 			bsn: '',
-			verzoekreden: 'Reguliere verzoekbehandeling',
-			purposeBinding: 'Publieke taak — Wet BRP art. 3.3',
+			verzoekreden: DEFAULT_REASON,
+			purposeBinding: DEFAULT_BINDING,
 			busy: false,
 			error: '',
 		}
@@ -98,30 +110,6 @@ export default {
 		 */
 		validBsn() {
 			return /^\d{9}$/.test(this.bsn)
-		},
-
-		/**
-		 * @return {Array<{value: string, label: string}>} The reasons.
-		 * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
-		 */
-		reasons() {
-			return [
-				{ value: 'Reguliere verzoekbehandeling', label: t('pipelinq', 'Regular request handling') },
-				{ value: 'Behandeling AVG-inzageverzoek art. 15', label: t('pipelinq', 'Behandeling AVG-inzageverzoek art. 15') },
-				{ value: 'Overig', label: t('pipelinq', 'Other') },
-			]
-		},
-
-		/**
-		 * @return {Array<{value: string, label: string}>} The purpose bindings.
-		 * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
-		 */
-		bindings() {
-			return [
-				{ value: 'Publieke taak — Wet BRP art. 3.3', label: t('pipelinq', 'Publieke taak — Wet BRP art. 3.3') },
-				{ value: 'AVG art. 6 lid 1 sub e', label: t('pipelinq', 'AVG art. 6 lid 1 sub e (publieke taak)') },
-				{ value: 'Overig', label: t('pipelinq', 'Other') },
-			]
 		},
 	},
 
@@ -141,21 +129,23 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await this.http.post(generateUrl('/apps/pipelinq/api/brp/lookup'), {
-					bsn: this.bsn,
-					verzoekreden: this.verzoekreden,
-					purposeBinding: this.purposeBinding,
-				})
+				const { data } = await this.http.post(
+					generateUrl('/apps/pipelinq/api/brp/lookup'),
+					{
+						bsn: this.bsn,
+						verzoekreden: this.verzoekreden,
+						purposeBinding: this.purposeBinding,
+					},
+				)
 				this.bsn = ''
-				const person = data && data.persoon
+				const person = data?.persoon
 				if (!person || typeof person !== 'object') {
-					this.error = (data && data.errorMessage) || t('pipelinq', 'The BRP did not find this person.')
+					this.error = notFoundMessage(data)
 					return
 				}
 				this.$emit('found', person)
 			} catch (err) {
-				const data = err?.response?.data || {}
-				this.error = data.errorMessage || data.error || t('pipelinq', 'The BRP could not be asked. Try again.')
+				this.error = failureMessage(err)
 			} finally {
 				this.busy = false
 			}
@@ -169,17 +159,6 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-}
-
-.client-brp__field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.client-brp__label {
-	font-size: 14px;
-	font-weight: 600;
 }
 
 .client-brp__error {

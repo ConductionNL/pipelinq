@@ -99,6 +99,26 @@ class PhoneNormaliserTest extends TestCase {
 	}//end testDoubleZeroBecomesE164()
 
 	/**
+	 * A national number with spaces gets the default country's code and the raw input is kept.
+	 *
+	 * @return void
+	 */
+	public function testNationalNumberWithSpacesKeepsTheRawInput(): void {
+		$result = $this->normaliser->normaliseForOrg('06 1234 5678');
+		$this->assertSame(['e164' => '+31612345678', 'raw' => '06 1234 5678'], $result);
+	}//end testNationalNumberWithSpacesKeepsTheRawInput()
+
+	/**
+	 * A number with another country's code keeps that code, not the org's default.
+	 *
+	 * @return void
+	 */
+	public function testInternationalNumberKeepsItsOwnCountryCode(): void {
+		$result = $this->normaliser->normaliseForOrg('+33 1 42 68 53 00');
+		$this->assertSame(['e164' => '+33142685300', 'raw' => '+33 1 42 68 53 00'], $result);
+	}//end testInternationalNumberKeepsItsOwnCountryCode()
+
+	/**
 	 * Test an unparseable input returns null e164.
 	 *
 	 * @return void

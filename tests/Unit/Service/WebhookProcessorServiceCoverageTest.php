@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,6 +32,10 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Error paths and branches of the provider webhook processor: missing or
@@ -38,17 +43,18 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * complaint handling, soft-bounce threshold parsing and SendGrid
  * normalisation.
  *
- * @covers \OCA\Pipelinq\Service\WebhookProcessorService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Util\ObjectServiceTarget
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One test per branch.
  *
  * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebhookProcessorService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebhookProcessorServiceCoverageTest extends TestCase {
 
 	/**
@@ -101,8 +107,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	private function service(bool $withObjects = true): WebhookProcessorService {
 		if ($withObjects === true) {
 			$this->container->method('get')
-				->with('OCA\\OpenRegister\\Service\\ObjectService')
-				->willReturn($this->objects);
+				->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $this->objects]]);
 		}
 
 		return new WebhookProcessorService(
@@ -112,7 +117,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 			attributionService: $this->attribution,
 			blastService: $this->blasts,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),);
 	}//end service()
 
 	/**
@@ -201,10 +206,9 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	 *
 	 * @param string $type The event type.
 	 *
-	 * @dataProvider eventTypes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('eventTypes')]
 	public function testUnknownDeliveryIsANoOp(string $type): void {
 		$this->objects->method('find')->willReturn(null);
 		$this->objects->method('findAll')->willReturn([]);
@@ -486,10 +490,9 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	 *
 	 * @param string $threshold The configured (invalid) threshold.
 	 *
-	 * @dataProvider invalidThresholds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidThresholds')]
 	public function testInvalidSoftBounceThresholdUsesDefault(string $threshold): void {
 		$this->config['blast.soft_bounce_threshold'] = $threshold;
 		$this->config['blast.soft_bounce_count.c-1.email'] = '3';

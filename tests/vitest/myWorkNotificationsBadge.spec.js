@@ -14,11 +14,16 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((p) => p.id === 'MyWork')
 const library = resolve(__dirname, '../../node_modules/@conduction/nextcloud-vue')
 const info = readFileSync(resolve(__dirname, '../../appinfo/info.xml'), 'utf8')
-const notifier = readFileSync(resolve(__dirname, '../../lib/Notification/Notifier.php'), 'utf8')
+const notifier = readFileSync(
+	resolve(__dirname, '../../lib/Notification/Notifier.php'),
+	'utf8',
+)
 
 describe('My work: notification summary', () => {
 	it('counts the notifications of this app in the header', () => {
@@ -29,9 +34,19 @@ describe('My work: notification summary', () => {
 	})
 
 	it('runs on a library that knows notificationsBadge', () => {
-		const schema = JSON.parse(readFileSync(resolve(library, 'src/schemas/app-manifest-v2.schema.json'), 'utf8'))
-		expect(schema.$defs.page.properties.config.properties.notificationsBadge).toBeDefined()
+		const schema = JSON.parse(
+			readFileSync(
+				resolve(library, 'src/schemas/app-manifest-v2.schema.json'),
+				'utf8',
+			),
+		)
+		expect(
+			schema.$defs.page.properties.config.properties.notificationsBadge,
+		).toBeDefined()
 		const nl = JSON.parse(readFileSync(resolve(library, 'l10n/nl.json'), 'utf8'))
-		expect(nl.plurals['%n unread notification']).toEqual(['%n ongelezen melding', '%n ongelezen meldingen'])
+		expect(nl.plurals['%n unread notification']).toEqual([
+			'%n ongelezen melding',
+			'%n ongelezen meldingen',
+		])
 	})
 })

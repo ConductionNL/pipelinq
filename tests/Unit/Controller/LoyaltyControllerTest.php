@@ -47,7 +47,10 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -115,23 +118,23 @@ class LoyaltyControllerTest extends TestCase {
 		string $uid = 'mallory',
 		bool $privileged = true,
 	): LoyaltyController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params) {
 				return ($params[$key] ?? $default);
 			}
 		);
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		if ($authenticated === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 		} else {
 			$userSession->method('getUser')->willReturn(null);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new LoyaltyController($request,
@@ -156,7 +159,7 @@ class LoyaltyControllerTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				if ($key === 'register') {
@@ -178,7 +181,7 @@ class LoyaltyControllerTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerWithStore(ObjectServiceInterface $store): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($store) {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -208,7 +211,7 @@ class LoyaltyControllerTest extends TestCase {
 	): LoyaltyController {
 		$container = $this->containerWithStore($store);
 		$appConfig = $this->appConfig();
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$accountService = new LoyaltyAccountService($appConfig, $logger,
 			objectService: $store,
 		);
@@ -223,6 +226,7 @@ class LoyaltyControllerTest extends TestCase {
 			ledgerService: $ledgerService,
 			redemptionService: new RedemptionService($appConfig, $accountService, $ledgerService, $logger,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		),
 			params: $params,
 			privileged: $privileged
@@ -242,6 +246,7 @@ class LoyaltyControllerTest extends TestCase {
 			giftCardService: new GiftCardService($this->appConfig(),
 				$this->createMock(LoggerInterface::class),
 			objectService: $store,
+				registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		),
 			params: $params
 		);
@@ -1375,6 +1380,20 @@ class LoyaltyControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'Programme not found.'], $response->getData());
 	}//end testActivateProgrammeRefusesAnInvalidProgramme()
+
+	/**
+	 * The two admin endpoints name the delegated settings class, so an admin
+	 * can delegate them like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testTheAdminEndpointsNameTheDelegatedSettingsClass(): void {
+		foreach (['issueGiftCard', 'activateProgramme'] as $name) {
+			$attributes = (new \ReflectionMethod(LoyaltyController::class, $name))->getAttributes(AuthorizedAdminSetting::class);
+			$this->assertCount(expectedCount: 1, haystack: $attributes, message: $name);
+			$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $attributes[0]->getArguments(), message: $name);
+		}
+	}//end testTheAdminEndpointsNameTheDelegatedSettingsClass()
 }//end class
 
 /**

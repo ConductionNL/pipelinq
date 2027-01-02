@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Service\Quote;
  * Parses "30% bij opdracht, 70% na oplevering" into instalments that add up to the total.
  * Only the strict form is accepted; anything else yields no instalments, so no amount is invented.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
  */
 final class PaymentInstalments {
 
@@ -47,7 +47,7 @@ final class PaymentInstalments {
 	 *
 	 * @return list<array{percent: float, moment: string, amount: float}> The instalments, in the term's order.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
 	 */
 	public function parse(string $term, float $total): array {
 		$parts = self::parts(term: $term);
@@ -56,35 +56,59 @@ final class PaymentInstalments {
 		}
 
 		// Percentages in hundredths, so 33.33 + 33.33 + 33.34 compares exactly.
-		$sum = 0;
-		foreach ($parts as $part) {
-			$sum += $part['hundredths'];
-		}
-
-		if ($sum !== 10000) {
+		if (array_sum(array_column($parts, 'hundredths')) !== 10000) {
 			return [];
 		}
 
-		$totalCents = (int) round($total * 100);
-		$left       = $totalCents;
-		$last       = (count($parts) - 1);
-		$result     = [];
-		foreach ($parts as $index => $part) {
-			$cents = $left;
-			if ($index !== $last) {
-				$cents = (int) round($totalCents * $part['hundredths'] / 10000, 0, PHP_ROUND_HALF_UP);
-				$left -= $cents;
-			}
+		return self::shares(parts: $parts, totalCents: (int) round($total * 100.0));
+	}//end parse()
 
+	/**
+	 * Split a total over the parts; the last part takes the rounding remainder.
+	 *
+	 * @param list<array{hundredths: int, moment: string}> $parts      The parts.
+	 * @param int                                          $totalCents The total in cents.
+	 *
+	 * @return list<array{percent: float, moment: string, amount: float}>
+	 */
+	private static function shares(array $parts, int $totalCents): array {
+		$cents  = self::centsOf(parts: $parts, totalCents: $totalCents);
+		$result = [];
+		foreach ($parts as $index => $part) {
 			$result[] = [
-				'percent' => ($part['hundredths'] / 100.0),
+				'percent' => ((float) $part['hundredths'] / 100.0),
 				'moment'  => $part['moment'],
-				'amount'  => ($cents / 100.0),
+				'amount'  => ((float) $cents[$index] / 100.0),
 			];
 		}
 
 		return $result;
-	}//end parse()
+	}//end shares()
+
+	/**
+	 * The cents of each part; the last part takes the rounding remainder.
+	 *
+	 * @param list<array{hundredths: int, moment: string}> $parts      The parts.
+	 * @param int                                          $totalCents The total in cents.
+	 *
+	 * @return list<int>
+	 */
+	private static function centsOf(array $parts, int $totalCents): array {
+		$left  = $totalCents;
+		$last  = (count($parts) - 1);
+		$cents = [];
+		foreach ($parts as $index => $part) {
+			$own = $left;
+			if ($index !== $last) {
+				$own   = (int) round($totalCents * $part['hundredths'] / 10000, 0, PHP_ROUND_HALF_UP);
+				$left -= $own;
+			}
+
+			$cents[] = $own;
+		}
+
+		return $cents;
+	}//end centsOf()
 
 	/**
 	 * The term split into its parts; empty when one part is not "N% moment" or there are fewer than one.
@@ -107,18 +131,34 @@ final class PaymentInstalments {
 
 		$parts = [];
 		foreach ($pieces as $piece) {
-			if (preg_match(self::PART, trim($piece), $match) !== 1) {
+			$part = self::partOf(piece: $piece);
+			if ($part === null) {
 				return [];
 			}
 
-			$hundredths = (int) round(((float) str_replace(',', '.', $match[1])) * 100);
-			if ($hundredths <= 0) {
-				return [];
-			}
-
-			$parts[] = ['hundredths' => $hundredths, 'moment' => trim($match[2])];
+			$parts[] = $part;
 		}
 
 		return $parts;
 	}//end parts()
+
+	/**
+	 * One "N% moment" piece of a term; null when it does not match or the percentage is not positive.
+	 *
+	 * @param string $piece One piece of the term.
+	 *
+	 * @return array{hundredths: int, moment: string}|null The part.
+	 */
+	private static function partOf(string $piece): ?array {
+		if (preg_match(self::PART, trim($piece), $match) !== 1) {
+			return null;
+		}
+
+		$hundredths = (int) round(((float) str_replace(',', '.', $match[1])) * 100.0);
+		if ($hundredths <= 0) {
+			return null;
+		}
+
+		return ['hundredths' => $hundredths, 'moment' => trim($match[2])];
+	}//end partOf()
 }//end class

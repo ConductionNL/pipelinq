@@ -27,20 +27,19 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\Consent\ConsentWish;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -74,6 +73,7 @@ class ConsentService implements ConsentServiceInterface {
 	use SavedPayloadId;
 	use ContainerObjectService;
 	use SchemaRowArrays;
+	use OrdersConsentRecords;
 
 	/**
 	 * Default messagingConsentRecord schema slug.
@@ -107,6 +107,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param IntegriqConsentClient $integriq Asks and records through integriq after the cutover.
 	 * @param ContactAddressLookup $addresses The contact's phone or email for integriq.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -116,6 +117,7 @@ class ConsentService implements ConsentServiceInterface {
 		private LoggerInterface $logger,
 		private IntegriqConsentClient $integriq,
 		private ContactAddressLookup $addresses,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -147,16 +149,10 @@ class ConsentService implements ConsentServiceInterface {
 		}
 
 		if ($this->integriq->isCutover() === true) {
-			$category = IntegriqConsentClient::CATEGORY_SERVICE;
-			if ($inReplyTo !== null && $inReplyTo !== '') {
-				$category = IntegriqConsentClient::CATEGORY_REPLY;
-			}
-
-			$subject = new ConsentSubject(contactId: $contactId, channel: $channel, address: $address);
-			return $this->integriq->decideOne(
-				ask: $subject->askFor(category: $category, requiresConsent: false),
-				recipient: $this->recipientFor(subject: $subject, inReplyTo: $inReplyTo)
-			)['send'];
+			return $this->integriqAllows(
+				subject: new ConsentSubject(contactId: $contactId, channel: $channel, address: $address),
+				inReplyTo: $inReplyTo
+			);
 		}
 
 		$latest = $this->loadLatestRecord(contactId: $contactId, channel: $channel);
@@ -169,6 +165,28 @@ class ConsentService implements ConsentServiceInterface {
 		$state = (string)($latest['state'] ?? 'unknown');
 		return ($state !== 'opted-out');
 	}//end canSend()
+
+	/**
+	 * Whether integriq lets this message go, asked as `reply` when it answers an inbound message, else as `service`.
+	 *
+	 * @param ConsentSubject $subject   The contact, channel and address.
+	 * @param string|null    $inReplyTo The inbound message this send answers, verified by the caller.
+	 *
+	 * @return bool True if sending is allowed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 */
+	private function integriqAllows(ConsentSubject $subject, ?string $inReplyTo): bool {
+		$category = IntegriqConsentClient::CATEGORY_SERVICE;
+		if ($inReplyTo !== null && $inReplyTo !== '') {
+			$category = IntegriqConsentClient::CATEGORY_REPLY;
+		}
+
+		return $this->integriq->decideOne(
+			ask: $subject->askFor(category: $category, requiresConsent: false),
+			recipient: $this->recipientFor(subject: $subject, inReplyTo: $inReplyTo)
+		)['send'];
+	}//end integriqAllows()
 
 	/**
 	 * Whether a business-initiated message may be sent on the channel.
@@ -233,6 +251,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
 	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-lateststate-asks-integriq-as-a-probe-req-cii-007
 	 */
+	#[Override]
 	public function latestState(string $contactId, string $channel): string {
 		if ($contactId === '' || $channel === '') {
 			return 'unknown';
@@ -310,6 +329,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
+	#[Override]
 	public function recordOptIn(
 		string $contactId,
 		string $channel,
@@ -339,6 +359,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
+	#[Override]
 	public function recordOptOut(
 		string $contactId,
 		string $channel,
@@ -449,7 +470,7 @@ class ConsentService implements ConsentServiceInterface {
 	private function deleteRecord(object $objectService, string $id, array $target, string $contactId): int {
 		try {
 			if (method_exists($objectService, 'deleteObject') === true) {
-				$objectService->deleteObject(new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $target[0], schema: $target[1])));
+				$objectService->deleteObject((new RegisterOptions(register: $target[0]))->deletion(uuid: $id, schema: $target[1]));
 				return 1;
 			}
 		} catch (Throwable $e) {
@@ -542,6 +563,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
+	#[Override]
 	public function replayPending(string $contactId = ''): array {
 		$counts = ['replayed' => 0, 'failed' => 0];
 		if ($this->integriq->isCutover() === false) {
@@ -738,51 +760,6 @@ class ConsentService implements ConsentServiceInterface {
 	}//end loadLatestRecord()
 
 	/**
-	 * Records ordered newest first by `recordedAt`.
-	 *
-	 * @param array<int, array<string, mixed>> $matching The rows.
-	 *
-	 * @return array<int, array<string, mixed>> The rows, newest first.
-	 */
-	private function newestFirst(array $matching): array {
-		// Compare INSTANTS, not strings. A strcmp cannot order a record written
-		// at second resolution ('…T12:00:00Z') against one written at
-		// microsecond resolution in the same second ('…T12:00:00.123456Z'):
-		// 'Z' sorts after '.', so the older record would win. Parsing gives the
-		// right answer for either format, and for a mix of the two.
-		usort(
-			$matching,
-			static function (array $a, array $b): int {
-				$rawA = (string)($a['recordedAt'] ?? '');
-				$rawB = (string)($b['recordedAt'] ?? '');
-				$left = null;
-				$right = null;
-				try {
-					$left = new DateTimeImmutable($rawA);
-					$right = new DateTimeImmutable($rawB);
-				} catch (Throwable $e) {
-					unset($e);
-				}
-
-				// Strtotime() would truncate to whole seconds and re-create the
-				// tie this fix exists to remove, so compare with microseconds.
-				if ($left !== null && $right !== null) {
-					$cmp = ($right->format('U.u') <=> $left->format('U.u'));
-					if ($cmp !== 0) {
-						return $cmp;
-					}
-				}
-
-				// Unparseable, or genuinely simultaneous to the microsecond:
-				// the string at least makes the order deterministic.
-				return strcmp($rawB, $rawA);
-			}
-		);
-
-		return $matching;
-	}//end newestFirst()
-
-	/**
 	 * Every record for one contact (used by erasure + latest-of).
 	 *
 	 * @param string $contactId Contact UUID.
@@ -826,7 +803,7 @@ class ConsentService implements ConsentServiceInterface {
 		try {
 			$saved = $objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()))
+				options: (new RegisterOptions(register: $this->getRegisterSlug()))->saveOptions(schema: $this->getSchemaSlug())
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

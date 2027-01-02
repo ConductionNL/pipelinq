@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/changes/archive/2026-07-06-outbound-messaging-provider-wiring/tasks.md#task-4.2
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -40,13 +41,13 @@ for (const icon of [
 		default: { name: icon, render: () => h('i', { class: icon }) },
 	}))
 }
-function field (name) {
-  return {
-	name,
-	props: ['modelValue', 'options', 'label', 'inputLabel', 'placeholder'],
-	emits: ['update:modelValue'],
-	render: () => h('div'),
-}
+function field(name) {
+	return {
+		name,
+		props: ['modelValue', 'options', 'label', 'inputLabel', 'placeholder'],
+		emits: ['update:modelValue'],
+		render: () => h('div'),
+	}
 }
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {
@@ -79,8 +80,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 globalThis.t = t
 const global = { mocks: { t } }
@@ -88,21 +89,21 @@ const global = { mocks: { t } }
 const { default: SendMessageModal } =
 	await import('../../src/modals/SendMessageModal.vue')
 
-function preflight (over = {}) {
-  return {
-	channels: { sms: true, whatsapp: true },
-	whatsappSessionOpen: false,
-	consent: { sms: 'unknown', whatsapp: 'unknown' },
-	templates: [
-		{
-			id: 'tpl-1',
-			externalId: 'welcome',
-			language: 'nl',
-			body: 'Hoi {{1}}, uw afspraak is {{2}}.',
-		},
-	],
-	...over,
-}
+function preflight(over = {}) {
+	return {
+		channels: { sms: true, whatsapp: true },
+		whatsappSessionOpen: false,
+		consent: { sms: 'unknown', whatsapp: 'unknown' },
+		templates: [
+			{
+				id: 'tpl-1',
+				externalId: 'welcome',
+				language: 'nl',
+				body: 'Hoi {{1}}, uw afspraak is {{2}}.',
+			},
+		],
+		...over,
+	}
 }
 
 function open(props = {}) {
@@ -118,8 +119,8 @@ function open(props = {}) {
 }
 
 const sendButton = (wrapper) => wrapper.findAll('footer button')[1]
-function consentState (wrapper) {
-  return wrapper.find('[data-testid="send-message-consent-state"]')
+function consentState(wrapper) {
+	return wrapper.find('[data-testid="send-message-consent-state"]')
 }
 
 describe('the send message dialog', () => {

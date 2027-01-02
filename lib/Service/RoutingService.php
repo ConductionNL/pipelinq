@@ -29,9 +29,11 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RoutingServiceInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -74,12 +76,14 @@ class RoutingService implements RoutingServiceInterface {
 	 * @param TicketService $ticketService The unified ticket resolver.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private TicketService $ticketService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -95,6 +99,7 @@ class RoutingService implements RoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-skill-routing/tasks.md#task-1.2
 	 */
+	#[Override]
 	public function getSuggestedAgents(string $entityType, string $entityId): array {
 		if ($this->isRoutingConfigured(entityType: $entityType) === false) {
 			return ['suggestions' => [], 'atCapacity' => 0, 'noMatch' => true];
@@ -121,7 +126,7 @@ class RoutingService implements RoutingServiceInterface {
 	 * @return bool True when routing can look up the entity.
 	 */
 	private function isRoutingConfigured(string $entityType): bool {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 
 		$schemaId = $this->ticketService->getSchemaId();
 		if ($entityType === 'lead') {
@@ -245,7 +250,7 @@ class RoutingService implements RoutingServiceInterface {
 			return 0;
 		}
 
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$leadSchemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 
 		if ($registerId === '') {
@@ -334,7 +339,7 @@ class RoutingService implements RoutingServiceInterface {
 			return [];
 		}
 
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$skillSchemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'skill_schema', '');
 		$agentProfileSchemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'agentProfile_schema', '');
 

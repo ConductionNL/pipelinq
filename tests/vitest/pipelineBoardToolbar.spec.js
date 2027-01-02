@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/pipeline/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -42,7 +43,9 @@ vi.mock('../../src/views/pipeline/PipelineCard.vue', () => ({ default: {} }))
 
 let board
 
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, key) => vars[key] ?? m)
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, key) => vars[key] ?? m)
+}
 
 beforeAll(async () => {
 	globalThis.t = t
@@ -58,7 +61,8 @@ beforeAll(async () => {
 function context(state = {}) {
 	const ctx = {
 		t,
-		n: (app, one, more, count) => (count === 1 ? one : more).replace('%n', count),
+		n: (app, one, more, count) =>
+			(count === 1 ? one : more).replace('%n', count),
 		pipelines: [
 			{ id: 'p-sales', title: 'Verkoop', isDefault: true },
 			{ id: 'p-events', title: 'Evenementen' },
@@ -67,7 +71,10 @@ function context(state = {}) {
 		selectedPipeline: { id: 'p-events', title: 'Evenementen' },
 		selectedPipelineId: 'p-events',
 		showFilter: 'all',
-		showFilterOptions: [{ id: 'all', label: 'All' }, { id: 'lead', label: 'Leads' }],
+		showFilterOptions: [
+			{ id: 'all', label: 'All' },
+			{ id: 'lead', label: 'Leads' },
+		],
 		chipIndex: 0,
 		chipTabs: [{ label: 'Sales pipeline' }, { label: 'My leads' }],
 		searchQuery: '',
@@ -80,8 +87,14 @@ function context(state = {}) {
 
 describe('the pipeline board toolbar', () => {
 	it('names the pipeline, the type, the chip and the search as active filters', () => {
-		const ctx = context({ showFilter: 'lead', chipIndex: 1, searchQuery: ' delta ' })
-		expect(board.computed.activeFilterChips.call(ctx).map((chip) => chip.label)).toEqual([
+		const ctx = context({
+			showFilter: 'lead',
+			chipIndex: 1,
+			searchQuery: ' delta ',
+		})
+		expect(
+			board.computed.activeFilterChips.call(ctx).map((chip) => chip.label),
+		).toEqual([
 			'Pipeline: Evenementen',
 			'Type: Leads',
 			'My leads',
@@ -103,17 +116,36 @@ describe('the pipeline board toolbar', () => {
 	})
 
 	it('clears every filter with Clear all', async () => {
-		const ctx = context({ showFilter: 'lead', chipIndex: 1, searchQuery: 'delta' })
+		const ctx = context({
+			showFilter: 'lead',
+			chipIndex: 1,
+			searchQuery: 'delta',
+		})
 		await board.methods.clearActiveFilters.call(ctx)
-		expect([ctx.showFilter, ctx.chipIndex, ctx.searchQuery, ctx.selectedPipelineId]).toEqual(['all', 0, '', 'p-sales'])
+		expect([
+			ctx.showFilter,
+			ctx.chipIndex,
+			ctx.searchQuery,
+			ctx.selectedPipelineId,
+		]).toEqual(['all', 0, '', 'p-sales'])
 	})
 
 	it('draws the board toolbar only in the board look, with its three rows', () => {
-		const source = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'), 'utf8')
+		const source = readFileSync(
+			resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'),
+			'utf8',
+		)
 		expect(source).toMatch(/<CnActionsBar\s+v-if="isBoard"\s+layout="board"/)
-		for (const id of ['pipeline-filter-menu', 'pipeline-select', 'pipeline-settings-link', 'pipeline-columns']) {
+		for (const id of [
+			'pipeline-filter-menu',
+			'pipeline-select',
+			'pipeline-settings-link',
+			'pipeline-columns',
+		]) {
 			expect(source).toContain(`data-testid="${id}"`)
 		}
-		expect(source).toContain('<div v-if="!isBoard" class="pipeline-board__header">')
+		expect(source).toContain(
+			'<div v-if="!isBoard" class="pipeline-board__header">',
+		)
 	})
 })

@@ -26,12 +26,12 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The repair step around a mocked migration.
- *
- * @covers \OCA\Pipelinq\Repair\MigrateConsentToIntegriq
  */
+#[CoversClass(\OCA\Pipelinq\Repair\MigrateConsentToIntegriq::class)]
 class MigrateConsentToIntegriqStepTest extends TestCase {
 
 	/**

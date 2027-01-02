@@ -353,7 +353,9 @@ function literalValue(expression) {
 	let rest = expression.slice(0, tokens[0].start)
 	tokens.forEach((token, n) => {
 		if (n > 0) {
-			rest += expression.slice(tokens[n - 1].end, token.start).replace(/^\s*\.\s*$/, '')
+			rest += expression
+				.slice(tokens[n - 1].end, token.start)
+				.replace(/^\s*\.\s*$/, '')
 		}
 	})
 	rest += expression.slice(tokens[tokens.length - 1].end)
@@ -384,7 +386,9 @@ function literalCallKeys(text) {
 				keys.push(singular)
 				continue
 			}
-			const plural = literalValue((args[1] || '').replace(/^plural\s*:\s*/, ''))
+			const plural = literalValue(
+				(args[1] || '').replace(/^plural\s*:\s*/, ''),
+			)
 			if (plural !== null) {
 				keys.push(`_${singular}_::_${plural}_`)
 			}
@@ -408,7 +412,9 @@ function missingKeyProblems(calls, catalogues) {
 			const id = `${lang}\u0000${key}`
 			if (!(key in translations) && !seen.has(id)) {
 				seen.add(id)
-				problems.push(`l10n/source/${lang}.json has no key the server translates (${rel}): ${JSON.stringify(key)}`)
+				problems.push(
+					`l10n/source/${lang}.json has no key the server translates (${rel}): ${JSON.stringify(key)}`,
+				)
 			}
 		}
 	}
@@ -485,7 +491,9 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
-			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+			(entry.json || []).some(
+				(rel) => !fs.existsSync(path.join(REPO_ROOT, rel)),
+			)
 		) {
 			problems.push(`site names a json file that does not exist: ${site}`)
 		} else if (
@@ -506,8 +514,9 @@ function siteProblems(found, declared) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
-			.translations || {}
+		JSON.parse(
+			fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'),
+		).translations || {}
 	const literals = new Set()
 	const sites = []
 	const calls = []
@@ -523,14 +532,19 @@ function scan(root = REPO_ROOT) {
 	for (const lang of CHECKED_LANGUAGES) {
 		const file = path.join(root, 'l10n', 'source', `${lang}.json`)
 		if (fs.existsSync(file)) {
-			catalogues[lang] = JSON.parse(fs.readFileSync(file, 'utf8')).translations || {}
+			catalogues[lang] =
+				JSON.parse(fs.readFileSync(file, 'utf8')).translations || {}
 		}
 	}
 	const declared = declaredSites(root)
-	for (const rel of [...new Set(Object.values(declared).flatMap((entry) => entry.json || []))]) {
+	for (const rel of [
+		...new Set(Object.values(declared).flatMap((entry) => entry.json || [])),
+	]) {
 		const file = path.join(root, rel)
 		if (fs.existsSync(file)) {
-			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) => literals.add(l))
+			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) =>
+				literals.add(l),
+			)
 		}
 	}
 	const external = Object.values(declared)
@@ -542,7 +556,10 @@ function scan(root = REPO_ROOT) {
 		keys,
 		total: Object.keys(catalogue).length,
 		sites,
-		problems: [...siteProblems(sites, declared), ...missingKeyProblems(calls, catalogues)],
+		problems: [
+			...siteProblems(sites, declared),
+			...missingKeyProblems(calls, catalogues),
+		],
 	}
 }
 

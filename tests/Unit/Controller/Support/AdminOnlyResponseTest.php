@@ -31,14 +31,16 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * No user is 401, a non-admin is 403, an admin passes.
- *
- * @covers \OCA\Pipelinq\Controller\Support\AdminOnlyResponse
- * @uses \OCA\Pipelinq\Controller\PosResponses
- * @uses \OCA\Pipelinq\Controller\Support\PosControllerResponses
  */
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\AdminOnlyResponse::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\PosControllerResponses::class)]
 class AdminOnlyResponseTest extends TestCase {
 
 	/**
@@ -50,14 +52,14 @@ class AdminOnlyResponseTest extends TestCase {
 	 * @return object The host.
 	 */
 	private function host(?IUser $user, bool $isAdmin): object {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new class($session, $groups, $l10n, $this->createMock(LoggerInterface::class)) {
+		return new class($session, $groups, $l10n, $this->createStub(LoggerInterface::class)) {
 			use AdminOnlyResponse;
 			use PosControllerResponses;
 
@@ -105,7 +107,7 @@ class AdminOnlyResponseTest extends TestCase {
 	 * @return void
 	 */
 	public function testGate(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('u1');
 
 		$anonymous = $this->host(null, false)->gate();
@@ -123,7 +125,7 @@ class AdminOnlyResponseTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunAsAdminRefusesBeforeRunning(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('u1');
 
 		$this->assertSame(401, $this->host(null, false)->adminRun()->getStatus());

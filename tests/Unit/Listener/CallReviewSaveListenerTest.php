@@ -26,20 +26,23 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Listener\CallReviewSaveListener;
 use OCA\Pipelinq\Service\CallReview\CallReviewTotal;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * A call review gets its total and status on every save; other objects are left alone.
- *
- * @covers \OCA\Pipelinq\Listener\CallReviewSaveListener
- * @uses \OCA\Pipelinq\Service\CallReview\CallReviewTotal
  */
+#[CoversClass(\OCA\Pipelinq\Listener\CallReviewSaveListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CallReviewTotal::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallReviewSaveListenerTest extends TestCase {
 
 	/**
@@ -71,7 +74,7 @@ class CallReviewSaveListenerTest extends TestCase {
 			]
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use ($scorecard, $scorecardReadable): ?ObjectEntity {
 				$_extend = $options?->extend ?? [];
@@ -87,7 +90,7 @@ class CallReviewSaveListenerTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '5',
@@ -101,7 +104,8 @@ class CallReviewSaveListenerTest extends TestCase {
 			objectService: $objects,
 			appConfig: $config,
 			rules: new CallReviewTotal(),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config)
 		);
 	}//end listener()
 

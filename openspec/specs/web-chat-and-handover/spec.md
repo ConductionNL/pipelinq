@@ -22,6 +22,7 @@ frame on an allowed website. A new channel SHALL be off.
 - THEN visitors of that page see a chat button
 
 #### Scenario: Another site cannot frame the chat
+@e2e exclude covered by WebChatControllerTest::testTheWindowMayBeFramedOnlyByTheChannelsWebsites (phpunit): the chat window for channel Website answers with Content-Security-Policy frame-ancestors https://www.gemeente.nl (plus the channel's other exact origins) and nothing else, so a browser refuses the frame on https://other.example
 
 - GIVEN the channel "Website" allows only https://www.gemeente.nl
 - WHEN a page on https://other.example frames the chat window

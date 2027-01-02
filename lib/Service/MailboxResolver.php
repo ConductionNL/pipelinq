@@ -31,12 +31,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,6 +48,7 @@ use SensitiveParameter;
  * @spec openspec/specs/berichtenbox/spec.md#REQ-MAILBOX-002
  */
 class MailboxResolver {
+	use ResolvesRegister;
 	use OptionalPayloadToArray;
 
 	/**
@@ -98,9 +99,44 @@ class MailboxResolver {
 			return $cached;
 		}
 
-		$available = false;
+		return $this->resolveFresh(bsn: $bsn, tenantId: $tenantId, bsnHash: $bsnHash);
+	}//end resolve()
+
+	/**
+	 * Check the mailbox with Logius, cache the row and describe it.
+	 *
+	 * @param string $bsn      The plaintext BSN.
+	 * @param string $tenantId The tenant identifier.
+	 * @param string $bsnHash  The HMAC of the BSN.
+	 *
+	 * @return array{mailboxAvailable: bool, optedOut: bool, expiresAt: string, resolvedAt: string, bsnHash: string, source: string}
+	 */
+	private function resolveFresh(#[SensitiveParameter] string $bsn, string $tenantId, string $bsnHash): array {
+		$row = $this->freshRow(
+			lookup: ['bsn' => $bsn, 'tenantId' => $tenantId, 'bsnHash' => $bsnHash, 'available' => $this->mailboxAvailable(bsn: $bsn)]
+		);
+		$this->writeCache(row: $row);
+
+		return [
+			'mailboxAvailable' => $row['mailboxAvailable'],
+			'optedOut' => false,
+			'resolvedAt' => $row['resolvedAt'],
+			'expiresAt' => $row['expiresAt'],
+			'bsnHash' => $bsnHash,
+			'source' => 'logius',
+		];
+	}//end resolveFresh()
+
+	/**
+	 * Whether Logius has a mailbox for the BSN; a failed check counts as unavailable.
+	 *
+	 * @param string $bsn The plaintext BSN.
+	 *
+	 * @return bool
+	 */
+	private function mailboxAvailable(#[SensitiveParameter] string $bsn): bool {
 		try {
-			$available = $this->logiusConnector->checkMailboxExists($bsn);
+			return $this->logiusConnector->checkMailboxExists($bsn);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Berichtenbox mailbox check failed; treating as unavailable.',
@@ -108,29 +144,28 @@ class MailboxResolver {
 			);
 		}
 
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-		$expiresAt = $now->modify('+' . self::DEFAULT_TTL_SECONDS . ' seconds');
+		return false;
+	}//end mailboxAvailable()
 
-		$row = [
-			'bsn' => $this->encryption->encrypt($bsn, $tenantId),
-			'bsnHash' => $bsnHash,
-			'mailboxAvailable' => $available,
-			'resolvedAt' => $now->format(DATE_ATOM),
-			'expiresAt' => $expiresAt->format(DATE_ATOM),
-			'optedOut' => false,
-		];
-
-		$this->writeCache(row: $row);
+	/**
+	 * The cache row of one fresh lookup, valid for the default TTL.
+	 *
+	 * @param array<string, mixed> $lookup The `bsn`, `tenantId`, `bsnHash` and `available`.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function freshRow(#[SensitiveParameter] array $lookup): array {
+		$now = new DateTimeImmutable('@'.time());
 
 		return [
-			'mailboxAvailable' => $available,
+			'bsn' => $this->encryption->encrypt($lookup['bsn'], $lookup['tenantId']),
+			'bsnHash' => $lookup['bsnHash'],
+			'mailboxAvailable' => $lookup['available'],
+			'resolvedAt' => $now->format(DATE_ATOM),
+			'expiresAt' => $now->modify('+' . self::DEFAULT_TTL_SECONDS . ' seconds')->format(DATE_ATOM),
 			'optedOut' => false,
-			'resolvedAt' => $row['resolvedAt'],
-			'expiresAt' => $row['expiresAt'],
-			'bsnHash' => $bsnHash,
-			'source' => 'logius',
 		];
-	}//end resolve()
+	}//end freshRow()
 
 	/*
 	 * NO OPT-OUT WRITER HERE.
@@ -155,7 +190,7 @@ class MailboxResolver {
 			return null;
 		}
 
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$now = new DateTimeImmutable('@'.time());
 		foreach ($rows as $row) {
 			$hit = $this->freshCacheHit(row: $row, now: $now, bsnHash: $bsnHash);
 			if ($hit !== null) {
@@ -279,7 +314,7 @@ class MailboxResolver {
 	 * @return array{0: string, 1: string}
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'mailboxResolution_schema',

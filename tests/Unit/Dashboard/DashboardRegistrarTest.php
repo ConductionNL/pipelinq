@@ -34,12 +34,12 @@ use OCA\Pipelinq\Dashboard\RecentActivitiesWidget;
 use OCA\Pipelinq\Dashboard\StartRequestWidget;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for DashboardRegistrar.
- *
- * @covers \OCA\Pipelinq\Dashboard\DashboardRegistrar
  */
+#[CoversClass(\OCA\Pipelinq\Dashboard\DashboardRegistrar::class)]
 class DashboardRegistrarTest extends TestCase {
 
 	/**
@@ -86,7 +86,7 @@ class DashboardRegistrarTest extends TestCase {
 	 */
 	public function testEveryRegisteredWidgetIsAnExistingDistinctClass(): void {
 		$registered = [];
-		$context    = $this->createMock(IRegistrationContext::class);
+		$context    = $this->createStub(IRegistrationContext::class);
 		$context->method('registerDashboardWidget')->willReturnCallback(
 			function (string $widget) use (&$registered): void {
 				$registered[] = $widget;

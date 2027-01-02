@@ -116,7 +116,7 @@ class SeedWeeklyReviewAgentTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testGrantsOnlyReadOnlyTools(): void {
-		$this->step(installed: ['openregister', 'hermiq'])->run($this->createMock(IOutput::class));
+		$this->step(installed: ['openregister', 'hermiq'])->run($this->createStub(IOutput::class));
 
 		$template = $this->objectService->written[0]['object'];
 
@@ -135,7 +135,7 @@ class SeedWeeklyReviewAgentTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeedsIntoHermiqsAgentTemplateSchema(): void {
-		$this->step(installed: ['openregister', 'hermiq'])->run($this->createMock(IOutput::class));
+		$this->step(installed: ['openregister', 'hermiq'])->run($this->createStub(IOutput::class));
 
 		$written = $this->objectService->written[0];
 
@@ -152,7 +152,7 @@ class SeedWeeklyReviewAgentTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsANoOpWithoutHermiq(): void {
-		$this->step(installed: ['openregister'])->run($this->createMock(IOutput::class));
+		$this->step(installed: ['openregister'])->run($this->createStub(IOutput::class));
 
 		$this->assertSame([], $this->objectService->written);
 	}//end testIsANoOpWithoutHermiq()
@@ -165,8 +165,8 @@ class SeedWeeklyReviewAgentTemplateTest extends TestCase {
 	 */
 	public function testIsIdempotentOnASecondRun(): void {
 		$step = $this->step(installed: ['openregister', 'hermiq']);
-		$step->run($this->createMock(IOutput::class));
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertCount(1, $this->objectService->written);
 	}//end testIsIdempotentOnASecondRun()
@@ -179,10 +179,10 @@ class SeedWeeklyReviewAgentTemplateTest extends TestCase {
 	 * @return SeedWeeklyReviewAgentTemplate The step.
 	 */
 	private function step(array $installed): SeedWeeklyReviewAgentTemplate {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($installed);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -196,7 +196,7 @@ class SeedWeeklyReviewAgentTemplateTest extends TestCase {
 		return new SeedWeeklyReviewAgentTemplate(
 			$appManager,
 			$container,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}//end step()
 }//end class

@@ -9,7 +9,9 @@
 	<CnSettingsSection
 		class="client-fields"
 		:name="t('pipelinq', 'Custom client fields')"
-		:description="t('pipelinq', 'Fields the organisation adds to a client itself.')">
+		:description="
+			t('pipelinq', 'Fields the organisation adds to a client itself.')
+		">
 		<template #actions>
 			<NcButton variant="secondary" :disabled="saving" @click="startAdding">
 				{{ t('pipelinq', 'Add field') }}
@@ -29,25 +31,30 @@
 						{{ t('pipelinq', 'Particulars') }}
 					</th>
 					<th scope="col">
-						<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
 					</th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="field in fields" :key="field.key" class="client-fields__row">
-					<td><strong>{{ field.label }}</strong></td>
+				<tr
+					v-for="field in fields"
+					:key="field.key"
+					class="client-fields__row">
+					<td>
+						<strong>{{ field.label }}</strong>
+					</td>
 					<td>{{ typeLabel(field.type) }}</td>
 					<td>{{ detailsOf(field) }}</td>
 					<td>
 						<!-- The flex box sits inside the cell: a flex td drops out of
 						     the table layout and its border floats mid-row. -->
 						<div class="client-fields__actions">
-							<NcButton variant="tertiary" :disabled="saving" @click="startEdit(field)">
-								{{ t('pipelinq', 'Edit') }}
-							</NcButton>
-							<NcButton variant="tertiary" :disabled="saving" @click="askRemove(field)">
-								{{ t('pipelinq', 'Delete') }}
-							</NcButton>
+							<RowEditDeleteButtons
+								:disabled="saving"
+								@edit="startEdit(field)"
+								@delete="askRemove(field)" />
 						</div>
 					</td>
 				</tr>
@@ -59,7 +66,11 @@
 
 		<form
 			class="client-fields__form"
-			:aria-label="editing ? t('pipelinq', 'Edit custom field') : t('pipelinq', 'Add custom field')"
+			:aria-label="
+				editing
+					? t('pipelinq', 'Edit custom field')
+					: t('pipelinq', 'Add custom field')
+			"
 			@submit.prevent>
 			<NcTextField
 				ref="label"
@@ -94,19 +105,31 @@
 					data-testid="client-field-submit"
 					:disabled="saving || problem !== ''"
 					@click="submit">
-					{{ editing ? t('pipelinq', 'Save field') : t('pipelinq', 'Add field') }}
+					{{
+						editing
+							? t('pipelinq', 'Save field')
+							: t('pipelinq', 'Add field')
+					}}
 				</NcButton>
 				<NcButton v-if="editing" :disabled="saving" @click="startAdding">
 					{{ t('pipelinq', 'Cancel') }}
 				</NcButton>
 			</div>
 		</form>
-		<p v-if="problem && form.label.trim() !== ''" class="client-fields__problem" role="alert">
+		<p
+			v-if="problem && form.label.trim() !== ''"
+			class="client-fields__problem"
+			role="alert">
 			{{ problemText(problem) }}
 		</p>
 
 		<p class="client-fields__note">
-			{{ t('pipelinq', 'A custom field goes into the client schema in OpenRegister, and with it onto the form, the detail page, the CSV export and the column mapping when importing.') }}
+			{{
+				t(
+					'pipelinq',
+					'A custom field goes into the client schema in OpenRegister, and with it onto the form, the detail page, the CSV export and the column mapping when importing.',
+				)
+			}}
 		</p>
 
 		<NcNoteCard v-if="error || message" :type="error ? 'error' : 'success'">
@@ -129,7 +152,14 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import AdminDeleteConfirm from '../../components/admin/AdminDeleteConfirm.vue'
-import { FIELD_TYPES, fieldProblem, fieldsUrl, fieldToSave, formOf } from '../../services/clientCustomFieldAdmin.js'
+import RowEditDeleteButtons from '../../components/admin/RowEditDeleteButtons.vue'
+import {
+	FIELD_TYPES,
+	fieldProblem,
+	fieldsUrl,
+	fieldToSave,
+	formOf,
+} from '../../services/clientCustomFieldAdmin.js'
 
 /**
  * The custom client fields an admin keeps (board PqAdmin, Eigen klantvelden).
@@ -147,6 +177,7 @@ export default {
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
+		RowEditDeleteButtons,
 	},
 
 	data() {
@@ -168,7 +199,10 @@ export default {
 		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		typeOptions() {
-			return FIELD_TYPES.map((type) => ({ id: type.id, label: this.typeLabel(type.id) }))
+			return FIELD_TYPES.map((type) => ({
+				id: type.id,
+				label: this.typeLabel(type.id),
+			}))
 		},
 
 		/**
@@ -185,7 +219,11 @@ export default {
 		 */
 		removeQuestion() {
 			if (this.removing.count === null) {
-				return t('pipelinq', 'Counting the clients with a value in "{label}"…', { label: this.removing.field.label })
+				return t(
+					'pipelinq',
+					'Counting the clients with a value in "{label}"…',
+					{ label: this.removing.field.label },
+				)
 			}
 			return n(
 				'pipelinq',
@@ -244,13 +282,22 @@ export default {
 		 */
 		detailsOf(field) {
 			if (field.type === 'choice') {
-				return t('pipelinq', '{options}; can be filtered and sorted in the client list', { options: (field.options ?? []).join(', ') })
+				return t(
+					'pipelinq',
+					'{options}; can be filtered and sorted in the client list',
+					{ options: (field.options ?? []).join(', ') },
+				)
 			}
 			if (field.type === 'date') {
 				return t('pipelinq', 'Date picker')
 			}
 			if (field.type === 'text' && field.maxLength) {
-				return n('pipelinq', 'At most %n character; on the form, detail page and CSV export', 'At most %n characters; on the form, detail page and CSV export', field.maxLength)
+				return n(
+					'pipelinq',
+					'At most %n character; on the form, detail page and CSV export',
+					'At most %n characters; on the form, detail page and CSV export',
+					field.maxLength,
+				)
 			}
 			return t('pipelinq', 'On the form, detail page and CSV export')
 		},
@@ -262,18 +309,66 @@ export default {
 		 */
 		problemText(problem) {
 			const texts = {
-				'Give the field a label of at most 80 characters with at least one letter.': t('pipelinq', 'Give the field a label of at most 80 characters with at least one letter.'),
-				'Choose a type: text, choice, date or number.': t('pipelinq', 'Choose a type: text, choice, date or number.'),
-				'The maximum length is a whole number from 1 to 1000.': t('pipelinq', 'The maximum length is a whole number from 1 to 1000.'),
-				'A choice has 2 to 50 options, separated by commas.': t('pipelinq', 'A choice has 2 to 50 options, separated by commas.'),
-				'An option has at most 80 characters.': t('pipelinq', 'An option has at most 80 characters.'),
-				'Each option may appear only once.': t('pipelinq', 'Each option may appear only once.'),
-				'The client schema already has a field with this name.': t('pipelinq', 'The client schema already has a field with this name.'),
-				'This field does not exist.': t('pipelinq', 'This field does not exist.'),
-				'The client schema is not configured yet.': t('pipelinq', 'The client schema is not configured yet.'),
-				'The client schema cannot be found in OpenRegister.': t('pipelinq', 'The client schema cannot be found in OpenRegister.'),
-				'The client schema could not be updated.': t('pipelinq', 'The client schema could not be updated.'),
-				'OpenRegister is not available.': t('pipelinq', 'OpenRegister is not available.'),
+				'Give the field a label of at most 80 characters with at least one letter.':
+					t(
+						'pipelinq',
+						'Give the field a label of at most 80 characters with at least one letter.',
+					),
+
+				'Choose a type: text, choice, date or number.': t(
+					'pipelinq',
+					'Choose a type: text, choice, date or number.',
+				),
+
+				'The maximum length is a whole number from 1 to 1000.': t(
+					'pipelinq',
+					'The maximum length is a whole number from 1 to 1000.',
+				),
+
+				'A choice has 2 to 50 options, separated by commas.': t(
+					'pipelinq',
+					'A choice has 2 to 50 options, separated by commas.',
+				),
+
+				'An option has at most 80 characters.': t(
+					'pipelinq',
+					'An option has at most 80 characters.',
+				),
+
+				'Each option may appear only once.': t(
+					'pipelinq',
+					'Each option may appear only once.',
+				),
+
+				'The client schema already has a field with this name.': t(
+					'pipelinq',
+					'The client schema already has a field with this name.',
+				),
+
+				'This field does not exist.': t(
+					'pipelinq',
+					'This field does not exist.',
+				),
+
+				'The client schema is not configured yet.': t(
+					'pipelinq',
+					'The client schema is not configured yet.',
+				),
+
+				'The client schema cannot be found in OpenRegister.': t(
+					'pipelinq',
+					'The client schema cannot be found in OpenRegister.',
+				),
+
+				'The client schema could not be updated.': t(
+					'pipelinq',
+					'The client schema could not be updated.',
+				),
+
+				'OpenRegister is not available.': t(
+					'pipelinq',
+					'OpenRegister is not available.',
+				),
 			}
 			return texts[problem] ?? problem
 		},
@@ -285,7 +380,9 @@ export default {
 		 */
 		errorOf(e) {
 			const reason = e?.response?.data?.error
-			return reason ? this.problemText(reason) : t('pipelinq', 'The custom client fields could not be saved.')
+			return reason
+				? this.problemText(reason)
+				: t('pipelinq', 'The custom client fields could not be saved.')
 		},
 
 		/**
@@ -334,7 +431,11 @@ export default {
 				} else {
 					await axios.post(fieldsUrl(), body)
 				}
-				this.message = t('pipelinq', 'Field "{label}" saved in the client schema.', { label: body.label })
+				this.message = t(
+					'pipelinq',
+					'Field "{label}" saved in the client schema.',
+					{ label: body.label },
+				)
 				this.editing = null
 				this.form = formOf(null)
 				await this.load()
@@ -378,7 +479,11 @@ export default {
 			this.error = ''
 			try {
 				await axios.delete(fieldsUrl(field.key))
-				this.message = t('pipelinq', 'Field "{label}" deleted. Its values are being cleared.', { label: field.label })
+				this.message = t(
+					'pipelinq',
+					'Field "{label}" deleted. Its values are being cleared.',
+					{ label: field.label },
+				)
 				this.removing = null
 				if (this.editing === field.key) {
 					this.startAdding()

@@ -19,12 +19,13 @@ export const MAX_SCALE = 5
  * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
  */
 export function criterionKey(label, taken = []) {
-	const base = String(label ?? '')
-		.normalize('NFKD')
-		.replace(/[̀-ͯ]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-+|-+$/g, '') || 'criterion'
+	const base =
+		String(label ?? '')
+			.normalize('NFKD')
+			.replace(/[̀-ͯ]/g, '')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '') || 'criterion'
 	let key = base
 	let n = 2
 	while (taken.includes(key)) {
@@ -51,17 +52,56 @@ export function normaliseCriteria(rows) {
 			continue
 		}
 		const ownKey = String(row?.key ?? '').trim()
-		const key = ownKey !== '' ? ownKey : criterionKey(label, out.map((c) => c.key))
-		const weight = Number(row?.weight)
-		const scale = Math.round(Number(row?.scale))
+		const key =
+			ownKey !== ''
+				? ownKey
+				: criterionKey(
+						label,
+						out.map((c) => c.key),
+					)
 		out.push({
 			key,
 			label,
-			weight: row?.weight === '' || row?.weight === undefined || row?.weight === null || Number.isNaN(weight) ? 1 : Math.max(0, weight),
-			scale: Number.isNaN(scale) || row?.scale === '' || row?.scale === undefined || row?.scale === null ? MAX_SCALE : Math.min(MAX_SCALE, Math.max(1, scale)),
+			weight: criterionWeight(row?.weight),
+			scale: criterionScale(row?.scale),
 		})
 	}
 	return out
+}
+
+/**
+ * Whether an editor field was left empty.
+ *
+ * @param {string|number|null|undefined} value The field's value.
+ * @return {boolean} True for '', undefined or null.
+ */
+function isBlank(value) {
+	return value === '' || value === undefined || value === null
+}
+
+/**
+ * A criterion's weight: a number of 0 or more, 1 when not given or not a number.
+ *
+ * @param {string|number|null|undefined} value The editor's weight.
+ * @return {number} The weight.
+ */
+function criterionWeight(value) {
+	const weight = Number(value)
+	return isBlank(value) || Number.isNaN(weight) ? 1 : Math.max(0, weight)
+}
+
+/**
+ * A criterion's scale: a whole number from 1 to MAX_SCALE, MAX_SCALE when not
+ * given or not a number.
+ *
+ * @param {string|number|null|undefined} value The editor's scale.
+ * @return {number} The scale.
+ */
+function criterionScale(value) {
+	const scale = Math.round(Number(value))
+	return isBlank(value) || Number.isNaN(scale)
+		? MAX_SCALE
+		: Math.min(MAX_SCALE, Math.max(1, scale))
 }
 
 /**

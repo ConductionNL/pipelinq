@@ -31,7 +31,9 @@ namespace OCA\Pipelinq\Service\Lead;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRelatedSummaryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -52,6 +54,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 	 * @param IAppConfig             $appConfig     App config (register, schemas).
 	 * @param IL10N                  $l10n          Writes the sentences.
 	 * @param ObjectServiceInterface $objectService OpenRegister objects.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @return void
 	 */
@@ -59,6 +62,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -72,6 +76,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
 	 */
+	#[Override]
 	public function forLead(array $lead): array {
 		return [
 			'earlier' => $this->earlierDeals(lead: $lead),
@@ -195,7 +200,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 	 * @return array<int, array<string, mixed>> The objects.
 	 */
 	private function find(string $schemaKey, array $filters): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];
@@ -207,13 +212,31 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 			'limit'   => self::LIMIT,
 		];
 		foreach ($this->objectService->findAll(config: $config) as $result) {
-			if (is_array($result) === true) {
-				$rows[] = $result;
-			} else if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$rows[] = (array)$result->jsonSerialize();
+			$row = self::rowOf(result: $result);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end find()
+
+	/**
+	 * One search result as an array: as is, or serialised when it can serialise itself.
+	 *
+	 * @param mixed $result The result.
+	 *
+	 * @return array<string, mixed>|null The row, or null for anything else.
+	 */
+	private static function rowOf(mixed $result): ?array {
+		if (is_array($result) === true) {
+			return $result;
+		}
+
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			return (array)$result->jsonSerialize();
+		}
+
+		return null;
+	}//end rowOf()
 }//end class

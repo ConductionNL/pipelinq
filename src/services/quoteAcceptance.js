@@ -24,8 +24,9 @@ const QUOTES = '/apps/openregister/api/objects/pipelinq/salesQuote'
  * @return {object|null} The quote.
  */
 export function waitingQuote(quotes) {
-	const open = (Array.isArray(quotes) ? quotes : [])
-		.filter((q) => q && q.status === 'sent' && !q.acceptedAt)
+	const open = (Array.isArray(quotes) ? quotes : []).filter(
+		(q) => q && q.status === 'sent' && !q.acceptedAt,
+	)
 	open.sort((a, b) => String(b.sentAt || '').localeCompare(String(a.sentAt || '')))
 	return open[0] || null
 }
@@ -68,7 +69,15 @@ export async function recordAcceptance(quote, name, now = new Date()) {
 		throw new Error('incomplete')
 	}
 	const acceptedAt = now.toISOString()
-	await axios.patch(generateUrl(`${QUOTES}/${encodeURIComponent(id)}`), { acceptedAt, acceptedName })
-	await axios.post(generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(id)}/transition`), { action: 'accept' })
+	await axios.patch(generateUrl(`${QUOTES}/${encodeURIComponent(id)}`), {
+		acceptedAt,
+		acceptedName,
+	})
+	await axios.post(
+		generateUrl(
+			`/apps/openregister/api/objects/${encodeURIComponent(id)}/transition`,
+		),
+		{ action: 'accept' },
+	)
 	return { id, acceptedAt }
 }

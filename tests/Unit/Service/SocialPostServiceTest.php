@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
@@ -128,6 +129,7 @@ class SocialPostServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		);
 
 		$this->accounts = $this->accountsService();
@@ -356,7 +358,7 @@ class SocialPostServiceTest extends TestCase {
 		$result = $this->service()->submitForApproval(postId: $postId);
 
 		$this->assertArrayHasKey('error', $result);
-		$this->assertStringContainsString('280', $result['error']);
+		$this->assertStringContainsString('The text for x is 400 characters and x accepts 280.', $result['error']);
 		$this->assertSame(
 			SocialPostService::STATUS_DRAFT,
 			$this->store->find(SocialPostService::SCHEMA, $postId)['status'],
@@ -411,6 +413,7 @@ class SocialPostServiceTest extends TestCase {
 
 		$this->assertSame(SocialPostService::STATUS_DRAFT, $result['post']['status']);
 		$this->assertSame('rejected', $result['post']['approvals'][0]['decision']);
+		$this->assertSame(expected: 'Te lang', actual: $result['post']['approvals'][0]['note']);
 		$this->assertSame([], $this->publications->forPost(postId: $postId));
 	}
 
@@ -892,6 +895,7 @@ class SocialPostServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		) extends InMemoryObjectStore {
 			/**
 			 * The schema whose saves fail.

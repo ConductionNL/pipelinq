@@ -1,134 +1,142 @@
 <template>
 	<div class="prospects-page">
-	<CnIndexPage
-		class="prospects-view"
-		:title="t('pipelinq', 'Prospects')"
-		:description="headerLine"
-		:showTitle="true"
-		:showTitleIcon="false"
-		:objects="pagedProspects"
-		:columns="columns"
-		:activeFilters="activeFilters"
-		:filterMenu="true"
-		:loading="prospectStore.loading"
-		:pagination="pagination"
-		:countText="countText"
-		:footerNote="
-			t(
-				'pipelinq',
-				'Existing clients are not listed. A company you add becomes an organisation in Relations and leaves this list.',
-			)
-		"
-		:headerButtons="headerButtons"
-		:headerActions="headerActions"
-		:showAdd="false"
-		:showFormDialog="false"
-		:showViewAction="false"
-		:showEditAction="false"
-		:showCopyAction="false"
-		:showDeleteAction="false"
-		:showMassImport="false"
-		:showMassCopy="false"
-		:showMassDelete="false"
-		:sortKey="sortKey"
-		:sortOrder="sortAsc ? 'asc' : 'desc'"
-		rowKey="kvkNumber"
-		rowTitle="plain"
-		:searchPlaceholder="t('pipelinq', 'Search by company, SBI code or place')"
-		@sort="onSort"
-		@search="onSearch"
-		@filterChange="onFilterChange"
-		@pageChanged="page = $event">
-		<template #below-header>
-			<CnDetailCard
-				:title="t('pipelinq', 'Ideal customer profile')"
-				:collapsible="true"
-				chevronStart
-				class="prospects-view__icp"
-				data-testid="prospects-icp">
-				<template #actions>
-					<a
-						:href="profileUrl"
-						class="prospects-view__edit"
-						data-testid="prospects-edit-profile"
-						@click.stop>
-						<Pencil :size="16" />
-						{{ t('pipelinq', 'Edit profile') }}
-					</a>
-				</template>
-				<div v-if="icpFacts.length" class="prospects-view__facts">
-					<div
-						v-for="fact in icpFacts"
-						:key="fact.key"
-						class="prospects-view__fact">
-						<span class="prospects-view__fact-label">{{ fact.label }}</span>
-						<span class="prospects-view__fact-value">{{ fact.value }}</span>
+		<CnIndexPage
+			class="prospects-view"
+			:title="t('pipelinq', 'Prospects')"
+			:description="headerLine"
+			:showTitle="true"
+			:showTitleIcon="false"
+			:objects="pagedProspects"
+			:columns="columns"
+			:activeFilters="activeFilters"
+			:filterMenu="true"
+			:loading="prospectStore.loading"
+			:pagination="pagination"
+			:countText="countText"
+			:footerNote="
+				t(
+					'pipelinq',
+					'Existing clients are not listed. A company you add becomes an organisation in Relations and leaves this list.',
+				)
+			"
+			:headerButtons="headerButtons"
+			:headerActions="headerActions"
+			:showAdd="false"
+			:showFormDialog="false"
+			:showViewAction="false"
+			:showEditAction="false"
+			:showCopyAction="false"
+			:showDeleteAction="false"
+			:showMassImport="false"
+			:showMassCopy="false"
+			:showMassDelete="false"
+			:sortKey="sortKey"
+			:sortOrder="sortAsc ? 'asc' : 'desc'"
+			rowKey="kvkNumber"
+			rowTitle="plain"
+			:searchPlaceholder="
+				t('pipelinq', 'Search by company, SBI code or place')
+			"
+			@sort="onSort"
+			@search="onSearch"
+			@filterChange="onFilterChange"
+			@pageChanged="page = $event">
+			<template #below-header>
+				<CnDetailCard
+					:title="t('pipelinq', 'Ideal customer profile')"
+					:collapsible="true"
+					chevronStart
+					class="prospects-view__icp"
+					data-testid="prospects-icp">
+					<template #actions>
+						<a
+							:href="profileUrl"
+							class="prospects-view__edit"
+							data-testid="prospects-edit-profile"
+							@click.stop>
+							<Pencil :size="16" />
+							{{ t('pipelinq', 'Edit profile') }}
+						</a>
+					</template>
+					<div v-if="icpFacts.length" class="prospects-view__facts">
+						<div
+							v-for="fact in icpFacts"
+							:key="fact.key"
+							class="prospects-view__fact">
+							<span class="prospects-view__fact-label">{{
+								fact.label
+							}}</span>
+							<span class="prospects-view__fact-value">{{
+								fact.value
+							}}</span>
+						</div>
 					</div>
-				</div>
-				<p v-else class="prospects-view__unset">
-					{{
-						t(
-							'pipelinq',
-							'No profile is set yet. An administrator sets it in the Pipelinq settings.',
-						)
-					}}
-				</p>
-			</CnDetailCard>
-		</template>
-		<template #toolbar-start>
-			<CnQuickFilterBar
-				inline
-				:tabs="lensTabs"
-				:counts="lensCounts"
-				:activeIndex="lens"
-				data-testid="prospects-lenses"
-				@update:activeIndex="(value) => selectLens(value)" />
-		</template>
-		<template #column-fitScore="{ row }">
-			<span class="prospects-view__score" :class="scoreClass(row.fitScore)">{{
-				row.fitScore
-			}}</span>
-		</template>
-		<template #column-tradeName="{ row }">
-			<span :data-testid="`prospect-row-${row.kvkNumber}`">
-				<strong>{{ row.tradeName }}</strong>
-				<span v-if="row.legalForm" class="prospects-view__sub">{{
-					row.legalForm
-				}}</span>
-			</span>
-		</template>
-		<template #column-sbiDescription="{ row }">
-			{{ row.sbiDescription || '—' }}
-			<span v-if="row.sbiCode" class="prospects-view__sub"
-				>SBI {{ row.sbiCode }}</span
-			>
-		</template>
-		<template #row-actions="{ row }">
-			<NcButton
-				variant="secondary"
-				:disabled="addingKvk === row.kvkNumber"
-				:data-testid="`prospect-add-${row.kvkNumber}`"
-				@click="addAsClient(row)">
-				{{ t('pipelinq', 'Add as client') }}
-			</NcButton>
-		</template>
-		<template #empty>
-			<NcEmptyContent
-				:name="
-					prospectStore.icp && icpFacts.length === 0
-						? t('pipelinq', 'No prospects yet')
-						: prospectStore.error
-							? t('pipelinq', 'Could not load prospects')
-							: t('pipelinq', 'No prospects found')
-				"
-				:description="emptyDescription">
-				<template #icon>
-					<Magnify :size="20" />
-				</template>
-			</NcEmptyContent>
-		</template>
-	</CnIndexPage>
-	<CompanyAbroadLookup class="prospects-page__abroad" />
+					<p v-else class="prospects-view__unset">
+						{{
+							t(
+								'pipelinq',
+								'No profile is set yet. An administrator sets it in the Pipelinq settings.',
+							)
+						}}
+					</p>
+				</CnDetailCard>
+			</template>
+			<template #toolbar-start>
+				<CnQuickFilterBar
+					inline
+					:tabs="lensTabs"
+					:counts="lensCounts"
+					:activeIndex="lens"
+					data-testid="prospects-lenses"
+					@update:activeIndex="(value) => selectLens(value)" />
+			</template>
+			<template #column-fitScore="{ row }">
+				<span
+					class="prospects-view__score"
+					:class="scoreClass(row.fitScore)"
+					>{{ row.fitScore }}</span
+				>
+			</template>
+			<template #column-tradeName="{ row }">
+				<span :data-testid="`prospect-row-${row.kvkNumber}`">
+					<strong>{{ row.tradeName }}</strong>
+					<span v-if="row.legalForm" class="prospects-view__sub">{{
+						row.legalForm
+					}}</span>
+				</span>
+			</template>
+			<template #column-sbiDescription="{ row }">
+				{{ row.sbiDescription || '—' }}
+				<span v-if="row.sbiCode" class="prospects-view__sub"
+					>SBI {{ row.sbiCode }}</span
+				>
+			</template>
+			<template #row-actions="{ row }">
+				<NcButton
+					variant="secondary"
+					:disabled="addingKvk === row.kvkNumber"
+					:data-testid="`prospect-add-${row.kvkNumber}`"
+					@click="addAsClient(row)">
+					{{ t('pipelinq', 'Add as client') }}
+				</NcButton>
+			</template>
+			<template #empty>
+				<NcEmptyContent
+					:name="
+						prospectStore.icp && icpFacts.length === 0
+							? t('pipelinq', 'No prospects yet')
+							: prospectStore.error
+								? t('pipelinq', 'Could not load prospects')
+								: t('pipelinq', 'No prospects found')
+					"
+					:description="emptyDescription">
+					<template #icon>
+						<Magnify :size="20" />
+					</template>
+				</NcEmptyContent>
+			</template>
+		</CnIndexPage>
+		<CompanyAbroadLookup class="prospects-page__abroad" />
 	</div>
 </template>
 
@@ -138,7 +146,11 @@
 // profile they are matched on above the list and Add as client per row.
 //
 // @spec openspec/changes/archive/2026-10-07-refactor-pipelinq-ia-alignment/tasks.md#task-20
-import { CnDetailCard, CnIndexPage, CnQuickFilterBar } from '@conduction/nextcloud-vue'
+import {
+	CnDetailCard,
+	CnIndexPage,
+	CnQuickFilterBar,
+} from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent } from '@nextcloud/vue'
@@ -147,7 +159,10 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import CompanyAbroadLookup from './CompanyAbroadLookup.vue'
 import { createWithContact } from '../../services/contactSyncApi.js'
 import { icpFacts } from '../../services/icpFacts.js'
-import { matchesProspectLens, prospectMatches } from '../../services/prospectLenses.js'
+import {
+	matchesProspectLens,
+	prospectMatches,
+} from '../../services/prospectLenses.js'
 import { useProspectStore } from '../../store/modules/prospect.js'
 
 export default {
@@ -217,7 +232,13 @@ export default {
 					key: 'address.city',
 					label: t('pipelinq', 'Location'),
 					// The places in the list, for the Filter menu.
-					enum: [...new Set((this.prospectStore.prospects || []).map((p) => p.address?.city).filter(Boolean))].sort(),
+					enum: [
+						...new Set(
+							(this.prospectStore.prospects || [])
+								.map((p) => p.address?.city)
+								.filter(Boolean),
+						),
+					].sort(),
 				},
 				{ key: 'kvkNumber', label: t('pipelinq', 'KVK') },
 			]
@@ -279,7 +300,12 @@ export default {
 		 * @spec openspec/specs/prospect-discovery/spec.md
 		 */
 		lensCounts() {
-			return this.lensTabs.map((_, index) => this.narrowedProspects.filter((p) => matchesProspectLens(p, index, new Date())).length)
+			return this.lensTabs.map(
+				(_, index) =>
+					this.narrowedProspects.filter((p) =>
+						matchesProspectLens(p, index, new Date()),
+					).length,
+			)
 		},
 
 		/**
@@ -289,7 +315,9 @@ export default {
 		 * @spec openspec/specs/prospect-discovery/spec.md
 		 */
 		narrowedProspects() {
-			return (this.prospectStore.prospects || []).filter((p) => prospectMatches(p, this.search, this.activeFilters))
+			return (this.prospectStore.prospects || []).filter((p) =>
+				prospectMatches(p, this.search, this.activeFilters),
+			)
 		},
 
 		/**
@@ -302,18 +330,33 @@ export default {
 		headerLine() {
 			const total = (this.prospectStore.prospects || []).length
 			const parts = [
-				n('pipelinq', '{shown} of {total} company from the KVK register that fits your profile', '{shown} of {total} companies from the KVK register that fit your profile', total, {
-					shown: this.sortedProspects.length,
+				n(
+					'pipelinq',
+					'{shown} of {total} company from the KVK register that fits your profile',
+					'{shown} of {total} companies from the KVK register that fit your profile',
 					total,
-				}),
+					{
+						shown: this.sortedProspects.length,
+						total,
+					},
+				),
 				t('pipelinq', 'best first'),
 			]
-			const at = this.prospectStore.cachedAt ? new Date(this.prospectStore.cachedAt) : null
+			const at = this.prospectStore.cachedAt
+				? new Date(this.prospectStore.cachedAt)
+				: null
 			if (at && !Number.isNaN(at.getTime())) {
-				const time = at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-				parts.push(at.toDateString() === new Date().toDateString()
-					? t('pipelinq', 'refreshed today at {time}', { time })
-					: t('pipelinq', 'refreshed on {date}', { date: at.toLocaleDateString() }))
+				const time = at.toLocaleTimeString([], {
+					hour: '2-digit',
+					minute: '2-digit',
+				})
+				parts.push(
+					at.toDateString() === new Date().toDateString()
+						? t('pipelinq', 'refreshed today at {time}', { time })
+						: t('pipelinq', 'refreshed on {date}', {
+								date: at.toLocaleDateString(),
+							}),
+				)
 			}
 			return parts.join(' · ')
 		},
@@ -391,7 +434,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-07-refactor-pipelinq-ia-alignment/tasks.md#task-20
 		 */
 		sortedProspects() {
-			const list = this.narrowedProspects.filter((p) => matchesProspectLens(p, this.lens, new Date()))
+			const list = this.narrowedProspects.filter((p) =>
+				matchesProspectLens(p, this.lens, new Date()),
+			)
 			const key = this.sortKey
 			const dir = this.sortAsc ? 1 : -1
 			return list.sort((a, b) => {

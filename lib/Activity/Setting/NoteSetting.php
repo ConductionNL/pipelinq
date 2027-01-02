@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Activity\Setting;
 
 use OCP\IL10N;
+use Override;
 
 /**
  * Activity setting for note events.
@@ -45,6 +46,7 @@ class NoteSetting extends PipelinqActivitySetting {
 	 * @return string The setting identifier.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
+	#[Override]
 	public function getIdentifier(): string {
 		return 'pipelinq_notes';
 	}//end getIdentifier()
@@ -55,6 +57,7 @@ class NoteSetting extends PipelinqActivitySetting {
 	 * @return string The setting name.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
+	#[Override]
 	public function getName(): string {
 		return $this->l->t('Notes & comments');
 	}//end getName()
@@ -65,6 +68,7 @@ class NoteSetting extends PipelinqActivitySetting {
 	 * @return int The priority.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
+	#[Override]
 	public function getPriority(): int {
 		return 52;
 	}//end getPriority()
@@ -74,6 +78,7 @@ class NoteSetting extends PipelinqActivitySetting {
 	 *
 	 * @return IL10N The localization service.
 	 */
+	#[Override]
 	protected function l10n(): IL10N {
 		return $this->l;
 	}//end l10n()

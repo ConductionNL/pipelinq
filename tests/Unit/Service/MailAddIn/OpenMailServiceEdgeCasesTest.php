@@ -12,29 +12,36 @@ namespace OCA\Pipelinq\Tests\Unit\Service\MailAddIn;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailAddIn\OpenMailService;
-use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The refusals of the mail add-in (which one wins, and what it says), and the
  * normalisation it applies before reading or writing.
- *
- * @covers \OCA\Pipelinq\Service\MailAddIn\OpenMailService
- * @uses   \OCA\Pipelinq\Service\CallerObjectReader
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailAddIn\OpenMailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallerObjectReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class OpenMailServiceEdgeCasesTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';
 
@@ -67,7 +74,7 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 	 * Build the service over the readable rows with the real reader and ticket service.
 	 */
 	private function service(): OpenMailService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'pipelinq',
@@ -93,26 +100,26 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 				return ($this->rows[$schema.'/'.$id] ?? null);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntityInterface {
 				$this->saved[] = $object;
-				$entity        = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity        = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('getUuid')->willReturn('cm-7');
 				return $entity;
 			}
 		);
 
-		$this->matcher     = $this->createMock(originalClassName: EmailMatchService::class);
-		$this->contactSync = $this->createMock(originalClassName: ContactSyncService::class);
+		$this->matcher     = $this->createMock(type: EmailMatchService::class);
+		$this->contactSync = $this->createMock(type: ContactSyncService::class);
 
 		return new OpenMailService(
 			matcher: $this->matcher,
-			reader: new CallerObjectReader($container, $appConfig, new NullLogger()),
-			tickets: new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger())),
+			reader: new CallerObjectReader($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig)),
+			tickets: new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger()), new RegisterResolverService($appConfig)),
 			contactSync: $this->contactSync,
 		);
 	}
@@ -135,12 +142,12 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusals
 	 *
 	 * @param callable(OpenMailService): mixed $call      The call to make.
 	 * @param class-string                     $exception The expected exception.
 	 * @param string                           $message   The expected message.
 	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusalSaysWhatIsWrongAndWritesNothing(callable $call, string $exception, string $message): void {
 		$service        = $this->service();
 		$this->readable = ['contact/'.self::ANNA => ['name' => 'Anna']];

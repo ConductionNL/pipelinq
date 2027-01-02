@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\CtiServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -72,6 +73,7 @@ class CtiEventLogCleanupJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$deleted = $this->ctiService->purgeOldEventLog();

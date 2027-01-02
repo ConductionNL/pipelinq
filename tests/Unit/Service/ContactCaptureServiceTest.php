@@ -31,14 +31,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Real signature and card layouts, with and without hermiq.
- *
- * @covers \OCA\Pipelinq\Service\ContactCaptureService
- * @covers \OCA\Pipelinq\Service\ContactLineLabeller
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactCaptureService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ContactLineLabeller::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
 class ContactCaptureServiceTest extends TestCase {
 
 	/**
@@ -62,7 +63,7 @@ class ContactCaptureServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 		$phones    = new PhoneNormaliser($config, $this->createMock(LoggerInterface::class));
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($answer === null && $failure === null) {
 			$container->method('get')->willThrowException(new class('no hermiq') extends RuntimeException implements NotFoundExceptionInterface {
 			});
@@ -95,10 +96,12 @@ class ContactCaptureServiceTest extends TestCase {
 					return (string) $this->answer;
 				}
 			};
-			$container->method('get')->with(ContactLineLabeller::PROVIDER_CLASS)->willReturn($provider);
+			$container->method('get')->willReturnCallback(
+				static fn (string $id): object => ($id === ContactLineLabeller::PROVIDER_CLASS) ? $provider : throw new RuntimeException('unexpected service '.$id)
+			);
 		}
 
-		return new ContactCaptureService(phones: $phones, labeller: new ContactLineLabeller(container: $container, logger: $this->createMock(LoggerInterface::class)));
+		return new ContactCaptureService(phones: $phones, labeller: new ContactLineLabeller(container: $container, logger: $this->createStub(LoggerInterface::class)));
 	}//end service()
 
 	/**

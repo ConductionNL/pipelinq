@@ -28,11 +28,12 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportExecutionService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
+use OCA\Pipelinq\Service\Export\ExportOwnerSession;
 use OCA\Pipelinq\Service\Export\ExportRunService;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
-use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -299,7 +300,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			$rec('compareToSnapshot')($current, $previous);
 			return $case['drift'][$previous['prev']] ?? [];
 		});
-		$cache = new class($rec, (($case['locked'] ?? false) === false)) implements ICache {
+		$cache = new class($rec, (($case['locked'] ?? false) === false)) implements IMemcache {
 			/**
 			 * Constructor.
 			 *
@@ -318,7 +319,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function add(string $key, $value, int $ttl = 0): bool {
+			public function add($key, $value, $ttl = 0): bool {
 				($this->rec)('lock.add')($key);
 				return $this->free;
 			}
@@ -330,7 +331,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function remove(string $key) {
+			public function remove($key) {
 				($this->rec)('lock.remove')($key);
 				return true;
 			}
@@ -342,7 +343,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return mixed
 			 */
-			public function get(string $key) {
+			public function get($key) {
 				return null;
 			}
 
@@ -355,7 +356,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function set(string $key, $value, int $ttl = 0) {
+			public function set($key, $value, $ttl = 0) {
 				return true;
 			}
 
@@ -366,7 +367,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function hasKey(string $key) {
+			public function hasKey($key) {
 				return false;
 			}
 
@@ -377,7 +378,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function clear(string $prefix = '') {
+			public function clear($prefix = '') {
 				return true;
 			}
 
@@ -389,6 +390,66 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			public static function isAvailable(): bool {
 				return true;
 			}
+			/**
+			 * Inc (unused).
+			 *
+			 * @param string $key  Key.
+			 * @param int    $step Step.
+			 *
+			 * @return int|bool
+			 */
+			public function inc($key, $step = 1) {
+				return false;
+			}
+
+			/**
+			 * Dec (unused).
+			 *
+			 * @param string $key  Key.
+			 * @param int    $step Step.
+			 *
+			 * @return int|bool
+			 */
+			public function dec($key, $step = 1) {
+				return false;
+			}
+
+			/**
+			 * Cas (unused).
+			 *
+			 * @param string $key Key.
+			 * @param mixed  $old Old.
+			 * @param mixed  $new New.
+			 *
+			 * @return bool
+			 */
+			public function cas($key, $old, $new) {
+				return false;
+			}
+
+			/**
+			 * Cad (unused).
+			 *
+			 * @param string $key Key.
+			 * @param mixed  $old Old.
+			 *
+			 * @return bool
+			 */
+			public function cad($key, $old) {
+				return false;
+			}
+
+			/**
+			 * Ncad (unused).
+			 *
+			 * @param string $key Key.
+			 * @param mixed  $old Old.
+			 *
+			 * @return bool
+			 */
+			public function ncad(string $key, mixed $old): bool {
+				return false;
+			}
 		};
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
@@ -399,7 +460,11 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			});
 		}
 
-		return new class($jobs, $runs, $data, $uploads, $destinations, $evolution, $factory, $logger, $this) extends ExportExecutionService {
+		// The owner session passes the operation through: this test traces the run, not the session.
+		$owner = $this->createMock(ExportOwnerSession::class);
+		$owner->method('runAs')->willReturnCallback(static fn (array $job, callable $operation): mixed => $operation());
+
+		return new class($jobs, $runs, $data, $uploads, $destinations, $owner, $evolution, $factory, $logger, $this) extends ExportExecutionService {
 			/**
 			 * Record the answer as the last trace entry.
 			 *

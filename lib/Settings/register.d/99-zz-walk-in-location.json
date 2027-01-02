@@ -1,0 +1,22 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"description": "The office a walk-in ticket was taken at (desk-appointments, REQ-APT-DESK-005), so each office calls in its own queue. Optional: an older ticket has none. Named 99-zz so it merges after 45-appointment-booking, which declares the schema."
+	},
+	"components": {
+		"schemas": {
+			"walkInTicket": {
+				"slug": "walkInTicket",
+				"version": "1.2.0",
+				"properties": {
+					"locationId": {
+						"type": "string",
+						"title": "Location ID",
+						"description": "The office the ticket was taken at. A ticket without one shows in no office's queue."
+					}
+				}
+			}
+		}
+	}
+}

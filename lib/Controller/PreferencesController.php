@@ -171,33 +171,78 @@ class PreferencesController extends Controller {
 			return null;
 		}
 
+		return $this->withWalkthroughFallback(values: $this->storedValues(uid: $user->getUID()));
+	}//end storedPreferences()
+
+	/**
+	 * The user's stored `pref_` values by sanitised key, skipping empty values and unsafe keys.
+	 *
+	 * @param string $uid The signed-in user's id.
+	 *
+	 * @return array<string, string> The stored values by key.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function storedValues(string $uid): array {
 		$values = [];
-		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
-			if (str_starts_with($stored, 'pref_') === false) {
+		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $stored) {
+			$key = $this->preferenceKeyOf(stored: $stored);
+			if ($key === null) {
 				continue;
 			}
 
-			$key   = substr($stored, offset: 5);
-			$value = $this->config->getUserValue(
-				userId: $user->getUID(),
-				appName: AppIdentity::APP_ID,
-				key: $stored,
-				default: ''
-			);
-			if ($key !== '' && $this->sanitizeKey(key: $key) === $key && $value !== '') {
+			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $stored, default: '');
+			if ($value !== '') {
 				$values[$key] = $value;
 			}
 		}
 
-		if (isset($values[self::WALKTHROUGH_SEEN_KEY]) === false) {
-			$fallback = $this->walkthroughSeenWithoutAutostart();
-			if ($fallback !== null) {
-				$values[self::WALKTHROUGH_SEEN_KEY] = $fallback;
-			}
+		return $values;
+	}//end storedValues()
+
+	/**
+	 * The preference key a stored config key carries, or null when it is no safe `pref_` key.
+	 *
+	 * @param string $stored The config key as stored.
+	 *
+	 * @return string|null The sanitised key, or null.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function preferenceKeyOf(string $stored): ?string {
+		if (str_starts_with($stored, 'pref_') === false) {
+			return null;
+		}
+
+		$key = substr($stored, offset: 5);
+		if ($key === '' || $this->sanitizeKey(key: $key) !== $key) {
+			return null;
+		}
+
+		return $key;
+	}//end preferenceKeyOf()
+
+	/**
+	 * Add the walkthrough-seen fallback when the user stored no seen version.
+	 *
+	 * @param array<string, string> $values The stored values by key.
+	 *
+	 * @return array<string, string> The values, with the fallback when it applies.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function withWalkthroughFallback(array $values): array {
+		if (isset($values[self::WALKTHROUGH_SEEN_KEY]) === true) {
+			return $values;
+		}
+
+		$fallback = $this->walkthroughSeenWithoutAutostart();
+		if ($fallback !== null) {
+			$values[self::WALKTHROUGH_SEEN_KEY] = $fallback;
 		}
 
 		return $values;
-	}//end storedPreferences()
+	}//end withWalkthroughFallback()
 
 	/**
 	 * The seen version a user without one reads when the walkthrough does not start on its own.
@@ -240,6 +285,6 @@ class PreferencesController extends Controller {
 	 */
 	private function sanitizeKey(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
-		return substr((string)$safe, offset: 0, length: 64);
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end sanitizeKey()
 }//end class

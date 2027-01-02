@@ -75,8 +75,14 @@ const PHONE_REGEX = /^[+]?[\d\s\-().]{7,20}$/
  * not checked.
  */
 const FORMAT_RULES = {
-	email: { pattern: EMAIL_REGEX, message: () => t('pipelinq', 'Invalid email format') },
-	phone: { pattern: PHONE_REGEX, message: () => t('pipelinq', 'Invalid phone format') },
+	email: {
+		pattern: EMAIL_REGEX,
+		message: () => t('pipelinq', 'Invalid email format'),
+	},
+	phone: {
+		pattern: PHONE_REGEX,
+		message: () => t('pipelinq', 'Invalid phone format'),
+	},
 }
 
 export default {
@@ -181,7 +187,9 @@ export default {
 		 * @return {string} The message when it does not match its channel's format, or ''.
 		 */
 		formatError(value) {
-			const rule = Object.hasOwn(FORMAT_RULES, this.channelType) ? FORMAT_RULES[this.channelType] : null
+			const rule = Object.hasOwn(FORMAT_RULES, this.channelType)
+				? FORMAT_RULES[this.channelType]
+				: null
 			return rule && !rule.pattern.test(value) ? rule.message() : ''
 		},
 

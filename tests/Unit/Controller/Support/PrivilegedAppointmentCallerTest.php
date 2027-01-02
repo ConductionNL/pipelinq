@@ -29,12 +29,12 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * No session is 401, an unprivileged caller 403, a privileged caller their uid.
- *
- * @covers \OCA\Pipelinq\Controller\Support\PrivilegedAppointmentCaller
  */
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\PrivilegedAppointmentCaller::class)]
 class PrivilegedAppointmentCallerTest extends TestCase {
 
 	/**
@@ -46,11 +46,11 @@ class PrivilegedAppointmentCallerTest extends TestCase {
 	 * @return string|JSONResponse
 	 */
 	private function answer(?IUser $user, bool $privileged): string|JSONResponse {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$host = new class($session, $policy, $l10n) {
@@ -83,7 +83,7 @@ class PrivilegedAppointmentCallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusalsAndUid(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('u1');
 
 		$anonymous = $this->answer(null, true);

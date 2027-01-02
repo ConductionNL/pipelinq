@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\JourneyServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -102,6 +103,7 @@ class JourneyService implements JourneyServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
+	#[Override]
 	public function find(string $journeyId): ?array {
 		return $this->store->find(schemaSlug: $this->schema(), id: $journeyId);
 	}//end find()
@@ -113,6 +115,7 @@ class JourneyService implements JourneyServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
+	#[Override]
 	public function listJourneys(): array {
 		return $this->store->findAll(schemaSlug: $this->schema());
 	}//end listJourneys()
@@ -128,6 +131,7 @@ class JourneyService implements JourneyServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
+	#[Override]
 	public function save(array $payload, string $createdByUid, ?string $journeyId = null): ?array {
 		$write = ['journeyId' => $journeyId, 'author' => $createdByUid];
 
@@ -197,6 +201,7 @@ class JourneyService implements JourneyServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
+	#[Override]
 	public function setStatus(string $journeyId, string $status, string $runAs = ''): ?array {
 		$journey = $this->find(journeyId: $journeyId);
 		if ($journey === null) {
@@ -249,6 +254,7 @@ class JourneyService implements JourneyServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
+	#[Override]
 	public function compile(string $journeyId, string $runAs = ''): ?array {
 		$journey = $this->find(journeyId: $journeyId);
 		if ($journey === null) {
@@ -351,6 +357,7 @@ class JourneyService implements JourneyServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-refuses-a-send-without-consent-and-names-the-contact
 	 */
+	#[Override]
 	public function runsFor(string $journeyId): array {
 		$runs = [];
 		$schema = $this->store->schemaSlug('journeyRun_schema', self::RUN_SCHEMA);

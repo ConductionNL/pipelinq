@@ -85,6 +85,9 @@ class CorrespondenceLanguageController extends Controller {
 	 * @return JSONResponse The answer, or the refusal.
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-language-to-write-in-resolves-with-its-reason-req-pcl-003
+	 *
+	 * @no-admin-idor-exempt CorrespondenceLanguageService reads the party through OpenRegister with RBAC
+	 *   on and answers 403 for a party the caller may not read.
 	 */
 	#[NoAdminRequired]
 	public function resolve(string $partyId): JSONResponse {

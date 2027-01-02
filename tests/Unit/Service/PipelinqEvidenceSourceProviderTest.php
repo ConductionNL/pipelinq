@@ -30,8 +30,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,6 +43,11 @@ use Psr\Log\NullLogger;
 /**
  * Tests for PipelinqEvidenceSourceProvider.
  */
+#[CoversClass(\OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EvidenceHarvest::class)]
 final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	/**
 	 * Schema-config-key => id map (provisioned).
@@ -129,6 +137,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				logger: new NullLogger(),
 			objectService: $this->objectService,
 			mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		),
 		);
 	}//end setUp()
@@ -269,9 +278,10 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			logger: new NullLogger(),
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$asked = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($tickets, &$asked): object {
 				$asked[] = $id;
@@ -336,16 +346,13 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				logger: new NullLogger(),
 				objectService: $this->objectService,
 				mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 			),
 		);
 	}//end providerOver()
 
 	/**
 	 * One unprovisioned subject schema disables the source.
-	 *
-	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
-	 * @uses   \OCA\Pipelinq\Service\TicketService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 *
 	 * @return void
 	 */
@@ -361,10 +368,6 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	/**
 	 * An OpenRegister that cannot be resolved disables the source.
 	 *
-	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
-	 * @uses   \OCA\Pipelinq\Service\TicketService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
-	 *
 	 * @return void
 	 */
 	public function testDisabledWhenOpenRegisterIsUnavailable(): void {
@@ -378,11 +381,6 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 
 	/**
 	 * A read that answers something other than a list harvests nothing.
-	 *
-	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
-	 * @uses   \OCA\Pipelinq\Service\TicketService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
-	 * @uses   \OCA\Pipelinq\Service\EvidenceHarvest
 	 *
 	 * @return void
 	 */

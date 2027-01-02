@@ -156,34 +156,40 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 */
 	public function nextDeadline(array $task, DateTimeImmutable $now): ?DateTimeImmutable {
-		$step = self::INTERVALS[(string) ($task['repeat'] ?? '')] ?? null;
-		$raw  = trim((string) ($task['deadline'] ?? ''));
-		if ($step === null || $raw === '' || trim((string) ($task['nextOccurrence'] ?? '')) !== '') {
-			return null;
-		}
-
-		try {
-			$deadline = new DateTimeImmutable($raw);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($deadline > $now) {
+		$step     = self::INTERVALS[(string) ($task['repeat'] ?? '')] ?? null;
+		$deadline = $this->pendingDeadline(task: $task);
+		if ($step === null || $deadline === null || $deadline > $now) {
 			return null;
 		}
 
 		$today = $now->setTime(0, 0);
 		$next  = $deadline->modify($step);
-		while ($next !== false && $next < $today) {
+		while ($next < $today) {
 			$next = $next->modify($step);
-		}
-
-		if ($next === false) {
-			return null;
 		}
 
 		return $next;
 	}//end nextDeadline()
+
+	/**
+	 * The task's deadline, unless it is missing, unreadable or already has a next occurrence.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return DateTimeImmutable|null The deadline, or null.
+	 */
+	private function pendingDeadline(array $task): ?DateTimeImmutable {
+		$raw = trim((string) ($task['deadline'] ?? ''));
+		if ($raw === '' || trim((string) ($task['nextOccurrence'] ?? '')) !== '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($raw);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end pendingDeadline()
 
 	/**
 	 * Save the next occurrence and link the task to it.

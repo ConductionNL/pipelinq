@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,12 +7,16 @@
  *
  * @spec openspec/specs/pipeline/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'), 'utf8')
-function rule (selector) {
+const source = readFileSync(
+	resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'),
+	'utf8',
+)
+function rule(selector) {
 	const start = source.indexOf(`${selector} {`)
 	return start < 0 ? '' : source.slice(start, source.indexOf('}', start))
 }

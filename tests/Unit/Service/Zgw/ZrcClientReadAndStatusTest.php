@@ -35,15 +35,17 @@ use OCA\Pipelinq\Service\Zgw\ZrcClient;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for ZrcClient getZaak / addStatus / getStatus.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\ZrcClient
- * @uses   \OCA\Pipelinq\Service\Zgw\ZgwException
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZrcClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Zgw\ZgwException::class)]
 class ZrcClientReadAndStatusTest extends TestCase {
 	private const ZRC = 'https://open-zaak.zoetermeer.nl/zaken/api/v1';
 	private const ZAAK_URL = self::ZRC . '/zaken/5b1c2d3e-0000-4000-8000-000000000001';
@@ -105,7 +107,7 @@ class ZrcClientReadAndStatusTest extends TestCase {
 	 * @return void
 	 */
 	private function clientResolves(): void {
-		$this->registers->method('findClientForEndpoint')->with($this->endpoint)->willReturn($this->client);
+		$this->registers->expects(self::atLeastOnce())->method('findClientForEndpoint')->with($this->endpoint)->willReturn($this->client);
 	}//end clientResolves()
 
 	/**

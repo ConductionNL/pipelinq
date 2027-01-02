@@ -44,6 +44,7 @@ import BellRing from 'vue-material-design-icons/BellRing.vue'
 import BellRingOutline from 'vue-material-design-icons/BellRingOutline.vue'
 import BookOpenPageVariant from 'vue-material-design-icons/BookOpenPageVariant.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
+import BriefcaseArrowLeftRightOutline from 'vue-material-design-icons/BriefcaseArrowLeftRightOutline.vue'
 import BriefcaseOutline from 'vue-material-design-icons/BriefcaseOutline.vue'
 import BulletinBoard from 'vue-material-design-icons/BulletinBoard.vue'
 import BullhornOutline from 'vue-material-design-icons/BullhornOutline.vue'
@@ -93,6 +94,7 @@ import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import CloseCircleOutline from 'vue-material-design-icons/CloseCircleOutline.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
+import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import Counter from 'vue-material-design-icons/Counter.vue'
 import CreditCardOutline from 'vue-material-design-icons/CreditCardOutline.vue'
 import CubeOutline from 'vue-material-design-icons/CubeOutline.vue'
@@ -120,6 +122,7 @@ import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import FileChart from 'vue-material-design-icons/FileChart.vue'
 import FileDocument from 'vue-material-design-icons/FileDocument.vue'
+import FileDocumentArrowRightOutline from 'vue-material-design-icons/FileDocumentArrowRightOutline.vue'
 import FileDocumentCheck from 'vue-material-design-icons/FileDocumentCheck.vue'
 import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditOutline.vue'
 import FileDocumentMultiple from 'vue-material-design-icons/FileDocumentMultiple.vue'
@@ -180,6 +183,7 @@ import PhoneInTalk from 'vue-material-design-icons/PhoneInTalk.vue'
 import PhoneLog from 'vue-material-design-icons/PhoneLog.vue'
 import PhoneLogOutline from 'vue-material-design-icons/PhoneLogOutline.vue'
 import PhoneMessage from 'vue-material-design-icons/PhoneMessage.vue'
+import PhoneMissed from 'vue-material-design-icons/PhoneMissed.vue'
 import PhoneOutline from 'vue-material-design-icons/PhoneOutline.vue'
 import PhoneReturnOutline from 'vue-material-design-icons/PhoneReturnOutline.vue'
 import Pipe from 'vue-material-design-icons/Pipe.vue'
@@ -194,6 +198,7 @@ import ReceiptOutline from 'vue-material-design-icons/ReceiptOutline.vue'
 import ReceiptText from 'vue-material-design-icons/ReceiptText.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import Repeat from 'vue-material-design-icons/Repeat.vue'
+import Restore from 'vue-material-design-icons/Restore.vue'
 import RouterWireless from 'vue-material-design-icons/RouterWireless.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
 import SchoolOutline from 'vue-material-design-icons/SchoolOutline.vue'
@@ -225,6 +230,7 @@ import TicketOutline from 'vue-material-design-icons/TicketOutline.vue'
 import Timeline from 'vue-material-design-icons/Timeline.vue'
 import TimelineTextOutline from 'vue-material-design-icons/TimelineTextOutline.vue'
 import Timer from 'vue-material-design-icons/Timer.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import Tray from 'vue-material-design-icons/Tray.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
 import TrendingUp from 'vue-material-design-icons/TrendingUp.vue'
@@ -271,6 +277,7 @@ export default {
 	BellRingOutline,
 	BookOpenPageVariant,
 	BookOpenVariantOutline,
+	BriefcaseArrowLeftRightOutline,
 	BriefcaseOutline,
 	BulletinBoard,
 	BullhornOutline,
@@ -320,6 +327,7 @@ export default {
 	Close,
 	CloseCircleOutline,
 	Cog,
+	ContentCopy,
 	Counter,
 	CreditCardOutline,
 	CurrencyEur,
@@ -346,6 +354,7 @@ export default {
 	EyeOutline,
 	FileChart,
 	FileDocument,
+	FileDocumentArrowRightOutline,
 	FileDocumentCheck,
 	FileDocumentEditOutline,
 	FileDocumentMultiple,
@@ -378,12 +387,14 @@ export default {
 	PhoneLogOutline,
 	ProgressCheck,
 	Refresh,
+	Restore,
 	SendOutline,
 	ShapeOutline,
 	Stairs,
 	Sync,
 	TextBoxOutline,
 	TicketConfirmationOutline,
+	TrashCanOutline,
 	TrophyOutline,
 	Undo,
 	ViewDashboardOutline,
@@ -417,6 +428,7 @@ export default {
 	PhoneInTalk,
 	PhoneLog,
 	PhoneMessage,
+	PhoneMissed,
 	PhoneOutline,
 	PhoneReturnOutline,
 	Pipe,

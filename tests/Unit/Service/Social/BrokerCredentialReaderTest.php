@@ -31,10 +31,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Social\BrokerCredentialReader
- */
+#[CoversClass(\OCA\Pipelinq\Service\Social\BrokerCredentialReader::class)]
 class BrokerCredentialReaderTest extends TestCase {
 
 	/**
@@ -125,8 +124,7 @@ class BrokerCredentialReaderTest extends TestCase {
 	 */
 	private function serves(object $service): void {
 		$this->container->method('get')
-			->with('OCA\\OpenRegister\\Service\\ObjectService')
-			->willReturn($service);
+			->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $service]]);
 	}
 
 	/**

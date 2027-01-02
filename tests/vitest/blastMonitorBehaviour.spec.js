@@ -19,17 +19,28 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['variant', 'disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		props: ['variant', 'disabled'],
+		emits: ['click'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: { template: '<i />' },
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnBuildiqEditButton: { template: '<span />' },
-	CnStatusBadge: { props: ['label'], template: '<span class="badge">{{ label }}</span>' },
+	CnStatusBadge: {
+		props: ['label'],
+		template: '<span class="badge">{{ label }}</span>',
+	},
 }))
 
-globalThis.t = (_app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
-globalThis.n = (_app, one, other, count, vars) => globalThis.t(_app, count === 1 ? one : other, vars)
-const { default: BlastMonitor } = await import('../../src/views/blasts/BlastMonitor.vue')
+globalThis.t = (_app, text, vars) =>
+	vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text
+globalThis.n = (_app, one, other, count, vars) =>
+	globalThis.t(_app, count === 1 ? one : other, vars)
+const { default: BlastMonitor } =
+	await import('../../src/views/blasts/BlastMonitor.vue')
 
 /**
  * Answer the blast read with this blast; deliveries with these rows.
@@ -55,7 +66,10 @@ function serve(blast, deliveries = []) {
 async function mountMonitor() {
 	const wrapper = mount(BlastMonitor, {
 		props: { id: 'b1' },
-		global: { mocks: { t: globalThis.t, n: globalThis.n }, stubs: { 'router-link': { template: '<a><slot /></a>' } } },
+		global: {
+			mocks: { t: globalThis.t, n: globalThis.n },
+			stubs: { 'router-link': { template: '<a><slot /></a>' } },
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -80,7 +94,9 @@ describe('cancelling a blast', () => {
 		await wrapper.find('.blast-monitor__cancel').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/pipelinq/api/blasts/b1/cancel')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/blasts/b1/cancel',
+		)
 		expect(wrapper.vm.blast.status).toBe('cancelling')
 		expect(wrapper.vm.isSending).toBe(true)
 		expect(wrapper.vm.cancelling).toBe(false)
@@ -89,9 +105,11 @@ describe('cancelling a blast', () => {
 		wrapper.unmount()
 	})
 
-	it('shows the server\'s reason when the cancel is refused', async () => {
+	it("shows the server's reason when the cancel is refused", async () => {
 		serve({ id: 'b1', status: 'scheduled', totals: {} })
-		axios.post.mockRejectedValue({ response: { data: { error: 'Already sent' } } })
+		axios.post.mockRejectedValue({
+			response: { data: { error: 'Already sent' } },
+		})
 		const wrapper = await mountMonitor()
 
 		await wrapper.vm.cancel()
@@ -128,7 +146,10 @@ describe('polling', () => {
 	it('polls every two seconds while sending and stops once the blast is done', async () => {
 		serve({ id: 'b1', status: 'sending', totals: { queued: 1 } })
 		const wrapper = await mountMonitor()
-		const reads = () => axios.get.mock.calls.filter(([url]) => url === '/apps/pipelinq/api/blasts/b1').length
+		const reads = () =>
+			axios.get.mock.calls.filter(
+				([url]) => url === '/apps/pipelinq/api/blasts/b1',
+			).length
 		expect(reads()).toBe(1)
 
 		vi.advanceTimersByTime(2000)
@@ -169,11 +190,29 @@ describe('polling', () => {
 	})
 
 	it('reads the deliveries separately when the blast does not embed them', async () => {
-		serve({ id: 'b1', status: 'sending', totals: {} }, [{ id: 'd1', email: 'anna@ziggo.example', sentAt: '2026-10-29T10:00:00Z' }])
+		serve({ id: 'b1', status: 'sending', totals: {} }, [
+			{
+				id: 'd1',
+				email: 'anna@ziggo.example',
+				sentAt: '2026-10-29T10:00:00Z',
+			},
+		])
 		const wrapper = await mountMonitor()
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/pipelinq/api/blasts/b1/deliveries', { params: { limit: 50 } })
-		expect(wrapper.vm.timeline).toEqual([{ id: 'd1', contactId: undefined, email: 'anna@ziggo.example', phone: undefined, status: 'queued', timestamp: '2026-10-29T10:00:00Z' }])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/blasts/b1/deliveries',
+			{ params: { limit: 50 } },
+		)
+		expect(wrapper.vm.timeline).toEqual([
+			{
+				id: 'd1',
+				contactId: undefined,
+				email: 'anna@ziggo.example',
+				phone: undefined,
+				status: 'queued',
+				timestamp: '2026-10-29T10:00:00Z',
+			},
+		])
 		wrapper.unmount()
 	})
 
@@ -261,7 +300,11 @@ describe('what the monitor shows', () => {
 	})
 
 	it('captions tiles with their share, and nothing for an unknown tile', async () => {
-		serve({ id: 'b1', status: 'sent', totals: { sent: 8, delivered: 4, opened: 1, clicked: 0 } })
+		serve({
+			id: 'b1',
+			status: 'sent',
+			totals: { sent: 8, delivered: 4, opened: 1, clicked: 0 },
+		})
 		const wrapper = await mountMonitor()
 
 		expect(wrapper.vm.totalCaption('delivered')).toBe('50% of sent')
@@ -288,7 +331,19 @@ describe('progress counts a mail once', () => {
 	it('reads the board figures: 640 of 1.040 handed over, 62%', async () => {
 		serve({ id: 'b1', status: 'sending', totals: {} })
 		const wrapper = await mountMonitor()
-		wrapper.vm.blast = { status: 'sending', totals: { queued: 400, sent: 640, delivered: 628, bounced: 9, opened: 201, clicked: 58, unsubscribed: 1, complained: 0 } }
+		wrapper.vm.blast = {
+			status: 'sending',
+			totals: {
+				queued: 400,
+				sent: 640,
+				delivered: 628,
+				bounced: 9,
+				opened: 201,
+				clicked: 58,
+				unsubscribed: 1,
+				complained: 0,
+			},
+		}
 		expect(wrapper.vm.processed).toBe(640)
 		expect(wrapper.vm.audienceTotal).toBe(1040)
 		expect(wrapper.vm.progressPercent).toBe(62)
@@ -298,7 +353,10 @@ describe('progress counts a mail once', () => {
 	it('falls back to delivered plus bounced without a sent count', async () => {
 		serve({ id: 'b1', status: 'sending', totals: {} })
 		const wrapper = await mountMonitor()
-		wrapper.vm.blast = { status: 'sending', totals: { queued: 10, delivered: 8, bounced: 2, opened: 5 } }
+		wrapper.vm.blast = {
+			status: 'sending',
+			totals: { queued: 10, delivered: 8, bounced: 2, opened: 5 },
+		}
 		expect(wrapper.vm.processed).toBe(10)
 		expect(wrapper.vm.progressPercent).toBe(50)
 		wrapper.unmount()

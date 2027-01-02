@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/request-management/spec.md
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'
@@ -17,20 +18,36 @@ import { applyMenuModules } from '../../src/utils/menuModules.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
-	.filter((name) => name.endsWith('.json')).sort()
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+	.filter((name) => name.endsWith('.json'))
+	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
-const build = (layout) => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, applyMenuModules(readJson('src', layout), []))
+function build(layout) {
+	return buildProfiledManifest(
+		buildManifest,
+		readJson('src', 'manifest.json'),
+		fragments,
+		applyMenuModules(readJson('src', layout), []),
+	)
+}
 /**
  * @return {object} The simple ticket page's edit override for channel.
  */
 function channelOverride() {
-	return build('menu-layout.simple.json').pages
-		.find((page) => page.id === 'TicketDetail').config.fieldOverrides.channel
+	return build('menu-layout.simple.json').pages.find(
+		(page) => page.id === 'TicketDetail',
+	).config.fieldOverrides.channel
 }
-const channelLabels = readJson('lib', 'Settings', 'register.d', '99-zz-readable-values.json')
-	.components.schemas.ticket.properties.channel['x-enum-labels']
+const channelLabels = readJson(
+	'lib',
+	'Settings',
+	'register.d',
+	'99-zz-readable-values.json',
+).components.schemas.ticket.properties.channel['x-enum-labels']
 
 describe('the ticket edit form channel (PqEditTicket)', () => {
 	it('is a select', () => {

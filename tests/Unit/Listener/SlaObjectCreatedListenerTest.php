@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
@@ -38,17 +39,29 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Queueing SLA initialisation for a new request or complaint ticket, and the
  * deferred pass that resolves the policy and stores the SLA envelope.
  *
- * @covers \OCA\Pipelinq\Listener\SlaObjectCreatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
  *
- * @spec openspec/specs/sla-management/spec.md
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SlaObjectCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectCreatedListenerTest extends TestCase {
+	/**
+	 * The container the listener resolves its services from.
+	 *
+	 * @var ServiceMapContainer|null
+	 */
+	private ?ServiceMapContainer $container = null;
+
 
 	private const ENTRY = ['handler' => 'sla-object-created', 'uuid' => 'ticket-1', 'schema' => 'schema-ticket', 'type' => 'request'];
 
@@ -94,7 +107,7 @@ class SlaObjectCreatedListenerTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['resolvePolicyForObject', 'initialiseStatus'])
 			->getMock();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->deferral = new RecordingDeferralService();
 		$this->objects  = new class {
 			/**
@@ -192,27 +205,30 @@ class SlaObjectCreatedListenerTest extends TestCase {
 	 * @return SlaObjectCreatedListener
 	 */
 	private function listener(): SlaObjectCreatedListener {
-		$map = $this->createMock(originalClassName: SchemaMapService::class);
+		$map = $this->createMock(type: SchemaMapService::class);
 		$map->method('resolveEntityType')->willReturnCallback(
 			static fn (string $schemaId): ?string => match ($schemaId) {
 				'schema-ticket' => 'ticket',
 				default => 'lead',
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $this->register,
 				default => $default,
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$this->container = new ServiceMapContainer(
+			services: [
+				'OCA\OpenRegister\Service\ObjectService' => $this->objects,
+				SlaEngineServiceInterface::class => $this->engine,
+			]
+		);
 
 		return new SlaObjectCreatedListener(
-			engine: $this->engine,
 			schemaMapService: $map,
-			container: $container,
+			container: $this->container,
 			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger
@@ -252,6 +268,11 @@ class SlaObjectCreatedListenerTest extends TestCase {
 			actual: $this->deferral->entries
 		);
 		$this->assertSame(expected: ['sla-object-created|ticket-1', 'sla-object-created|ticket-2'], actual: $this->deferral->dedupeKeys);
+		$this->assertNotContains(
+			needle: SlaEngineServiceInterface::class,
+			haystack: $this->container->requested,
+			message: 'The SLA engine is built in the deferred run only.'
+		);
 	}//end testANewRequestOrComplaintTicketIsQueued()
 
 	/**
@@ -356,7 +377,7 @@ class SlaObjectCreatedListenerTest extends TestCase {
 	 */
 	public function testNoPolicyMeansNoEnvelope(): void {
 		$this->objects->stored = ['slaTier' => 'silver', 'customerTier' => 'gold', 'organisationId' => 'org-2'];
-		$this->engine->method('resolvePolicyForObject')
+		$this->engine->expects($this->once())->method('resolvePolicyForObject')
 			->with('request', 'ticket-1', ['tier' => 'silver', 'organisationId' => 'org-2', 'contractId' => ''])
 			->willReturn(null);
 		$this->engine->expects($this->never())->method('initialiseStatus');

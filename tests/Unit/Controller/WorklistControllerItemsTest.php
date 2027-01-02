@@ -34,11 +34,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\WorklistController
- * @uses   \OCA\Pipelinq\Service\Worklist\WorkFilters
- */
+#[CoversClass(\OCA\Pipelinq\Controller\WorklistController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkFilters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkRequestCheck::class)]
 class WorklistControllerItemsTest extends TestCase {
 
 	/**
@@ -74,17 +75,17 @@ class WorklistControllerItemsTest extends TestCase {
 	 * @return WorklistController
 	 */
 	private function controller(array $params = [], bool $signed = true): WorklistController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 		$user = null;
 		if ($signed === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('agent');
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new WorklistController($request, $this->worklist, $session, $this->logger);
@@ -136,6 +137,25 @@ class WorklistControllerItemsTest extends TestCase {
 			$views
 		);
 	}//end testItemsPassTheFiltersAndTheDoneScope()
+
+	/**
+	 * `?bucket=grouped` reaches the service, which answers the three lists in one read.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testItemsPassTheGroupedBucket(): void {
+		$this->worklist->expects($this->once())
+			->method('items')
+			->with(userId: 'agent', view: $this->callback(callback: static fn (array $view): bool => $view['bucket'] === 'grouped'))
+			->willReturn(['items' => [], 'total' => 0, 'buckets' => ['answer-today' => [], 'waiting-on-me' => [], 'waiting-on-customer' => []]]);
+
+		$response = $this->controller(params: ['bucket' => 'grouped'])->items();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($response->getData()['buckets']));
+	}//end testItemsPassTheGroupedBucket()
 
 	/**
 	 * An unknown bucket is refused before the service is asked.

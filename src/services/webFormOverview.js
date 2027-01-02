@@ -37,7 +37,9 @@ async function fetchOverview() {
 		import('@nextcloud/axios'),
 		import('@nextcloud/router'),
 	])
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/web-forms/overview'))
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/web-forms/overview'),
+	)
 	return data?.forms ?? {}
 }
 
@@ -57,7 +59,10 @@ export function loadWebFormOverview(fetcher = fetchOverview, now = Date.now()) {
 	pending = Promise.resolve()
 		.then(() => fetcher())
 		.then((forms) => {
-			webFormOverviewState.forms = (forms && typeof forms === 'object' && !Array.isArray(forms)) ? forms : {}
+			webFormOverviewState.forms =
+				forms && typeof forms === 'object' && !Array.isArray(forms)
+					? forms
+					: {}
 			webFormOverviewState.loaded = true
 			webFormOverviewState.failed = false
 		})

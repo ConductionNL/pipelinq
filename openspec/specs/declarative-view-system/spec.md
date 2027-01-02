@@ -237,9 +237,10 @@ component or a `registry` `kind:"page"` entry.
 - WHEN they navigate to the Lead analytics route `/rapportage`
 - THEN the pipeline-funnel bar chart, source-performance table, lead-aging donut
   and win/loss pie MUST render in the body from one `LeadAnalyticsSection` host
-  component fed by a single `GET /api/rapportage/pipeline-stats` fetch
-- AND the win/loss date-range selector MUST re-fetch the section with the chosen
-  `dateFrom`/`dateTo`
+  component fed by a single render of the report engine's `lead-pipeline`
+  template (`POST /apps/openregister/api/reports/generate`, format json)
+- AND the win/loss date-range selector MUST render the section again over the
+  chosen period
 - AND no `RapportageView.vue` host component MUST be required
 
 ### Requirement: A relative period token MUST be resolved to a date window server-side
@@ -282,18 +283,18 @@ buildiq (or its old app id openbuild) is enabled for the current user. Without
 it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
 
 #### Scenario: buildiq is not installed
-@e2e exclude Asserted in tests/vitest/persistedOverrides.spec.js with the library's real useAppStatus; checked live on :8099.
+@e2e exclude covered by tests/vitest/persistedOverrides.spec.js 'makes no request when buildiq is not installed' (vitest): with neither buildiq nor openbuild enabled loadPersistedOverrides makes no request to /apps/buildiq/api/app-overrides/pipelinq and returns the bundled manifest unchanged
 - **GIVEN** an instance where buildiq and openbuild are not enabled
 - **WHEN** a user opens any pipelinq page
 - **THEN** no request MUST go to `/apps/buildiq/api/app-overrides/pipelinq`
 - **AND** the page MUST render from the bundled manifest
 
 #### Scenario: buildiq is installed
-@e2e exclude Asserted in tests/vitest/persistedOverrides.spec.js.
 - **GIVEN** an instance where buildiq is enabled and holds an override for pipelinq
 - **WHEN** a user opens any pipelinq page
 - **THEN** pipelinq MUST request `/apps/buildiq/api/app-overrides/pipelinq` once
 - **AND** MUST apply the returned delta over the bundled manifest
+@e2e exclude covered by tests/vitest/persistedOverrides.spec.js 'asks buildiq and applies the delta when buildiq is installed' (vitest): with buildiq enabled pipelinq calls GET /apps/buildiq/api/app-overrides/pipelinq once and the returned delta retitles the clients page over the bundled manifest, keeping its route
 
 ### Requirement: A list shows its board's page size
 
@@ -305,12 +306,14 @@ SHALL show the columns the dossiq organisations list shows: Name, KvK
 number, Legal form, Place, Open cases, Open tickets and Last contact.
 
 #### Scenario: Campaigns show five a page
+@e2e exclude covered by tests/vitest/listPageSizes.spec.js 'Campaigns shows the board page size' (vitest): the Campaigns page declares pagination limit 5 and the simple menu layout does not override it, so six campaigns show five rows and the pager offers a second page; the rendered pager itself is the table component's
 
 - **GIVEN** the Zuiddrecht set with six campaigns
 - **WHEN** a user opens Campaigns
 - **THEN** the table shows 5 rows and the pager offers a second page
 
 #### Scenario: A cash shift row has its actions button
+@e2e exclude covered by tests/vitest/listPageSizes.spec.js 'gives every cash shift a row actions button that opens it' (vitest): the CashShifts list declares one row action View that navigates to CashShiftDetail
 
 - **GIVEN** the cash drawer list
 - **WHEN** a user opens it

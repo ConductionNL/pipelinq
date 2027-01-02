@@ -53,6 +53,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Payment;
 
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -141,6 +142,7 @@ class BrokerHttpTransport implements HttpTransport {
 	 *
 	 * @spec openspec/changes/pos-psp-keys-via-broker/tasks.md#task-1-brokerhttptransport
 	 */
+	#[Override]
 	public function request(string $method, string $url, array $headers = [], ?string $body = null): array {
 		if ($this->brokerUsable() === false) {
 			return self::NO_RESPONSE;

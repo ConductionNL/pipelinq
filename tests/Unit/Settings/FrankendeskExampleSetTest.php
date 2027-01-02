@@ -76,6 +76,15 @@ class FrankendeskExampleSetTest extends TestCase {
 		self::assertSame(expected: 'Personen', actual: ($labels['Clients'] ?? null));
 		self::assertSame(expected: 'Trajecten', actual: ($labels['TrajectsCaption'] ?? null));
 		self::assertSame(expected: 'Verlengingen', actual: ($labels['RenewalsMenu'] ?? null));
+		self::assertSame(expected: 'Relaties', actual: ($labels['RelationsCaption'] ?? null));
+		self::assertSame(expected: 'Contactmomenten', actual: ($labels['ContactMomentsMenu'] ?? null));
+		self::assertSame(expected: 'Onboardings', actual: ($labels['OnboardingsMenu'] ?? null));
+		// The order the board draws: Organisaties, Personen and Contactmomenten under
+		// Relaties, then Onboardings and Verlengingen under Trajecten.
+		self::assertSame(
+			expected: ['RelationsCaption', 'OrganisationsMenu', 'Clients', 'ContactMomentsMenu', 'TrajectsCaption', 'OnboardingsMenu', 'RenewalsMenu'],
+			actual: array_values(array_intersect(array_keys($labels), ['RelationsCaption', 'OrganisationsMenu', 'Clients', 'ContactMomentsMenu', 'TrajectsCaption', 'OnboardingsMenu', 'RenewalsMenu']))
+		);
 		self::assertSame(expected: 'Nieuw contactmoment', actual: $delta['nav']['primaryAction']['label']);
 		self::assertSame(expected: ['ContactCaption', 'Tickets', 'AppointmentsMenu', 'Municipalities'], actual: $removed);
 	}//end testTheBureauCarriesItsOwnNavigation()

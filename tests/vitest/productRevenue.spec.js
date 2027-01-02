@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/reverse-2026-05-26-fe-widgets-ui/tasks.md#task-1
  */
+
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
@@ -38,10 +39,16 @@ function bind(objectStore) {
 	return ctx
 }
 
-const registry = { leadProduct: { register: 'r', schema: 'lp' }, product: { register: 'r', schema: 'p' } }
+const registry = {
+	leadProduct: { register: 'r', schema: 'lp' },
+	product: { register: 'r', schema: 'p' },
+}
 
 function answer(ok, body) {
-	vi.stubGlobal('fetch', vi.fn(async () => ({ ok, json: async () => body })))
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => ({ ok, json: async () => body })),
+	)
 }
 
 describe('ProductRevenue.fetchData', () => {
@@ -55,13 +62,22 @@ describe('ProductRevenue.fetchData', () => {
 	})
 
 	it('shows nothing on a refusal, an empty list or a failure', async () => {
-		for (const [ok, body] of [[false, {}], [true, { results: [] }], [true, null]]) {
+		for (const [ok, body] of [
+			[false, {}],
+			[true, { results: [] }],
+			[true, null],
+		]) {
 			answer(ok, body)
 			const ctx = bind({ objectTypeRegistry: registry })
 			await ctx.fetchData()
 			expect(ctx.topProducts).toEqual([])
 		}
-		vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down') }))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => {
+				throw new Error('down')
+			}),
+		)
 		const ctx = bind({ objectTypeRegistry: registry })
 		await ctx.fetchData()
 		expect(ctx.topProducts).toEqual([])
@@ -84,12 +100,35 @@ describe('ProductRevenue.fetchData', () => {
 		})
 		const ctx = bind({ objectTypeRegistry: registry, fetchObject })
 		await ctx.fetchData()
-		expect(fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/r/lp?_limit=500', { headers: { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' } })
+		expect(fetch).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/r/lp?_limit=500',
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'tok',
+					'OCS-APIREQUEST': 'true',
+				},
+			},
+		)
 		expect(ctx.topProducts).toEqual([
 			{ productId: 'p2', totalValue: 30, leadCount: 0, name: 'Oven' },
-			{ productId: 'p1', totalValue: 16, leadCount: 2, name: 'Unknown Product' },
-			{ productId: 'p4', totalValue: 12, leadCount: 1, name: 'Unknown Product' },
+			{
+				productId: 'p1',
+				totalValue: 16,
+				leadCount: 2,
+				name: 'Unknown Product',
+			},
+			{
+				productId: 'p4',
+				totalValue: 12,
+				leadCount: 1,
+				name: 'Unknown Product',
+			},
 		])
-		expect(fetchObject.mock.calls).toEqual([['product', 'p2'], ['product', 'p1'], ['product', 'p4']])
+		expect(fetchObject.mock.calls).toEqual([
+			['product', 'p2'],
+			['product', 'p1'],
+			['product', 'p4'],
+		])
 	})
 })

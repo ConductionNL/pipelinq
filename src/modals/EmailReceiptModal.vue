@@ -8,7 +8,9 @@
 		:name="t('pipelinq', 'Email Receipt')"
 		size="normal"
 		@closing="$emit('close')">
-		<ReceiptModalBody v-bind="receiptBody" @update:selectedTemplate="selectTemplate">
+		<ReceiptModalBody
+			v-bind="receiptBody"
+			@update:selectedTemplate="selectTemplate">
 			<p class="receipt-modal__recipient">
 				{{ t('pipelinq', 'The receipt is sent to the linked customer:') }}
 				<strong>{{
@@ -45,17 +47,18 @@ import receiptModalMixin from '../mixins/receiptModalMixin.js'
  */
 function emailRefusal(ok, data) {
 	if (!ok) {
-		return data.error
+		return (
+			data.error
 			|| t('pipelinq', 'Error sending receipt: {error}', {
 				error: '',
 			})
+		)
 	}
 	if (data.receipt && data.receipt.status === 'failed') {
-		return data.receipt.error
-			|| t(
-				'pipelinq',
-				'Mail delivery failed (no SMTP relay configured).',
-			)
+		return (
+			data.receipt.error
+			|| t('pipelinq', 'Mail delivery failed (no SMTP relay configured).')
+		)
 	}
 	return null
 }
@@ -106,11 +109,11 @@ export default {
 				this.$emit('sent', data.receipt)
 				this.closeAfterReceipt()
 			} catch (e) {
-				this.showReceiptError(t(
-					'pipelinq',
-					'Error sending receipt: {error}',
-					{ error: e.message },
-				))
+				this.showReceiptError(
+					t('pipelinq', 'Error sending receipt: {error}', {
+						error: e.message,
+					}),
+				)
 			} finally {
 				this.sending = false
 			}

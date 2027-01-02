@@ -41,6 +41,7 @@ use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -107,6 +108,7 @@ final class ConnectorSourceTransport implements TransportInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-provider-transport-never-carries-a-credential
 	 */
+	#[Override]
 	public function send(RenderedMail $mail): SendResult {
 		if ($this->connectorSourceId === '') {
 			$this->logger->warning('ConnectorSourceTransport.send: no connectorSourceId', ['deliveryId' => $mail->deliveryId]);
@@ -506,13 +508,24 @@ final class ConnectorSourceTransport implements TransportInterface {
 			return null;
 		}
 
+		return self::jsonArray(body: $body);
+	}//end decodeCallLogResponseBody()
+
+	/**
+	 * A JSON body decoded to an array.
+	 *
+	 * @param string $body The JSON text.
+	 *
+	 * @return array<mixed>|null The array, or null when it is not valid JSON or not an array.
+	 */
+	private static function jsonArray(string $body): ?array {
 		$decoded = json_decode($body, true);
 		if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) === true) {
 			return $decoded;
 		}
 
 		return null;
-	}//end decodeCallLogResponseBody()
+	}//end jsonArray()
 
 	/**
 	 * Extract a provider message id from a decoded connector response body.
@@ -520,31 +533,50 @@ final class ConnectorSourceTransport implements TransportInterface {
 	 * @param mixed $result Decoded response body.
 	 *
 	 * @return string|null
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Flat fallback chain over candidate
-	 *  id keys across the array/object result shapes; each branch is an early return.
 	 */
 	private function extractProviderId(mixed $result): ?string {
-		if (is_array($result) === true) {
-			foreach (['providerId', 'messageId', 'id', 'MessageID'] as $key) {
-				if (isset($result[$key]) === true && is_scalar($result[$key]) === true && (string)$result[$key] !== '') {
-					return (string)$result[$key];
-				}
-			}
-		}
-
-		if (is_object($result) === true) {
-			foreach (['providerId', 'messageId', 'id', 'MessageID'] as $key) {
-				if (isset($result->{$key}) === true && is_scalar($result->{$key}) === true && (string)$result->{$key} !== '') {
-					return (string)$result->{$key};
-				}
-			}
-		}
-
 		if (is_string($result) === true && $result !== '') {
 			return $result;
 		}
 
-		return null;
+		return $this->firstFilled(fields: $this->resultFields(result: $result), keys: ['providerId', 'messageId', 'id', 'MessageID']);
 	}//end extractProviderId()
+
+	/**
+	 * The first of the keys whose field is a non-empty scalar, as a string.
+	 *
+	 * @param array<array-key, mixed> $fields The decoded result fields.
+	 * @param list<string>            $keys   The keys to try, in order.
+	 *
+	 * @return string|null The value, or null when no key holds one.
+	 */
+	private function firstFilled(array $fields, array $keys): ?string {
+		foreach ($keys as $key) {
+			$value = $fields[$key] ?? null;
+			if (is_scalar($value) === true && (string)$value !== '') {
+				return (string)$value;
+			}
+		}
+
+		return null;
+	}//end firstFilled()
+
+	/**
+	 * The fields of a decoded connector result: an array as is, an object's public properties, else none.
+	 *
+	 * @param mixed $result Decoded response body.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private function resultFields(mixed $result): array {
+		if (is_array($result) === true) {
+			return $result;
+		}
+
+		if (is_object($result) === true) {
+			return get_object_vars($result);
+		}
+
+		return [];
+	}//end resultFields()
 }//end class

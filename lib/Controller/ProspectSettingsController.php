@@ -25,8 +25,10 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\IcpConfigServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -66,7 +68,7 @@ class ProspectSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-ideal-customer-profile-configuration
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: $this->icpConfig->getSettings());
 	}//end index()
@@ -80,9 +82,19 @@ class ProspectSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-ideal-customer-profile-configuration
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(): JSONResponse {
 		$data = $this->request->getParams();
+
+		// A count that is not a whole number would silently be stored as 0.
+		foreach (['employeeCountMin', 'employeeCountMax'] as $field) {
+			if (isset($data[$field]) === true && $this->isCount(value: $data[$field]) === false) {
+				return new JSONResponse(
+					data: ['error' => $field.' must be a whole number of 0 or more'],
+					statusCode: Http::STATUS_BAD_REQUEST
+				);
+			}
+		}
 
 		try {
 			$icpHash = $this->icpConfig->saveSettings(data: $data);
@@ -100,4 +112,23 @@ class ProspectSettingsController extends Controller {
 			);
 		}//end try
 	}//end update()
+
+	/**
+	 * Whether a value is a whole number of zero or more.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return bool True for 0, 1, 2, ... (as a number or as text).
+	 */
+	private function isCount(mixed $value): bool {
+		if (is_int($value) === true) {
+			return $value >= 0;
+		}
+
+		if (is_string($value) === false) {
+			return false;
+		}
+
+		return filter_var(trim($value), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) !== false;
+	}//end isCount()
 }//end class

@@ -24,18 +24,22 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Lead;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lookups behind the related card: which filters they send, when they are
  * skipped, and how entity rows and stray results are read.
  *
- * @covers \OCA\Pipelinq\Service\Lead\LeadRelatedSummary
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
  */
+#[CoversClass(\OCA\Pipelinq\Service\Lead\LeadRelatedSummary::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadRelatedSummaryLookupTest extends TestCase {
 
 	/**
@@ -54,11 +58,11 @@ class LeadRelatedSummaryLookupTest extends TestCase {
 	 * @return LeadRelatedSummary The summary.
 	 */
 	private function summary(array $config, array $bySchema): LeadRelatedSummary {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf(format: $text, values: $parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count): string {
@@ -70,7 +74,7 @@ class LeadRelatedSummaryLookupTest extends TestCase {
 				return str_replace(search: '%n', replace: (string) $count, subject: $form);
 			}
 		);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $query = []) use ($bySchema): array {
 				$this->queries[] = $query;
@@ -78,7 +82,7 @@ class LeadRelatedSummaryLookupTest extends TestCase {
 			}
 		);
 
-		return new LeadRelatedSummary(appConfig: $appConfig, l10n: $l10n, objectService: $objects);
+		return new LeadRelatedSummary(appConfig: $appConfig, l10n: $l10n, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end summary()
 
 	/**

@@ -30,9 +30,11 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -70,6 +72,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
  */
 class DealUpdatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
 
@@ -102,18 +105,28 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	private const PERSIST_FAILURE_MESSAGE = 'Pipelinq: failed to persist forecast_category correction on deal update';
 
 	/**
+	 * The forecast deal service, once resolved.
+	 *
+	 * @var ForecastDealServiceInterface|null
+	 */
+	private ?ForecastDealServiceInterface $dealService = null;
+
+	/**
 	 * Constructor.
 	 *
+	 * The forecast deal service is resolved from the container only for an
+	 * updated lead: this listener runs on every object update of every app,
+	 * and building the service (and its lifecycle graph) for the rest is
+	 * work nobody asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
-	 * @param ForecastDealServiceInterface $dealService The forecast deal lifecycle service.
-	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService lookup).
+	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService, forecast deal service).
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
-		private ForecastDealServiceInterface $dealService,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
@@ -133,6 +146,7 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-01, REQ-FRC-003-01
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -197,9 +211,9 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @return bool True when a correction job is needed.
 	 */
 	private function needsCorrection(array $oldData, array $newData): bool {
-		return ($this->dealService->validateTransition(oldData: $oldData, newData: $newData) === null
-			&& $this->dealService->applyReopenReset(oldData: $oldData, newData: $newData) === null
-			&& $this->dealService->applySlip(oldData: $oldData, newData: $newData) === null) === false;
+		return ($this->dealService()->validateTransition(oldData: $oldData, newData: $newData) === null
+			&& $this->dealService()->applyReopenReset(oldData: $oldData, newData: $newData) === null
+			&& $this->dealService()->applySlip(oldData: $oldData, newData: $newData) === null) === false;
 	}//end needsCorrection()
 
 	/**
@@ -231,6 +245,7 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-01, REQ-FRC-003-01
 	 */
+	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$oldData = ($entry['oldData'] ?? []);
@@ -245,27 +260,49 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 		}
 
 		// Re-decided against CURRENT data, not replayed from the captured payload.
-		$error = $this->dealService->validateTransition(oldData: $oldData, newData: $current);
+		$data = $this->correctionFor(uuid: $uuid, change: ['old' => $oldData, 'current' => $current]);
+		if ($data !== null) {
+			$this->persist(uuid: $uuid, data: $data);
+		}
+	}//end runDeferredWork()
+
+	/**
+	 * The deal as it must be stored after this update, or null when it stands:
+	 * a rejected forecast_category transition is reverted (and logged), else a
+	 * reopened deal is reset, else a slipped deal is moved on.
+	 *
+	 * @param string                                                         $uuid   The deal.
+	 * @param array{old: array<string, mixed>, current: array<string, mixed>} $change The captured old data and the current data.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function correctionFor(string $uuid, array $change): ?array {
+		$deals = $this->dealService();
+		$error = $deals->validateTransition(oldData: $change['old'], newData: $change['current']);
 		if ($error !== null) {
 			$this->logger->warning(
 				'Pipelinq: rejected forecast_category transition; reverting',
 				['uuid' => $uuid, 'reason' => $error]
 			);
-			$this->persist(uuid: $uuid, data: $this->reverted(error: $error, oldData: $oldData, current: $current));
-			return;
+			return $this->reverted(error: $error, oldData: $change['old'], current: $change['current']);
 		}
 
-		$reset = $this->dealService->applyReopenReset(oldData: $oldData, newData: $current);
-		if ($reset !== null) {
-			$this->persist(uuid: $uuid, data: $reset);
-			return;
+		['old' => $old, 'current' => $current] = $change;
+		return ($deals->applyReopenReset(oldData: $old, newData: $current) ?? $deals->applySlip(oldData: $old, newData: $current));
+	}//end correctionFor()
+
+	/**
+	 * The forecast deal service, resolved on first use.
+	 *
+	 * @return ForecastDealServiceInterface
+	 */
+	private function dealService(): ForecastDealServiceInterface {
+		if ($this->dealService === null) {
+			$this->dealService = $this->container->get(ForecastDealServiceInterface::class);
 		}
 
-		$slipped = $this->dealService->applySlip(oldData: $oldData, newData: $current);
-		if ($slipped !== null) {
-			$this->persist(uuid: $uuid, data: $slipped);
-		}
-	}//end runDeferredWork()
+		return $this->dealService;
+	}//end dealService()
 
 	/**
 	 * The deal with the refused part of the update undone.

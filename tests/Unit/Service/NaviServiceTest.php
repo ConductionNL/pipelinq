@@ -31,8 +31,10 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers intent detection, context building, empty-result degradation,
@@ -40,6 +42,12 @@ use Psr\Log\LoggerInterface;
  * OpenRegister ObjectService is faked through the DI container so the tests run
  * without the OR app installed.
  */
+#[CoversClass(\OCA\Pipelinq\Service\NaviService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviConversationStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviQueryRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviRowCounts::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
 class NaviServiceTest extends TestCase {
 	/**
 	 * The clarification a query with no recognisable intent produces. A
@@ -89,6 +97,7 @@ class NaviServiceTest extends TestCase {
 	 * @param IConfig|null $preferences Preference backend; the shared
 	 *                                  in-memory one when omitted.
 	 * @param \Throwable|null $findAllFailure Thrown by every findAll() when set.
+	 * @param \ArrayObject|null $findAllCalls Receives the arguments of every findAll() call.
 	 *
 	 * @return NaviService
 	 */
@@ -97,6 +106,7 @@ class NaviServiceTest extends TestCase {
 		bool $configMissing = false,
 		?IConfig $preferences = null,
 		?\Throwable $findAllFailure = null,
+		?\ArrayObject $findAllCalls = null,
 	): NaviService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -118,7 +128,8 @@ class NaviServiceTest extends TestCase {
 		// cannot drift from it.
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
-			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure): array {
+			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure, $findAllCalls): array {
+				$findAllCalls?->append(func_get_args());
 				if ($findAllFailure !== null) {
 					throw $findAllFailure;
 				}
@@ -470,6 +481,31 @@ class NaviServiceTest extends TestCase {
 	}
 
 	/**
+	 * Navi reads OpenRegister with the standard multi-tenancy and RBAC context:
+	 * every findAll() call keeps RBAC and multi-tenancy on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-query-scoped-to-users-data
+	 */
+	public function testEveryFindAllCallUsesTheStandardMultiTenancyContext(): void {
+		$calls = new \ArrayObject();
+		$service = $this->buildService(
+			byCollection: ['lead_schema' => [['status' => 'won']]],
+			findAllCalls: $calls
+		);
+
+		$service->processQuery(query: 'how many leads do we have', userId: 'alice');
+
+		$this->assertNotSame([], $calls->getArrayCopy(), 'the query must read OpenRegister');
+		foreach ($calls as $arguments) {
+			$this->assertTrue(($arguments[1] ?? true), 'findAll must keep RBAC on');
+			$this->assertTrue(($arguments[2] ?? true), 'findAll must keep multi-tenancy on');
+			$this->assertArrayHasKey('filters', $arguments[0]);
+		}
+	}
+
+	/**
 	 * A breakdown query reads request TICKETS (ticketType: request on the
 	 * unified ticket schema) and groups them by category.
 	 *
@@ -735,9 +771,6 @@ class NaviServiceTest extends TestCase {
 	/**
 	 * A findAll() that throws mid-query surfaces as the Navi query failure,
 	 * carrying the original cause.
-	 *
-	 * @covers \OCA\Pipelinq\Service\NaviService
-	 * @uses   \OCA\Pipelinq\Service\NaviConversationStore
 	 *
 	 * @return void
 	 */

@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Service\Product\VariantCombinations;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -67,6 +68,7 @@ class ProductVariantGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->judge(event: $event, entity: $event->getObject());

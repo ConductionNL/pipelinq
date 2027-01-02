@@ -142,16 +142,45 @@ class ContactReportController extends Controller {
 
 		$from = $this->request->getParam('from', '');
 		$to = $this->request->getParam('to', '');
-		if (is_string($from) === false || is_string($to) === false || $from === '' || $to === '') {
-			return new JSONResponse(['message' => 'Missing required parameters: from, to'], Http::STATUS_BAD_REQUEST);
-		}
-
-		if (self::isDate(value: $from) === false || self::isDate(value: $to) === false) {
-			return new JSONResponse(['message' => 'Invalid date format. Use ISO 8601 (YYYY-MM-DD or full datetime)'], Http::STATUS_BAD_REQUEST);
+		$invalid = $this->periodRefusal(from: $from, to: $to);
+		if ($invalid !== null) {
+			return $invalid;
 		}
 
 		return [$from, $to];
 	}//end permittedPeriod()
+
+	/**
+	 * The 400 for a missing or unparseable period bound, or null when both are fine.
+	 *
+	 * @param mixed $from The raw from parameter.
+	 * @param mixed $to   The raw to parameter.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function periodRefusal(mixed $from, mixed $to): ?JSONResponse {
+		if (self::bothGiven(from: $from, to: $to) === false) {
+			return new JSONResponse(['message' => 'Missing required parameters: from, to'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if (self::isDate(value: (string)$from) === false || self::isDate(value: (string)$to) === false) {
+			return new JSONResponse(['message' => 'Invalid date format. Use ISO 8601 (YYYY-MM-DD or full datetime)'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return null;
+	}//end periodRefusal()
+
+	/**
+	 * Whether both period bounds are non-empty strings.
+	 *
+	 * @param mixed $from The raw from parameter.
+	 * @param mixed $to   The raw to parameter.
+	 *
+	 * @return bool True when both are given.
+	 */
+	private static function bothGiven(mixed $from, mixed $to): bool {
+		return is_string($from) === true && is_string($to) === true && $from !== '' && $to !== '';
+	}//end bothGiven()
 
 	/**
 	 * Whether a value is a parseable date or datetime.

@@ -42,18 +42,21 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TrackingLinkServiceInterface;
 use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCA\Pipelinq\Service\Support\BlastDeliveryLookup;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredSigningKey;
+use OCA\Pipelinq\Service\Support\ConfiguredTokenTtl;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -78,6 +81,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	use Base64UrlDecode;
 	use BlastDeliveryLookup;
 	use ConfiguredSigningKey;
+	use ConfiguredTokenTtl;
 
 	/**
 	 * App-config key for the per-instance HMAC signing secret.
@@ -121,12 +125,6 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default BlastDelivery schema slug.
-	 *
-	 * @var string
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * BlastDelivery statuses that `recordOpen()` is allowed to advance to
@@ -151,6 +149,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @param BlastService $blastService Totals roll-up.
 	 * @param LoggerInterface $logger Logger.
 	 * @param TrafficEventEmitter $trafficEventEmitter Portaliq traffic
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *                                                 dual-write.
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1
@@ -164,6 +163,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 		private BlastService $blastService,
 		private LoggerInterface $logger,
 		private TrafficEventEmitter $trafficEventEmitter,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -213,33 +213,57 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.1
 	 */
+	#[Override]
 	public function verifyToken(string $token): ?array {
-		$parts = explode('.', $token);
-		if (count($parts) !== 2) {
+		$encoded = $this->signedPart(token: $token);
+		if ($encoded === '') {
 			return null;
 		}
 
-		[$encoded, $signature] = $parts;
-		if ($encoded === '' || $signature === '') {
-			return null;
-		}
-
-		$expected = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
-		if (hash_equals($expected, $signature) === false) {
-			return null;
-		}
-
-		$decoded = json_decode((string)$this->base64UrlDecode(data: $encoded), true);
-		if (is_array($decoded) === false || isset($decoded['d']) === false || isset($decoded['exp']) === false) {
-			return null;
-		}
-
-		if ((int)$decoded['exp'] < $this->time->getTime()) {
+		$decoded = $this->decodedPayload(encoded: $encoded);
+		if ($decoded === null || (int)$decoded['exp'] < $this->time->getTime()) {
 			return null;
 		}
 
 		return $decoded;
 	}//end verifyToken()
+
+	/**
+	 * The payload of a signed part, when it decodes to an object carrying `d` and `exp`.
+	 *
+	 * @param string $encoded The encoded payload.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when it is not one.
+	 */
+	private function decodedPayload(string $encoded): ?array {
+		$decoded = json_decode((string)$this->base64UrlDecode(data: $encoded), true);
+		if (is_array($decoded) === false || isset($decoded['d'], $decoded['exp']) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end decodedPayload()
+
+	/**
+	 * The encoded payload of a well-formed token whose signature matches, or null.
+	 *
+	 * @param string $token The presented token.
+	 *
+	 * @return string The encoded payload, or an empty string when the token is not valid.
+	 */
+	private function signedPart(string $token): string {
+		$parts = explode('.', $token);
+		if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+			return '';
+		}
+
+		$expected = $this->base64UrlEncode(data: hash_hmac('sha256', $parts[0], $this->signingKey(), true));
+		if (hash_equals($expected, $parts[1]) === false) {
+			return '';
+		}
+
+		return $parts[0];
+	}//end signedPart()
 
 	/**
 	 * Rewrite outbound links + append the open pixel to a rendered blast
@@ -296,6 +320,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.3
 	 * @spec openspec/specs/marketing-email-tracking/spec.md#requirement-opens-and-clicks-are-reported-to-portaliq-as-email-traffic-events
 	 */
+	#[Override]
 	public function recordOpen(string $blastDeliveryId): void {
 		$delivery = $this->loadDelivery(id: $blastDeliveryId);
 		if ($delivery === null) {
@@ -337,6 +362,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.3
 	 * @spec openspec/specs/marketing-email-tracking/spec.md#requirement-opens-and-clicks-are-reported-to-portaliq-as-email-traffic-events
 	 */
+	#[Override]
 	public function recordClick(string $blastDeliveryId, string $url): void {
 		$delivery = $this->loadDelivery(id: $blastDeliveryId);
 		if ($delivery === null) {
@@ -463,30 +489,6 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 		$signature = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
 		return ($encoded . '.' . $signature);
 	}//end signPayload()
-
-	/**
-	 * Resolve the token TTL in seconds — 90-day fixed default,
-	 * admin-overridable via app-config key `blast.tracking_token_ttl_days`.
-	 *
-	 * @return int TTL in seconds (>=1 day).
-	 */
-	private function resolveTtlSeconds(): int {
-		$raw = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::TTL_CONFIG_KEY,
-			(string)self::DEFAULT_TTL_DAYS,
-		);
-		if ($raw === '' || is_numeric($raw) === false) {
-			return (self::DEFAULT_TTL_DAYS * 86400);
-		}
-
-		$days = (int)$raw;
-		if ($days <= 0) {
-			return (self::DEFAULT_TTL_DAYS * 86400);
-		}
-
-		return ($days * 86400);
-	}//end resolveTtlSeconds()
 
 	/**
 	 * Base64url-encode (RFC 4648 §5, no padding).

@@ -24,9 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\BackgroundJob;
 
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * Reads every object of the schema an app-config key names, in this app's register.
@@ -40,12 +41,14 @@ final class ConfiguredSchemaRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container The DI container (for OR ObjectService).
-	 * @param IAppConfig         $appConfig The app config.
+	 * @param ObjectService $objectService OpenRegister's object service.
+	 * @param IAppConfig    $appConfig     The app config.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectService $objectService,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -61,14 +64,13 @@ final class ConfiguredSchemaRows {
 	 * @spec openspec/changes/archive/2026-06-14-pos-end-of-day-bookkeeping-post/tasks.md#3.1
 	 */
 	public function rows(string $schemaKey): mixed {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];
 		}
 
-		return $objectService->findAll(
+		return $this->objectService->findAll(
 			config: [
 				'filters' => [
 					'register' => $register,

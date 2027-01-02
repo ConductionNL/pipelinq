@@ -21,7 +21,7 @@
             "priority": "normal",
             "title": "{{subject}}",
             "occurredAt": "{{datetime}}",
-            "description": "From: {{senderName}} <{{sender}}>\nReceived: {{date}}\nMail: {{mailRef}}\n\n{{preview}}"
+            "description": "{{preview}}"
           }
         }
       }

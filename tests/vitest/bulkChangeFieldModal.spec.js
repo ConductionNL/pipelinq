@@ -27,12 +27,23 @@ vi.mock('@nextcloud/dialogs', () => ({
 	showSuccess: (...a) => toasts.showSuccess(...a),
 }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => bus.emit(...a) }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnStatusBadge: {}, dispatchObjectsChanged: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {},
+	CnStatusBadge: {},
+	dispatchObjectsChanged: vi.fn(),
+}))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: {}, NcCheckboxRadioSwitch: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {},
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/Check.vue', () => ({ default: {} }))
-vi.mock('../../src/services/viewService.js', () => ({ getSchemaProperties: (...a) => schemaFetch(...a) }))
+vi.mock('../../src/services/viewService.js', () => ({
+	getSchemaProperties: (...a) => schemaFetch(...a),
+}))
 
 const modal = (await import('../../src/modals/BulkChangeFieldModal.vue')).default
 
@@ -41,7 +52,11 @@ const SCHEMA = {
 		id: { type: 'string' },
 		contactsUid: { type: 'string', title: 'Contacts link' },
 		name: { type: 'string', title: 'Name' },
-		industry: { type: 'string', title: 'Industry', enum: ['Healthcare', 'Retail'] },
+		industry: {
+			type: 'string',
+			title: 'Industry',
+			enum: ['Healthcare', 'Retail'],
+		},
 		score: { type: 'number', title: 'Score', readOnly: true },
 		active: { type: 'boolean', title: 'Active' },
 	},
@@ -95,8 +110,15 @@ describe('loading the fields', () => {
 	it('lists only the writable properties, carrying the enum through', async () => {
 		const form = vm()
 		await form.loadSchema()
-		expect(form.properties.map((p) => p.id)).toEqual(['active', 'industry', 'name'])
-		expect(form.properties.find((p) => p.id === 'industry').enum).toEqual(['Healthcare', 'Retail'])
+		expect(form.properties.map((p) => p.id)).toEqual([
+			'active',
+			'industry',
+			'name',
+		])
+		expect(form.properties.find((p) => p.id === 'industry').enum).toEqual([
+			'Healthcare',
+			'Retail',
+		])
 		expect(form.loadingSchema).toBe(false)
 	})
 
@@ -132,7 +154,9 @@ describe('the value input', () => {
 	})
 
 	it('types a number value as a number', async () => {
-		const form = vm({ schemaObject: { properties: { age: { type: 'integer', title: 'Age' } } } })
+		const form = vm({
+			schemaObject: { properties: { age: { type: 'integer', title: 'Age' } } },
+		})
 		await form.loadSchema()
 		form.onPropertyPick({ id: 'age' })
 		form.value = '42'
@@ -140,7 +164,17 @@ describe('the value input', () => {
 	})
 
 	it('types a list value as a list, so Healthcare on Industry becomes ["Healthcare"]', async () => {
-		const form = vm({ schemaObject: { properties: { industry: { type: 'array', items: { type: 'string' }, title: 'Industry' } } } })
+		const form = vm({
+			schemaObject: {
+				properties: {
+					industry: {
+						type: 'array',
+						items: { type: 'string' },
+						title: 'Industry',
+					},
+				},
+			},
+		})
 		await form.loadSchema()
 		form.onPropertyPick({ id: 'industry' })
 		expect(form.valueKind).toBe('list')
@@ -155,8 +189,12 @@ describe('the value input', () => {
 
 describe('preview', () => {
 	it('resolves the scope, creates a previewed job and commits nothing', async () => {
-		http.get.mockResolvedValue({ data: { '@self': { register: 7, schema: 12 } } })
-		http.post.mockResolvedValue({ data: { id: 9, processed: { counts: { applied: 2, skipped: 1 } } } })
+		http.get.mockResolvedValue({
+			data: { '@self': { register: 7, schema: 12 } },
+		})
+		http.post.mockResolvedValue({
+			data: { id: 9, processed: { counts: { applied: 2, skipped: 1 } } },
+		})
 		const form = vm()
 		await form.loadSchema()
 		form.onPropertyPick({ id: 'industry' })
@@ -164,7 +202,9 @@ describe('preview', () => {
 
 		await form.runPreview()
 
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/client/a')
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/client/a',
+		)
 		expect(http.post).toHaveBeenCalledTimes(1)
 		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs', {
 			action: 'openregister:set-properties',
@@ -173,13 +213,22 @@ describe('preview', () => {
 			register: 7,
 			schema: 12,
 		})
-		expect(form.summary).toEqual({ changed: 2, skipped: 1, refused: 0, failed: 0 })
+		expect(form.summary).toEqual({
+			changed: 2,
+			skipped: 1,
+			refused: 0,
+			failed: 0,
+		})
 		expect(form.refusal).toBe('')
 	})
 
-	it('shows OpenRegister\'s refusal reason and writes nothing', async () => {
-		http.get.mockResolvedValue({ data: { '@self': { register: 7, schema: 12 } } })
-		http.post.mockRejectedValue({ response: { data: { reason: 'selection-too-large' } } })
+	it("shows OpenRegister's refusal reason and writes nothing", async () => {
+		http.get.mockResolvedValue({
+			data: { '@self': { register: 7, schema: 12 } },
+		})
+		http.post.mockRejectedValue({
+			response: { data: { reason: 'selection-too-large' } },
+		})
 		const form = vm()
 		await form.loadSchema()
 		form.onPropertyPick({ id: 'industry' })
@@ -195,13 +244,17 @@ describe('preview', () => {
 describe('confirm', () => {
 	it('commits the previewed job, tells the list and closes', async () => {
 		http.post.mockResolvedValue({ data: { id: 9, state: 'running' } })
-		http.get.mockResolvedValue({ data: { id: 9, state: 'completed', counts: { applied: 5 } } })
+		http.get.mockResolvedValue({
+			data: { id: 9, state: 'completed', counts: { applied: 5 } },
+		})
 		const form = vm()
 		form.preview = { id: 9, processed: { counts: { applied: 5 } } }
 
 		await form.confirm()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs/9/commit')
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/bulk-jobs/9/commit',
+		)
 		// OpenRegister runs the job in the background: the dialog reads it until it settled.
 		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs/9')
 		expect(toasts.showSuccess).toHaveBeenCalled()

@@ -45,6 +45,7 @@ use OCA\Pipelinq\Service\BsnAuditService;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\OptOutService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -165,6 +166,14 @@ class BrpControllerTest extends TestCase {
 		}
 	}//end testEveryRefusedLookupIsAudited()
 
+	/**
+	 * A lookup that finds the person is recorded in the BRP audit trail, with the
+	 * purpose binding and a hashed BSN, and never the raw BSN.
+	 *
+	 * @spec openspec/specs/request-management/spec.md#scenario-a-resident-not-yet-a-client
+	 *
+	 * @return void
+	 */
 	public function testLookupPersistsMetaIntoAuditRecord(): void {
 		$person = [
 			'givenNames' => 'Jan',
@@ -263,7 +272,7 @@ class BrpControllerTest extends TestCase {
 	 * @return BrpController
 	 */
 	private function buildController(array $remotePerson, bool $privileged = true, array $extraParams = [], ?BsnAuditService $audit = null, bool $bsnValid = true): BrpController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use ($extraParams) {
 				$params = $extraParams + [
@@ -276,21 +285,21 @@ class BrpControllerTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar1');
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		// Authorise the actor as admin (resolveActorRol → 'beheerder').
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		// App-config: register + brpLookupVerzoek_schema set so saveLookupVerzoek
 		// routes through the ObjectService; brpPersoon_schema set for back-fill.
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -303,24 +312,24 @@ class BrpControllerTest extends TestCase {
 			}
 		);
 
-		$validation = $this->createMock(BsnValidationService::class);
+		$validation = $this->createStub(BsnValidationService::class);
 		$validation->method('validate')->willReturn(
 			['isFormalValid' => $bsnValid, 'errorCode' => null, 'errorMessage' => null, 'maskedBsn' => '*****6782']
 		);
 
-		$cacheService = $this->createMock(BrpCacheService::class);
+		$cacheService = $this->createStub(BrpCacheService::class);
 		$cacheService->method('get')->willReturn(null);
 		// set() echoes the persoon back (so back-fill + response shaping work).
 		$cacheService->method('set')->willReturnCallback(
 			static fn (array $person, ?int $ttl = null): array => $person
 		);
 
-		$haalCentraal = $this->createMock(HaalCentraalClient::class);
+		$haalCentraal = $this->createStub(HaalCentraalClient::class);
 		$haalCentraal->method('lookupPersoon')->willReturn($remotePerson);
 
 		$audit ??= $this->createMock(BsnAuditService::class);
 		$optOut = $this->createMock(OptOutService::class);
-		$webhookListener = $this->createMock(BrpMutationWebhookListener::class);
+		$webhookListener = $this->createStub(BrpMutationWebhookListener::class);
 
 		// ObjectService stub captures the brpLookupVerzoek payload into an
 		// ArrayObject holder so the reference survives back to the test.
@@ -430,7 +439,7 @@ class BrpControllerTest extends TestCase {
 			}//end find()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 		$this->requestHolder = $holder;
 
@@ -451,6 +460,7 @@ class BrpControllerTest extends TestCase {
 			$webhookListener,
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildController()
 
@@ -816,7 +826,7 @@ class BrpControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMutationWebhookReturnsTheListenerOutcomeEnvelope(): void {
-		$listener = $this->createMock(BrpMutationWebhookListener::class);
+		$listener = $this->createStub(BrpMutationWebhookListener::class);
 		$listener->method('handle')->willReturn(['result' => 'ok', 'invalidated' => 3]);
 
 		$response = $this->buildWebhookController(listener: $listener)->mutationWebhook();
@@ -832,7 +842,7 @@ class BrpControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMutationWebhookReplayIsIdempotent(): void {
-		$listener = $this->createMock(BrpMutationWebhookListener::class);
+		$listener = $this->createStub(BrpMutationWebhookListener::class);
 		$listener->method('handle')->willReturnOnConsecutiveCalls(
 			['result' => 'ok', 'invalidated' => 2],
 			['result' => 'ok', 'invalidated' => 0]
@@ -928,7 +938,7 @@ class BrpControllerTest extends TestCase {
 		bool $bsnValid = true,
 		?string $note = null,
 	): BrpController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use ($note) {
 				$params = ['bsn' => self::DEMO_BSN, 'note' => $note];
@@ -937,23 +947,23 @@ class BrpControllerTest extends TestCase {
 		);
 		$request->method('getHeader')->willReturn('');
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 		}
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($authorised);
 		$groupManager->method('get')->willReturn(null);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -965,7 +975,7 @@ class BrpControllerTest extends TestCase {
 			}
 		);
 
-		$validation = $this->createMock(BsnValidationService::class);
+		$validation = $this->createStub(BsnValidationService::class);
 		$validation->method('validate')->willReturn(
 			[
 				'isFormalValid' => $bsnValid,
@@ -1046,7 +1056,7 @@ class BrpControllerTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new BrpController($request,
@@ -1070,6 +1080,7 @@ class BrpControllerTest extends TestCase {
 			$this->createMock(BrpMutationWebhookListener::class),
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildPrivacyController()
 
@@ -1091,13 +1102,13 @@ class BrpControllerTest extends TestCase {
 		string $signature = '',
 		string $secret = self::WEBHOOK_SECRET,
 	): BrpController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $key): string => ($key === 'X-Signature' ? $signature : '')
 		);
 		$request->method('getParam')->willReturnArgument(1);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($secret) {
 				$cfg = ['brp.webhook_secret' => $secret, 'register' => 'reg-1'];
@@ -1105,10 +1116,10 @@ class BrpControllerTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$cacheDouble = ($cache ?? $this->createMock(BrpCacheService::class));
 
 		if ($listener === null) {
@@ -1133,6 +1144,7 @@ class BrpControllerTest extends TestCase {
 			$listener,
 			$logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildWebhookController()
 }//end class

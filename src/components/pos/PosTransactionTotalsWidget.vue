@@ -35,7 +35,10 @@
 
 		<template v-if="summary">
 			<dl class="pos-tx-totals__list">
-				<div v-if="lineCount !== null" class="pos-tx-totals__item" data-testid="pos-totals-row">
+				<div
+					v-if="lineCount !== null"
+					class="pos-tx-totals__item"
+					data-testid="pos-totals-row">
 					<dt>{{ t('pipelinq', 'Lines') }}</dt>
 					<dd>{{ n('pipelinq', '%n line', '%n lines', lineCount) }}</dd>
 				</div>
@@ -51,133 +54,77 @@
 					<dt>{{ t('pipelinq', 'VAT {rate}%', { rate: row.rate }) }}</dt>
 					<dd>{{ formatEur(row.tax) }}</dd>
 				</div>
-				<div class="pos-tx-totals__item pos-tx-totals__item--total" data-testid="pos-totals-row">
+				<div
+					class="pos-tx-totals__item pos-tx-totals__item--total"
+					data-testid="pos-totals-row">
 					<dt>{{ t('pipelinq', 'Total') }}</dt>
 					<dd data-testid="pos-totals-total">
 						{{ formatEur(transaction.total) }}
 					</dd>
 				</div>
 			</dl>
-			<details class="pos-tx-totals__breakdown" data-testid="pos-totals-breakdown">
-				<summary>{{ t('pipelinq', 'Tax return and invoice split') }}</summary>
-				<table class="pos-tx-totals__table">
-					<caption class="hidden-visually">
-						{{ t('pipelinq', 'Tax return') }}
-					</caption>
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-							<th scope="col" class="num">{{ t('pipelinq', 'Base') }}</th>
-							<th scope="col" class="num">{{ t('pipelinq', 'VAT') }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="row in taxBreakdown" :key="`sum-tax-${row.rate}`">
-							<td>{{ row.rate }}%</td>
-							<td class="num">{{ formatEur(row.base) }}</td>
-							<td class="num">{{ formatEur(row.tax) }}</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="pos-tx-totals__table">
-					<caption class="hidden-visually">
-						{{ t('pipelinq', 'Invoice split') }}
-					</caption>
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-							<th scope="col" class="num">{{ t('pipelinq', 'Base') }}</th>
-							<th scope="col" class="num">{{ t('pipelinq', 'VAT') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Description') }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="row in invoiceBreakdown" :key="`sum-gl-${row.rate}`">
-							<td>{{ row.rate }}%</td>
-							<td class="num">{{ formatEur(row.base) }}</td>
-							<td class="num">{{ formatEur(row.tax) }}</td>
-							<td>{{ rateLabel(row.rate) }}</td>
-						</tr>
-					</tbody>
-				</table>
+			<details
+				class="pos-tx-totals__breakdown"
+				data-testid="pos-totals-breakdown">
+				<summary>
+					{{ t('pipelinq', 'Tax return and invoice split') }}
+				</summary>
+				<PosVatTable
+					:rows="taxBreakdown"
+					:caption="t('pipelinq', 'Tax return')"
+					keyPrefix="sum-tax" />
+				<PosVatTable
+					:rows="invoiceBreakdown"
+					:caption="t('pipelinq', 'Invoice split')"
+					withDescription
+					keyPrefix="sum-gl" />
 			</details>
 		</template>
 
 		<template v-else>
-		<h4 class="pos-tx-totals__heading">
-			{{ t('pipelinq', 'Tax return') }}
-		</h4>
-		<table class="pos-tx-totals__table">
-			<thead>
-				<tr>
-					<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-					<th scope="col" class="num">{{ t('pipelinq', 'Base') }}</th>
-					<th scope="col" class="num">{{ t('pipelinq', 'VAT') }}</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="row in taxBreakdown" :key="`tax-${row.rate}`">
-					<td>{{ row.rate }}%</td>
-					<td class="num">{{ formatEur(row.base) }}</td>
-					<td class="num">{{ formatEur(row.tax) }}</td>
-				</tr>
-				<tr v-if="taxBreakdown.length === 0">
-					<td colspan="3" class="pos-tx-totals__empty">
-						{{ t('pipelinq', 'No items') }}
-					</td>
-				</tr>
-			</tbody>
-		</table>
-
-		<dl class="pos-tx-totals__summary">
-			<div class="pos-tx-totals__row">
-				<dt>{{ t('pipelinq', 'Subtotal') }}</dt>
-				<dd>{{ formatEur(transaction.subtotal) }}</dd>
-			</div>
-			<div
-				v-if="discountTotal > 0"
-				class="pos-tx-totals__row pos-tx-totals__row--discount">
-				<dt>{{ t('pipelinq', 'Discount') }}</dt>
-				<dd>− {{ formatEur(discountTotal) }}</dd>
-			</div>
-			<div class="pos-tx-totals__row">
-				<dt>{{ t('pipelinq', 'VAT') }}</dt>
-				<dd>{{ formatEur(transaction.totalTax) }}</dd>
-			</div>
-			<div class="pos-tx-totals__row pos-tx-totals__row--total">
-				<dt>{{ t('pipelinq', 'Total') }}</dt>
-				<dd>
-					{{ formatEur(transaction.total) }}
-					<small class="pos-tx-totals__suffix">{{
-						priceModeSuffix
-					}}</small>
-				</dd>
-			</div>
-		</dl>
-
-		<section v-if="invoiceBreakdown.length > 0" class="pos-tx-totals__split">
 			<h4 class="pos-tx-totals__heading">
-				{{ t('pipelinq', 'Invoice split') }}
+				{{ t('pipelinq', 'Tax return') }}
 			</h4>
-			<table class="pos-tx-totals__table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-						<th scope="col" class="num">{{ t('pipelinq', 'Base') }}</th>
-						<th scope="col" class="num">{{ t('pipelinq', 'VAT') }}</th>
-						<th scope="col">{{ t('pipelinq', 'Description') }}</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="row in invoiceBreakdown" :key="`gl-${row.rate}`">
-						<td>{{ row.rate }}%</td>
-						<td class="num">{{ formatEur(row.base) }}</td>
-						<td class="num">{{ formatEur(row.tax) }}</td>
-						<td>{{ rateLabel(row.rate) }}</td>
-					</tr>
-				</tbody>
-			</table>
-		</section>
+			<PosVatTable
+				:rows="taxBreakdown"
+				:emptyText="t('pipelinq', 'No items')"
+				keyPrefix="tax" />
+
+			<dl class="pos-tx-totals__summary">
+				<div class="pos-tx-totals__row">
+					<dt>{{ t('pipelinq', 'Subtotal') }}</dt>
+					<dd>{{ formatEur(transaction.subtotal) }}</dd>
+				</div>
+				<div
+					v-if="discountTotal > 0"
+					class="pos-tx-totals__row pos-tx-totals__row--discount">
+					<dt>{{ t('pipelinq', 'Discount') }}</dt>
+					<dd>− {{ formatEur(discountTotal) }}</dd>
+				</div>
+				<div class="pos-tx-totals__row">
+					<dt>{{ t('pipelinq', 'VAT') }}</dt>
+					<dd>{{ formatEur(transaction.totalTax) }}</dd>
+				</div>
+				<div class="pos-tx-totals__row pos-tx-totals__row--total">
+					<dt>{{ t('pipelinq', 'Total') }}</dt>
+					<dd>
+						{{ formatEur(transaction.total) }}
+						<small class="pos-tx-totals__suffix">{{
+							priceModeSuffix
+						}}</small>
+					</dd>
+				</div>
+			</dl>
+
+			<section v-if="invoiceBreakdown.length > 0" class="pos-tx-totals__split">
+				<h4 class="pos-tx-totals__heading">
+					{{ t('pipelinq', 'Invoice split') }}
+				</h4>
+				<PosVatTable
+					:rows="invoiceBreakdown"
+					withDescription
+					keyPrefix="gl" />
+			</section>
 		</template>
 	</CnWidgetWrapper>
 </template>
@@ -187,12 +134,13 @@ import { CnIcon, CnWidgetWrapper } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translatePlural as n } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { formatEur, rateLabel } from '../../services/posTotals.js'
+import PosVatTable from './PosVatTable.vue'
+import { formatEur } from '../../services/posTotals.js'
 import posDetailWidgetMixin from './posDetailWidgetMixin.js'
 
 export default {
 	name: 'PosTransactionTotalsWidget',
-	components: { CnIcon, CnWidgetWrapper },
+	components: { CnIcon, CnWidgetWrapper, PosVatTable },
 	mixins: [posDetailWidgetMixin],
 
 	// The host also hands over register / schema / store and the widget
@@ -245,7 +193,13 @@ export default {
 		 * @spec openspec/specs/pos-nl-btw-engine/spec.md#req-btw-005-tax-breakdown-display-on-detail-view
 		 */
 		amountExclVat() {
-			return Math.round(((Number(this.transaction.total) || 0) - (Number(this.transaction.totalTax) || 0)) * 100) / 100
+			return (
+				Math.round(
+					((Number(this.transaction.total) || 0)
+						- (Number(this.transaction.totalTax) || 0))
+						* 100,
+				) / 100
+			)
 		},
 
 		/**
@@ -350,7 +304,6 @@ export default {
 
 	methods: {
 		formatEur,
-		rateLabel,
 		n,
 
 		/**
@@ -367,10 +320,14 @@ export default {
 			}
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/objects/pipelinq/posTransactionLine'),
+					generateUrl(
+						'/apps/openregister/api/objects/pipelinq/posTransactionLine',
+					),
 					{ params: { transaction: this.transactionId, _limit: 1 } },
 				)
-				this.lineCount = Number.isFinite(Number(data?.total)) ? Number(data.total) : null
+				this.lineCount = Number.isFinite(Number(data?.total))
+					? Number(data.total)
+					: null
 			} catch (error) {
 				console.error('Could not count the transaction lines', error)
 				this.lineCount = null
@@ -390,40 +347,6 @@ export default {
 .pos-tx-totals__mode {
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
-}
-
-.pos-tx-totals__table {
-	width: 100%;
-	border-collapse: collapse;
-	font-variant-numeric: tabular-nums;
-}
-
-.pos-tx-totals__table th {
-	padding: 4px 6px;
-	border-bottom: 1px solid var(--color-border);
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--color-text-maxcontrast);
-	text-align: start;
-}
-
-.pos-tx-totals__table td {
-	padding: 6px;
-	border-bottom: 1px solid var(--color-border);
-}
-
-.pos-tx-totals__table tr:last-child td {
-	border-bottom: none;
-}
-
-.pos-tx-totals__table .num {
-	text-align: end;
-}
-
-.pos-tx-totals__empty {
-	text-align: center;
-	color: var(--color-text-maxcontrast);
-	font-style: italic;
 }
 
 .pos-tx-totals__summary {

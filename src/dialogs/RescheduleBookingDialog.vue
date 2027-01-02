@@ -33,7 +33,12 @@
 			</dl>
 			<CnNoteCard
 				type="info"
-				:text="t('pipelinq', 'The customer gets a new confirmation and the reminder moves with the appointment.')" />
+				:text="
+					t(
+						'pipelinq',
+						'The customer gets a new confirmation and the reminder moves with the appointment.',
+					)
+				" />
 			<p v-if="error" class="error-text">
 				{{ error }}
 			</p>
@@ -84,7 +89,9 @@ export default {
 		 * @return {string}
 		 */
 		eyebrow() {
-			return [t('pipelinq', 'Booking'), this.subject].filter(Boolean).join(' · ')
+			return [t('pipelinq', 'Booking'), this.subject]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -110,7 +117,9 @@ export default {
 			const to = new Date(this.currentEndAt).getTime()
 			const length = Number.isFinite(to - from) && to > from ? to - from : 0
 			const end = length > 0 ? new Date(start.getTime() + length) : null
-			return t('pipelinq', '{slot}, same length', { slot: slotLabel(start, end) })
+			return t('pipelinq', '{slot}, same length', {
+				slot: slotLabel(start, end),
+			})
 		},
 
 		isValid() {
@@ -130,7 +139,9 @@ export default {
 		 */
 		weekLater(iso) {
 			const start = Date.parse(iso || '')
-			return Number.isFinite(start) ? new Date(start + 7 * 24 * 60 * 60 * 1000).toISOString() : ''
+			return Number.isFinite(start)
+				? new Date(start + 7 * 24 * 60 * 60 * 1000).toISOString()
+				: ''
 		},
 
 		/**

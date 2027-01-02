@@ -163,25 +163,10 @@ class EncryptionService {
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-ENCRYPTION-008
 	 */
 	public function decrypt(string $ciphertext, string $tenantId): string {
-		$raw = base64_decode($ciphertext, true);
-		if ($raw === false || strlen($raw) < (self::IV_BYTES + self::TAG_BYTES + 1)) {
-			throw new RuntimeException('Malformed ciphertext payload.');
-		}
+		$parts = $this->splitPayload(ciphertext: $ciphertext);
 
-		$initVector = substr($raw, 0, self::IV_BYTES);
-		$tag = substr($raw, -self::TAG_BYTES);
-		$cipher = substr($raw, self::IV_BYTES, -self::TAG_BYTES);
-		$keys = $this->getDecryptionKeys(tenantId: $tenantId);
-
-		foreach ($keys as $key) {
-			$plain = openssl_decrypt(
-				$cipher,
-				self::CIPHER,
-				$key,
-				OPENSSL_RAW_DATA,
-				$initVector,
-				$tag
-			);
+		foreach ($this->getDecryptionKeys(tenantId: $tenantId) as $key) {
+			$plain = openssl_decrypt($parts['cipher'], self::CIPHER, $key, OPENSSL_RAW_DATA, $parts['iv'], $parts['tag']);
 			if ($plain !== false) {
 				return $plain;
 			}
@@ -190,6 +175,28 @@ class EncryptionService {
 		$this->logger->error('Berichtenbox EncryptionService decrypt failed (all keys exhausted).');
 		throw new RuntimeException('AES-256-GCM decryption failed.');
 	}//end decrypt()
+
+	/**
+	 * Split a base64 payload into its IV, ciphertext and tag.
+	 *
+	 * @param string $ciphertext Base64-encoded IV || ciphertext || tag.
+	 *
+	 * @return array{iv: string, cipher: string, tag: string} The three parts.
+	 *
+	 * @throws RuntimeException If the payload is malformed.
+	 */
+	private function splitPayload(string $ciphertext): array {
+		$raw = base64_decode($ciphertext, true);
+		if ($raw === false || strlen($raw) < (self::IV_BYTES + self::TAG_BYTES + 1)) {
+			throw new RuntimeException('Malformed ciphertext payload.');
+		}
+
+		return [
+			'iv'     => substr($raw, 0, self::IV_BYTES),
+			'cipher' => substr($raw, self::IV_BYTES, -self::TAG_BYTES),
+			'tag'    => substr($raw, -self::TAG_BYTES),
+		];
+	}//end splitPayload()
 
 	/**
 	 * Return a deterministic HMAC-SHA256 hash of the BSN suitable for
@@ -268,31 +275,60 @@ class EncryptionService {
 	 * @return array<int, string> Raw 32-byte keys to try in order.
 	 */
 	private function getDecryptionKeys(string $tenantId): array {
-		$keys = [];
-		if ($this->vaultProvider !== null && method_exists($this->vaultProvider, 'getDecryptionKeys') === true) {
-			try {
-				$vaultKeys = $this->vaultProvider->getDecryptionKeys($tenantId);
-				if (is_array($vaultKeys) === true) {
-					foreach ($vaultKeys as $vaultKey) {
-						if (is_string($vaultKey) === true && strlen($vaultKey) === self::KEY_BYTES) {
-							$keys[] = $vaultKey;
-						}
-					}
-				}
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Berichtenbox vault decryption-keys lookup failed; falling back to derived key.',
-					['exception' => $e->getMessage()]
-				);
-			}
-		}
-
+		$keys = $this->vaultDecryptionKeys(tenantId: $tenantId);
 		$keys[] = $this->deriveKey(tenantId: $tenantId, purpose: 'enc.active');
 		// Allow a previous-generation derived key (in case the system secret rotated).
 		$keys[] = $this->deriveKey(tenantId: $tenantId, purpose: 'enc.previous');
 
 		return $keys;
 	}//end getDecryptionKeys()
+
+	/**
+	 * The vault's decryption keys of the right length, or none when there is no vault or its lookup fails (logged).
+	 *
+	 * @param string $tenantId Tenant identifier.
+	 *
+	 * @return array<int, string> Raw 32-byte keys from the vault.
+	 */
+	private function vaultDecryptionKeys(string $tenantId): array {
+		if ($this->vaultProvider === null || method_exists($this->vaultProvider, 'getDecryptionKeys') === false) {
+			return [];
+		}
+
+		try {
+			$vaultKeys = $this->vaultProvider->getDecryptionKeys($tenantId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Berichtenbox vault decryption-keys lookup failed; falling back to derived key.',
+				['exception' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		return $this->rightLengthKeys(vaultKeys: $vaultKeys);
+	}//end vaultDecryptionKeys()
+
+	/**
+	 * Keep only the string keys of exactly the key length.
+	 *
+	 * @param mixed $vaultKeys What the vault returned.
+	 *
+	 * @return array<int, string> The usable raw keys; none when the vault did not return an array.
+	 */
+	private function rightLengthKeys(mixed $vaultKeys): array {
+		if (is_array($vaultKeys) === false) {
+			return [];
+		}
+
+		$keys = [];
+		foreach ($vaultKeys as $vaultKey) {
+			if (is_string($vaultKey) === true && strlen($vaultKey) === self::KEY_BYTES) {
+				$keys[] = $vaultKey;
+			}
+		}
+
+		return $keys;
+	}//end rightLengthKeys()
 
 	/**
 	 * Resolve the HMAC key for index hashing.

@@ -70,15 +70,16 @@ class EventAttendanceController extends Controller {
 	/**
 	 * Mark a registration attended or no-show.
 	 *
-	 * @param string $id       The registration id.
-	 * @param bool   $attended True for attended, false for no-show.
+	 * The `attended` body parameter is true (default) for attended, false for no-show.
+	 *
+	 * @param string $id The registration id.
 	 *
 	 * @return JSONResponse The registration, 401 without a user, 404 when the caller cannot read it.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-the-team-keeps-the-attendee-list-and-who-came-req-mev-004
 	 */
 	#[NoAdminRequired]
-	public function attendance(string $id, bool $attended = true): JSONResponse {
+	public function attendance(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -87,7 +88,8 @@ class EventAttendanceController extends Controller {
 			return new JSONResponse(['message' => 'Registration not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$saved = $this->registrations->markAttendance(registrationId: $id, attended: $attended);
+		$attended = filter_var($this->request->getParam('attended', true), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		$saved    = $this->registrations->markAttendance(registrationId: $id, attended: ($attended ?? true));
 		if ($saved === null) {
 			return new JSONResponse(['message' => 'Registration not found'], Http::STATUS_NOT_FOUND);
 		}

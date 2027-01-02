@@ -1,0 +1,37 @@
+{
+  "_note": "request-management Allowed Status Transitions (coordinator DECISION 12 Dec 17:13Z, delegated by Ruben: the spec and src/services/requestStatus.js are canon): a new request may be completed straight away, and only a request in progress or waiting for the customer converts to a case (the hand-over route already answers 'Conversion is only available from in_progress'). complete gains `new`; convert loses `new`. Named to merge after every earlier ticket fragment so its version wins: ticket 1.15.0 -> 1.16.0. Then (or-d1, 13 Dec): a ticket waiting for the customer may also be completed or rejected, as the status select and the board offer it (src/services/requestStatus.js since pipelinq#2038); the board PATCHes the status and the schema refused both moves. complete and reject gain `awaiting_customer`; reject keeps its TicketAssigneeGuard. ticket 1.16.0 -> 1.17.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.17.0",
+        "configuration": {
+          "x-openregister-lifecycle": {
+            "transitions": {
+              "complete": {
+                "from": [
+                  "new",
+                  "in_progress",
+                  "awaiting_customer"
+                ]
+              },
+              "convert": {
+                "from": [
+                  "in_progress",
+                  "awaiting_customer"
+                ]
+              },
+              "reject": {
+                "from": [
+                  "new",
+                  "in_progress",
+                  "awaiting_customer"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

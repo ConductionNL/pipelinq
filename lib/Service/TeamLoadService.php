@@ -27,9 +27,11 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TeamLoadServiceInterface;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -56,6 +58,7 @@ class TeamLoadService implements TeamLoadServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param IUserManager           $userManager   Names a colleague whose profile has no display name.
 	 * @param LoggerInterface        $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -63,6 +66,7 @@ class TeamLoadService implements TeamLoadServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserManager $userManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -80,6 +84,7 @@ class TeamLoadService implements TeamLoadServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-skill-routing/tasks.md#task-1.3
 	 * @spec openspec/specs/skill-routing/spec.md#requirement-team-today-shows-each-colleague-once-by-name
 	 */
+	#[Override]
 	public function getTeamLoad(): array {
 		$rows = [];
 		foreach ($this->loadProfiles() as $profile) {
@@ -131,7 +136,7 @@ class TeamLoadService implements TeamLoadServiceInterface {
 	 * @return array<int, array<string, mixed>> The profiles, empty when unconfigured or unreadable.
 	 */
 	private function loadProfiles(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'agentProfile_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			return [];

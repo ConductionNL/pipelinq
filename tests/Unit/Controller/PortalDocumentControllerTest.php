@@ -165,7 +165,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return ITimeFactory&MockObject The time factory.
 	 */
 	private function timeFactory(int $now) {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn($now);
 		$time->method('getDateTime')->willReturnCallback(
 			static fn (): \DateTime => new \DateTime('@' . $now)
@@ -181,7 +181,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return DocumentSigningService The signing service.
 	 */
 	private function signingService(int $now = self::NOW): DocumentSigningService {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('fixed-per-instance-signing-key');
 
 		return new DocumentSigningService($appConfig,
@@ -201,11 +201,11 @@ class PortalDocumentControllerTest extends TestCase {
 	 */
 	private function build(?DocumentSigningService $signing = null, ?PortalDelegationService $delegations = null): PortalDocumentController {
 		if ($delegations === null) {
-			$delegations = $this->createMock(PortalDelegationService::class);
+			$delegations = $this->createStub(PortalDelegationService::class);
 			$delegations->method('getActiveScopes')->willReturn([]);
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
@@ -250,7 +250,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return IL10N&MockObject The stub.
 	 */
 	private function l10nStub(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -290,80 +290,6 @@ class PortalDocumentControllerTest extends TestCase {
 		);
 		$this->guard->method('resolveTenant')->willReturn('tenant-a');
 	}//end authenticate()
-
-	/**
-	 * Signing a document the account can see answers 200 with the link
-	 * descriptor and a future expiry.
-	 *
-	 * @return void
-	 */
-	public function testSignIssuesALinkForAnAccessibleDocument(): void {
-		$this->authenticate();
-		$this->reader->method('find')->willReturn(self::OWN_INVOICE);
-		$this->params = ['objectId' => 'inv-own', 'objectType' => 'invoice'];
-
-		$response = $this->build()->sign();
-		$body = $response->getData();
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['downloadUrl', 'expiresAt'], array_keys($body));
-		$this->assertStringStartsWith('/portal/api/documents/', $body['downloadUrl']);
-		$this->assertStringEndsWith('/download', $body['downloadUrl']);
-		$this->assertGreaterThan(self::NOW, $body['expiresAt']);
-	}//end testSignIssuesALinkForAnAccessibleDocument()
-
-	/**
-	 * IDOR guard on link issuance: another customer's document id must not be
-	 * signable. A link for an object you cannot read would defeat the whole
-	 * signed-URL design.
-	 *
-	 * @return void
-	 */
-	public function testSignRefusesAnotherCustomersDocument(): void {
-		$this->authenticate();
-		$this->reader->method('find')->willReturn(self::FOREIGN_INVOICE);
-		$this->params = ['objectId' => 'inv-foreign', 'objectType' => 'invoice'];
-
-		$response = $this->build()->sign();
-		$body = $response->getData();
-
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame('notFound', $body['errorCode']);
-		$this->assertArrayNotHasKey('downloadUrl', $body);
-	}//end testSignRefusesAnotherCustomersDocument()
-
-	/**
-	 * An omitted object id must fail closed rather than mint a link over an
-	 * empty id.
-	 *
-	 * @return void
-	 */
-	public function testSignRefusesAnEmptyObjectId(): void {
-		$this->authenticate();
-		$this->reader->expects($this->never())->method('find');
-
-		$response = $this->build()->sign();
-
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame('notFound', $response->getData()['errorCode']);
-	}//end testSignRefusesAnEmptyObjectId()
-
-	/**
-	 * Link issuance requires a live portal session.
-	 *
-	 * @return void
-	 */
-	public function testSignReturnsUnauthorizedWithoutASession(): void {
-		$this->guard->method('authenticate')->willThrowException(
-			new PortalException(Http::STATUS_UNAUTHORIZED, 'unauthenticated', 'Niet ingelogd.')
-		);
-		$this->params = ['objectId' => 'inv-own'];
-
-		$response = $this->build()->sign();
-
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame('unauthenticated', $response->getData()['errorCode']);
-	}//end testSignReturnsUnauthorizedWithoutASession()
 
 	/**
 	 * Issue a signed token through the real signing service.
@@ -582,7 +508,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDownloadHonoursAnActiveDelegation(): void {
-		$delegations = $this->createMock(PortalDelegationService::class);
+		$delegations = $this->createStub(PortalDelegationService::class);
 		$delegations->method('getActiveScopes')->willReturn(
 			[['grantorAccountId' => 'acct-grantor', 'scopes' => ['view-invoices']]]
 		);

@@ -36,7 +36,9 @@ use OCA\Pipelinq\Kernel\Contracts\LoyaltyAccountServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -46,6 +48,7 @@ use RuntimeException;
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
  */
 class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use ConfiguredObjectSave;
@@ -95,24 +98,50 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			throw new RuntimeException('Opt-in is mandatory for loyalty account creation (REQ-LOY-010-01).');
 		}
 
+		return $this->persist(
+			payload: $this->newAccountPayload(identity: ['customerId' => $customerId, 'programmeId' => $programmeId], termsVersion: $termsVersion),
+			uuid: null
+		);
+	}//end createAccount()
+
+	/**
+	 * The stored fields of a new, opted-in account with an empty balance.
+	 *
+	 * @param array{customerId: string, programmeId: string} $identity     The contact UID and programme UUID.
+	 * @param string                                          $termsVersion The version of terms accepted.
+	 *
+	 * @return array<string, mixed> The account payload.
+	 */
+	private function newAccountPayload(array $identity, string $termsVersion): array {
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
 
-		$payload = [
-			'customerId' => $customerId,
-			'programmeId' => $programmeId,
+		return $this->openingFields(identity: $identity, now: $now) + [
+			'optInAccepted' => true,
+			'optInTimestamp' => $now,
+			'optInTermsVersion' => $termsVersion,
+		];
+	}//end newAccountPayload()
+
+	/**
+	 * The identity, empty balances and status of a new account.
+	 *
+	 * @param array{customerId: string, programmeId: string} $identity The contact UID and programme UUID.
+	 * @param string                                          $now      The creation moment.
+	 *
+	 * @return array<string, mixed> The opening fields.
+	 */
+	private function openingFields(array $identity, string $now): array {
+		return [
+			'customerId' => $identity['customerId'],
+			'programmeId' => $identity['programmeId'],
 			'currentBalance' => 0,
 			'lifetimePoints' => 0,
 			'status' => 'active',
 			'createdOn' => $now,
 			'lastActivityDate' => $now,
-			'optInAccepted' => true,
-			'optInTimestamp' => $now,
-			'optInTermsVersion' => $termsVersion,
 			'anonymized' => false,
 		];
-
-		return $this->persist(payload: $payload, uuid: null);
-	}//end createAccount()
+	}//end openingFields()
 
 	/**
 	 * Get an account by UUID.
@@ -123,6 +152,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 * @spec exclude loyalty has no spec at all; the change that specified it was archived
 	 *   and nothing inherited it
 	 */
+	#[Override]
 	public function getAccount(string $accountId): ?array {
 		[$register, $schema] = $this->config();
 		if ($register === '' || $schema === '' || $accountId === '') {
@@ -349,6 +379,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 * @return array<int, array<string, mixed>> The accounts.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
 	 */
+	#[Override]
 	public function listAccountsForProgramme(string $programmeId, int $limit = 1000, int $offset = 0): array {
 		[$register, $schema] = $this->config();
 		if ($register === '' || $schema === '') {
@@ -371,13 +402,24 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			return [];
 		}
 
+		return $this->rowsToArrays(rows: $rows);
+	}//end listAccountsForProgramme()
+
+	/**
+	 * The found rows as plain arrays.
+	 *
+	 * @param mixed $rows What the object service found.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsToArrays(mixed $rows): array {
 		$values = [];
 		if (is_array($rows) === true) {
 			$values = array_values($rows);
 		}
 
 		return array_map([$this, 'toArray'], $values);
-	}//end listAccountsForProgramme()
+	}//end rowsToArrays()
 
 	/**
 	 * Persist an account (create when uuid is null, update otherwise).
@@ -405,7 +447,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'klantLoyaltyAccount_schema', '');
 
 		// Spelled as in_array() rather than `$a === '' || $b === ''` to keep

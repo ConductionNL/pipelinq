@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-the-keywords-page-shows-the-four-derivations-and-confirms-one-at-a-time
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -93,8 +94,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 const global = { mocks: { t } }
 
@@ -154,8 +155,8 @@ const answer = {
 }
 
 const section = (wrapper, id) => wrapper.find(`[data-testid="keyword-intel-${id}"]`)
-function cells (wrapper, id, col) {
-  return section(wrapper, id)
+function cells(wrapper, id, col) {
+	return section(wrapper, id)
 		.findAll(`td[data-col="${col}"]`)
 		.map((td) => td.text())
 }

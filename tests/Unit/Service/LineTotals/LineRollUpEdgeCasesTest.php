@@ -11,19 +11,22 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LineTotals;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\Pipelinq\Service\LineTotals\LineRollUp;
-use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\Pipelinq\Service\LineTotals\LineRollUp;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The roll-up's fallbacks: VAT rate, missing parents, unconfigured schemas,
  * plain-array rows and leads whose value was typed over.
- *
- * @covers \OCA\Pipelinq\Service\LineTotals\LineRollUp
- * @uses   \OCA\Pipelinq\Service\LineTotals\LineTotalMath
- * @uses   \OCA\Pipelinq\Service\LineTotals\LineParent
  */
+#[CoversClass(\OCA\Pipelinq\Service\LineTotals\LineRollUp::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LineTotals\LineTotalMath::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LineTotals\LineParent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LineRollUpEdgeCasesTest extends TestCase {
 	private const KEYS = ['register' => '7', 'salesQuoteLine_schema' => '40', 'leadProduct_schema' => '50'];
 
@@ -47,7 +50,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 	 * @param array             $keys   The app config values.
 	 */
 	private function rollUp(array $lines, ?ObjectEntity $parent, array $keys = self::KEYS): LineRollUp {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac = true, bool $_multitenancy = true) use ($lines): array {
 				$this->findAllConfigs[] = ['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
@@ -71,12 +74,12 @@ class LineRollUpEdgeCasesTest extends TestCase {
 				return new ObjectEntity();
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($keys[$key] ?? $default)
 		);
 
-		return new LineRollUp(objects: $objects, appConfig: $config);
+		return new LineRollUp(objects: $objects, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config));
 	}
 
 	/**
@@ -97,7 +100,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 		$this->rollUp(lines: [['quantity' => 1, 'unitPrice' => 100]], parent: $parent)
 			->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 
-		$this->assertSame(['q-1' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0]], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0, 'lineCount' => 1, 'vatLabel' => '21%', 'vatBreakdown' => []]], $this->patched);
 		$this->assertSame(['q-1'], $this->foundIds);
 	}
 
@@ -105,7 +108,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 		$this->rollUp(lines: [['quantity' => 2, 'unitPrice' => 50]], parent: null)
 			->apply(line: self::entity(schema: '40', data: ['quote' => 'q-9']));
 
-		$this->assertSame(['q-9' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0]], $this->patched);
+		$this->assertSame(['q-9' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0, 'lineCount' => 1, 'vatLabel' => '21%', 'vatBreakdown' => []]], $this->patched);
 	}
 
 	public function testANumericStringVatRateIsUsed(): void {
@@ -113,7 +116,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 		$this->rollUp(lines: [['quantity' => 3, 'unitPrice' => 10]], parent: $parent)
 			->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 
-		$this->assertSame(['q-1' => ['subtotal' => 30.0, 'vatAmount' => 0.0, 'total' => 30.0]], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 30.0, 'vatAmount' => 0.0, 'total' => 30.0, 'lineCount' => 1, 'vatLabel' => '0%', 'vatBreakdown' => []]], $this->patched);
 	}
 
 	public function testPlainArrayRowsAreReadAsLineData(): void {

@@ -42,9 +42,11 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ActivityTimelineServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\NonEmptyString;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -83,6 +85,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *                                     `ticketType=contactmoment`, not their own schema.
 	 * @param ActivityTimelineReader $reader Reads the raw rows of every source.
 	 * @param ActivityItemNormalizer $itemNormalizer Turns a source row into an activity item.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -91,6 +94,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		private TicketService $ticketService,
 		private readonly ActivityTimelineReader $reader,
 		private readonly ActivityItemNormalizer $itemNormalizer,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -108,7 +112,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * @return array<string,string> Map of source-key => value.
 	 */
 	private function getConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$task = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		$emailLink = $this->appConfig->getValueString(AppIdentity::APP_ID, 'emailLink_schema', '');
 		$calendarLink = $this->appConfig->getValueString(AppIdentity::APP_ID, 'calendarLink_schema', '');
@@ -136,6 +140,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-every-entity-must-have-a-timeline-view
 	 */
+	#[Override]
 	public function getTimeline(string $entityType, string $entityId, array $params): array {
 		return $this->timeline(entity: new TimelineEntity(entityType: $entityType, entityId: $entityId), params: $params);
 	}//end getTimeline()
@@ -476,6 +481,24 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			return null;
 		}
 
+		$result = $this->acceptedTypes(rawTypes: $rawTypes);
+		if ($result === []) {
+			return null;
+		}
+
+		return array_values(array_unique($result));
+	}//end normaliseTypes()
+
+	/**
+	 * The accepted activity types a non-empty `types` parameter names, lower-cased, unknown ones dropped.
+	 *
+	 * @param mixed $rawTypes An array of types or a comma-separated string.
+	 *
+	 * @return array<int,string> The accepted types, possibly with repeats.
+	 *
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-activity-timeline/tasks.md#task-1
+	 */
+	private function acceptedTypes(mixed $rawTypes): array {
 		if (is_array($rawTypes) === false) {
 			$rawTypes = explode(',', (string)$rawTypes);
 		}
@@ -489,12 +512,8 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			}
 		}
 
-		if ($result === []) {
-			return null;
-		}
-
-		return array_values(array_unique($result));
-	}//end normaliseTypes()
+		return $result;
+	}//end acceptedTypes()
 
 	/**
 	 * Apply optional date range filtering to a normalised item.
@@ -511,19 +530,35 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			return true;
 		}
 
-		if ($date === null || $date === '') {
-			// Items without a date are filtered out when any date range is given.
-			return false;
-		}
-
-		$itemTs = strtotime($date);
-		if ($itemTs === false) {
+		// Items without a readable date are filtered out when any date range is given.
+		$itemTs = self::timestampOf(date: $date);
+		if ($itemTs === null) {
 			return false;
 		}
 
 		return $this->isAfterFrom(itemTs: $itemTs, from: $bounds->from)
 			&& $this->isBeforeTo(itemTs: $itemTs, to: $bounds->to);
 	}//end withinDateRange()
+
+	/**
+	 * The Unix timestamp of a date string, or null when it is empty or unreadable.
+	 *
+	 * @param string|null $date The item's date.
+	 *
+	 * @return int|null The timestamp, or null.
+	 */
+	private static function timestampOf(?string $date): ?int {
+		if ($date === null || $date === '') {
+			return null;
+		}
+
+		$timestamp = strtotime($date);
+		if ($timestamp === false) {
+			return null;
+		}
+
+		return $timestamp;
+	}//end timestampOf()
 
 	/**
 	 * Whether an item timestamp is at or after the (optional) lower bound.
@@ -582,6 +617,11 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-every-entity-must-have-a-timeline-view
 	 */
 	public function resolveEntityQueryParams(string $entityType, string $entityId): array {
+		$links = [
+			'emailLink' => ['linkedEntityType' => $entityType, 'linkedEntityId' => $entityId],
+			'calendarLink' => ['linkedEntityType' => $entityType, 'linkedEntityId' => $entityId],
+		];
+
 		return match ($entityType) {
 			'client' => [
 				'interaction' => [
@@ -589,26 +629,15 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 					'client' => $entityId,
 				],
 				'task' => ['clientId' => $entityId],
-				'emailLink' => ['linkedEntityType' => 'client', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'client', 'linkedEntityId' => $entityId],
-			],
+			] + $links,
 			'request' => [
 				'interaction' => [
 					'ticketType' => TicketService::TYPE_CONTACTMOMENT,
 					'parentTicket' => $entityId,
 				],
 				'task' => ['requestId' => $entityId],
-				'emailLink' => ['linkedEntityType' => 'request', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'request', 'linkedEntityId' => $entityId],
-			],
-			'lead' => [
-				'emailLink' => ['linkedEntityType' => 'lead', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'lead', 'linkedEntityId' => $entityId],
-			],
-			'contact' => [
-				'emailLink' => ['linkedEntityType' => 'contact', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'contact', 'linkedEntityId' => $entityId],
-			],
+			] + $links,
+			'lead', 'contact' => $links,
 			default => [],
 		};// End match.
 	}//end resolveEntityQueryParams()
@@ -654,6 +683,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-support-manual-entries
 	 */
+	#[Override]
 	public function createWorklog(string $entityType, string $entityId, array $data): array {
 		$config = $this->getConfig();
 		if ($config['register'] === '' || $config['interaction'] === '') {
@@ -749,6 +779,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-support-manual-entries
 	 */
+	#[Override]
 	public function getWorklog(string $entityType, string $entityId, array $params): array {
 		return $this->worklog(entity: new TimelineEntity(entityType: $entityType, entityId: $entityId), params: $params);
 	}//end getWorklog()
@@ -855,23 +886,36 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			return $saved;
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'getObject') === true) {
-			$value = $saved->getObject();
-			if (is_array($value) === true) {
-				if (isset($value['id']) === false && method_exists($saved, 'getUuid') === true) {
-					$value['id'] = $saved->getUuid();
-				}
-
-				return $value;
-			}
+		if (is_object($saved) === false) {
+			return [];
 		}
 
-		if (is_object($saved) === true) {
-			return (array)$saved;
-		}
-
-		return [];
+		return self::entityObject(saved: $saved) ?? (array)$saved;
 	}//end extractObjectArray()
+
+	/**
+	 * The object data of a saved entity, with its uuid as `id` when the data has none.
+	 *
+	 * @param object $saved The saved entity.
+	 *
+	 * @return array<string, mixed>|null The data, or null when the entity has no array object data.
+	 */
+	private static function entityObject(object $saved): ?array {
+		if (method_exists($saved, 'getObject') === false) {
+			return null;
+		}
+
+		$value = $saved->getObject();
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		if (isset($value['id']) === false && method_exists($saved, 'getUuid') === true) {
+			$value['id'] = $saved->getUuid();
+		}
+
+		return $value;
+	}//end entityObject()
 
 	/**
 	 * Parse an ISO 8601 duration string to seconds.
@@ -920,21 +964,30 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		$minutes = intdiv(($seconds % 3600), 60);
 		$secs = ($seconds % 60);
 
-		$output = 'PT';
-		if ($hours > 0) {
-			$output .= $hours . 'H';
-		}
-
-		if ($minutes > 0) {
-			$output .= $minutes . 'M';
-		}
-
-		if ($secs > 0 || ($hours === 0 && $minutes === 0)) {
-			$output .= $secs . 'S';
+		$output = 'PT'.self::durationPart(amount: $hours, unit: 'H').self::durationPart(amount: $minutes, unit: 'M');
+		// Seconds are written when there are any, or when they are the only part.
+		if ($secs > 0 || $output === 'PT') {
+			$output .= $secs.'S';
 		}
 
 		return $output;
 	}//end secondsToIsoDuration()
+
+	/**
+	 * One part of an ISO 8601 duration, or nothing when the amount is zero.
+	 *
+	 * @param int    $amount The amount of the unit.
+	 * @param string $unit   The unit letter.
+	 *
+	 * @return string The part, for example `2H`, or an empty string.
+	 */
+	private static function durationPart(int $amount, string $unit): string {
+		if ($amount <= 0) {
+			return '';
+		}
+
+		return $amount.$unit;
+	}//end durationPart()
 
 	/**
 	 * Build an empty timeline result.

@@ -51,7 +51,9 @@ export function toRecipients(options) {
  * @return {Array<{id: string, type: string, label: string, key: string}>} The options.
  */
 export function toOptions(recipients, known = []) {
-	const labels = new Map(known.map((option) => [recipientKey(option), option.label]))
+	const labels = new Map(
+		known.map((option) => [recipientKey(option), option.label]),
+	)
 	return toRecipients(recipients).map((recipient) => ({
 		...recipient,
 		key: recipientKey(recipient),

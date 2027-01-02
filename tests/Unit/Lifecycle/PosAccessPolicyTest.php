@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
+use OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -43,14 +44,14 @@ class PosAccessPolicyTest extends TestCase {
 	 * @return PosAccessPolicy The policy under test.
 	 */
 	private function policy(array $admins, array $config, array $groups): PosAccessPolicy {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($config): string {
 				return $config[$key] ?? $default;
 			}
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			fn (string $uid): bool => ($admins[$uid] ?? false)
 		);
@@ -139,6 +140,25 @@ class PosAccessPolicyTest extends TestCase {
 		$member = $this->policy(['mgr' => false], ['pos_manager_group' => 'pos-managers'], ['mgr' => ['pos-managers']]);
 		$this->assertTrue($member->isManager('mgr'));
 	}//end testManagerGate()
+
+	/**
+	 * With pos_manager_group empty, a member of the pos group who is not an
+	 * admin is no manager, so a refund is refused; the same colleague may still
+	 * run the till.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/crm-access-groups/spec.md#requirement-point-of-sale-actions-shall-follow-the-configured-pos-groups
+	 */
+	public function testAPosMemberIsNoManagerWithoutAManagerGroup(): void {
+		$policy = $this->policy(['kassa-1' => false], [], ['kassa-1' => ['pos']]);
+
+		$this->assertTrue(condition: $policy->isPosUser('kassa-1'));
+		$this->assertFalse(condition: $policy->isManager('kassa-1'));
+		$this->assertFalse(
+			condition: (new PosTransactionRefundGuard(policy: $policy))->check(object: ['cashier' => 'kassa-1'], action: 'refund', userId: 'kassa-1')->isAllowed()
+		);
+	}//end testAPosMemberIsNoManagerWithoutAManagerGroup()
 
 	/**
 	 * isPosUser: POS-group member or admin yes; outsider no.

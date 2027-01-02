@@ -34,6 +34,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every allowed and refused outcome of lookupPersoon().
@@ -119,9 +120,8 @@ class HaalCentraalClientGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $leaf The leaf answer, null to throw.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableLeafProvider
 	 */
+	#[DataProvider('unusableLeafProvider')]
 	public function testUnusableLeafFailsTheLookup(?array $leaf): void {
 		try {
 			$this->client(leaf: $leaf)->lookupPersoon(self::BSN, 'req-7');
@@ -189,7 +189,7 @@ class HaalCentraalClientGoldenTest extends TestCase {
 	 */
 	private function client(?array $leaf): HaalCentraalClient {
 		$calls = $this->calls;
-		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider = $this->createMock(type: BrpPersonProviderInterface::class);
 		$provider->method('lookupByBsn')->willReturnCallback(
 			static function (string $bsn) use ($calls, $leaf): array {
 				$calls[] = ['lookupByBsn', $bsn];
@@ -201,10 +201,10 @@ class HaalCentraalClientGoldenTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use ($calls, $level): void {

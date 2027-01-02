@@ -35,6 +35,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
+use OCA\Pipelinq\Service\Quote\QuoteValidity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -105,6 +106,35 @@ class QuoteController extends Controller {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$inputs = $this->sendInputs();
+		if ($inputs instanceof JSONResponse) {
+			return $inputs;
+		}
+
+		[$templateId, $validUntil] = $inputs;
+		$lead = $this->sendableLead(id: $id, uid: $uid);
+		if ($lead instanceof JSONResponse) {
+			return $lead;
+		}
+
+		$template = $this->template(templateId: $templateId);
+		if ($template instanceof JSONResponse) {
+			return $template;
+		}
+
+		try {
+			return new JSONResponse($this->sender->send(leadId: $id, lead: $lead, templateId: $templateId, validUntil: $validUntil));
+		} catch (QuoteRefusedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()] + $e->getDetails(), $e->getStatus());
+		}
+	}//end send()
+
+	/**
+	 * Read the template id and the valid-until date of a send request.
+	 *
+	 * @return array{0: string, 1: string}|JSONResponse The template id and the date (Y-m-d), or the 400 refusal.
+	 */
+	private function sendInputs(): array|JSONResponse {
 		$templateId = trim((string) $this->request->getParam('templateId', ''));
 		if ($templateId === '') {
 			return new JSONResponse(['message' => 'Missing required parameter: templateId'], Http::STATUS_BAD_REQUEST);
@@ -119,6 +149,18 @@ class QuoteController extends Controller {
 			return new JSONResponse(['message' => 'validUntil must be a date (Y-m-d), today or later'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return [$templateId, $validUntil];
+	}//end sendInputs()
+
+	/**
+	 * The lead a quote is sent from, once filinq and the lead are there.
+	 *
+	 * @param string $id  The lead id.
+	 * @param string $uid The caller.
+	 *
+	 * @return array<string, mixed>|JSONResponse The lead, or the 503 or 404 refusal.
+	 */
+	private function sendableLead(string $id, string $uid): array|JSONResponse {
 		$refusal = $this->unavailableRefusal();
 		if ($refusal !== null) {
 			return $refusal;
@@ -129,17 +171,8 @@ class QuoteController extends Controller {
 			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$template = $this->template(templateId: $templateId);
-		if ($template instanceof JSONResponse) {
-			return $template;
-		}
-
-		try {
-			return new JSONResponse($this->sender->send(leadId: $id, lead: $lead, templateId: $templateId, validUntil: $validUntil));
-		} catch (QuoteRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()] + $e->getDetails(), $e->getStatus());
-		}
-	}//end send()
+		return $lead;
+	}//end sendableLead()
 
 	/**
 	 * GET /api/leads/{id}/quotes/recipient: who a quote for this lead would go to.
@@ -187,25 +220,12 @@ class QuoteController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function remind(string $id): JSONResponse {
-		$uid = $this->userId();
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		$found = $this->requireLeadQuote(id: $id);
+		if ($found instanceof JSONResponse) {
+			return $found;
 		}
 
-		$quoteId = trim((string) $this->request->getParam('quoteId', ''));
-		if ($quoteId === '') {
-			return new JSONResponse(['message' => 'Missing required parameter: quoteId'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$lead = $this->readLead(id: $id, uid: $uid);
-		if ($lead === null) {
-			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$quote = $this->reader->read(id: $quoteId, schemaKey: 'salesQuote_schema');
-		if ($quote === null || self::leadOf(quote: $quote) !== $id) {
-			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
-		}
+		['lead' => $lead, 'quote' => $quote] = $found;
 
 		if (self::waitsForClient(quote: $quote) === false) {
 			return new JSONResponse(['message' => 'This quote no longer waits for the client'], Http::STATUS_CONFLICT);
@@ -233,25 +253,12 @@ class QuoteController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function requestSignature(string $id): JSONResponse {
-		$uid = $this->userId();
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		$found = $this->requireLeadQuote(id: $id);
+		if ($found instanceof JSONResponse) {
+			return $found;
 		}
 
-		$quoteId = trim((string) $this->request->getParam('quoteId', ''));
-		if ($quoteId === '') {
-			return new JSONResponse(['message' => 'Missing required parameter: quoteId'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$lead = $this->readLead(id: $id, uid: $uid);
-		if ($lead === null) {
-			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$quote = $this->reader->read(id: $quoteId, schemaKey: 'salesQuote_schema');
-		if ($quote === null || self::leadOf(quote: $quote) !== $id) {
-			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
-		}
+		['uid' => $uid, 'lead' => $lead, 'quote' => $quote, 'quoteId' => $quoteId] = $found;
 
 		if (self::waitsForClient(quote: $quote) === false || ($quote['signingStatus'] ?? '') === 'signed') {
 			return new JSONResponse(['message' => 'This quote no longer waits for the client'], Http::STATUS_CONFLICT);
@@ -312,17 +319,7 @@ class QuoteController extends Controller {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public static function validUntil(string $value, DateTimeImmutable $today, int $days=self::DEFAULT_VALID_DAYS): ?string {
-		$value = trim($value);
-		if ($value === '') {
-			return $today->modify('+'.$days.' days')->format('Y-m-d');
-		}
-
-		$date = date_create_immutable_from_format(format: '!Y-m-d', datetime: $value);
-		if ($date === false || $date->format('Y-m-d') !== $value || $date < $today) {
-			return null;
-		}
-
-		return $value;
+		return (new QuoteValidity(today: $today, days: $days))->until(value: $value);
 	}//end validUntil()
 
 	/**
@@ -355,6 +352,69 @@ class QuoteController extends Controller {
 			Http::STATUS_SERVICE_UNAVAILABLE
 		);
 	}//end unavailableRefusal()
+
+	/**
+	 * The caller, the lead and the quote a quote action names, or the refusal:
+	 * no user (401), then the refusals of leadQuote().
+	 *
+	 * @param string $id The lead id.
+	 *
+	 * @return array{uid: string, lead: array, quote: array, quoteId: string}|JSONResponse The caller, lead and quote, or the refusal.
+	 */
+	private function requireLeadQuote(string $id): array|JSONResponse {
+		$uid = $this->userId();
+		if ($uid === null) {
+			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		return $this->leadQuote(id: $id, uid: $uid);
+	}//end requireLeadQuote()
+
+	/**
+	 * The lead and the quote a quote action names, or the refusal: no quote id
+	 * (400), a lead the caller may not read (404), a quote that is not this
+	 * lead's or cannot be read (404).
+	 *
+	 * @param string $id  The lead id.
+	 * @param string $uid The caller.
+	 *
+	 * @return array{uid: string, lead: array, quote: array, quoteId: string}|JSONResponse The caller, lead and quote, or the refusal.
+	 */
+	private function leadQuote(string $id, string $uid): array|JSONResponse {
+		$quoteId = trim((string) $this->request->getParam('quoteId', ''));
+		if ($quoteId === '') {
+			return new JSONResponse(['message' => 'Missing required parameter: quoteId'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$lead = $this->readLead(id: $id, uid: $uid);
+		if ($lead === null) {
+			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$quote = $this->quoteOfLead(id: $id, quoteId: $quoteId);
+		if ($quote === null) {
+			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return ['uid' => $uid, 'lead' => $lead, 'quote' => $quote, 'quoteId' => $quoteId];
+	}//end leadQuote()
+
+	/**
+	 * A quote that belongs to this lead, or null when it is absent or another lead's.
+	 *
+	 * @param string $id      The lead id.
+	 * @param string $quoteId The quote id.
+	 *
+	 * @return array<string, mixed>|null The quote.
+	 */
+	private function quoteOfLead(string $id, string $quoteId): ?array {
+		$quote = $this->reader->read(id: $quoteId, schemaKey: 'salesQuote_schema');
+		if ($quote === null || self::leadOf(quote: $quote) !== $id) {
+			return null;
+		}
+
+		return $quote;
+	}//end quoteOfLead()
 
 	/**
 	 * The lead as the caller reads it, or null when it is absent or not theirs.

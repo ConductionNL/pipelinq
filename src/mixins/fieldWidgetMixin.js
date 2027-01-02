@@ -49,7 +49,12 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		boardLook() {
-			const look = this.cnLook && typeof this.cnLook === 'object' && 'value' in this.cnLook ? this.cnLook.value : this.cnLook
+			const look =
+				this.cnLook
+				&& typeof this.cnLook === 'object'
+				&& 'value' in this.cnLook
+					? this.cnLook.value
+					: this.cnLook
 			return look === 'board'
 		},
 	},

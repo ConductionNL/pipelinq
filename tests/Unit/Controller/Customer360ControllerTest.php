@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Controller\Customer360Controller;
 use OCA\Pipelinq\Service\Customer360SummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -69,7 +70,7 @@ class Customer360ControllerTest extends TestCase {
 		?\Throwable $findThrows = null,
 		array $config = ['register' => 'pipelinq', 'client_schema' => 'client'],
 	): Customer360Controller {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use ($clientId) {
 				if ($key === 'clientId') {
@@ -79,16 +80,16 @@ class Customer360ControllerTest extends TestCase {
 			}
 		);
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 		}
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -103,7 +104,7 @@ class Customer360ControllerTest extends TestCase {
 			$foundEntity->setObject($foundClient);
 		}
 
-		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createStub(\OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (...$args) use ($foundEntity, &$findCalls, $findThrows) {
 				$args = LegacyObjectArgs::positional(method: 'find', args: $args);
@@ -116,10 +117,10 @@ class Customer360ControllerTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$summaryService = $this->createMock(Customer360SummaryService::class);
+		$summaryService = $this->createStub(Customer360SummaryService::class);
 		if ($summaryOrThrow instanceof \Throwable) {
 			$summaryService->method('getSummary')->willThrowException($summaryOrThrow);
 		} else {
@@ -132,6 +133,7 @@ class Customer360ControllerTest extends TestCase {
 			$appConfig,
 			$container,
 			$logger ?? $this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end buildController()
 

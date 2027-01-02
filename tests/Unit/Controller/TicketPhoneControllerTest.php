@@ -25,14 +25,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * GET /api/tickets/by-phone answers the tickets about a number.
  *
- * @covers \OCA\Pipelinq\Controller\TicketPhoneController
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.4
  */
+#[CoversClass(\OCA\Pipelinq\Controller\TicketPhoneController::class)]
 class TicketPhoneControllerTest extends TestCase {
 
 	/**
@@ -44,7 +45,7 @@ class TicketPhoneControllerTest extends TestCase {
 	 * @return TicketPhoneController
 	 */
 	private function controller(PhoneHistoryService $history, bool $signedIn = true): TicketPhoneController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 
 		return new TicketPhoneController($this->createMock(IRequest::class), $history, $session);

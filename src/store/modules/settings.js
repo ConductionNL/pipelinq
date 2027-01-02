@@ -101,7 +101,9 @@ export const useSettingsStore = defineStore('settings', {
 			this.error = null
 
 			try {
-				const data = takePageAnswer() ?? await settingsRequest({ method: 'GET' }, 'fetch')
+				const data =
+					takePageAnswer()
+					?? (await settingsRequest({ method: 'GET' }, 'fetch'))
 				this.config = data.config || data
 				this.openRegisters = data.openRegisters ?? false
 				this.isAdmin = data.isAdmin ?? false

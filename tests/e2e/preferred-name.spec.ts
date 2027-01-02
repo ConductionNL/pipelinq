@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * Covers, from openspec/changes/clients-preferred-name:
  *   REQ-CPN-001 "A KCC agent records a roepnaam"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -92,7 +93,7 @@ test.describe('preferred name on a contact person', () => {
 		).toContainText('Jan')
 	})
 
-	// @e2e client-preferred-name::a-kcc-agent-records-a-roepnaam
+	// @e2e client-preferred-name::a-person-without-a-preferred-name-shows-only-their-full-name
 	test('a person without a preferred name shows no chip', async ({ page }) => {
 		await openApp(page)
 		const id = await seedContact(page, {

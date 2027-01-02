@@ -108,6 +108,9 @@ export async function fetchMailingLists() {
  * @spec openspec/specs/marketing-lists/spec.md#requirement-a-list-s-sign-ups-are-managed-from-the-list
  */
 export async function inviteToList(listId, email) {
-	const { data } = await axios.post(generateUrl('/apps/pipelinq/api/lists/{id}/subscribe', { id: listId }), { email })
+	const { data } = await axios.post(
+		generateUrl('/apps/pipelinq/api/lists/{id}/subscribe', { id: listId }),
+		{ email },
+	)
 	return data
 }

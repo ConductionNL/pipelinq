@@ -120,16 +120,28 @@ class ContactMoments {
 	 * @return bool Whether it counts.
 	 */
 	private static function passes(array $moment, ContactReportFilter $filter, ?array $members): bool {
-		if ($filter->channel !== '' && $moment['channel'] !== $filter->channel) {
+		if (self::matches(wanted: $filter->channel, value: $moment['channel']) === false) {
 			return false;
 		}
 
-		if ($filter->employee !== '' && $moment['employee'] !== $filter->employee) {
+		if (self::matches(wanted: $filter->employee, value: $moment['employee']) === false) {
 			return false;
 		}
 
 		return $members === null || isset($members[$moment['employee']]) === true;
 	}//end passes()
+
+	/**
+	 * Whether a value meets one filter field; an empty field lets every value through.
+	 *
+	 * @param string $wanted The filter field, or ''.
+	 * @param mixed  $value  The moment's value.
+	 *
+	 * @return bool Whether it does.
+	 */
+	private static function matches(string $wanted, mixed $value): bool {
+		return $wanted === '' || $value === $wanted;
+	}//end matches()
 
 	/**
 	 * Whether a day lies in the window, both bounds included.
@@ -224,7 +236,7 @@ class ContactMoments {
 	 * @return int|null The seconds, or null when there is none or it cannot be read.
 	 */
 	private static function secondsOf(mixed $duration): ?int {
-		if (is_int($duration) === true || (is_string($duration) === true && ctype_digit($duration) === true)) {
+		if (self::isWholeSeconds(duration: $duration) === true) {
 			return (int)$duration;
 		}
 
@@ -240,4 +252,15 @@ class ContactMoments {
 
 		return ((int)$interval->d * 86400) + ($interval->h * 3600) + ($interval->i * 60) + $interval->s;
 	}//end secondsOf()
+
+	/**
+	 * Whether a duration is a plain number of seconds: an integer, or a string of digits.
+	 *
+	 * @param mixed $duration The stored duration.
+	 *
+	 * @return bool True when it is a count of seconds.
+	 */
+	private static function isWholeSeconds(mixed $duration): bool {
+		return is_int($duration) === true || (is_string($duration) === true && ctype_digit($duration) === true);
+	}//end isWholeSeconds()
 }//end class

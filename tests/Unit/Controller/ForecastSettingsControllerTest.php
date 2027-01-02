@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ForecastService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Round trip of the rate table and the reporting currency.
@@ -50,7 +51,7 @@ class ForecastSettingsControllerTest extends TestCase {
 	 */
 	private function controller(array $params = []): ForecastSettingsController {
 		$store = $this->store;
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($store[$key] ?? $default)
 		);
@@ -70,7 +71,7 @@ class ForecastSettingsControllerTest extends TestCase {
 			}
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return new ForecastSettingsController($request, $config, new ExchangeRateService($config));
@@ -263,9 +264,8 @@ class ForecastSettingsControllerTest extends TestCase {
 	 * @param list<string>         $stored  The keys stored before the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedProvider
 	 */
+	#[DataProvider('refusedProvider')]
 	public function testRefusalStopsAtTheFirstBadField(array $params, string $message, array $stored): void {
 		$response = $this->controller($params + ['commit_threshold' => '5', 'team_groups' => 't'])->update();
 		$this->assertSame(400, $response->getStatus());
@@ -312,7 +312,7 @@ class ForecastSettingsControllerTest extends TestCase {
 	 */
 	private function configFromStore(): IAppConfig {
 		$store = $this->store;
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($store[$key] ?? $default)
 		);

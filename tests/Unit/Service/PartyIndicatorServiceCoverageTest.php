@@ -14,6 +14,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/contactmomenten/spec.md
  */
 
 declare(strict_types=1);
@@ -32,13 +34,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Error paths and edge cases of the party indicator service.
- *
- * @covers \OCA\Pipelinq\Service\PartyIndicatorService
- * @uses \OCA\Pipelinq\Util\SerialisedEntity
  */
+#[CoversClass(\OCA\Pipelinq\Service\PartyIndicatorService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyIndicatorServiceCoverageTest extends TestCase {
 	/**
 	 * The app-config contents.
@@ -200,6 +205,8 @@ class PartyIndicatorServiceCoverageTest extends TestCase {
 	 * A successful acknowledgement records who and when, and saves in scope.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten/spec.md#scenario-an-acknowledgement-is-recorded
 	 */
 	public function testAcknowledgeRecordsUserAndSaves(): void {
 		$user = $this->createMock(IUser::class);

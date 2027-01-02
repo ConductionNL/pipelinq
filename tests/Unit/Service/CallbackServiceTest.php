@@ -25,7 +25,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Tests for CallbackService.
@@ -54,13 +53,6 @@ class CallbackServiceTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
-	 * Mock logger.
-	 *
-	 * @var LoggerInterface&MockObject
-	 */
-	private LoggerInterface $logger;
-
-	/**
 	 * Mock user.
 	 *
 	 * @var IUser&MockObject
@@ -75,7 +67,6 @@ class CallbackServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->user = $this->createMock(IUser::class);
 
 		$this->user->method('getUID')->willReturn('agent-001');
@@ -83,7 +74,6 @@ class CallbackServiceTest extends TestCase {
 
 		$this->service = new CallbackService($this->groupManager,
 			$this->userSession,
-			$this->logger,
 		);
 	}//end setUp()
 
@@ -132,6 +122,28 @@ class CallbackServiceTest extends TestCase {
 
 		$this->assertCount(1, $result['attempts']);
 	}//end testAddAttemptHandlesMissingAttemptsKey()
+
+	/**
+	 * The task keeps the latest attempt's time and result as plain fields, for the citizen rule to watch.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#scenario-notify-citizen-that-callback-was-attempted
+	 *
+	 * @return void
+	 */
+	public function testAddAttemptKeepsTheLatestAttemptAsPlainFields(): void {
+		$taskData = [
+			'lastAttemptAt' => '2024-01-01T10:00:00+00:00',
+			'lastAttemptResult' => 'bereikt',
+			'attempts' => [
+				['timestamp' => '2024-01-01T10:00:00+00:00', 'result' => 'bereikt', 'notes' => ''],
+			],
+		];
+		$result = $this->service->addAttempt(taskData: $taskData, result: 'niet_bereikbaar');
+
+		$this->assertSame(expected: 'niet_bereikbaar', actual: $result['lastAttemptResult']);
+		$this->assertSame(expected: $result['attempts'][1]['timestamp'], actual: $result['lastAttemptAt']);
+		$this->assertNotSame(expected: '2024-01-01T10:00:00+00:00', actual: $result['lastAttemptAt']);
+	}//end testAddAttemptKeepsTheLatestAttemptAsPlainFields()
 
 	/**
 	 * Test threshold reached with 3 unsuccessful attempts.
@@ -183,7 +195,7 @@ class CallbackServiceTest extends TestCase {
 	 */
 	public function testValidateClaimEligible(): void {
 		$taskData = ['assigneeGroupId' => 'afdeling-burgerzaken', 'assigneeUserId' => null];
-		$this->groupManager->method('isInGroup')->with('agent-001', 'afdeling-burgerzaken')->willReturn(true);
+		$this->groupManager->method('isInGroup')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['agent-001', 'afdeling-burgerzaken'], array_slice($args, 0, count(['agent-001', 'afdeling-burgerzaken']))) ?? true));
 
 		$result = $this->service->validateClaim($taskData);
 
@@ -197,7 +209,7 @@ class CallbackServiceTest extends TestCase {
 	 */
 	public function testValidateClaimNotInGroup(): void {
 		$taskData = ['assigneeGroupId' => 'afdeling-vergunningen', 'assigneeUserId' => null];
-		$this->groupManager->method('isInGroup')->with('agent-001', 'afdeling-vergunningen')->willReturn(false);
+		$this->groupManager->method('isInGroup')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['agent-001', 'afdeling-vergunningen'], array_slice($args, 0, count(['agent-001', 'afdeling-vergunningen']))) ?? false));
 
 		$result = $this->service->validateClaim($taskData);
 
@@ -274,6 +286,33 @@ class CallbackServiceTest extends TestCase {
 		$result = $this->service->validateStatusTransition('completed', 'open');
 		$this->assertTrue($result['valid']);
 	}//end testValidateStatusTransitionReopen()
+
+	/**
+	 * Exactly five moves are allowed: open to in progress, in progress to completed
+	 * or expired, and a reopen from completed or expired; every other pair is refused.
+	 *
+	 * @return void
+	 */
+	public function testExactlyTheDocumentedTransitionsAreAllowed(): void {
+		$allowed  = [
+			'open>in_progress',
+			'in_progress>completed',
+			'in_progress>expired',
+			'completed>open',
+			'expired>open',
+		];
+		$statuses = ['open', 'in_progress', 'completed', 'expired'];
+		$accepted = [];
+		foreach ($statuses as $from) {
+			foreach ($statuses as $to) {
+				if ($this->service->validateStatusTransition($from, $to)['valid'] === true) {
+					$accepted[] = $from.'>'.$to;
+				}
+			}
+		}
+
+		$this->assertSame(expected: $allowed, actual: $accepted);
+	}//end testExactlyTheDocumentedTransitionsAreAllowed()
 
 	/**
 	 * The allowed-transition set is sourced from the Task schema's
@@ -375,7 +414,7 @@ class CallbackServiceTest extends TestCase {
 					return $group === 'kcc';
 				}
 			);
-			return new CallbackService($groups, $session, $this->createMock(\Psr\Log\LoggerInterface::class));
+			return new CallbackService($groups, $session);
 		};
 
 		$this->assertSame(['eligible' => false, 'reason' => 'Task is not assigned to a group'], $build($user)->validateClaim([]));
@@ -396,7 +435,6 @@ class CallbackServiceTest extends TestCase {
 		$service = new CallbackService(
 			$this->groupManager,
 			$this->userSession,
-			$this->logger,
 			new \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph(settingsDir: __DIR__ . '/no-such-settings-dir'),
 		);
 
@@ -417,7 +455,7 @@ class CallbackServiceTest extends TestCase {
 	public function testApplyClaimWithoutAUserLeavesTheTask(): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$service = new CallbackService($this->groupManager, $session, $this->logger);
+		$service = new CallbackService($this->groupManager, $session);
 		$task = ['status' => 'open', 'assigneeGroupId' => 'kcc'];
 
 		$this->assertSame($task, $service->applyClaim($task));

@@ -56,7 +56,9 @@
 				<table class="journey-runs__table">
 					<thead>
 						<tr>
-							<th scope="col">{{ t('pipelinq', 'Reached contact') }}</th>
+							<th scope="col">
+								{{ t('pipelinq', 'Reached contact') }}
+							</th>
 							<th scope="col">{{ t('pipelinq', 'When') }}</th>
 							<th scope="col">{{ t('pipelinq', 'Outcome') }}</th>
 							<th scope="col">{{ t('pipelinq', 'Why') }}</th>
@@ -196,7 +198,14 @@ export default {
 		 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-refuses-a-send-without-consent-and-names-the-contact
 		 */
 		stateVariant(state) {
-			return { sent: 'success', 'task-created': 'success', refused: 'warning', failed: 'error' }[state] || 'default'
+			return (
+				{
+					sent: 'success',
+					'task-created': 'success',
+					refused: 'warning',
+					failed: 'error',
+				}[state] || 'default'
+			)
 		},
 
 		/**
@@ -211,7 +220,12 @@ export default {
 			if (!value || Number.isNaN(date.getTime())) {
 				return value || ''
 			}
-			return date.toLocaleString(getLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleString(getLanguage(), {
+				day: 'numeric',
+				month: 'short',
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 	},
 }
@@ -256,7 +270,9 @@ export default {
 	}
 
 	th {
-		--nldesign-component-table-header-background-color: var(--color-main-background);
+		--nldesign-component-table-header-background-color: var(
+			--color-main-background
+		);
 		--nldesign-component-table-header-color: var(--color-text-maxcontrast);
 		padding-block: 10px;
 		font-weight: 600;

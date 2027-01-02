@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Service\TicketMunicipalityBackfillService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Fills in the municipality of existing tickets from their client.
@@ -53,6 +54,7 @@ class BackfillTicketMunicipality implements IRepairStep {
 	 *
 	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Give existing tickets their client\'s municipality, without notifying anyone';
 	}//end getName()
@@ -66,21 +68,48 @@ class BackfillTicketMunicipality implements IRepairStep {
 	 *
 	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill();
-		$reason = match ($result['status']) {
-			'not-configured' => 'the client or ticket schema is not configured yet',
-			'no-silent-path' => 'this OpenRegister cannot save without notifying anyone',
-			'scope-inactive' => 'OpenRegister\'s system scope was not active at the write',
-			'read-failed' => 'the clients or tickets could not be read',
-			default => '',
-		};
+		$reason = $this->stopReason(status: $result['status']);
 
 		if ($reason !== '' && $result['filled'] === 0) {
 			$output->warning(sprintf('BackfillTicketMunicipality: no ticket filled in, because %s.', $reason));
 			return;
 		}
 
+		$this->reportCounts(output: $output, result: $result);
+		if ($reason !== '') {
+			$output->warning(sprintf('BackfillTicketMunicipality: stopped early, because %s.', $reason));
+		}
+	}//end run()
+
+	/**
+	 * Why the backfill stopped, in words, or an empty string when it did not.
+	 *
+	 * @param string $status The status the service answered.
+	 *
+	 * @return string The reason.
+	 */
+	private function stopReason(string $status): string {
+		return match ($status) {
+			'not-configured' => 'the client or ticket schema is not configured yet',
+			'no-silent-path' => 'this OpenRegister cannot save without notifying anyone',
+			'scope-inactive' => 'OpenRegister\'s system scope was not active at the write',
+			'read-failed' => 'the clients or tickets could not be read',
+			default => '',
+		};
+	}//end stopReason()
+
+	/**
+	 * Tell how many tickets were filled in, left alone and could not be saved.
+	 *
+	 * @param IOutput                                      $output The output.
+	 * @param array{filled: int, skipped: int, failed: int} $result The counts the service answered.
+	 *
+	 * @return void
+	 */
+	private function reportCounts(IOutput $output, array $result): void {
 		$output->info(
 			sprintf(
 				'BackfillTicketMunicipality: %d ticket(s) given their client\'s municipality, %d left as they were, %d could not be saved.',
@@ -89,8 +118,5 @@ class BackfillTicketMunicipality implements IRepairStep {
 				$result['failed']
 			)
 		);
-		if ($reason !== '') {
-			$output->warning(sprintf('BackfillTicketMunicipality: stopped early, because %s.', $reason));
-		}
-	}//end run()
+	}//end reportCounts()
 }//end class

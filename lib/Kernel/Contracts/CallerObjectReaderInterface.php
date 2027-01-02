@@ -67,4 +67,15 @@ interface CallerObjectReaderInterface {
 	 * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
 	 */
 	public function register(): string;
+
+	/**
+	 * The schema id an app config key holds, or '' when unconfigured.
+	 *
+	 * @param string $schemaKey The app config key, e.g. `client_schema`.
+	 *
+	 * @return string The schema id.
+	 *
+	 * @spec exclude Structural contract, no functional requirement.
+	 */
+	public function schema(string $schemaKey): string;
 }//end interface

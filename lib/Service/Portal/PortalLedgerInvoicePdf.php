@@ -90,41 +90,95 @@ class PortalLedgerInvoicePdf {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function pdfFor(string $invoiceId): ?array {
-		if ($invoiceId === '' || $this->bookkeepingInstalled() === false || $this->apps->isInstalled('openregister') === false) {
+		if ($this->canMake(invoiceId: $invoiceId) === false) {
 			return null;
 		}
 
+		$result = $this->generate(invoiceId: $invoiceId);
+		$pdf    = (string)($result['made']['pdf'] ?? '');
+		if ($result === null || $pdf === '') {
+			return null;
+		}
+
+		return ['filename' => $this->filename(made: $result['made'], invoice: $result['invoice']), 'pdf' => $pdf];
+	}//end pdfFor()
+
+	/**
+	 * Whether a PDF can be asked for at all: an invoice id, and both the
+	 * bookkeeping app and OpenRegister installed.
+	 *
+	 * @param string $invoiceId The bookkeeping invoice id.
+	 *
+	 * @return bool
+	 */
+	private function canMake(string $invoiceId): bool {
+		return $invoiceId !== '' && $this->bookkeepingInstalled() === true && $this->apps->isInstalled('openregister') === true;
+	}//end canMake()
+
+	/**
+	 * The generator's answer for one invoice, with the invoice it was made
+	 * from; null (a failure logged) when it cannot be made.
+	 *
+	 * @param string $invoiceId The bookkeeping invoice id.
+	 *
+	 * @return array{made: array<string, mixed>, invoice: array<string, mixed>}|null
+	 */
+	private function generate(string $invoiceId): ?array {
 		try {
-			$generator = $this->container->get(self::GENERATOR);
-			if ($generator->documentsAvailable() !== true) {
+			$generator = $this->availableGenerator();
+			if ($generator === null) {
 				return null;
 			}
 
-			$invoice = $this->invoiceRow(invoiceId: $invoiceId);
-			if ($invoice === null) {
-				return null;
-			}
-
-			$made = $generator->generatePdf(
-				invoice: $invoice,
-				lines: (array)($invoice['invoiceLines'] ?? []),
-				context: ['userId' => self::ACTING_USER]
-			);
+			return $this->madeFor(generator: $generator, invoiceId: $invoiceId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'PortalLedgerInvoicePdf: the invoice PDF could not be made',
 				['invoiceId' => $invoiceId, 'exception' => $e->getMessage()]
 			);
 			return null;
-		}//end try
+		}
+	}//end generate()
 
-		$pdf = (string)($made['pdf'] ?? '');
-		if ($pdf === '') {
+	/**
+	 * The bookkeeping app's PDF generator, or null while its documents are off.
+	 *
+	 * @return object|null
+	 *
+	 * @throws Throwable When the container cannot build it.
+	 */
+	private function availableGenerator(): ?object {
+		$generator = $this->container->get(self::GENERATOR);
+		if ($generator->documentsAvailable() !== true) {
 			return null;
 		}
 
-		return ['filename' => $this->filename(made: $made, invoice: $invoice), 'pdf' => $pdf];
-	}//end pdfFor()
+		return $generator;
+	}//end availableGenerator()
+
+	/**
+	 * Make the PDF of one invoice, or null when the invoice is not there.
+	 *
+	 * @param object $generator The bookkeeping app's PDF generator.
+	 * @param string $invoiceId The bookkeeping invoice id.
+	 *
+	 * @return array{made: array<string, mixed>, invoice: array<string, mixed>}|null
+	 *
+	 * @throws Throwable When the bookkeeping app fails.
+	 */
+	private function madeFor(object $generator, string $invoiceId): ?array {
+		$invoice = $this->invoiceRow(invoiceId: $invoiceId);
+		if ($invoice === null) {
+			return null;
+		}
+
+		$made = $generator->generatePdf(
+			invoice: $invoice,
+			lines: (array)($invoice['invoiceLines'] ?? []),
+			context: ['userId' => self::ACTING_USER]
+		);
+		return ['made' => (array)$made, 'invoice' => $invoice];
+	}//end madeFor()
 
 	/**
 	 * Whether the bookkeeping app is installed. Protected so a test can answer for it.

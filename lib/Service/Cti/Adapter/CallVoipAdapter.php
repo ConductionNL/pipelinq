@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -41,6 +42,15 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.2
  */
 class CallVoipAdapter implements CtiAdapterInterface {
+	use PlacesCalls;
+
+	/**
+	 * The platform's name in call results and log lines.
+	 *
+	 * @var string
+	 */
+	protected const LABEL = 'CallVoip';
+
 
 	/**
 	 * Sliding-window timestamps of recent originateCall invocations (microsecond precision).
@@ -80,6 +90,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 * @return string The platform identifier.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[Override]
 	public function getPlatform(): string {
 		return 'callvoip';
 	}//end getPlatform()
@@ -99,6 +110,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.2
 	 */
+	#[Override]
 	public function handleInboundWebhook(array $payload): CtiWebhookResult {
 		$fields = new WebhookFields(source: $payload);
 		$recording = $fields->part(key: 'recording');
@@ -149,6 +161,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 * @return CtiCallResult The result of the originate request.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[Override]
 	public function originateCall(string $extension, string $targetNumber, string $callerId): CtiCallResult {
 		$call = [
 			'extension' => $extension,
@@ -181,28 +194,6 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	}//end dial()
 
 	/**
-	 * Place the call and report the outcome under this platform's name.
-	 *
-	 * @param OriginateEndpoint   $endpoint Where the call is placed.
-	 * @param array<string,mixed> $options  The HTTP client options.
-	 *
-	 * @return CtiCallResult The outcome.
-	 */
-	private function originate(OriginateEndpoint $endpoint, array $options): CtiCallResult {
-		$originator = new CallOriginator(clientService: $this->clientService, logger: $this->logger);
-		return $originator->place(request: $endpoint->request(options: $options), platform: $this->platform());
-	}//end originate()
-
-	/**
-	 * This adapter's platform, for its call results and log lines.
-	 *
-	 * @return CtiPlatform The platform.
-	 */
-	private function platform(): CtiPlatform {
-		return new CtiPlatform(platform: $this->getPlatform(), label: 'CallVoip');
-	}//end platform()
-
-	/**
 	 * {@inheritDoc}
 	 *
 	 * Validates HMAC-SHA256(raw body, webhook_secret) using a constant-time compare.
@@ -213,6 +204,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 * @return bool True when the signature is valid.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[Override]
 	public function verifyWebhookSignature(string $payload, string $signature): bool {
 		$secret = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_callvoip_webhook_secret', '');
 		if ($secret === '' || $signature === '') {

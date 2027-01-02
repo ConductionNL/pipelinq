@@ -17,10 +17,9 @@ use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
 use OCA\Pipelinq\Service\Matomo\ReportingMatomoReader;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Matomo\ReportingMatomoReader
- */
+#[CoversClass(\OCA\Pipelinq\Service\Matomo\ReportingMatomoReader::class)]
 class ReportingMatomoReaderTest extends TestCase {
 
 	/**
@@ -40,12 +39,12 @@ class ReportingMatomoReaderTest extends TestCase {
 		];
 		$outcome = ['connected' => false, 'failure' => 'refused', 'reason' => 'Matomo refused the read. Token is invalid.'];
 
-		$reader = $this->createMock(originalClassName: MatomoReportService::class);
+		$reader = $this->createMock(type: MatomoReportService::class);
 		$reader->expects($this->once())->method('read')
 			->with('2026-08-01', '2026-08-31')
 			->willReturn(['report' => $report, 'outcome' => $outcome]);
 
-		$connections = $this->createMock(originalClassName: ConnectionReportServiceInterface::class);
+		$connections = $this->createMock(type: ConnectionReportServiceInterface::class);
 		$connections->expects($this->once())->method('reportMatomoRead')->with($outcome)->willReturn(true);
 
 		$answer = (new ReportingMatomoReader(reader: $reader, connections: $connections))
@@ -62,10 +61,10 @@ class ReportingMatomoReaderTest extends TestCase {
 	public function testThePageAnswerStandsWhenTheRowReportIsNotSent(): void {
 		$report = ['connected' => false, 'reason' => 'No Matomo source is configured under matomo.source_id.'];
 
-		$reader = $this->createMock(originalClassName: MatomoReportService::class);
+		$reader = $this->createMock(type: MatomoReportService::class);
 		$reader->method('read')->willReturn(['report' => $report, 'outcome' => $report]);
 
-		$connections = $this->createMock(originalClassName: ConnectionReportServiceInterface::class);
+		$connections = $this->createMock(type: ConnectionReportServiceInterface::class);
 		$connections->method('reportMatomoRead')->willReturn(false);
 
 		$answer = (new ReportingMatomoReader(reader: $reader, connections: $connections))
@@ -83,12 +82,12 @@ class ReportingMatomoReaderTest extends TestCase {
 		$report  = ['connected' => true, 'reason' => '', 'from' => '2026-08-01', 'to' => '2026-08-31', 'visits' => 12];
 		$outcome = ['connected' => true, 'failure' => '', 'reason' => ''];
 
-		$reader = $this->createMock(originalClassName: MatomoReportService::class);
+		$reader = $this->createMock(type: MatomoReportService::class);
 		$reader->expects($this->once())->method('readVisits')
 			->with('2026-08-01', '2026-08-31')
 			->willReturn(['report' => $report, 'outcome' => $outcome]);
 
-		$connections = $this->createMock(originalClassName: ConnectionReportServiceInterface::class);
+		$connections = $this->createMock(type: ConnectionReportServiceInterface::class);
 		$connections->expects($this->once())->method('reportMatomoRead')->with($outcome)->willReturn(true);
 
 		$answer = (new ReportingMatomoReader(reader: $reader, connections: $connections))

@@ -22,42 +22,42 @@ namespace OCA\Pipelinq\Tests\Unit\Command;
 use OCA\Pipelinq\Command\CompetitorWatchRunCommand;
 use OCA\Pipelinq\Service\Competitor\CompetitorWatchService;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Refuses without an egress source, forwards limit and user, prints every
  * failure and the totals.
- *
- * @covers \OCA\Pipelinq\Command\CompetitorWatchRunCommand
  */
+#[CoversClass(\OCA\Pipelinq\Command\CompetitorWatchRunCommand::class)]
 class CompetitorWatchRunCommandTest extends TestCase {
 
 	/**
-	 * Watch service mock.
+	 * Watch service: a stub, or a mock in the tests that check its calls.
 	 *
-	 * @var CompetitorWatchService&MockObject
+	 * @var CompetitorWatchService&Stub
 	 */
-	private CompetitorWatchService&MockObject $watches;
+	private CompetitorWatchService&Stub $watches;
 
 	/**
-	 * Egress mock.
+	 * Egress: a stub, or a mock in the test that checks its call.
 	 *
-	 * @var ConnectorEgress&MockObject
+	 * @var ConnectorEgress&Stub
 	 */
-	private ConnectorEgress&MockObject $egress;
+	private ConnectorEgress&Stub $egress;
 
 	/**
-	 * Build the mocks.
+	 * Build stubs; a test that checks a call replaces one with a mock.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->watches = $this->createMock(CompetitorWatchService::class);
-		$this->egress = $this->createMock(ConnectorEgress::class);
+		$this->watches = $this->createStub(CompetitorWatchService::class);
+		$this->egress = $this->createStub(ConnectorEgress::class);
 	}//end setUp()
 
 	/**
@@ -89,8 +89,12 @@ class CompetitorWatchRunCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnEgressSourceNothingRuns(): void {
-		$this->egress->expects($this->once())->method('isConfigured')->with(CompetitorWatchService::SOURCE_KEY)->willReturn(false);
-		$this->watches->expects($this->never())->method('runDue');
+		$egress = $this->createMock(ConnectorEgress::class);
+		$watches = $this->createMock(CompetitorWatchService::class);
+		$this->egress = $egress;
+		$this->watches = $watches;
+		$egress->expects($this->once())->method('isConfigured')->with(CompetitorWatchService::SOURCE_KEY)->willReturn(false);
+		$watches->expects($this->never())->method('runDue');
 
 		$tester = $this->tester();
 		$this->assertSame(Command::FAILURE, $tester->execute([]));
@@ -105,7 +109,9 @@ class CompetitorWatchRunCommandTest extends TestCase {
 	 */
 	public function testTheDefaultRunPrintsTheTotals(): void {
 		$this->egress->method('isConfigured')->willReturn(true);
-		$this->watches->expects($this->once())->method('runDue')
+		$watches = $this->createMock(CompetitorWatchService::class);
+		$this->watches = $watches;
+		$watches->expects($this->once())->method('runDue')
 			->with(CompetitorWatchService::DEFAULT_LIMIT, null)
 			->willReturn(['watches' => 3, 'events' => 7, 'failures' => []]);
 
@@ -122,7 +128,9 @@ class CompetitorWatchRunCommandTest extends TestCase {
 	 */
 	public function testOptionsAndFailuresArePassedThrough(): void {
 		$this->egress->method('isConfigured')->willReturn(true);
-		$this->watches->expects($this->once())->method('runDue')
+		$watches = $this->createMock(CompetitorWatchService::class);
+		$this->watches = $watches;
+		$watches->expects($this->once())->method('runDue')
 			->with(1, 'ann')
 			->willReturn(['watches' => 2, 'events' => 0, 'failures' => ['w-1' => 'timeout', 'w-2' => 'refused']]);
 
@@ -141,7 +149,9 @@ class CompetitorWatchRunCommandTest extends TestCase {
 	 */
 	public function testAFailingPassIsReported(): void {
 		$this->egress->method('isConfigured')->willReturn(true);
-		$this->watches->expects($this->once())->method('runDue')->with(10, null)->willThrowException(new RuntimeException('register offline'));
+		$watches = $this->createMock(CompetitorWatchService::class);
+		$this->watches = $watches;
+		$watches->expects($this->once())->method('runDue')->with(10, null)->willThrowException(new RuntimeException('register offline'));
 
 		$tester = $this->tester();
 		$this->assertSame(Command::FAILURE, $tester->execute(['--limit' => '10', '--user' => '   ']));

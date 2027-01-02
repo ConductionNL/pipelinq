@@ -6,7 +6,12 @@
 	<RecordTemplateSection
 		class="task-templates"
 		:name="t('pipelinq', 'Task templates')"
-		:description="t('pipelinq', 'Fill in the task form in advance for callback requests. Agents choose a template on the task and may change every field.')"
+		:description="
+			t(
+				'pipelinq',
+				'Fill in the task form in advance for callback requests. Agents choose a template on the task and may change every field.',
+			)
+		"
 		:emptyText="t('pipelinq', 'No task templates yet.')"
 		:source="source"
 		:fields="fields"
@@ -56,8 +61,16 @@ export default {
 		 */
 		cells() {
 			return [
-				{ id: 'fills', label: t('pipelinq', 'Fills in'), text: this.fillsText },
-				{ id: 'used', label: t('pipelinq', 'Used, 30 days'), text: this.usedText },
+				{
+					id: 'fills',
+					label: t('pipelinq', 'Fills in'),
+					text: this.fillsText,
+				},
+				{
+					id: 'used',
+					label: t('pipelinq', 'Used, 30 days'),
+					text: this.usedText,
+				},
 			]
 		},
 
@@ -69,14 +82,43 @@ export default {
 		 */
 		fields() {
 			const labels = {
-				type: { label: t('pipelinq', 'Type'), options: TASK_TYPES.map((id) => ({ id, label: this.typeLabel(id) })) },
-				priority: { label: t('pipelinq', 'Priority'), options: TASK_PRIORITIES.map((id) => ({ id, label: this.priorityLabel(id) })) },
-				assigneeGroupId: { label: t('pipelinq', 'Group'), testid: 'group', options: this.groups.map((group) => ({ id: group.id, label: group.displayname || group.id })) },
-				deadline: { label: t('pipelinq', 'Term in working days'), testid: 'term' },
+				type: {
+					label: t('pipelinq', 'Type'),
+					options: TASK_TYPES.map((id) => ({
+						id,
+						label: this.typeLabel(id),
+					})),
+				},
+
+				priority: {
+					label: t('pipelinq', 'Priority'),
+					options: TASK_PRIORITIES.map((id) => ({
+						id,
+						label: this.priorityLabel(id),
+					})),
+				},
+
+				assigneeGroupId: {
+					label: t('pipelinq', 'Group'),
+					testid: 'group',
+					options: this.groups.map((group) => ({
+						id: group.id,
+						label: group.displayname || group.id,
+					})),
+				},
+
+				deadline: {
+					label: t('pipelinq', 'Term in working days'),
+					testid: 'term',
+				},
+
 				subject: { label: t('pipelinq', 'Subject') },
 				description: { label: t('pipelinq', 'Description') },
 			}
-			return TASK_TEMPLATE_FIELDS.map((field) => ({ ...field, ...labels[field.key] }))
+			return TASK_TEMPLATE_FIELDS.map((field) => ({
+				...field,
+				...labels[field.key],
+			}))
 		},
 	},
 
@@ -98,7 +140,9 @@ export default {
 		 */
 		async loadGroups() {
 			try {
-				const { data } = await axios.get(generateOcsUrl('cloud/groups/details'))
+				const { data } = await axios.get(
+					generateOcsUrl('cloud/groups/details'),
+				)
 				const groups = data?.ocs?.data?.groups
 				this.groups = Array.isArray(groups) ? groups : []
 			} catch {
@@ -116,16 +160,18 @@ export default {
 		 */
 		async loadUses(templates) {
 			const now = new Date()
-			const counts = await Promise.all(templates.map(async (template) => {
-				const id = usesKey(template)
-				const { url, params } = usesRequest(id, now)
-				try {
-					const { data } = await axios.get(url, { params })
-					return [id, usesOf(data)]
-				} catch {
-					return [id, null]
-				}
-			}))
+			const counts = await Promise.all(
+				templates.map(async (template) => {
+					const id = usesKey(template)
+					const { url, params } = usesRequest(id, now)
+					try {
+						const { data } = await axios.get(url, { params })
+						return [id, usesOf(data)]
+					} catch {
+						return [id, null]
+					}
+				}),
+			)
 			this.uses = Object.fromEntries(counts)
 		},
 
@@ -190,19 +236,30 @@ export default {
 					return this.typeLabel(value)
 				}
 				if (field === 'priority') {
-					return t('pipelinq', 'priority {priority}', { priority: this.priorityLabel(value) })
+					return t('pipelinq', 'priority {priority}', {
+						priority: this.priorityLabel(value),
+					})
 				}
 				if (field === 'deadline') {
 					const days = Number(termDays(value))
-					return n('pipelinq', 'term %n working day', 'term %n working days', days)
+					return n(
+						'pipelinq',
+						'term %n working day',
+						'term %n working days',
+						days,
+					)
 				}
 				if (field === 'assigneeGroupId') {
-					const group = this.groups.find((candidate) => candidate.id === value)
+					const group = this.groups.find(
+						(candidate) => candidate.id === value,
+					)
 					return group?.displayname || value
 				}
 				return t('pipelinq', 'subject "{subject}"', { subject: value })
 			})
-			return words.length > 0 ? words.join(' · ') : t('pipelinq', 'Only the description')
+			return words.length > 0
+				? words.join(' · ')
+				: t('pipelinq', 'Only the description')
 		},
 
 		/**
@@ -211,7 +268,11 @@ export default {
 		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		deleteQuestion(name) {
-			return t('pipelinq', 'Delete template "{name}"? Agents are no longer offered it when they create a task.', { name })
+			return t(
+				'pipelinq',
+				'Delete template "{name}"? Agents are no longer offered it when they create a task.',
+				{ name },
+			)
 		},
 
 		/**
@@ -221,10 +282,25 @@ export default {
 		 */
 		problemText(problem) {
 			const texts = {
-				'The subject has at most 255 characters.': t('pipelinq', 'The subject has at most 255 characters.'),
-				'Choose a task type from the list.': t('pipelinq', 'Choose a task type from the list.'),
-				'Choose a priority from the list.': t('pipelinq', 'Choose a priority from the list.'),
-				'The term is a whole number of working days from 1 to 365.': t('pipelinq', 'The term is a whole number of working days from 1 to 365.'),
+				'The subject has at most 255 characters.': t(
+					'pipelinq',
+					'The subject has at most 255 characters.',
+				),
+
+				'Choose a task type from the list.': t(
+					'pipelinq',
+					'Choose a task type from the list.',
+				),
+
+				'Choose a priority from the list.': t(
+					'pipelinq',
+					'Choose a priority from the list.',
+				),
+
+				'The term is a whole number of working days from 1 to 365.': t(
+					'pipelinq',
+					'The term is a whole number of working days from 1 to 365.',
+				),
 			}
 			return texts[problem] ?? problem
 		},

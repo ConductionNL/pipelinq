@@ -26,12 +26,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCP\Http\Client\IClientService;
-use Psr\Log\LoggerInterface;
 
 /**
  * HTTP plumbing shared by KvkApiClient and OpenCorporatesApiClient.
  *
- * Built by the client that owns the HTTP client factory and logger.
+ * Built by the client that owns the HTTP client factory.
  *
  * @spec openspec/changes/archive/2026-06-21-pipelinq-lookups-via-or-leaf/specs/company-lookup/spec.md
  */
@@ -39,12 +38,10 @@ final class CompanyRegistryHttp {
 	/**
 	 * Constructor.
 	 *
-	 * @param IClientService  $clientService The HTTP client service.
-	 * @param LoggerInterface $logger        The logger.
+	 * @param IClientService $clientService The HTTP client service.
 	 */
 	public function __construct(
 		private IClientService $clientService,
-		private LoggerInterface $logger,
 	) {
 	}//end __construct()
 

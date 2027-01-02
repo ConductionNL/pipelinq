@@ -147,6 +147,20 @@ class EcbRateReader {
 			return $this->perEuro[$key];
 		}
 
+		$best = $this->latestRate(currency: $currency, day: $day);
+		$this->perEuro[$key] = $best;
+		return $best;
+	}//end perEuro()
+
+	/**
+	 * The newest usable rate for the currency on or before the day.
+	 *
+	 * @param string $currency The upper-cased currency.
+	 * @param string $day      The day asked for.
+	 *
+	 * @return array{rate: float, date: string}|null The rate and its date, or null.
+	 */
+	private function latestRate(string $currency, string $day): ?array {
 		$best = null;
 		foreach ($this->rows(currency: $currency) as $row) {
 			$candidate = $this->normalise(row: $row, currency: $currency, day: $day);
@@ -155,9 +169,8 @@ class EcbRateReader {
 			}
 		}
 
-		$this->perEuro[$key] = $best;
 		return $best;
-	}//end perEuro()
+	}//end latestRate()
 
 	/**
 	 * Reduce a row to rate and date, or null when it is not a usable ECB rate
@@ -173,10 +186,7 @@ class EcbRateReader {
 	 * @return array{rate: float, date: string}|null The rate, or null.
 	 */
 	private function normalise(array $row, string $currency, string $day): ?array {
-		if (strtoupper((string)($row['currency'] ?? '')) !== $currency
-			|| strtoupper((string)($row['baseCurrency'] ?? '')) !== self::BASE_CURRENCY
-			|| strtolower((string)($row['source'] ?? '')) !== self::SOURCE
-		) {
+		if ($this->isEcbRateOf(row: $row, currency: $currency) === false) {
 			return null;
 		}
 
@@ -193,6 +203,20 @@ class EcbRateReader {
 	}//end normalise()
 
 	/**
+	 * Whether a stored rate is the ECB's rate of this currency against the euro.
+	 *
+	 * @param array<string, mixed> $row      The exchange_rate object.
+	 * @param string               $currency The currency asked for.
+	 *
+	 * @return bool True for an ECB rate of the currency.
+	 */
+	private function isEcbRateOf(array $row, string $currency): bool {
+		return strtoupper((string)($row['currency'] ?? '')) === $currency
+			&& strtoupper((string)($row['baseCurrency'] ?? '')) === self::BASE_CURRENCY
+			&& strtolower((string)($row['source'] ?? '')) === self::SOURCE;
+	}//end isEcbRateOf()
+
+	/**
 	 * Read the newest rows of one currency.
 	 *
 	 * A missing register or schema (integriq absent) and a failing read both
@@ -203,31 +227,7 @@ class EcbRateReader {
 	 * @return array<int, array<string, mixed>> Plain rows.
 	 */
 	private function rows(string $currency): array {
-		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			$page = $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => self::REGISTER,
-						'schema' => self::SCHEMA,
-						'currency' => $currency,
-						'baseCurrency' => self::BASE_CURRENCY,
-						'source' => self::SOURCE,
-					],
-					'sort' => ['rateDate' => 'desc'],
-					'limit' => self::LIMIT,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->info(
-				'EcbRateReader: no ECB rates read',
-				['currency' => $currency, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
+		$page = $this->readPage(currency: $currency);
 		if (is_iterable($page) === false) {
 			return [];
 		}
@@ -239,6 +239,50 @@ class EcbRateReader {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * Ask the store for the newest ECB rows of one currency, null when it cannot answer.
+	 *
+	 * @param string $currency The currency.
+	 *
+	 * @return mixed The page as OpenRegister returned it, or null.
+	 */
+	private function readPage(string $currency): mixed {
+		try {
+			return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+				config: $this->pageQuery(currency: $currency),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->info(
+				'EcbRateReader: no ECB rates read',
+				['currency' => $currency, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end readPage()
+
+	/**
+	 * The store query for the newest ECB rows of one currency.
+	 *
+	 * @param string $currency The currency.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function pageQuery(string $currency): array {
+		return [
+			'filters' => [
+				'register' => self::REGISTER,
+				'schema' => self::SCHEMA,
+				'currency' => $currency,
+				'baseCurrency' => self::BASE_CURRENCY,
+				'source' => self::SOURCE,
+			],
+			'sort' => ['rateDate' => 'desc'],
+			'limit' => self::LIMIT,
+		];
+	}//end pageQuery()
 
 	/**
 	 * Normalise an OpenRegister entity, or an array, to a plain array.

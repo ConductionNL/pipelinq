@@ -304,13 +304,25 @@ final class LeadStagePlacer {
 		}
 
 		foreach ((array)($pipeline['stages'] ?? []) as $stage) {
-			if (is_array($stage) === true && (string)($stage['name'] ?? '') === $stageName && isset($stage['order']) === true) {
+			if ($this->isNamedStage(stage: $stage, stageName: $stageName) === true) {
 				return (int)$stage['order'];
 			}
 		}
 
 		return null;
 	}//end stageOrder()
+
+	/**
+	 * Whether a stage entry has this name and an order.
+	 *
+	 * @param mixed  $stage     One entry of the pipeline's stages.
+	 * @param string $stageName The name looked for.
+	 *
+	 * @return bool
+	 */
+	private function isNamedStage(mixed $stage, string $stageName): bool {
+		return is_array($stage) === true && (string)($stage['name'] ?? '') === $stageName && isset($stage['order']) === true;
+	}//end isNamedStage()
 
 	/**
 	 * Whether a pipeline can hold leads.
@@ -321,15 +333,11 @@ final class LeadStagePlacer {
 	 * @param array<string, mixed> $pipeline The pipeline.
 	 *
 	 * @return bool True when leads may sit on it.
+	 *
+	 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
 	 */
-	private function appliesToLeads(array $pipeline): bool {
-		$slugs = [];
-		foreach ((array)($pipeline['propertyMappings'] ?? []) as $mapping) {
-			if (is_array($mapping) === true && (string)($mapping['schemaSlug'] ?? '') !== '') {
-				$slugs[] = (string)$mapping['schemaSlug'];
-			}
-		}
-
+	public function appliesToLeads(array $pipeline): bool {
+		$slugs = self::mappedSlugs(pipeline: $pipeline);
 		if ($slugs === []) {
 			$entityType = (string)($pipeline['entityType'] ?? '');
 			if ($entityType === '' || $entityType === 'both') {
@@ -341,6 +349,24 @@ final class LeadStagePlacer {
 
 		return in_array(self::LEAD_SLUG, $slugs, true);
 	}//end appliesToLeads()
+
+	/**
+	 * The schema slugs the pipeline's property mappings name.
+	 *
+	 * @param array<string, mixed> $pipeline The pipeline.
+	 *
+	 * @return array<int, string> The slugs.
+	 */
+	private static function mappedSlugs(array $pipeline): array {
+		$slugs = [];
+		foreach ((array)($pipeline['propertyMappings'] ?? []) as $mapping) {
+			if (is_array($mapping) === true && (string)($mapping['schemaSlug'] ?? '') !== '') {
+				$slugs[] = (string)$mapping['schemaSlug'];
+			}
+		}
+
+		return $slugs;
+	}//end mappedSlugs()
 
 	/**
 	 * Whether a value is empty for placement purposes.

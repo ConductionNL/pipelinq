@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\PhoneHistoryServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -94,7 +95,10 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 *         tickets, each with `_phoneMatch` set to exact or possible.
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.4
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
 	 */
+	#[Override]
 	public function findTickets(string $raw, ?string $orgId = null): array {
 		$e164 = $this->phoneNormaliser->normaliseForOrg($raw, $orgId)['e164'];
 		if ($e164 === null || $this->ticketService->isConfigured() === false) {
@@ -106,6 +110,24 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 			$found[$this->key(ticket: $ticket)] = array_merge($ticket, ['_phoneMatch' => self::MATCH_EXACT]);
 		}
 
+		$found = $this->withPossibleMatches(found: $found, e164: $e164);
+		$tickets = array_values($found);
+		usort($tickets, fn (array $a, array $b): int => strcmp($this->when(ticket: $b), $this->when(ticket: $a)));
+
+		return ['number' => $e164, 'tickets' => array_slice($tickets, 0, self::MAX_RESULTS)];
+	}//end findTickets()
+
+	/**
+	 * Add the tickets whose stored number ends like the searched one, as possible matches.
+	 *
+	 * @param array<string, array<string, mixed>> $found The exact matches by key.
+	 * @param string                              $e164  The searched number.
+	 *
+	 * @return array<string, array<string, mixed>> The matches including the possible ones.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
+	 */
+	private function withPossibleMatches(array $found, string $e164): array {
 		$tail = PhoneNeedles::tail(number: $e164);
 		foreach ($this->read(filters: [], limit: self::TAIL_SCAN) as $ticket) {
 			$key = $this->key(ticket: $ticket);
@@ -113,17 +135,29 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 				continue;
 			}
 
-			$stored = $this->phoneNumber->rawNumber(ticket: $ticket);
-			if ($stored !== null && PhoneNeedles::tail(number: $stored) === $tail) {
+			if ($this->sharesTail(ticket: $ticket, tail: $tail) === true) {
 				$found[$key] = array_merge($ticket, ['_phoneMatch' => self::MATCH_POSSIBLE]);
 			}
 		}
 
-		$tickets = array_values($found);
-		usort($tickets, fn (array $a, array $b): int => strcmp($this->when(ticket: $b), $this->when(ticket: $a)));
+		return $found;
+	}//end withPossibleMatches()
 
-		return ['number' => $e164, 'tickets' => array_slice($tickets, 0, self::MAX_RESULTS)];
-	}//end findTickets()
+	/**
+	 * Whether the ticket's stored number ends like the searched one.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 * @param string               $tail   The searched number's tail.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
+	 */
+	private function sharesTail(array $ticket, string $tail): bool {
+		$stored = $this->phoneNumber->rawNumber(ticket: $ticket);
+
+		return $stored !== null && PhoneNeedles::tail(number: $stored) === $tail;
+	}//end sharesTail()
 
 	/**
 	 * Tickets matching the filters, newest first, read as the viewer.
@@ -134,22 +168,7 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function read(array $filters, int $limit): array {
-		try {
-			$rows = $this->ticketService->getObjectService()->findAll(
-				[
-					'filters' => array_merge(
-						['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
-						$filters
-					),
-					'sort' => ['occurredAt' => 'desc'],
-					'limit' => $limit,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);
-			return [];
-		}
-
+		$rows = $this->findTicketRows(filters: $filters, limit: $limit);
 		$tickets = [];
 		foreach ($rows as $row) {
 			$ticket = $this->toArray(value: $row);
@@ -160,6 +179,42 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 
 		return $tickets;
 	}//end read()
+
+	/**
+	 * Find the newest ticket rows for the filters; a failed read gives none.
+	 *
+	 * @param array<string, mixed> $filters The extra filters.
+	 * @param int                  $limit   The most rows to read.
+	 *
+	 * @return iterable<mixed> The rows.
+	 */
+	private function findTicketRows(array $filters, int $limit): iterable {
+		try {
+			return $this->ticketService->getObjectService()->findAll($this->ticketQuery(filters: $filters, limit: $limit));
+		} catch (Throwable $e) {
+			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+	}//end findTicketRows()
+
+	/**
+	 * The findAll query for the newest ticket rows matching the filters.
+	 *
+	 * @param array<string, mixed> $filters The extra filters.
+	 * @param int                  $limit   The most rows to read.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function ticketQuery(array $filters, int $limit): array {
+		return [
+			'filters' => array_merge(
+				['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
+				$filters
+			),
+			'sort' => ['occurredAt' => 'desc'],
+			'limit' => $limit,
+		];
+	}//end ticketQuery()
 
 	/**
 	 * The ticket's id, or its position-free fingerprint when it has none.

@@ -28,14 +28,14 @@ use OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard
- * @covers \OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
 class PosTransactionAccessRefundGuardTest extends TestCase {
 
 	private const ACCESS_DENIAL = 'U mag deze transactie niet wijzigen. Alleen de eigen kassamedewerker, '
@@ -53,12 +53,12 @@ class PosTransactionAccessRefundGuardTest extends TestCase {
 	 * @return PosAccessPolicy The policy.
 	 */
 	private function policy(array $admins = [], array $groups = [], array $config = []): PosAccessPolicy {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, $admins, true)
 		);

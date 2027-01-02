@@ -38,6 +38,9 @@ use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Every call status() and run() make on the settings, the register, the
@@ -45,20 +48,22 @@ use RuntimeException;
  * ContactSyncSettingsGolden.json. Set CONTACT_SYNC_SETTINGS_GOLDEN_RECORD=1 to
  * rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\ContactSyncSettingsService
- * @covers \OCA\Pipelinq\Service\LinkedContactRecords
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\PayloadToArray
  *
  * @spec openspec/specs/contacts-sync/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactSyncSettingsService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LinkedContactRecords::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContactSyncSettingsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/ContactSyncSettingsGolden.json';

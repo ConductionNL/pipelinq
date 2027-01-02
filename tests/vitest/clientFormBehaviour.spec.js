@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -332,6 +332,8 @@ describe('ClientForm duplicate warning', () => {
 	})
 
 	it('drops an answer for input that changed meanwhile', async () => {
+		// Fake timers keep the debounce this edit starts from firing in a later test.
+		vi.useFakeTimers()
 		let resolve
 		findClientDuplicate.mockReturnValue(
 			new Promise((r) => {

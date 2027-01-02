@@ -74,7 +74,7 @@ class ContactVcardWriterService {
 	 */
 	public function writeToAddressBook(array $properties, array $objData, string $objectType): ?string {
 		$existingUid = $objData['contactsUid'] ?? null;
-		$write = new VcardWrite(properties: $properties, existingUid: $existingUid);
+		$write = (new VcardWrite(properties: $properties, existingUid: $existingUid))->withObject(objData: $objData);
 		$target = $this->writableTarget(write: $write, noBooksMessage: 'Pipelinq: No addressbooks available for sync');
 		if ($target === null) {
 			return null;
@@ -85,9 +85,9 @@ class ContactVcardWriterService {
 			return null;
 		}
 
-		$contactsUid = $this->extractContactsUid(result: $created['result'], existingUid: $existingUid);
+		$contactsUid = $this->extractContactsUid(result: $created['result'], existingUid: $target[1]['UID'] ?? null);
 
-		if ($contactsUid !== null && $write->isLinked() === false) {
+		if ($contactsUid !== null && $contactsUid !== $existingUid) {
 			$this->storeContactsUidOnObject(updateData: array_replace($objData, ['contactsUid' => $contactsUid]), objectType: $objectType);
 		}
 
@@ -229,8 +229,28 @@ class ContactVcardWriterService {
 			return [$book, $properties];
 		}
 
-		return $this->firstWritableTarget(addressBooks: $addressBooks, properties: $properties);
+		return $this->missingCardTarget(addressBooks: $addressBooks, write: $write);
 	}//end linkedOrWritableTarget()
+
+	/**
+	 * The target for a linked card no addressbook holds: a card under a fresh UID when the write may mint one, else under the same UID.
+	 *
+	 * @param array<int, mixed> $addressBooks The user's addressbooks.
+	 * @param VcardWrite        $write        The vCard properties and the linked card UID.
+	 *
+	 * @return array{0: mixed, 1: array<string, mixed>}|null The addressbook and properties.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
+	 */
+	private function missingCardTarget(array $addressBooks, VcardWrite $write): array|null {
+		if ($write->mintKey !== null) {
+			return $this->linkedOrWritableTarget(addressBooks: $addressBooks, write: $write->replacement());
+		}
+
+		$properties = $write->properties;
+		$properties['UID'] = $write->existingUid;
+		return $this->firstWritableTarget(addressBooks: $addressBooks, properties: $properties);
+	}//end missingCardTarget()
 
 	/**
 	 * The first writable addressbook; null (logged) when there is none.
@@ -271,20 +291,38 @@ class ContactVcardWriterService {
 		}
 
 		foreach ($hits as $hit) {
-			// The UID search property matches the stored UID; compare it
-			// anyway, since a backend may still answer a partial match.
-			$hitUid = $hit['UID'] ?? null;
-			if (is_array($hitUid) === true) {
-				$hitUid = reset($hitUid);
-			}
-
-			if ((string)$hitUid === $uid && isset($hit['URI']) === true && $hit['URI'] !== '') {
-				return (string)$hit['URI'];
+			$uri = $this->uriOfHit(hit: $hit, uid: $uid);
+			if ($uri !== null) {
+				return $uri;
 			}
 		}
 
 		return null;
 	}//end findCardUri()
+
+	/**
+	 * The card URI of a search hit, when the hit really carries the given UID.
+	 *
+	 * The UID search property matches the stored UID; compare it anyway, since
+	 * a backend may still answer a partial match.
+	 *
+	 * @param array<string, mixed> $hit The search hit.
+	 * @param string               $uid The wanted UID.
+	 *
+	 * @return string|null The URI, or null.
+	 */
+	private function uriOfHit(array $hit, string $uid): ?string {
+		$hitUid = ($hit['UID'] ?? null);
+		if (is_array($hitUid) === true) {
+			$hitUid = reset($hitUid);
+		}
+
+		if ((string)$hitUid === $uid && isset($hit['URI']) === true && $hit['URI'] !== '') {
+			return (string)$hit['URI'];
+		}
+
+		return null;
+	}//end uriOfHit()
 
 	/**
 	 * The display name of the addressbook a new card goes to: the first
@@ -365,7 +403,7 @@ class ContactVcardWriterService {
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'Pipelinq: Failed to store contactsUid back on object',
-				['exception' => $e->getMessage()]
+				['exception' => $e->getMessage(), 'id' => ($updateData['id'] ?? $updateData['@self']['id'] ?? null)]
 			);
 		}//end try
 	}//end storeContactsUidOnObject()

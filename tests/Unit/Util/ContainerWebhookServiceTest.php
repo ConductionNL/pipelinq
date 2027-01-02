@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\ContainerWebhookService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The container's WebhookService is returned; a failed lookup is null.
- *
- * @covers \OCA\Pipelinq\Util\ContainerWebhookService
  */
+#[CoversTrait(\OCA\Pipelinq\Util\ContainerWebhookService::class)]
 class ContainerWebhookServiceTest extends TestCase {
 
 	/**

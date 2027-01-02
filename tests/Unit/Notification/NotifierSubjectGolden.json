@@ -134,6 +134,11 @@
             ]
         },
         {
+            "setParsedMessage": [
+                "T[Deadline: %s][\"2026-12-01\"]"
+            ]
+        },
+        {
             "setIcon": [
                 "https://cloud/img/pipelinq/app-dark.svg"
             ]
@@ -189,6 +194,11 @@
                         "name": "Acme"
                     }
                 }
+            ]
+        },
+        {
+            "setParsedMessage": [
+                "T[Result: %s][\"done\"]"
             ]
         },
         {
@@ -250,6 +260,11 @@
             ]
         },
         {
+            "setParsedMessage": [
+                "T[Deadline: %s][\"2026-12-01\"]"
+            ]
+        },
+        {
             "setIcon": [
                 "https://cloud/img/pipelinq/app-dark.svg"
             ]
@@ -308,6 +323,11 @@
             ]
         },
         {
+            "setParsedMessage": [
+                "T[Deadline: %s][\"2026-12-01\"]"
+            ]
+        },
+        {
             "setIcon": [
                 "https://cloud/img/pipelinq/app-dark.svg"
             ]
@@ -327,6 +347,64 @@
         {
             "setRichSubject": [
                 "T[Task expired: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": ""
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_assigned / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"Acme\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_assigned / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
                 {
                     "title": {
                         "type": "highlight",
@@ -438,6 +516,64 @@
         {
             "setParsedSubject": [
                 "T[Request %1$s: %2$s][\"\",\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[{title}: %1$s][\"\"]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": ""
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_status_changed / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket %1$s: %2$s][\"Acme\",\"Closed\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[{title}: %1$s][\"Closed\"]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_status_changed / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket %1$s: %2$s][\"\",\"\"]"
             ]
         },
         {

@@ -14,14 +14,25 @@
   -->
 <template>
 	<span v-if="showNumber || canDial" class="cti-click-to-dial">
-		<a v-if="showNumber" :href="'tel:' + targetNumber" class="cti-click-to-dial__number">{{
-			targetNumber
-		}}</a>
+		<a
+			v-if="showNumber"
+			:href="'tel:' + targetNumber"
+			class="cti-click-to-dial__number"
+			>{{ targetNumber }}</a
+		>
 		<NcButton
 			v-if="canDial"
 			variant="tertiary-no-background"
-			:aria-label="busy ? busyLabel : t('pipelinq', 'Call {number}', { number: targetNumber })"
-			:title="busy ? busyLabel : t('pipelinq', 'Call {number}', { number: targetNumber })"
+			:aria-label="
+				busy
+					? busyLabel
+					: t('pipelinq', 'Call {number}', { number: targetNumber })
+			"
+			:title="
+				busy
+					? busyLabel
+					: t('pipelinq', 'Call {number}', { number: targetNumber })
+			"
 			:disabled="dialing || busy"
 			class="cti-click-to-dial__btn"
 			data-testid="cti-click-to-dial-btn"
@@ -103,7 +114,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		canDial() {
-			return this.enabled && Boolean(this.targetNumber) && this.fromExtension !== ''
+			return (
+				this.enabled
+				&& Boolean(this.targetNumber)
+				&& this.fromExtension !== ''
+			)
 		},
 
 		/**
@@ -170,7 +185,9 @@ export default {
 			}
 			this.dialing = true
 			try {
-				this.reportDial(await clickToDial(this.targetNumber, this.fromExtension))
+				this.reportDial(
+					await clickToDial(this.targetNumber, this.fromExtension),
+				)
 			} catch (e) {
 				showDialFailure(e.message || 'network error')
 			} finally {

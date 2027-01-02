@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\Support\ConfiguredSigningKey;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A stored key is reused; a missing one is generated and stored as sensitive.
- *
- * @covers \OCA\Pipelinq\Service\Support\ConfiguredSigningKey
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredSigningKey::class)]
 class ConfiguredSigningKeyTest extends TestCase {
 
 	/**
@@ -69,7 +69,7 @@ class ConfiguredSigningKeyTest extends TestCase {
 	 */
 	public function testSigningKey(): void {
 		$stored = $this->createMock(IAppConfig::class);
-		$stored->method('getValueString')->with('pipelinq', 'signing_secret', '')->willReturn('kept');
+		$stored->expects($this->once())->method('getValueString')->with('pipelinq', 'signing_secret', '')->willReturn('kept');
 		$stored->expects($this->never())->method('setValueString');
 		$this->assertSame('kept', $this->host($stored, $this->createStub(ISecureRandom::class))->key());
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -36,6 +36,7 @@
  * helpers and linted, but Playwright was not executed for it: the dev instance
  * serves a different checkout.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -92,7 +93,7 @@ async function landOnApp(page: Page): Promise<void> {
 
 /**
  * Deep-link to an app route. The app is PATH-routed, so a deep link is
- * /index.php/apps/pipelinq/marketing/keywords and never a hash route.
+ * /index.php/apps/pipelinq/marketing/search-queries and never a hash route.
  */
 async function gotoRoute(page: Page, route: string): Promise<void> {
 	await page.goto(`/apps/pipelinq${route}`)
@@ -117,9 +118,10 @@ async function keywordTargetCount(page: Page): Promise<number> {
 }
 
 test.describe('Search intelligence pages', () => {
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-keyword-intelligence/spec.md#the-page-renders-its-empty-state-before-anything-is-imported
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-keyword-intelligence/spec.md#the-buckets-are-shown-on-the-keywords-page
-	test('the Keywords page is reachable and says why it is empty', async ({
+	// @e2e marketing-keyword-intelligence::the-page-renders-its-empty-state-before-anything-is-imported
+	// @e2e marketing-keyword-intelligence::the-buckets-are-shown-on-the-keywords-page
+	// @e2e marketing-keyword-intelligence::the-keywords-section-is-on-search-insight
+	test('the Keywords section of Search insight is reachable and says why it is empty', async ({
 		page,
 	}) => {
 		await landOnApp(page)
@@ -127,10 +129,12 @@ test.describe('Search intelligence pages', () => {
 		// The Marketing group renders COLLAPSED, and `nav, [role=navigation]`
 		// would match Nextcloud's own app menu first, so the entry is reached
 		// through the helper rather than by a raw locator.
-		const entry = await revealNavEntry(page, 'Keywords')
+		// The keyword proposals are a section of Search insight
+		// (declarative-pages-g1); the old Keywords page is gone from the menu.
+		const entry = await revealNavEntry(page, 'Search insight')
 		await expect(entry).toBeVisible({ timeout: 15000 })
 
-		// One proposals request serves the whole page: four sections, one read.
+		// One proposals request serves the Keywords tab.
 		const requests: string[] = []
 		page.on('request', (request) => {
 			if (request.url().includes('/api/marketing/keyword-proposals')) {
@@ -139,9 +143,11 @@ test.describe('Search intelligence pages', () => {
 		})
 
 		await entry.click()
-		await expect(page.getByRole('heading', { name: 'Keywords' })).toBeVisible({
-			timeout: 15000,
-		})
+		// The proposals are the Keywords tab of the declared page
+		// (declarative-pages-g3-2-search-queries).
+		const tab = page.getByRole('tab', { name: 'Keywords' })
+		await expect(tab).toBeVisible({ timeout: 15000 })
+		await tab.click()
 
 		// The CI seed (DemoSeedService, `search` section) imports search rows,
 		// so the page shows its buckets there; an instance without search data
@@ -189,7 +195,7 @@ test.describe('Search intelligence pages', () => {
 		expect(proposals.json?.from).toMatch(/^\d{4}-\d{2}-\d{2}$/)
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#the-page-renders-its-empty-state-and-names-the-setting
+	// @e2e marketing-competitor-watches::the-page-renders-its-empty-state-and-names-the-setting
 	test('the Competitors page is reachable and names the setting that is missing', async ({
 		page,
 	}) => {
@@ -206,7 +212,7 @@ test.describe('Search intelligence pages', () => {
 		)
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#the-page-renders-its-empty-state-and-issues-one-read
+	// @e2e marketing-analytics-connectors::the-page-renders-its-empty-state-and-issues-one-read
 	test('the Connection audit page is reachable and issues one read', async ({
 		page,
 	}) => {
@@ -229,15 +235,18 @@ test.describe('Search intelligence pages', () => {
 		page.on('request', (request) => {
 			const url = request.url()
 			const isAudit =
-				url.includes('/objects/pipelinq/socialConnection') ||
-				url.includes('/api/marketing/connection-audit')
+				url.includes('/objects/pipelinq/socialConnection')
+				|| url.includes('/api/marketing/connection-audit')
 			if (isAudit && !new URL(url).searchParams.has('_facets')) {
 				requests.push(url)
 			}
 		})
 
 		await gotoRoute(page, '/marketing/connection-audit')
-		await expect(page.getByTestId('cn-page-title')).toHaveText('Connection audit', { timeout: 15000 })
+		await expect(page.getByTestId('cn-page-title')).toHaveText(
+			'Connection audit',
+			{ timeout: 15000 },
+		)
 
 		if (total === 0) {
 			const empty = page.getByText('Nothing to compare yet', { exact: false })
@@ -247,7 +256,9 @@ test.describe('Search intelligence pages', () => {
 			await expect(page.locator('table tbody tr').first()).toBeVisible({
 				timeout: 15000,
 			})
-			await expect(page.getByText('Nothing to compare yet', { exact: false })).toHaveCount(0)
+			await expect(
+				page.getByText('Nothing to compare yet', { exact: false }),
+			).toHaveCount(0)
 		}
 
 		expect(
@@ -360,7 +371,7 @@ test.describe('Marketing intelligence settings', () => {
 		})
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#the-section-shows-the-fields-and-no-secret-input
+	// @e2e marketing-analytics-connectors::the-section-shows-the-fields-and-no-secret-input
 	test('the admin settings show the Marketing intelligence section', async ({
 		page,
 	}) => {
@@ -376,7 +387,9 @@ test.describe('Marketing intelligence settings', () => {
 			section.getByLabel('Matomo connector source', { exact: true }),
 		).toBeVisible()
 		await expect(
-			section.getByLabel('Egress source for competitor reads', { exact: true }),
+			section.getByLabel('Egress source for competitor reads', {
+				exact: true,
+			}),
 		).toBeVisible()
 		await expect(
 			section.getByRole('button', { name: 'Save market insight settings' }),

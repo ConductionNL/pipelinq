@@ -36,7 +36,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MdmObjectRepositoryInterface;
+use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -56,6 +58,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-14-master-data-management/specs.md#REQ-MDM-001
  */
 class MdmObjectRepository implements MdmObjectRepositoryInterface {
+	use RowsOrEmpty;
+
 	/**
 	 * App-config key holding the Pipelinq register id.
 	 *
@@ -166,30 +170,20 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 * @return array<int, array<string, mixed>> The matching objects.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$baseFilters = [
 			'register' => $this->register(),
 			'schema' => $this->schema(schemaSlug: $schemaSlug),
 		];
 
-		try {
-			$results = $this->objectService()->findAll(
+		return $this->rowsOrEmpty(
+			fetch: fn () => $this->objectService()->findAll(
 				config: ['filters' => array_merge($baseFilters, $filters)]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq MDM: findAll failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(object: $result);
-		}
-
-		return $objects;
+			),
+			failure: 'Pipelinq MDM: findAll failed',
+			context: ['schema' => $schemaSlug]
+		);
 	}//end findAll()
 
 	/**
@@ -202,6 +196,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 * @return array<string, mixed> The saved object as array.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[Override]
 	public function save(string $schemaSlug, array $object, ?string $uuid = null): array {
 		unset($object['@self']);
 
@@ -248,6 +243,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md
 	 */
+	#[Override]
 	public function findMasterEntity(string $masterId): ?array {
 		return $this->find(schemaSlug: self::SCHEMA_MASTER_ENTITY, id: $masterId);
 	}//end findMasterEntity()
@@ -311,6 +307,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 * @return string The timestamp.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[Override]
 	public function now(): string {
 		return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
 	}//end now()

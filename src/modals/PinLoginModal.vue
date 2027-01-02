@@ -111,8 +111,10 @@ import { usePosSessionStore } from '../store/modules/posSessionStore.js'
  *   inherited POS staff, PIN login or roles
  */
 function isLockMessage(message) {
-	return message.toLowerCase().includes('geblokkeerd')
+	return (
+		message.toLowerCase().includes('geblokkeerd')
 		|| message.toLowerCase().includes('locked')
+	)
 }
 
 export default {
@@ -250,7 +252,8 @@ export default {
 				this.showForbidden(serverMessage)
 				return
 			}
-			this.errorMessage = serverMessage || t('pipelinq', 'An unexpected error occurred')
+			this.errorMessage =
+				serverMessage || t('pipelinq', 'An unexpected error occurred')
 		},
 
 		/**

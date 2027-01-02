@@ -14,7 +14,12 @@
 		id="pipelinq-email-calendar"
 		:name="t('pipelinq', 'Email and calendar')">
 		<p class="email-calendar__description">
-			{{ t('pipelinq', 'Mail and appointments linked to your customers. The mail itself stays in Nextcloud Mail.') }}
+			{{
+				t(
+					'pipelinq',
+					'Mail and appointments linked to your customers. The mail itself stays in Nextcloud Mail.',
+				)
+			}}
 		</p>
 
 		<NcLoadingIcon v-if="loading" :size="24" />
@@ -29,10 +34,18 @@
 				{{ t('pipelinq', 'Turn on email sync') }}
 			</NcCheckboxRadioSwitch>
 			<p class="email-calendar__hint">
-				{{ t('pipelinq', 'Mail from the chosen account goes to the contact with the same email address.') }}
+				{{
+					t(
+						'pipelinq',
+						'Mail from the chosen account goes to the contact with the same email address.',
+					)
+				}}
 			</p>
 
-			<div v-if="accounts.length" class="email-calendar__accounts" data-testid="email-sync-accounts">
+			<div
+				v-if="accounts.length"
+				class="email-calendar__accounts"
+				data-testid="email-sync-accounts">
 				<NcCheckboxRadioSwitch
 					v-for="account in accounts"
 					:key="account.id"
@@ -43,17 +56,24 @@
 					:disabled="saving"
 					@update:modelValue="setAccount">
 					{{ account.email }}
-					<span v-if="account.name" class="email-calendar__hint">{{ account.name }}</span>
+					<span v-if="account.name" class="email-calendar__hint">{{
+						account.name
+					}}</span>
 				</NcCheckboxRadioSwitch>
 			</div>
-			<p v-else class="email-calendar__hint" data-testid="email-sync-no-accounts">
+			<p
+				v-else
+				class="email-calendar__hint"
+				data-testid="email-sync-no-accounts">
 				{{ t('pipelinq', 'You have no Nextcloud Mail account yet.') }}
 			</p>
 
 			<NcTextField
 				:modelValue="form.excludedText"
 				:label="t('pipelinq', 'Skip, comma separated')"
-				:helperText="t('pipelinq', 'Mail from or to these addresses is not linked.')"
+				:helperText="
+					t('pipelinq', 'Mail from or to these addresses is not linked.')
+				"
 				data-testid="email-sync-excluded"
 				@update:modelValue="form.excludedText = $event"
 				@blur="save" />
@@ -62,13 +82,28 @@
 				<dt>{{ t('pipelinq', 'Last time') }}</dt>
 				<dd>{{ lastRunText }}</dd>
 				<dt>{{ t('pipelinq', 'Linked') }}</dt>
-				<dd>{{ n('pipelinq', '{linked} of {scanned} mail in the last run', '{linked} of {scanned} mails in the last run', status.scanned, { linked: status.linked, scanned: status.scanned }) }}</dd>
+				<dd>
+					{{
+						n(
+							'pipelinq',
+							'{linked} of {scanned} mail in the last run',
+							'{linked} of {scanned} mails in the last run',
+							status.scanned,
+							{ linked: status.linked, scanned: status.scanned },
+						)
+					}}
+				</dd>
 				<dt>{{ t('pipelinq', 'Last error') }}</dt>
 				<dd>{{ status.error || t('pipelinq', 'none') }}</dd>
 			</dl>
 
 			<p class="email-calendar__hint">
-				{{ t('pipelinq', 'Pipelinq keeps the subject, sender and date. You read the content in Nextcloud Mail.') }}
+				{{
+					t(
+						'pipelinq',
+						'Pipelinq keeps the subject, sender and date. You read the content in Nextcloud Mail.',
+					)
+				}}
 			</p>
 
 			<div>
@@ -133,7 +168,10 @@ export default {
 			const when = new Date(this.status.lastRunAt)
 			return Number.isNaN(when.getTime())
 				? this.status.lastRunAt
-				: when.toLocaleString(getLanguage(), { dateStyle: 'medium', timeStyle: 'short' })
+				: when.toLocaleString(getLanguage(), {
+						dateStyle: 'medium',
+						timeStyle: 'short',
+					})
 		},
 	},
 
@@ -157,7 +195,9 @@ export default {
 					axios.get(generateUrl(`${BASE}/status`)),
 				])
 				this.applySettings(settings.data)
-				this.accounts = Array.isArray(accounts.data?.accounts) ? accounts.data.accounts : []
+				this.accounts = Array.isArray(accounts.data?.accounts)
+					? accounts.data.accounts
+					: []
 				this.applyStatus(status.data)
 			} catch {
 				showError(this.t('pipelinq', 'Could not load the email settings.'))
@@ -174,7 +214,11 @@ export default {
 			const settings = data || {}
 			this.form.account = Number(settings.account) || 0
 			this.form.enabled = settings.enabled === true
-			this.form.excludedText = (Array.isArray(settings.excludedAddresses) ? settings.excludedAddresses : []).join(', ')
+			this.form.excludedText = (
+				Array.isArray(settings.excludedAddresses)
+					? settings.excludedAddresses
+					: []
+			).join(', ')
 		},
 
 		/**
@@ -197,7 +241,11 @@ export default {
 		 */
 		setEnabled(value) {
 			this.form.enabled = value === true
-			if (this.form.enabled && !this.form.account && this.accounts.length === 1) {
+			if (
+				this.form.enabled
+				&& !this.form.account
+				&& this.accounts.length === 1
+			) {
 				this.form.account = this.accounts[0].id
 			}
 			this.save()
@@ -250,7 +298,15 @@ export default {
 				const response = await axios.post(generateUrl(`${BASE}/trigger`))
 				const linked = Number(response.data?.linked) || 0
 				const scanned = Number(response.data?.scanned) || 0
-				showSuccess(this.n('pipelinq', '{linked} of {scanned} mail linked.', '{linked} of {scanned} mails linked.', scanned, { linked, scanned }))
+				showSuccess(
+					this.n(
+						'pipelinq',
+						'{linked} of {scanned} mail linked.',
+						'{linked} of {scanned} mails linked.',
+						scanned,
+						{ linked, scanned },
+					),
+				)
 				const status = await axios.get(generateUrl(`${BASE}/status`))
 				this.applyStatus(status.data)
 			} catch {

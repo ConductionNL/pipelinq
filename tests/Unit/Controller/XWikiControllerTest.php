@@ -43,7 +43,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchReturnsServicePayload(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([
 			['q', null, 'paspoort'],
 			['space', null, 'Kennisbank'],
@@ -52,13 +52,13 @@ class XWikiControllerTest extends TestCase {
 			['offset', null, '0'],
 		]);
 
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->expects($this->once())
 			->method('search')
 			->with('paspoort', ['space' => 'Kennisbank', 'tags' => ['a', 'b'], 'limit' => 5, 'offset' => 0])
 			->willReturn(['results' => [['id' => '1', 'title' => 'Paspoort']], 'total' => 1, 'limit' => 5, 'offset' => 0]);
 
-		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$response = $controller->search();
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
@@ -73,12 +73,12 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchHandlesServiceFailure(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturn(null);
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->method('search')->willThrowException(new RuntimeException('boom'));
 
-		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$data = $controller->search()->getData();
 
 		$this->assertSame(expected: 'unavailable', actual: $data['error']);
@@ -91,20 +91,20 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPagesReturnsServicePayload(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([
 			['space', null, 'Kennisbank'],
 			['limit', null, '10'],
 			['offset', null, '0'],
 		]);
 
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->expects($this->once())
 			->method('getPages')
 			->with('Kennisbank', 10, 0)
 			->willReturn(['results' => [], 'total' => 0, 'limit' => 10, 'offset' => 0]);
 
-		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$response = $controller->pages();
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
@@ -117,9 +117,9 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageResanitises(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: XWikiService::class);
-		$service->method('getPageContent')
+		$request = $this->createStub(type: IRequest::class);
+		$service = $this->createMock(type: XWikiService::class);
+		$service->expects($this->once())->method('getPageContent')
 			->with('xwiki', 'Kennisbank.Paspoort')
 			->willReturn(
 				[
@@ -135,7 +135,7 @@ class XWikiControllerTest extends TestCase {
 			->method('sanitiseHtml')
 			->willReturn('<p>ok</p>');
 
-		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$data = $controller->page('xwiki', 'Kennisbank.Paspoort')->getData();
 
 		$this->assertSame(expected: '<p>ok</p>', actual: $data['content']);
@@ -148,11 +148,11 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStatus(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$request = $this->createStub(type: IRequest::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getStatus')->willReturn(['available' => true, 'version' => '15.10', 'baseUrl' => 'http://xwiki', 'source' => 'direct-url']);
 
-		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$data = $controller->status()->getData();
 
 		$this->assertTrue(condition: $data['available']);
@@ -165,11 +165,11 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStatusHandlesFailure(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$request = $this->createStub(type: IRequest::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getStatus')->willThrowException(new RuntimeException('boom'));
 
-		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$controller = new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 		$data = $controller->status()->getData();
 
 		$this->assertFalse(condition: $data['available']);
@@ -181,11 +181,11 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPagesHandlesServiceFailure(): void {
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getPages')->willThrowException(new \RuntimeException('xwiki down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('xWiki pages proxy failed');
-		$controller = new XWikiController(request: $this->createMock(originalClassName: IRequest::class), xwiki: $service, logger: $logger);
+		$controller = new XWikiController(request: $this->createMock(type: IRequest::class), xwiki: $service, logger: $logger);
 
 		$response = $controller->pages();
 
@@ -198,12 +198,12 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageHandlesServiceFailure(): void {
-		$service = $this->createMock(originalClassName: XWikiService::class);
+		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getPageContent')->willThrowException(new \RuntimeException('xwiki down'));
 		$service->expects($this->never())->method('sanitiseHtml');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('xWiki page proxy failed');
-		$controller = new XWikiController(request: $this->createMock(originalClassName: IRequest::class), xwiki: $service, logger: $logger);
+		$controller = new XWikiController(request: $this->createMock(type: IRequest::class), xwiki: $service, logger: $logger);
 
 		$response = $controller->page(wiki: 'xwiki', page: 'Main.WebHome');
 

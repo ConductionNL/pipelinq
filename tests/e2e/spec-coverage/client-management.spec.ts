@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -88,7 +88,9 @@ test('client list has search capability', async ({ page }) => {
 	// "Search and columns" toggle; openIndexSearch finds the field in either
 	// look, and typing narrows the list.
 	const search = await openIndexSearch(page)
-	await expect(search, 'the client index must offer a search input').toBeVisible({ timeout: 15000 })
+	await expect(search, 'the client index must offer a search input').toBeVisible({
+		timeout: 15000,
+	})
 	await search.fill('Bakkerij')
 	await expect(
 		page.locator('#content-vue').getByText('Bakkerij').first(),

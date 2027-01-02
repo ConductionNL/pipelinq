@@ -41,11 +41,16 @@ export function notificationLabels(t) {
 		'ticket.newTicket': t('pipelinq', 'A new ticket comes in'),
 		'ticket.ticketUpdated': t('pipelinq', 'A ticket assigned to me changes'),
 		'ticket.chatWaiting': t('pipelinq', 'A website chat waits for a colleague'),
-		'ticket.incomingCall': t('pipelinq', 'A call comes in for me or my sales team'),
-		'ticket.incomingEmail': t('pipelinq', 'An email comes in for me or my sales team'),
-		'crmTask.taskCompleted': t('pipelinq', 'A task assigned to me is completed'),
-		'crmTask.taskExpired': t('pipelinq', 'A task assigned to me expires'),
-		'crmTask.taskUpdated': t('pipelinq', 'A task assigned to me changes'),
+		'ticket.incomingCall': t(
+			'pipelinq',
+			'A call comes in for me or my sales team',
+		),
+		'ticket.incomingEmail': t(
+			'pipelinq',
+			'An email comes in for me or my sales team',
+		),
+		...taskLabels(t),
+		...citizenCallbackLabels(t),
 		'surveyResponse.detractorResponse': t(
 			'pipelinq',
 			'An unhappy customer needs a follow-up',
@@ -54,5 +59,37 @@ export function notificationLabels(t) {
 			'pipelinq',
 			'A contract I own is up for renewal',
 		),
+	}
+}
+
+/**
+ * The labels of the rules that tell a task's assignee about it.
+ *
+ * @param {function(string, string): string} t The translator.
+ * @return {Object<string, string>} Translated labels, keyed `crmTask.<rule>`.
+ */
+function taskLabels(t) {
+	return {
+		'crmTask.taskCompleted': t('pipelinq', 'A task assigned to me is completed'),
+		'crmTask.taskExpired': t('pipelinq', 'A task assigned to me expires'),
+		'crmTask.taskUpdated': t('pipelinq', 'A task assigned to me changes'),
+	}
+}
+
+/**
+ * The labels of the rules that mail the citizen about a callback request.
+ *
+ * @param {function(string, string): string} t The translator.
+ * @return {Object<string, string>} Translated labels, keyed `crmTask.<rule>`.
+ * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#requirement-citizen-status-notification
+ */
+function citizenCallbackLabels(t) {
+	const scheduled = t('pipelinq', 'The citizen hears their callback is scheduled')
+	const attempted = t('pipelinq', 'The citizen hears we could not reach them')
+	const completed = t('pipelinq', 'The citizen hears their callback is done')
+	return {
+		'crmTask.callbackScheduledCitizen': scheduled,
+		'crmTask.callbackAttemptedCitizen': attempted,
+		'crmTask.callbackCompletedCitizen': completed,
 	}
 }

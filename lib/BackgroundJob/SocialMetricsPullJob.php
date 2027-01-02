@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\SocialMetricsServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -75,6 +76,7 @@ class SocialMetricsPullJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$this->logger->info('SocialMetricsPullJob complete', $this->metrics->pullAll());

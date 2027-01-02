@@ -35,7 +35,9 @@ use OCA\Pipelinq\Controller\PosTenderController;
 use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\PosTenderService;
 use OCA\Pipelinq\Service\TenderTypeNotFoundException;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -91,7 +93,7 @@ class PosTenderControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
@@ -113,9 +115,9 @@ class PosTenderControllerTest extends TestCase {
 	public function testIndexTypesReturnsResults(): void {
 		$this->loginAs();
 		$this->request->method('getParam')->willReturn('0');
-		$this->service->method('listTenderTypes')->with(false)->willReturn(
+		$this->service->method('listTenderTypes')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([false], array_slice($args, 0, count([false]))) ?? 
 			[['id' => 't1', 'code' => 'CASH']]
-		);
+		));
 
 		$response = $this->controller->indexTypes();
 
@@ -254,10 +256,8 @@ class PosTenderControllerTest extends TestCase {
 	 */
 	public function testIndexTendersReturnsResultsAndValidation(): void {
 		$this->loginAs();
-		$this->service->method('getTendersForTransaction')->with('tx1')
-			->willReturn([['id' => 'a', 'amount' => 10.0]]);
-		$this->service->method('validateTenderSum')->with('tx1')
-			->willReturn(['tenderSum' => 10.0, 'transactionTotal' => 10.0, 'variance' => 0.0, 'balanced' => true]);
+		$this->service->method('getTendersForTransaction')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx1'], array_slice($args, 0, count(['tx1']))) ?? [['id' => 'a', 'amount' => 10.0]]));
+		$this->service->method('validateTenderSum')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx1'], array_slice($args, 0, count(['tx1']))) ?? ['tenderSum' => 10.0, 'transactionTotal' => 10.0, 'variance' => 0.0, 'balanced' => true]));
 
 		$response = $this->controller->indexTenders(transactionId: 'tx1');
 
@@ -398,4 +398,18 @@ class PosTenderControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertFalse($response->getData()['balanced']);
 	}//end testSummaryReturnsValidation()
+
+	/**
+	 * The tender-type admin endpoints name the delegated settings class, so an
+	 * admin can delegate them like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testTheTypeEndpointsNameTheDelegatedSettingsClass(): void {
+		foreach (['createType', 'updateType', 'destroyType'] as $name) {
+			$attributes = (new \ReflectionMethod(PosTenderController::class, $name))->getAttributes(AuthorizedAdminSetting::class);
+			$this->assertCount(expectedCount: 1, haystack: $attributes, message: $name);
+			$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $attributes[0]->getArguments(), message: $name);
+		}
+	}//end testTheTypeEndpointsNameTheDelegatedSettingsClass()
 }//end class

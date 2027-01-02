@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -15,6 +15,16 @@ import { sectionWidget } from '../widgets/sectionWidget.js'
 
 const productProps = ({ objectId, objectData }) => ({ objectId, objectData })
 
-export const ProductTariffsCard = sectionWidget('ProductTariffsWidget', ProductTariffsWidget, ({ objectData }) => ({ objectData }), { card: true })
+export const ProductTariffsCard = sectionWidget(
+	'ProductTariffsWidget',
+	ProductTariffsWidget,
+	({ objectData }) => ({ objectData }),
+	{ card: true },
+)
 
-export const ProductSupplyCard = sectionWidget('ProductSupplyWidget', ProductSupplyWidget, productProps, { card: true })
+export const ProductSupplyCard = sectionWidget(
+	'ProductSupplyWidget',
+	ProductSupplyWidget,
+	productProps,
+	{ card: true },
+)

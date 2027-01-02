@@ -19,7 +19,10 @@ vi.mock('../../src/services/bulkJobs.js', () => ({
 	commitJob: vi.fn(),
 	refusalReason: (error, fallback) => error.reason ?? fallback,
 	resolveScope: (...a) => scopes(...a),
-	waitForJob: vi.fn(async () => ({ job: { state: 'completed', counts: { applied: 1 } }, settled: true })),
+	waitForJob: vi.fn(async () => ({
+		job: { state: 'completed', counts: { applied: 1 } },
+		settled: true,
+	})),
 }))
 
 const mixin = (await import('../../src/mixins/bulkPreviewJobMixin.js')).default
@@ -43,7 +46,8 @@ function host(state) {
 		summary: { changed: 0, skipped: 0 },
 		$options: { previewTestidPrefix: 'bulk-test' },
 		t: (app, text) => text,
-		n: (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+		n: (app, one, many, count) =>
+			(count === 1 ? one : many).replace('%n', String(count)),
 		emitted: [],
 		...state,
 	}
@@ -61,7 +65,12 @@ describe('bulkPreviewJobMixin', () => {
 	it('gives the footer the dialog state', () => {
 		const ctx = host({ summary: { changed: 2, skipped: 1 } })
 		expect(ctx.previewActions).toEqual({
-			previewed: false, canPreview: true, previewing: false, committing: false, changed: 2, testidPrefix: 'bulk-test',
+			previewed: false,
+			canPreview: true,
+			previewing: false,
+			committing: false,
+			changed: 2,
+			testidPrefix: 'bulk-test',
 		})
 		ctx.preview = { id: 'j1' }
 		expect(ctx.previewActions.previewed).toBe(true)
@@ -84,7 +93,9 @@ describe('bulkPreviewJobMixin', () => {
 
 	it('shows the reason a preview was refused', async () => {
 		scopes.mockResolvedValue({ register: '5', schema: '7' })
-		const ctx = host({ createPreviewJob: vi.fn().mockRejectedValue({ reason: 'Not allowed' }) })
+		const ctx = host({
+			createPreviewJob: vi.fn().mockRejectedValue({ reason: 'Not allowed' }),
+		})
 
 		await ctx.runPreview()
 

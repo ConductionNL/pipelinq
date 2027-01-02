@@ -26,24 +26,28 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener;
 use OCA\Pipelinq\Service\BerichtenboxService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A case status change is queued with the case, its contact moment, the new
  * status, the BSN and the case's type, language and attachments. Each queue
  * call is recorded as one flat map of named values.
- *
- * @covers \OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 	/**
 	 * The queue calls the listener made, flattened by parameter or property name.
@@ -62,13 +66,13 @@ class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 	 */
 	private function handle(array $new, bool $refuses = false): void {
 		$this->queued = [];
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createStub(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'zaak_schema' ? 'sch-case' : $default)
 		);
 
 		$params = (new ReflectionMethod(BerichtenboxService::class, 'queueOutboundMessage'))->getParameters();
-		$service = $this->createMock(originalClassName: BerichtenboxService::class);
+		$service = $this->createStub(type: BerichtenboxService::class);
 		$service->method('queueOutboundMessage')->willReturnCallback(
 			function (...$args) use ($params, $refuses): array {
 				$flat = [];
@@ -92,9 +96,13 @@ class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 
 		$listener = new BerichtenboxZaakStatusListener(
 			appConfig: $config,
-			berichtenbox: $service,
-			ticketService: $this->createMock(originalClassName: TicketService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: new FakeContainer(
+				services: [
+					BerichtenboxServiceInterface::class => $service,
+					TicketServiceInterface::class => $this->createStub(type: TicketService::class),
+				]
+			),
+			logger: $this->createStub(type: LoggerInterface::class),
 		);
 
 		$listener->handle(event: new ObjectUpdatedEvent(newObject: $this->entity(data: $new), oldObject: $this->entity(data: ['status' => 'received'])));

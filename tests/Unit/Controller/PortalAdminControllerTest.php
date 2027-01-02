@@ -75,16 +75,16 @@ class PortalAdminControllerTest extends TestCase {
 	 * @return PortalAdminController The controller.
 	 */
 	private function controller(bool $isAdmin): PortalAdminController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
 		return new PortalAdminController(
@@ -92,8 +92,8 @@ class PortalAdminControllerTest extends TestCase {
 			new PortalTenantService($this->repository, new ContrastRatioCalculator()),
 			new PortalAuditService(
 				repository: $this->repository,
-				time: $this->createMock(originalClassName: ITimeFactory::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				time: $this->createMock(type: ITimeFactory::class),
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			$this->repository,
 			$session,

@@ -24,6 +24,7 @@ use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for ObjectEventHandlerService.
@@ -51,6 +52,13 @@ class ObjectEventHandlerServiceTest extends TestCase {
 	private ObjectEventDispatcher $dispatcher;
 
 	/**
+	 * Container the service resolves the dispatcher from.
+	 *
+	 * @var \Psr\Container\ContainerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private \Psr\Container\ContainerInterface $container;
+
+	/**
 	 * Set up the test.
 	 *
 	 * @return void
@@ -60,8 +68,11 @@ class ObjectEventHandlerServiceTest extends TestCase {
 		$this->dispatcher = $this->createMock(ObjectEventDispatcher::class);
 		$diffService = new ObjectUpdateDiffService();
 
+		$this->container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
+		$this->container->method('get')->willReturnMap([[ObjectEventDispatcher::class, $this->dispatcher]]);
+
 		$this->service = new ObjectEventHandlerService($this->schemaMapService,
-			$this->dispatcher,
+			$this->container,
 			$diffService,
 		);
 	}//end setUp()
@@ -87,8 +98,10 @@ class ObjectEventHandlerServiceTest extends TestCase {
 		};
 
 		$this->dispatcher->expects($this->never())->method('dispatchCreated');
+		$this->container->expects($this->never())->method('get');
 
 		$this->service->handleCreated($entity);
+		$this->service->handleUpdated($entity, $entity);
 	}//end testHandleCreatedSkipsIrrelevantType()
 
 	/**
@@ -188,9 +201,8 @@ class ObjectEventHandlerServiceTest extends TestCase {
 	 * @param string $expected The display title that must be dispatched.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nonScalarTitleProvider
 	 */
+	#[DataProvider('nonScalarTitleProvider')]
 	public function testHandleCreatedArrayTitleWithoutScalarMember(array $title, string $expected): void {
 		$this->schemaMapService->method('resolveEntityType')->willReturn('lead');
 
@@ -373,7 +385,9 @@ class ObjectEventHandlerServiceTest extends TestCase {
 		);
 		$schemaMap = $this->createMock(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnMap([['contact-schema', 'contact'], ['lead-schema', 'lead']]);
-		$service = new ObjectEventHandlerService($schemaMap, $dispatcher, new ObjectUpdateDiffService());
+		$container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn($dispatcher);
+		$service = new ObjectEventHandlerService($schemaMap, $container, new ObjectUpdateDiffService());
 
 		$service->handleCreated($this->entity(schema: 'contact-schema', data: ['name' => 'AUDIT R5 contact']));
 		$this->assertSame([], $published);

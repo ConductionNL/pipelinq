@@ -25,25 +25,29 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\BerichtenboxService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An "ObjectUpdatedEvent" without getNewObject is not a case update; an
  * updated object whose data is not an array queues nothing; an event without
  * getOldObject treats the previous status as empty and still queues the change.
- *
- * @covers \OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
 class BerichtenboxZaakStatusListenerDuckTypingTest extends TestCase {
 
 	/**
@@ -73,17 +77,21 @@ class BerichtenboxZaakStatusListenerDuckTypingTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'zaak_schema' ? 'sch-case' : $default)
 		);
-		$this->berichtenbox = $this->createMock(originalClassName: BerichtenboxService::class);
+		$this->berichtenbox = $this->createMock(type: BerichtenboxService::class);
 
 		$this->listener = new BerichtenboxZaakStatusListener(
 			appConfig: $this->config,
-			berichtenbox: $this->berichtenbox,
-			ticketService: $this->createMock(originalClassName: TicketService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: new FakeContainer(
+				services: [
+					BerichtenboxServiceInterface::class => $this->berichtenbox,
+					TicketServiceInterface::class => $this->createMock(type: TicketService::class),
+				]
+			),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 

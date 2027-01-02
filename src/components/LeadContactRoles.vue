@@ -50,11 +50,19 @@
 		</div>
 
 		<p class="lead-contact-roles__note">
-			{{ t('pipelinq', 'Roles: decision maker, influencer, gatekeeper, champion, evaluator, end user.') }}
+			{{
+				t(
+					'pipelinq',
+					'Roles: decision maker, influencer, gatekeeper, champion, evaluator, end user.',
+				)
+			}}
 		</p>
 
 		<div class="lead-contact-roles__footer">
-			<NcButton class="cn-button--tonal" variant="secondary" @click="showAddDialog = true">
+			<NcButton
+				class="cn-button--tonal"
+				variant="secondary"
+				@click="showAddDialog = true">
 				{{ t('pipelinq', 'Add contact role') }}
 			</NcButton>
 		</div>
@@ -77,7 +85,6 @@ import AddContactRoleDialog from '../dialogs/AddContactRoleDialog.vue'
 import { crmRoleLabel, crmRoleOptions, sortByCrmRole } from '../services/crmRoles.js'
 import { linkedEntityName } from '../services/relationshipPayloads.js'
 import { useObjectStore } from '../store/modules/object.js'
-
 
 export default {
 	name: 'LeadContactRoles',
@@ -165,7 +172,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-leads-ui/tasks.md#task-4
 		 */
 		async loadEntityName(entityId) {
-			this.entityNameCache[entityId] = await linkedEntityName(this.objectStore, { id: entityId, type: 'contact' })
+			this.entityNameCache[entityId] = await linkedEntityName(
+				this.objectStore,
+				{ id: entityId, type: 'contact' },
+			)
 		},
 
 		getEntityName(entityId) {

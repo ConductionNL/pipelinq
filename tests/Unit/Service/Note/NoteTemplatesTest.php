@@ -27,14 +27,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Note;
 use OCA\Pipelinq\Service\Note\NoteTemplates;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The shipped list serves while nothing is configured, a configured list
  * replaces it (an empty one too), and a record kind gets its own and the
  * generic templates.
- *
- * @covers \OCA\Pipelinq\Service\Note\NoteTemplates
  */
+#[CoversClass(\OCA\Pipelinq\Service\Note\NoteTemplates::class)]
 class NoteTemplatesTest extends TestCase {
 
 	/**
@@ -81,6 +81,29 @@ class NoteTemplatesTest extends TestCase {
 			array_column(array: $templates->forScope(scope: 'client'), column_key: 'id')
 		);
 	}//end testARecordKindGetsItsOwnAndTheGenericTemplates()
+
+	/**
+	 * The five shipped templates carry the record kind and note kind the spec names.
+	 *
+	 * @return void
+	 */
+	public function testTheShippedTemplatesCarryTheirScopeAndKind(): void {
+		$shipped = [];
+		foreach ($this->templates(stored: '')->forScope(scope: '') as $template) {
+			$shipped[$template['name']] = [$template['for'], $template['kind']];
+		}
+
+		$this->assertSame(
+			[
+				'Eerste contact' => ['all', 'call'],
+				'Terugbelgesprek' => ['all', 'call'],
+				'Klachtafhandeling' => ['client', 'note'],
+				'Kwalificatiegesprek' => ['lead', 'call'],
+				'Voorstel verstuurd' => ['lead', 'email'],
+			],
+			$shipped
+		);
+	}//end testTheShippedTemplatesCarryTheirScopeAndKind()
 
 	/**
 	 * A configured list replaces the shipped one; an empty list means no templates.

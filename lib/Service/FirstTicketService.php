@@ -28,8 +28,10 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FirstTicketServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/dashboard/spec.md
  */
 class FirstTicketService implements FirstTicketServiceInterface {
+	use ResolvesRegister;
 	use SerialisedToArray;
 
 	/**
@@ -84,9 +87,28 @@ class FirstTicketService implements FirstTicketServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[Override]
 	public function firstFor(string $userId, ?DateTimeImmutable $now = null): ?array {
 		$nowTs = ($now ?? new DateTimeImmutable())->getTimestamp();
 
+		$tickets = $this->openTicketsOf(userId: $userId);
+		if ($tickets === []) {
+			return null;
+		}
+
+		usort($tickets, fn (array $a, array $b): int => $this->compare(a: $a, b: $b, nowTs: $nowTs));
+
+		return $this->row(ticket: $tickets[0], nowTs: $nowTs);
+	}//end firstFor()
+
+	/**
+	 * The person's tickets of every type that are not in a terminal status.
+	 *
+	 * @param string $userId The assignee.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function openTicketsOf(string $userId): array {
 		$tickets = [];
 		foreach (self::TICKET_TYPES as $ticketType) {
 			foreach ($this->ticketService->findByType(ticketType: $ticketType, extraFilters: ['assignee' => $userId], limit: self::FETCH_LIMIT) as $result) {
@@ -97,14 +119,8 @@ class FirstTicketService implements FirstTicketServiceInterface {
 			}
 		}
 
-		if ($tickets === []) {
-			return null;
-		}
-
-		usort($tickets, fn (array $a, array $b): int => $this->compare(a: $a, b: $b, nowTs: $nowTs));
-
-		return $this->row(ticket: $tickets[0], nowTs: $nowTs);
-	}//end firstFor()
+		return $tickets;
+	}//end openTicketsOf()
 
 	/**
 	 * Order: most overdue first (a ticket past its deadline before one that is
@@ -219,8 +235,12 @@ class FirstTicketService implements FirstTicketServiceInterface {
 			return '';
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($register === '' || $schema === '') {
+			return '';
+		}
+
 		try {
 			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (\Throwable $e) {

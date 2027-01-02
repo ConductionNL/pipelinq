@@ -44,6 +44,7 @@ use OCA\Pipelinq\Service\CampaignPerformanceService;
 use OCA\Pipelinq\Service\CampaignSiteTraffic;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\Http;
@@ -86,7 +87,7 @@ class BlastControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 		$this->objects = $this->buildObjectStore();
 	}//end setUp()
 
@@ -291,7 +292,7 @@ class BlastControllerTest extends TestCase {
 	 * @return BlastController
 	 */
 	private function buildController(bool $privileged = true, array $params = []): BlastController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -302,7 +303,7 @@ class BlastControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -316,32 +317,36 @@ class BlastControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$segmentService = $this->createStub(SegmentService::class);
+		$segmentService->method('getSegmentSchemaSlugPublic')->willReturn('segment');
 		$blastService = new BlastService(
 			appConfig: $appConfig,
-			segmentService: $this->createMock(SegmentService::class),
+			segmentService: $segmentService,
 			mailTransportService: new MailTransportService(
 				container: $container,
 				appConfig: $appConfig,
-				mailer: $this->createMock(IMailer::class),
-				articleService: $this->createMock(ArticleService::class),
+				mailer: $this->createStub(IMailer::class),
+				articleService: $this->createStub(ArticleService::class),
 				connectorRegister: FakeSlugResolver::connectorRegister(),
 				logger: $logger,
 				addressRenderer: new PhysicalAddressRenderer(),
-				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
+				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			logger: $logger,
 			container: $container,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$attributionService = new AttributionService(
 			appConfig: $appConfig,
 			logger: $logger,
 			container: $container,
-		);
-		$time = $this->createMock(ITimeFactory::class);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788516000);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
@@ -372,7 +377,7 @@ class BlastControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('operator-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -781,4 +786,80 @@ class BlastControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $renamed->getStatus());
 		$this->assertSame(expected: 'July newsletter', actual: $renamed->getData()['name']);
 	}//end testShowAndRenameASeededBlast()
+
+	/**
+	 * Create answers 201 with a draft Blast, and takes `createdBy` from the session:
+	 * a `createdBy` in the body is never read.
+	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-post-api-blasts-creates-new-blast-in-draft
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-user-identity-from-iusersession-only
+	 *
+	 * @return void
+	 */
+	public function testCreateAnswers201WithADraftBlastStampedWithTheSessionUser(): void {
+		$this->signIn();
+		$this->objects->seed('seg-1', 'pipelinq', 'segment', ['name' => 'Dutch contacts']);
+		$this->objects->seed('tmpl-1', 'pipelinq', 'campaignTemplate', ['name' => 'Newsletter']);
+
+		$response = $this->buildController(
+			params: [
+				'name' => 'June newsletter',
+				'segmentId' => 'seg-1',
+				'templateId' => 'tmpl-1',
+				'channel' => 'email',
+				'connectorSourceId' => 'src-1',
+				'createdBy' => 'admin-user-id',
+			]
+		)->create();
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$blast = $response->getData();
+		$this->assertSame(expected: 'draft', actual: $blast['status']);
+		$this->assertSame(expected: 'June newsletter', actual: $blast['name']);
+		$this->assertSame(expected: 'operator-1', actual: $blast['createdBy']);
+	}//end testCreateAnswers201WithADraftBlastStampedWithTheSessionUser()
+
+	/**
+	 * An unknown segmentId is a 400 with the generic "Invalid segment", and nothing is stored.
+	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-error-responses-use-generic-messages
+	 *
+	 * @return void
+	 */
+	public function testCreateWithAnInvalidSegmentIsAGeneric400(): void {
+		$this->signIn();
+		$before = $this->objects->store;
+
+		$response = $this->buildController(
+			params: ['name' => 'June', 'segmentId' => 'ghost', 'templateId' => 'tmpl-1', 'channel' => 'email']
+		)->create();
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Invalid segment'], actual: $response->getData());
+		$this->assertSame(expected: $before, actual: $this->objects->store);
+	}//end testCreateWithAnInvalidSegmentIsAGeneric400()
+
+	/**
+	 * The list answers `data[]` plus a `pagination` object, and a status filter keeps only matching Blasts.
+	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-get-api-blasts-returns-paginated-list-with-filters
+	 *
+	 * @return void
+	 */
+	public function testIndexFiltersByStatusAndReturnsAPaginatedEnvelope(): void {
+		$this->signIn();
+		$this->objects->seed('blast-1', 'pipelinq', 'blast', ['name' => 'June', 'status' => 'sent']);
+		$this->objects->seed('blast-2', 'pipelinq', 'blast', ['name' => 'July', 'status' => 'draft']);
+		$this->objects->seed('blast-3', 'pipelinq', 'blast', ['name' => 'August', 'status' => 'sent']);
+
+		$response = $this->buildController()->index(status: 'sent', page: 1, limit: 20);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$envelope = $response->getData();
+		$this->assertArrayHasKey(key: 'pagination', array: $envelope);
+		$names = array_column($envelope['data'], 'name');
+		sort($names);
+		$this->assertSame(expected: ['August', 'June'], actual: $names);
+		$this->assertSame(expected: ['sent'], actual: array_values(array_unique(array_column($envelope['data'], 'status'))));
+	}//end testIndexFiltersByStatusAndReturnsAPaginatedEnvelope()
 }//end class

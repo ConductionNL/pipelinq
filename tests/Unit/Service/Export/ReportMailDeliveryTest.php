@@ -36,14 +36,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The mail goes to the user's address in their language with the file
  * attached; a missing user, a missing address, a mailer error or a refused
  * recipient is a failure with its reason.
- *
- * @covers \OCA\Pipelinq\Service\Export\ReportMailDelivery
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ReportMailDelivery::class)]
 class ReportMailDeliveryTest extends TestCase {
 
 	/**
@@ -116,7 +116,7 @@ class ReportMailDeliveryTest extends TestCase {
 		);
 		$factory = $this->createMock(IFactory::class);
 		$factory->method('getUserLanguage')->willReturn('nl');
-		$factory->method('get')->with('pipelinq', 'nl')->willReturn($l10n);
+		$factory->method('get')->willReturnMap([['pipelinq', 'nl', $l10n]]);
 
 		return new ReportMailDelivery(mailer: $this->mailer, userManager: $this->users, l10nFactory: $factory, logger: $this->logger);
 	}//end service()
@@ -132,7 +132,7 @@ class ReportMailDeliveryTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getEMailAddress')->willReturn($address);
 		$user->method('getDisplayName')->willReturn('Ann de Vries');
-		$this->users->method('get')->with('ann')->willReturn($user);
+		$this->users->method('get')->willReturnMap([['ann', $user]]);
 	}//end userWith()
 
 	/**

@@ -38,6 +38,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
@@ -93,6 +94,7 @@ class SocialAccountServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		);
 
 		$registry = $this->createMock(SocialAdapterRegistry::class);
@@ -222,6 +224,8 @@ class SocialAccountServiceTest extends TestCase {
 
 		$this->assertArrayHasKey('error', $result);
 		$this->assertStringContainsString('Threads', $result['error']);
+		$this->assertStringContainsString('developer application', $result['error']);
+		$this->assertArrayNotHasKey('connect', $result);
 		$this->assertSame(
 			SocialAccountService::STATUS_NOT_CONFIGURED,
 			$this->store->find(SocialAccountService::SCHEMA, 'acc-1')['status'],
@@ -336,6 +340,10 @@ class SocialAccountServiceTest extends TestCase {
 		);
 
 		$this->assertTrue($this->service->mayActOn(uid: 'admin', account: $account));
+
+		$revoked = $this->service->revoke(accountId: 'acc-1', uid: 'admin');
+		$this->assertArrayNotHasKey('error', $revoked);
+		$this->assertSame(SocialAccountService::STATUS_DISABLED, $this->store->find(SocialAccountService::SCHEMA, 'acc-1')['status']);
 	}
 
 	/**

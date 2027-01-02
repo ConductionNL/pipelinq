@@ -24,7 +24,12 @@ opens on the same ticket.
 	<CnDialog
 		:name="t('pipelinq', 'Log contact')"
 		:eyebrow="eyebrow"
-		:subtitle="t('pipelinq', 'A contact moment with the customer, saved with this ticket')"
+		:subtitle="
+			t(
+				'pipelinq',
+				'A contact moment with the customer, saved with this ticket',
+			)
+		"
 		width="form"
 		data-testid="contact-log-dialog"
 		@closing="close">
@@ -36,34 +41,67 @@ opens on the same ticket.
 				data-testid="contact-log-draft-offer">
 				<AlertOutline class="contact-log__draft-icon" :size="18" />
 				<span class="contact-log__draft-text">
-					<strong>{{ t('pipelinq', 'You were already working on this.') }}</strong>
-					{{ t('pipelinq', 'Unsaved contact moment, last changed at {time}. Only you can see it; after 7 days without a change it is removed.', { time: offeredDraftClock }) }}
+					<strong>{{
+						t('pipelinq', 'You were already working on this.')
+					}}</strong>
+					{{
+						t(
+							'pipelinq',
+							'Unsaved contact moment, last changed at {time}. Only you can see it; after 7 days without a change it is removed.',
+							{ time: offeredDraftClock },
+						)
+					}}
 				</span>
 				<span class="contact-log__draft-actions">
-					<NcButton variant="primary" data-testid="contact-log-draft-restore" @click="restoreDraft">
+					<NcButton
+						variant="primary"
+						data-testid="contact-log-draft-restore"
+						@click="restoreDraft">
 						{{ t('pipelinq', 'Restore draft') }}
 					</NcButton>
-					<NcButton data-testid="contact-log-draft-discard" @click="discardDraft">
+					<NcButton
+						data-testid="contact-log-draft-discard"
+						@click="discardDraft">
 						{{ t('pipelinq', 'Discard') }}
 					</NcButton>
 				</span>
 			</section>
-			<p v-if="sessionEnded" class="contact-log__error" role="alert" data-testid="contact-log-session-ended">
-				{{ t('pipelinq', 'Your session has ended. Log in again in a new tab, then press Save here.') }}
+			<p
+				v-if="sessionEnded"
+				class="contact-log__error"
+				role="alert"
+				data-testid="contact-log-session-ended">
+				{{
+					t(
+						'pipelinq',
+						'Your session has ended. Log in again in a new tab, then press Save here.',
+					)
+				}}
 			</p>
-			<p v-if="ticket" class="contact-log__parent contact-log__parent--block" data-testid="contact-log-parent">
+			<p
+				v-if="ticket"
+				class="contact-log__parent contact-log__parent--block"
+				data-testid="contact-log-parent">
 				<LinkVariant class="contact-log__parent-icon" :size="16" />
 				<!-- One span: the line is a flex row, and its gap would stand between the reference and the comma. -->
 				<span>
 					{{ t('pipelinq', 'Belongs to ticket') }}
-					<strong>{{ ticket.reference || '' }}</strong><template v-if="ticket.title">, {{ ticket.title }}</template>
+					<strong>{{ ticket.reference || '' }}</strong><template
+						v-if="ticket.title"
+						>, {{ ticket.title }}</template
+					>
 				</span>
 			</p>
 			<div class="contact-log__row">
 				<label class="contact-log__field">
-					<span class="contact-log__label">{{ t('pipelinq', 'Channel') }}</span>
+					<span class="contact-log__label">{{
+						t('pipelinq', 'Channel')
+					}}</span>
 					<select v-model="form.channel" data-testid="contact-log-channel">
-						<option v-for="option in channels" :key="option.value" :value="option.value">
+						<option
+							v-for="option in channels"
+							:key="option.value"
+							:value="option.value">
 							{{ option.label }}
 						</option>
 					</select>
@@ -72,40 +110,63 @@ opens on the same ticket.
 					<legend class="contact-log__label">
 						{{ t('pipelinq', 'Direction') }}
 					</legend>
-					<label v-for="option in directions" :key="option.value" class="contact-log__radio">
+					<label
+						v-for="option in directions"
+						:key="option.value"
+						class="contact-log__radio">
 						<input
 							v-model="form.direction"
 							type="radio"
 							name="contact-log-direction"
 							:value="option.value"
-							:data-testid="`contact-log-direction-${option.value}`">
+							:data-testid="`contact-log-direction-${option.value}`" />
 						{{ option.label }}
 					</label>
 				</fieldset>
-				<fieldset v-if="isPhone" class="contact-log__field" data-testid="contact-log-transferred">
+				<fieldset
+					v-if="isPhone"
+					class="contact-log__field"
+					data-testid="contact-log-transferred">
 					<legend class="contact-log__label">
 						{{ t('pipelinq', 'Transferred') }}
 					</legend>
-					<label v-for="option in transferChoices" :key="option.value" class="contact-log__radio">
+					<label
+						v-for="option in transferChoices"
+						:key="option.value"
+						class="contact-log__radio">
 						<input
 							v-model="form.transferred"
 							type="radio"
 							name="contact-log-transferred"
 							:value="option.value"
-							:data-testid="`contact-log-transferred-${option.value}`">
+							:data-testid="`contact-log-transferred-${option.value}`" />
 						{{ option.label }}
 					</label>
-					<span class="contact-log__hint">{{ t('pipelinq', 'Only for Phone') }}</span>
+					<span class="contact-log__hint">{{
+						t('pipelinq', 'Only for Phone')
+					}}</span>
 				</fieldset>
 			</div>
 			<div class="contact-log__row">
 				<div class="contact-log__field">
-					<span class="contact-log__label">{{ t('pipelinq', 'When') }}</span>
+					<span class="contact-log__label">{{
+						t('pipelinq', 'When')
+					}}</span>
 					<span class="contact-log__when">
-						<input v-model="form.date" type="date" :aria-label="t('pipelinq', 'When')" data-testid="contact-log-date">
-						<input v-model="form.time" type="time" :aria-label="t('pipelinq', 'Time')" data-testid="contact-log-time">
+						<input
+							v-model="form.date"
+							type="date"
+							:aria-label="t('pipelinq', 'When')"
+							data-testid="contact-log-date" />
+						<input
+							v-model="form.time"
+							type="time"
+							:aria-label="t('pipelinq', 'Time')"
+							data-testid="contact-log-time" />
 					</span>
-					<span v-if="filledWithNow" class="contact-log__hint">{{ t('pipelinq', 'Filled in with now') }}</span>
+					<span v-if="filledWithNow" class="contact-log__hint">{{
+						t('pipelinq', 'Filled in with now')
+					}}</span>
 				</div>
 				<div class="contact-log__field" data-testid="contact-log-duration">
 					<CnDurationField
@@ -114,22 +175,43 @@ opens on the same ticket.
 						timer
 						:autoStart="isPhone"
 						@update:modelValue="(v) => (form.duration = v || '')" />
-					<span class="contact-log__hint">{{ t('pipelinq', 'Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.') }}</span>
+					<span class="contact-log__hint">{{
+						t(
+							'pipelinq',
+							'Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.',
+						)
+					}}</span>
 				</div>
 			</div>
 			<label class="contact-log__field">
-				<span class="contact-log__label">{{ t('pipelinq', 'Subject') }}</span>
-				<input v-model="form.title" type="text" required data-testid="contact-log-subject">
+				<span class="contact-log__label">{{
+					t('pipelinq', 'Subject')
+				}}</span>
+				<input
+					v-model="form.title"
+					type="text"
+					required
+					data-testid="contact-log-subject" />
 			</label>
 			<div class="contact-log__pair">
 				<label class="contact-log__field contact-log__field--wide">
-					<span class="contact-log__label">{{ t('pipelinq', 'Explanation') }}</span>
-					<input v-model="form.description" type="text" data-testid="contact-log-explanation">
+					<span class="contact-log__label">{{
+						t('pipelinq', 'Explanation')
+					}}</span>
+					<input
+						v-model="form.description"
+						type="text"
+						data-testid="contact-log-explanation" />
 				</label>
 				<label class="contact-log__field contact-log__field--narrow">
-					<span class="contact-log__label">{{ t('pipelinq', 'Result') }}</span>
+					<span class="contact-log__label">{{
+						t('pipelinq', 'Result')
+					}}</span>
 					<select v-model="form.outcome" data-testid="contact-log-result">
-						<option v-for="option in results" :key="option.value" :value="option.value">
+						<option
+							v-for="option in results"
+							:key="option.value"
+							:value="option.value">
 							{{ option.label }}
 						</option>
 					</select>
@@ -137,10 +219,15 @@ opens on the same ticket.
 			</div>
 			<label class="contact-log__field">
 				<span class="contact-log__label">{{ t('pipelinq', 'Notes') }}</span>
-				<textarea v-model="form.notes" rows="4" data-testid="contact-log-notes" />
+				<textarea
+					v-model="form.notes"
+					rows="4"
+					data-testid="contact-log-notes" />
 			</label>
 			<div class="contact-log__field">
-				<span class="contact-log__label" aria-hidden="true">{{ t('pipelinq', 'Customer') }}</span>
+				<span class="contact-log__label" aria-hidden="true">{{
+					t('pipelinq', 'Customer')
+				}}</span>
 				<NcSelect
 					v-model="client"
 					class="contact-log__client-select"
@@ -155,12 +242,16 @@ opens on the same ticket.
 					@search="searchClients">
 					<template #selected-option="option">
 						<span class="contact-log__client">
-							<span class="contact-log__initials" aria-hidden="true">{{ initialsOf(option.label) }}</span>{{ option.label }}
+							<span class="contact-log__initials" aria-hidden="true">{{
+								initialsOf(option.label)
+							}}</span>{{ option.label }}
 						</span>
 					</template>
 					<template #option="option">
 						<span class="contact-log__client">
-							<span class="contact-log__initials" aria-hidden="true">{{ initialsOf(option.label) }}</span>{{ option.label }}
+							<span class="contact-log__initials" aria-hidden="true">{{
+								initialsOf(option.label)
+							}}</span>{{ option.label }}
 						</span>
 					</template>
 				</NcSelect>
@@ -215,7 +306,16 @@ const pad = (n) => String(n).padStart(2, '0')
  */
 export default {
 	name: 'ContactLogDialog',
-	components: { AlertOutline, CnDialog, CnDurationField, ContentSave, LinkVariant, NcButton, NcSelect },
+	components: {
+		AlertOutline,
+		CnDialog,
+		CnDurationField,
+		ContentSave,
+		LinkVariant,
+		NcButton,
+		NcSelect,
+	},
+
 	mixins: [contactMomentDraftMixin],
 	emits: ['close'],
 
@@ -234,7 +334,18 @@ export default {
 			error: '',
 			nowDate: date,
 			nowTime: time,
-			form: { channel: 'telefoon', direction: 'inbound', transferred: 'no', date, time, duration: '', title: '', description: '', outcome: 'handled', notes: '' },
+			form: {
+				channel: 'telefoon',
+				direction: 'inbound',
+				transferred: 'no',
+				date,
+				time,
+				duration: '',
+				title: '',
+				description: '',
+				outcome: 'handled',
+				notes: '',
+			},
 		}
 	},
 
@@ -246,7 +357,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-contact-log-dialog-keeps-draft/tasks.md#task-3
 		 */
 		draftContext() {
-			return { author: this.author, clientId: this.openedClientId, requestId: this.ticketId || null }
+			return {
+				author: this.author,
+				clientId: this.openedClientId,
+				requestId: this.ticketId || null,
+			}
 		},
 
 		/**
@@ -305,7 +420,9 @@ export default {
 		 */
 		eyebrow() {
 			const reference = this.ticket?.reference || ''
-			return reference ? t('pipelinq', 'Contact moment · {reference}', { reference }) : t('pipelinq', 'Contact moment')
+			return reference
+				? t('pipelinq', 'Contact moment · {reference}', { reference })
+				: t('pipelinq', 'Contact moment')
 		},
 
 		/**
@@ -371,7 +488,10 @@ export default {
 			return [
 				{ value: 'handled', label: t('pipelinq', 'Handled') },
 				{ value: 'referred', label: t('pipelinq', 'Referred') },
-				{ value: 'callbackRequest', label: t('pipelinq', 'Callback request') },
+				{
+					value: 'callbackRequest',
+					label: t('pipelinq', 'Callback request'),
+				},
 				{ value: 'escalated', label: t('pipelinq', 'Escalation') },
 			]
 		},
@@ -460,7 +580,11 @@ export default {
 		 */
 		async applyDraftForm(kept) {
 			this.restoreDraftFields(kept)
-			if (typeof kept.client === 'string' && kept.client !== '' && kept.client !== this.client?.id) {
+			if (
+				typeof kept.client === 'string'
+				&& kept.client !== ''
+				&& kept.client !== this.client?.id
+			) {
 				await this.restoreDraftClient(kept.client)
 			}
 		},
@@ -472,13 +596,23 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-contact-log-dialog-keeps-draft/tasks.md#task-3
 		 */
 		restoreDraftFields(kept) {
-			for (const key of ['title', 'channel', 'direction', 'duration', 'description', 'outcome', 'notes']) {
+			for (const key of [
+				'title',
+				'channel',
+				'direction',
+				'duration',
+				'description',
+				'outcome',
+				'notes',
+			]) {
 				if (typeof kept[key] === 'string') {
 					this.form[key] = kept[key]
 				}
 			}
 			if (typeof kept.channelMetadata?.transferred === 'boolean') {
-				this.form.transferred = kept.channelMetadata.transferred ? 'yes' : 'no'
+				this.form.transferred = kept.channelMetadata.transferred
+					? 'yes'
+					: 'no'
 			}
 		},
 
@@ -490,7 +624,9 @@ export default {
 		 * @spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
 		 */
 		channelMetadata() {
-			return this.isPhone ? { transferred: this.form.transferred === 'yes' } : null
+			return this.isPhone
+				? { transferred: this.form.transferred === 'yes' }
+				: null
 		},
 
 		/**
@@ -528,7 +664,8 @@ export default {
 			}
 			const store = useObjectStore()
 			try {
-				this.ticket = (await store.fetchObject('ticket', this.ticketId)) || null
+				this.ticket =
+					(await store.fetchObject('ticket', this.ticketId)) || null
 				await this.prefillTicketClient(store)
 			} catch {
 				this.ticket = null
@@ -544,7 +681,11 @@ export default {
 		 */
 		async prefillTicketClient(store) {
 			const clientId = this.ticket?.client
-			if (typeof clientId !== 'string' || clientId === '' || this.client !== null) {
+			if (
+				typeof clientId !== 'string'
+				|| clientId === ''
+				|| this.client !== null
+			) {
 				return
 			}
 			const client = await store.fetchObject('client', clientId)
@@ -567,7 +708,10 @@ export default {
 				parentTicket: this.ticketId,
 				channel: this.form.channel,
 				direction: this.form.direction,
-				occurredAt: Number.isNaN(when.getTime()) ? new Date().toISOString() : when.toISOString(),
+				occurredAt: Number.isNaN(when.getTime())
+					? new Date().toISOString()
+					: when.toISOString(),
+
 				title: this.form.title.trim(),
 				outcome: this.form.outcome,
 				notes: this.form.notes.trim(),
@@ -602,9 +746,15 @@ export default {
 			}
 			this.clientsLoading = true
 			try {
-				const results = await useObjectStore().fetchCollectionForOptions('client', params)
+				const results = await useObjectStore().fetchCollectionForOptions(
+					'client',
+					params,
+				)
 				this.clientResults = (Array.isArray(results) ? results : [])
-					.map((client) => ({ id: client?.id || client?.['@self']?.id || '', label: client?.name || '' }))
+					.map((client) => ({
+						id: client?.id || client?.['@self']?.id || '',
+						label: client?.name || '',
+					}))
 					.filter((client) => client.id !== '' && client.label !== '')
 			} finally {
 				this.clientsLoading = false
@@ -629,7 +779,9 @@ export default {
 				emit('cn:page:refresh', {})
 				this.$emit('close')
 			} catch (error) {
-				this.error = error?.sessionEnded ? '' : t('pipelinq', 'The contact moment is not saved. Try again.')
+				this.error = error?.sessionEnded
+					? ''
+					: t('pipelinq', 'The contact moment is not saved. Try again.')
 			} finally {
 				this.busy = false
 			}
@@ -721,7 +873,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.contact-log__field input:not([type="radio"]):not(.vs__search),
+.contact-log__field input:not([type='radio']):not(.vs__search),
 .contact-log__field select,
 .contact-log__field textarea {
 	box-sizing: border-box;
@@ -738,12 +890,12 @@ export default {
 
 /* As specific as the field rule above that sets every input to width 100%,
    and later, so the time input keeps its own width and the row fits. */
-.contact-log__field .contact-log__when input[type="date"] {
+.contact-log__field .contact-log__when input[type='date'] {
 	flex: 1 1 auto;
 	min-width: 0;
 }
 
-.contact-log__field .contact-log__when input[type="time"] {
+.contact-log__field .contact-log__when input[type='time'] {
 	/* Its own width: "09:41" in one locale, "09:41 AM" in another. */
 	width: auto;
 	flex: none;

@@ -31,15 +31,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exact repository writes for extending and revoking sessions, and the
  * refusals for unknown or revoked ones.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalSessionManager
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
- * @uses   \OCA\Pipelinq\Service\Portal\PortalTokenService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalSessionManager::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalTokenService::class)]
 class PortalSessionLifecycleTest extends TestCase {
 	/**
 	 * Repository mock.
@@ -78,7 +79,7 @@ class PortalSessionLifecycleTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtendSessionSavesNewExpiry(): void {
-		$this->repository->method('find')->with('crmPortalSession', 's-1')->willReturn(['accountId' => 'a']);
+		$this->repository->method('find')->willReturnMap([['crmPortalSession', 's-1', ['accountId' => 'a']]]);
 		$this->repository->expects($this->exactly(2))->method('save')->willReturnCallback(
 			static function (string $schema, array $data, ?string $id): array {
 				TestCase::assertSame('crmPortalSession', $schema);
@@ -187,7 +188,7 @@ class PortalSessionLifecycleTest extends TestCase {
 			->with('crmPortalSession', ['accountId' => 'a'])
 			->willReturn([$open, $revoked, $idless]);
 		$this->repository->method('idOf')->willReturnMap([[$open, 's-open'], [$idless, null]]);
-		$this->repository->method('find')->with('crmPortalSession', 's-open')->willReturn($open);
+		$this->repository->method('find')->willReturnMap([['crmPortalSession', 's-open', $open]]);
 		$this->repository->expects($this->once())->method('save')->with(
 			'crmPortalSession',
 			$this->callback(static fn (array $data): bool => $data['revoked'] === true && $data['revokedReason'] === 'password-reset'),

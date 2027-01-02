@@ -44,22 +44,50 @@ trait SavedPayloadId {
 	 *  id keys; each branch is an independent early return.
 	 */
 	private function extractId(array $payload): string {
-		foreach (['uuid', 'id', 'slug'] as $key) {
-			if (isset($payload[$key]) === true && is_scalar($payload[$key]) === true && (string)$payload[$key] !== '') {
-				return (string)$payload[$key];
-			}
+		$id = $this->firstScalarId(source: $payload);
+		if ($id !== '') {
+			return $id;
 		}
 
-		if (isset($payload['@self']) === true && is_array($payload['@self']) === true) {
-			foreach (['uuid', 'id', 'slug'] as $key) {
-				$value = ($payload['@self'][$key] ?? null);
-				if (is_scalar($value) === true && (string)$value !== '') {
-					return (string)$value;
-				}
-			}
+		$self = ($payload['@self'] ?? null);
+		if (is_array($self) === true) {
+			return $this->firstScalarId(source: $self);
 		}
 
 		return '';
 	}//end extractId()
+
+	/**
+	 * The first non-empty scalar of uuid, id and slug.
+	 *
+	 * @param array<mixed> $source A payload or its `@self` block.
+	 *
+	 * @return string The id, or an empty string.
+	 */
+	private function firstScalarId(array $source): string {
+		foreach (['uuid', 'id', 'slug'] as $key) {
+			$text = $this->scalarText(value: ($source[$key] ?? null));
+			if ($text !== '') {
+				return $text;
+			}
+		}
+
+		return '';
+	}//end firstScalarId()
+
+	/**
+	 * A scalar as text; anything else is an empty string.
+	 *
+	 * @param mixed $value The raw value.
+	 *
+	 * @return string
+	 */
+	private function scalarText(mixed $value): string {
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return '';
+	}//end scalarText()
 }//end trait
 

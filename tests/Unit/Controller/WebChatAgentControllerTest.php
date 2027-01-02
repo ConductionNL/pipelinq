@@ -30,13 +30,14 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WCH-004 on the colleague's routes.
- *
- * @covers \OCA\Pipelinq\Controller\WebChatAgentController
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Controller\WebChatAgentController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatAgentControllerTest extends TestCase {
 
 	/**
@@ -49,18 +50,18 @@ class WebChatAgentControllerTest extends TestCase {
 	 * @return WebChatAgentController
 	 */
 	private function controller(WebChatService $chat, array $params=[], ?LoggerInterface $logger=null): WebChatAgentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$user->method('getDisplayName')->willReturn('Anna de Vries');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return new WebChatAgentController(
 			request: $request,
 			chat: $chat,
 			userSession: $session,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 		);
 	}//end controller()
 
@@ -73,7 +74,7 @@ class WebChatAgentControllerTest extends TestCase {
 	 */
 	public function testTheTicketsThreadKeyNamesTheChat(): void {
 		$view = ['conversation' => 'c-1', 'status' => 'open', 'assignedTo' => '', 'ticket' => 't-1', 'messages' => []];
-		$chat = $this->createMock(originalClassName: WebChatService::class);
+		$chat = $this->createMock(type: WebChatService::class);
 		$chat->expects($this->exactly(count: 4))->method('requireReadableChat')->with('c-1');
 		$chat->expects($this->once())->method('agentView')->with('c-1')->willReturn($view);
 		$chat->expects($this->once())->method('take')->with('c-1', 'anna')->willReturn($view);
@@ -95,7 +96,7 @@ class WebChatAgentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChatTheColleagueMayNotReadIsNotThere(): void {
-		$chat = $this->createMock(originalClassName: WebChatService::class);
+		$chat = $this->createMock(type: WebChatService::class);
 		$chat->method('requireReadableChat')->willThrowException(new WebChatRefusal(message: 'This chat is not known.', status: 404));
 		$chat->expects($this->never())->method('take');
 		$chat->expects($this->never())->method('reply');
@@ -116,7 +117,7 @@ class WebChatAgentControllerTest extends TestCase {
 	 */
 	public function testTakeAndReplyActAsTheColleague(): void {
 		$order = [];
-		$chat  = $this->createMock(originalClassName: WebChatService::class);
+		$chat  = $this->createMock(type: WebChatService::class);
 		$chat->method('requireReadableChat')->willReturnCallback(
 			static function (string $id) use (&$order): void {
 				$order[] = 'check:' . $id;
@@ -144,7 +145,7 @@ class WebChatAgentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringTextRepliesEmpty(): void {
-		$chat = $this->createMock(originalClassName: WebChatService::class);
+		$chat = $this->createMock(type: WebChatService::class);
 		$chat->expects($this->once())->method('reply')->with('c-1', 'anna', 'Anna de Vries', '')->willReturn(['status' => 'assigned']);
 
 		$response = $this->controller(chat: $chat, params: ['text' => ['Hoi']])->reply(id: 'c-1');
@@ -158,9 +159,9 @@ class WebChatAgentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureIsLoggedAnd503(): void {
-		$chat = $this->createMock(originalClassName: WebChatService::class);
+		$chat = $this->createMock(type: WebChatService::class);
 		$chat->method('end')->willThrowException(new \RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('Pipelinq web chat: a colleague request failed', ['exception' => 'store down']);
 

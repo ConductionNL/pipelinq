@@ -52,9 +52,9 @@ class SlaTermControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->engine = $this->createMock(originalClassName: SlaEngineServiceInterface::class);
-		$this->privilege = $this->createMock(originalClassName: CrmPrivilegeCheck::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->engine = $this->createMock(type: SlaEngineServiceInterface::class);
+		$this->privilege = $this->createMock(type: CrmPrivilegeCheck::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -65,7 +65,7 @@ class SlaTermControllerTest extends TestCase {
 	 * @return SlaTermController
 	 */
 	private function controller(string $type): SlaTermController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($type): mixed {
 				if ($key === 'type') {

@@ -1,0 +1,18 @@
+{
+  "_note": "client-since. When an organisation became a client. A client portal words it in the greeting as \"klant sinds 2024\" (portaliq clientLink sinceField, written as the clientSince claim next to organisationName; board conduction/PtHome). Optional; nothing derives it.",
+  "components": {
+    "schemas": {
+      "client": {
+        "slug": "client",
+        "properties": {
+          "customerSince": {
+            "type": "string",
+            "format": "date",
+            "title": "Client since",
+            "description": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\"."
+          }
+        }
+      }
+    }
+  }
+}

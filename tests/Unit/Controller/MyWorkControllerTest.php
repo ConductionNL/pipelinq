@@ -35,13 +35,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * GET /api/my-work/week-stats: always the session user, the scope passed on,
  * and static error envelopes.
- *
- * @covers \OCA\Pipelinq\Controller\MyWorkController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MyWorkController::class)]
 class MyWorkControllerTest extends TestCase {
 
 	/**
@@ -95,7 +95,7 @@ class MyWorkControllerTest extends TestCase {
 	private function controller(?string $uid, string $scope='mine'): MyWorkController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

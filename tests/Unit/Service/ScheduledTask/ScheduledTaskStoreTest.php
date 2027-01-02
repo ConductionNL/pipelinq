@@ -24,16 +24,19 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ScheduledTask;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\LanguageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ScheduledTaskStoreTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
@@ -56,7 +59,7 @@ class ScheduledTaskStoreTest extends TestCase {
 		$this->objects   = $this->createMock(ObjectServiceInterface::class);
 		$this->language  = $this->createMock(LanguageService::class);
 		$this->logger    = $this->createMock(LoggerInterface::class);
-		$this->store     = new ScheduledTaskStore($this->appConfig, $this->objects, $this->language, $this->logger);
+		$this->store     = new ScheduledTaskStore($this->appConfig, $this->objects, $this->language, $this->logger, registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
 
 	}//end setUp()
 
@@ -168,9 +171,8 @@ class ScheduledTaskStoreTest extends TestCase {
 	 * @param string $expected The language set.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider headers
 	 */
+	#[DataProvider('headers')]
 	public function testTheFirstTagBecomesThePreferredLanguage(string $header, string $expected): void {
 		$this->language->expects($this->once())->method('setPreferredLanguage')->with($expected);
 

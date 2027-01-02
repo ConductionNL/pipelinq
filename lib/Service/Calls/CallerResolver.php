@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Service\Calls;
 
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,9 @@ use Throwable;
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallerResolver {
+
+	use ResolvesRegister;
+
 	/**
 	 * How many clients or contacts are read per schema. An install with more
 	 * rows than this misses matches beyond it: the same bound the screen pop has.
@@ -125,7 +129,7 @@ class CallerResolver {
 	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
 	 */
 	private function matches(string $e164, array $access): array {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($e164 === '' || $register === '') {
 			return [];
 		}
@@ -137,23 +141,42 @@ class CallerResolver {
 				continue;
 			}
 
-			foreach ($this->read(register: $register, schema: $schema, filters: [], limit: self::SCAN_LIMIT, access: $access) as $row) {
-				$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-				if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
-					continue;
-				}
-
-				$matches[] = [
-					'type' => $type,
-					'id' => $id,
-					'name' => (string)($row['name'] ?? ''),
-					'openTickets' => $this->openTickets(register: $register, type: $type, id: $id, access: $access),
-				];
-			}
-		}//end foreach
+			$matches = array_merge(
+				$matches,
+				$this->matchesOfType(e164: $e164, read: ['register' => $register, 'schema' => $schema, 'type' => $type], access: $access)
+			);
+		}
 
 		return $matches;
 	}//end matches()
+
+	/**
+	 * The rows of one schema (clients or contacts) that have this number, each with its open tickets.
+	 *
+	 * @param string                                          $e164   The caller's number in E.164.
+	 * @param array{register: string, schema: string, type: string} $read   The register, the schema and its type.
+	 * @param array{rbac: bool, multitenancy: bool}           $access OpenRegister's access flags for every read.
+	 *
+	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
+	 */
+	private function matchesOfType(string $e164, array $read, array $access): array {
+		$matches = [];
+		foreach ($this->read(query: $read + ['filters' => [], 'limit' => self::SCAN_LIMIT], access: $access) as $row) {
+			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
+			if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
+				continue;
+			}
+
+			$matches[] = [
+				'type' => $read['type'],
+				'id' => $id,
+				'name' => (string)($row['name'] ?? ''),
+				'openTickets' => $this->openTickets(register: $read['register'], type: $read['type'], id: $id, access: $access),
+			];
+		}
+
+		return $matches;
+	}//end matchesOfType()
 
 	/**
 	 * The rows of other apps that carry the caller's phone number or one of their BSN/KVK numbers.
@@ -211,7 +234,10 @@ class CallerResolver {
 		}
 
 		$open = [];
-		foreach ($this->read(register: $register, schema: $schema, filters: [$type => $id], limit: 100, access: $access) as $ticket) {
+		foreach ($this->read(
+			query: ['register' => $register, 'schema' => $schema, 'filters' => [$type => $id], 'limit' => 100],
+			access: $access
+		) as $ticket) {
 			$status = (string)($ticket['status'] ?? 'new');
 			// Checked again here: a store that ignored the filter must not put
 			// somebody else's ticket beside this caller.
@@ -219,11 +245,7 @@ class CallerResolver {
 				continue;
 			}
 
-			$open[] = [
-				'id' => (string)($ticket['id'] ?? ($ticket['uuid'] ?? '')),
-				'title' => (string)($ticket['title'] ?? ''),
-				'status' => $status,
-			];
+			$open[] = ['id' => (string)($ticket['id'] ?? ($ticket['uuid'] ?? '')), 'title' => (string)($ticket['title'] ?? ''), 'status' => $status];
 			if (count($open) === self::TICKET_LIMIT) {
 				break;
 			}
@@ -235,26 +257,23 @@ class CallerResolver {
 	/**
 	 * Read rows of one schema, in system context or as the signed-in user, as plain arrays.
 	 *
-	 * @param string $register The register.
-	 * @param string $schema The schema.
-	 * @param array<string, mixed> $filters Extra filters.
-	 * @param int $limit Max rows.
+	 * @param array{register: string, schema: string, filters: array<string, mixed>, limit: int} $query The register, schema, filters, limit.
 	 * @param array{rbac: bool, multitenancy: bool} $access OpenRegister's access flags.
 	 *
 	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
 	 */
-	private function read(string $register, string $schema, array $filters, int $limit, array $access): array {
+	private function read(array $query, array $access): array {
 		try {
 			$rows = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
 				config: [
-					'filters' => array_merge(['register' => $register, 'schema' => $schema], $filters),
-					'limit' => $limit,
+					'filters' => array_merge(['register' => $query['register'], 'schema' => $query['schema']], $query['filters']),
+					'limit' => $query['limit'],
 				],
 				_rbac: $access['rbac'],
 				_multitenancy: $access['multitenancy'],
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('CallerResolver: a read failed', ['schema' => $schema, 'exception' => $e->getMessage()]);
+			$this->logger->warning('CallerResolver: a read failed', ['schema' => $query['schema'], 'exception' => $e->getMessage()]);
 			return [];
 		}
 

@@ -82,13 +82,13 @@ already has a name MUST NOT be saved.
 - **AND** its name MUST read "Call back about the permit"
 
 #### Scenario: A task with a name is left alone
-@e2e exclude Same reason. Asserted in tests/Unit/Service/TaskNameBackfillServiceTest.php.
+@e2e exclude covered by TaskNameBackfillServiceTest::testATaskWithANameIsLeftAlone (phpunit): tasks whose name is set, differs from the uuid, or whose subject is blank are skipped (3 skipped, 0 named) and no save is made.
 - **GIVEN** a task whose name is not empty and not its uuid
 - **WHEN** the repair step runs
 - **THEN** the task MUST NOT be saved
 
 #### Scenario: Nobody is told
-@e2e exclude Same reason. Asserted in tests/Unit/Service/TaskNameBackfillServiceTest.php and live on :8099 through the notifications and activity APIs.
+@e2e exclude covered by TaskNameBackfillServiceTest::testNobodyIsTold (phpunit): every write runs inside the system scope with silent true, rbac and multitenancy off; with the silent flag off the test fails.
 - **GIVEN** a task without a name, assigned to a user
 - **WHEN** the repair step names it
 - **THEN** the save MUST run inside OpenRegister's system scope, where it withholds the object update event
@@ -97,14 +97,15 @@ already has a name MUST NOT be saved.
 - **AND** no activity entry MUST appear
 
 #### Scenario: No silent path, no write
-@e2e exclude Same reason. Asserted in tests/Unit/Service/TaskNameBackfillServiceTest.php.
+@e2e exclude covered by TaskNameBackfillServiceTest::testNoSilentPathMeansNoWrite (phpunit): an OpenRegister without the silent gate returns no-silent-path, an inactive system scope returns scope-inactive, and in both cases nothing is saved and the status names the reason.
 - **GIVEN** an OpenRegister that cannot withhold the object update event, or a system scope that is not active at the write
 - **WHEN** the repair step runs
 - **THEN** no task MUST be saved
 - **AND** the step MUST say why
+@e2e exclude covered by TaskNameBackfillServiceTest::testNoSilentPathMeansNoWrite and testTheStepSaysWhyItWroteNothing (phpunit): an unsupported silent path answers no-silent-path and an inactive scope answers scope-inactive, with no write and the stored name unchanged (mutation-checked on both guards)
 
 #### Scenario: A second run changes nothing
-@e2e exclude Same reason. Asserted in tests/Unit/Service/TaskNameBackfillServiceTest.php and live on :8099.
+@e2e exclude covered by TaskNameBackfillServiceTest::testASecondRunChangesNothing (phpunit): after the first run names one task, the second run reports 0 named and 2 skipped and the write count does not grow.
 - **GIVEN** the repair step has named every task
 - **WHEN** it runs again
 - **THEN** no task MUST be saved

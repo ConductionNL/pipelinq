@@ -36,14 +36,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for ZgwRegisterAccess.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess::class)]
 class ZgwRegisterAccessTest extends TestCase {
 	/**
 	 * Container id of OpenRegister's ObjectService.
@@ -142,7 +143,7 @@ class ZgwRegisterAccessTest extends TestCase {
 	 */
 	private function access(object $objectService, ?LoggerInterface $logger = null): ZgwRegisterAccess {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(self::OBJECT_SERVICE)->willReturn($objectService);
+		$container->method('get')->willReturnMap([[self::OBJECT_SERVICE, $objectService]]);
 		return new ZgwRegisterAccess($container, $logger ?? $this->createMock(LoggerInterface::class));
 	}//end access()
 

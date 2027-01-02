@@ -28,25 +28,29 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener;
 use OCA\Pipelinq\Service\BerichtenboxService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Only a status change into a trigger status, on the configured case schema,
  * with a resolvable BSN, reaches the queue; the BSN falls back to the linked
  * contact moment.
- *
- * @covers \OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	/**
 	 * The bridge service.
@@ -82,18 +86,22 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'zaak_schema' ? 'sch-case' : $default)
 		);
-		$this->berichtenbox = $this->createMock(originalClassName: BerichtenboxService::class);
-		$this->tickets = $this->createMock(originalClassName: TicketService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->berichtenbox = $this->createMock(type: BerichtenboxService::class);
+		$this->tickets = $this->createMock(type: TicketService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->listener = new BerichtenboxZaakStatusListener(
 			appConfig: $config,
-			berichtenbox: $this->berichtenbox,
-			ticketService: $this->tickets,
+			container: new FakeContainer(
+				services: [
+					BerichtenboxServiceInterface::class => $this->berichtenbox,
+					TicketServiceInterface::class => $this->tickets,
+				]
+			),
 			logger: $this->logger,
 		);
 	}//end setUp()
@@ -222,7 +230,7 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 */
 	public function testTheBsnIsResolvedViaTheContactMoment(): void {
 		$row = $this->entity(data: ['bsn' => '999993653']);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('find')
 			->with(...LegacyObjectArgs::with(method: 'find', expected: [
 				'id' => 'cm-1',
@@ -270,7 +278,7 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingContactMomentYieldsNoBsn(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(null);
 		$this->tickets->method('isConfigured')->willReturn(true);
 		$this->tickets->method('getObjectService')->willReturn($objects);
@@ -286,7 +294,7 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingContactMomentLookupIsLogged(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willThrowException(new \RuntimeException('db down'));
 		$this->tickets->method('isConfigured')->willReturn(true);
 		$this->tickets->method('getObjectService')->willReturn($objects);

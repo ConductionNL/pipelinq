@@ -224,7 +224,7 @@
         "version": "1.0.0",
         "summary": "A bookable resource (staff member, treatment room, or piece of equipment).",
         "description": "Represents anything a Service can be booked against: a stylist, mechanic, room or machine. Carries working hours, vacations, skills, and optional calendar sync..",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "name",
           "type",
@@ -652,7 +652,7 @@
         "version": "1.0.0",
         "summary": "A queued walk-in customer awaiting service (no pre-booked slot).",
         "description": "Pen-and-paper queue replacement for shops that take walk-ins (kappers, garages). Tracks arrival time, ETA, the resource assigned at the call moment, and outcome. Consumed by the walk-in queue view (member 09).",
-        "@type": "Reservation",
+        "x-schema-org": "schema:Reservation",
         "configuration": {
           "x-openregister-lifecycle": {
             "field": "status",
@@ -772,7 +772,7 @@
         "version": "1.0.0",
         "summary": "Internal precomputed free-slots cache per resource per date (read-only, regeneratable).",
         "description": "Read-only optimisation produced by the availability service (member 02). NEVER hand-edited: the slot computation is the source of truth. Materialised so the portal can answer day-grid queries in sub-second time without recomputing per request..",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "x-openregister": {
           "internal": true,
           "userQueryable": false
@@ -847,6 +847,74 @@
           }
         }
       }
-    }
+    },
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "appointment-figures"
+        },
+        "name": "Appointment figures",
+        "slug": "appointment-figures",
+        "app": "pipelinq",
+        "description": "How busy one service is: the bookings that take place in the period (cancelled and rescheduled bookings left out) and how many of them were no-shows. The service page renders it for this week and for this month.",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "dataSource": {
+          "register": "pipelinq",
+          "schema": "appointmentBooking",
+          "filters": {
+            "serviceId": {
+              "$param": "serviceId"
+            }
+          }
+        },
+        "dateField": "startAt",
+        "sections": [
+          {
+            "key": "bookings",
+            "title": "Bookings",
+            "type": "total",
+            "filters": {
+              "status": {
+                "in": [
+                  "pending-deposit",
+                  "confirmed",
+                  "completed",
+                  "no-show"
+                ]
+              }
+            },
+            "metrics": [
+              {
+                "expression": "COUNT(*)",
+                "decimals": 0,
+                "as": "bookings",
+                "label": "Bookings in the period"
+              },
+              {
+                "expression": "COUNT(status='no-show')",
+                "decimals": 0,
+                "as": "noShows",
+                "label": "No-shows in the period"
+              }
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
   }
 }

@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -141,7 +142,8 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 	}//end setUp()
 
@@ -438,7 +440,8 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 
 		$delivery = ['uuid' => 'd-prov', 'email' => 'user@example.com'];
@@ -532,7 +535,8 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 
 		$delivery = ['uuid' => 'd-articles', 'email' => 'c1@example.test'];
@@ -650,6 +654,7 @@ class MailTransportServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
+	 * @spec openspec/specs/client-preferred-name/spec.md#scenario-a-subscriber-known-only-by-an-address-gets-no-name
 	 */
 	public function testSendOneDeliveryGreetsTheRecipientByTheirPreferredName(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -669,7 +674,8 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $appConfig, new \Psr\Log\NullLogger()),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+			new RegisterResolverService($appConfig),
 		);
 
 		$transport = ['uuid' => 't-name', 'kind' => 'instance', 'dailyLimit' => 0, 'sentToday' => 0];
@@ -736,4 +742,32 @@ class MailTransportServiceTest extends TestCase {
 		$this->assertSame('<p>Beste ,</p>', $sent[2]['html']);
 	}//end testSendOneDeliveryGreetsTheRecipientByTheirPreferredName()
 
+	/**
+	 * Scenario "Transport at its daily limit refuses further sends": at
+	 * 100 of 100 the delivery is not sent, is stored failed with the
+	 * limit-reached reason logged, and sentToday stays at 100.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/marketing-mail-transports/spec.md
+	 */
+	public function testATransportAtItsLimitFailsTheDeliveryAndKeepsItsCount(): void {
+		$transport = [
+			'uuid' => 'transport-full',
+			'kind' => 'instance',
+			'dailyLimit' => 100,
+			'sentToday' => 100,
+			'dailyLimitResetAt' => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+		$this->objectService->store['transport-full'] = $transport;
+		$this->mailer->expects($this->never())->method('send');
+		$this->logger->expects($this->once())->method('info')
+			->with('MailTransportService.sendOneDelivery: transport at its daily limit', ['transportId' => 'transport-full']);
+
+		$result = $this->service->sendOneDelivery(['uuid' => 'd-9', 'email' => 'user@example.com'], ['subject' => 'Hi', 'bodyHtml' => '<p>hi</p>'], $transport);
+
+		$this->assertFalse($result);
+		$this->assertSame('failed', $this->objectService->store['d-9']['status']);
+		$this->assertSame(100, $this->objectService->store['transport-full']['sentToday']);
+	}//end testATransportAtItsLimitFailsTheDeliveryAndKeepsItsCount()
 }//end class

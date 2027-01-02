@@ -23,8 +23,11 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\CostReconciliationService;
 use OCA\Pipelinq\Service\MessagingExchangeRateService;
+use OCA\Pipelinq\Service\ProviderCost;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,21 +35,27 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The daily sweep that converts messages whose cost waited for an exchange
  * rate: which rows it scans, which it converts, how it saves them and how it
  * degrades when OpenRegister or a save fails.
  *
- * @covers \OCA\Pipelinq\Service\CostReconciliationService
- * @uses   \OCA\Pipelinq\Service\MessagingExchangeRateService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  *
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\CostReconciliationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MessagingExchangeRateService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ProviderCost::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredTenantId::class)]
 class CostReconciliationServiceTest extends TestCase {
 	/** @var ContainerInterface&MockObject */
 	private ContainerInterface $container;
@@ -59,6 +68,9 @@ class CostReconciliationServiceTest extends TestCase {
 
 	/** @var ObjectServiceInterface&MockObject */
 	private ObjectServiceInterface $objectService;
+
+	/** @var BudgetService&MockObject */
+	private BudgetService $budget;
 
 	/** @var array<string,string> */
 	private array $config = [
@@ -77,9 +89,14 @@ class CostReconciliationServiceTest extends TestCase {
 		);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->budget = $this->createMock(BudgetService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
-			fn (string $id) => $id === 'OCA\\OpenRegister\\Service\\ObjectService' ? $this->objectService : throw new RuntimeException('unknown ' . $id)
+			fn (string $id) => match ($id) {
+				'OCA\\OpenRegister\\Service\\ObjectService' => $this->objectService,
+				BudgetService::class => $this->budget,
+				default => throw new RuntimeException('unknown ' . $id),
+			}
 		);
 	}//end setUp()
 
@@ -94,6 +111,7 @@ class CostReconciliationServiceTest extends TestCase {
 			$this->appConfig,
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
+			new RegisterResolverService($this->appConfig),
 		);
 	}//end service()
 
@@ -310,8 +328,78 @@ class CostReconciliationServiceTest extends TestCase {
 			$this->appConfig,
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
+			new RegisterResolverService($this->appConfig),
 		);
 
 		self::assertSame(['scanned' => 0, 'reconciled' => 0], $service->reconcile());
 	}//end testReconcileWithoutOpenRegister()
+
+	/**
+	 * A reconciled cost is added to its provider's budget once: for the configured tenant, the
+	 * row's provider and the converted EUR cost.
+	 *
+	 * @return void
+	 */
+	public function testReconciledCostIsAddedToTheBudget(): void {
+		$this->config['tenant_id'] = 'tenant-7';
+		$this->objectService->method('findAll')->willReturn(
+			[self::pending(['costCurrency' => 'USD', 'costSourceAmount' => 2], ['uuid' => 'm-1', 'providerId' => 'prov-1'])]
+		);
+		$this->recordSaves();
+		$charges = [];
+		$this->budget->expects(self::once())->method('recordCost')->willReturnCallback(
+			function (ProviderCost $charge) use (&$charges): void {
+				$charges[] = $charge;
+			}
+		);
+
+		self::assertSame(['scanned' => 1, 'reconciled' => 1], $this->service()->reconcile());
+		self::assertCount(1, $charges);
+		self::assertSame('tenant-7', $charges[0]->tenantId);
+		self::assertSame('prov-1', $charges[0]->providerId);
+		self::assertSame(1.0, $charges[0]->costEur);
+	}//end testReconciledCostIsAddedToTheBudget()
+
+	/**
+	 * A row that stays pending (no rate), a row whose save failed and a row without a provider add nothing.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsAddedWhenTheCostWasNotReconciled(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				self::pending(['costCurrency' => 'ZZZ', 'costSourceAmount' => 3], ['id' => 'no-rate', 'providerId' => 'prov-1']),
+				self::pending(['costCurrency' => 'USD', 'costSourceAmount' => 1], ['id' => 'bad', 'providerId' => 'prov-1']),
+				self::pending(['costCurrency' => 'USD', 'costSourceAmount' => 1], ['id' => 'no-provider']),
+			]
+		);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			fn (array $object) => ($object['id'] === 'bad') ? throw new RuntimeException('locked') : $this->createMock(ObjectEntityInterface::class)
+		);
+		$this->budget->expects(self::never())->method('recordCost');
+
+		self::assertSame(['scanned' => 3, 'reconciled' => 1], $this->service()->reconcile());
+	}//end testNothingIsAddedWhenTheCostWasNotReconciled()
+
+	/**
+	 * A budget that cannot be updated is logged and does not stop the sweep.
+	 *
+	 * @return void
+	 */
+	public function testAFailedBudgetUpdateIsLoggedAndTheSweepContinues(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				self::pending(['costCurrency' => 'USD', 'costSourceAmount' => 1], ['id' => 'a', 'providerId' => 'prov-1']),
+				self::pending(['costCurrency' => 'USD', 'costSourceAmount' => 1], ['id' => 'b', 'providerId' => 'prov-2']),
+			]
+		);
+		$this->recordSaves();
+		$this->budget->expects(self::exactly(2))->method('recordCost')->willThrowException(new RuntimeException('budget locked'));
+		$this->logger->expects(self::exactly(2))->method('warning')->with(
+			'CostReconciliationService.reconcile: adding the cost to the budget failed',
+			self::anything()
+		);
+
+		self::assertSame(['scanned' => 2, 'reconciled' => 2], $this->service()->reconcile());
+	}//end testAFailedBudgetUpdateIsLoggedAndTheSweepContinues()
 }//end class

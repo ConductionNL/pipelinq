@@ -307,16 +307,16 @@ class BerichtenboxServiceTest extends TestCase {
 		$sentRows = array_filter($this->savedMessages, fn ($r) => ($r['deliveryStatus'] ?? '') === 'sent');
 		$this->assertNotEmpty($sentRows);
 		$this->assertSame('logius-99', array_values($sentRows)[0]['logiusMessageId']);
+		$this->assertNotSame(expected: '', actual: (string)(array_values($sentRows)[0]['sentToBerichtenboxAt'] ?? ''));
 	}//end testDispatchOneToBerichtenbox()
 
 	/**
 	 * dispatchOne fails CLOSED when the tenant PKI-overheid cert/key is absent.
 	 *
-	 * An empty `pki_key` does not stop the dispatch by itself: LogiusConnector
-	 * ::signRequest() falls back to `base64(sha256(body))`, a keyless digest,
-	 * and the message would still leave the instance carrying a plaintext BSN
-	 * with request signing silently deactivated. The dispatch must be refused
-	 * and routed to the retry/fail path instead.
+	 * The dispatch must be refused before a request carrying the plaintext BSN
+	 * is built, and routed to the retry/fail path with its reason.
+	 *
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#scenario-no-key-no-dispatch
 	 *
 	 * @return void
 	 */
@@ -400,7 +400,7 @@ class BerichtenboxServiceTest extends TestCase {
 		$email = $this->createMock(EmailFallbackSender::class);
 		$email->expects($this->once())
 			->method('send')
-			->with($this->isType('array'), 'burger@example.nl', false)
+			->with($this->isArray(), 'burger@example.nl', false)
 			->willReturn(true);
 
 		$audit = $this->createMock(DeliveryAuditLogger::class);
@@ -431,6 +431,8 @@ class BerichtenboxServiceTest extends TestCase {
 		$fbRows = array_filter($this->savedMessages, fn ($r) => ($r['deliveryStatus'] ?? '') === 'fallback-emailed');
 		$this->assertNotEmpty($fbRows);
 		$this->assertSame('burger@example.nl', array_values($fbRows)[0]['fallbackEmail']);
+		$this->assertNotSame(expected: '', actual: (string)(array_values($fbRows)[0]['fallbackTriggeredAt'] ?? ''));
+		$this->assertNotSame(expected: '', actual: (string)(array_values($fbRows)[0]['fallbackSentAt'] ?? ''));
 	}//end testDispatchOneFallbackEmailWhenNoMailbox()
 
 	/**
@@ -584,5 +586,6 @@ class BerichtenboxServiceTest extends TestCase {
 		$this->assertTrue($updated);
 		$readRows = array_filter($captured, fn ($r) => ($r['deliveryStatus'] ?? '') === 'read');
 		$this->assertNotEmpty($readRows);
+		$this->assertSame(expected: '2026-06-01T12:00:00Z', actual: array_values($readRows)[0]['readAt']);
 	}//end testHandleReadReceipt()
 }//end class

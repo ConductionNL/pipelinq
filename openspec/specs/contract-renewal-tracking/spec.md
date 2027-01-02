@@ -62,10 +62,12 @@ A nightly background job MUST transition `active` contracts with an endDate to `
 **Feature tier**: MVP
 
 #### Scenario: Contract enters its renewal window
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testIsInRenewalWindow and ::testProcessCreatesExpiringAndOneLead (phpunit): an active contract ending 2026-09-30 with a 60 day notice is outside the window on 2026-07-15 and inside it on 2026-08-01, and processing it on 2026-08-01 answers 'expiring' and saves the contract as expiring
 
 - GIVEN an `active` contract ending 2026-09-30 with noticePeriodDays 60 and default lead time 60
 - WHEN the nightly job runs on 2026-08-01
 - THEN the contract status MUST become `expiring`
+@e2e exclude covered by RenewalEngineServiceTest::testProcessCreatesExpiringAndOneLead (phpunit): processing an active contract ending 2026-09-30 with a 60 day notice on 2026-08-01 answers expiring and saves the contract with status expiring. The nightly job itself is not run.
 
 #### Scenario: Idempotent re-run
 
@@ -82,18 +84,22 @@ On the `active → expiring` transition the system MUST create exactly one renew
 **Feature tier**: MVP
 
 #### Scenario: Renewal lead created in the existing pipeline
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testProcessCreatesExpiringAndOneLead (phpunit): processing the contract saves exactly one lead tagged 'renewal' for the contract's client with the annualized value 9000, and the contract is saved with its renewalLeadRef set
 
 - GIVEN a contract entering its renewal window
 - WHEN the engine processes it
 - THEN one lead MUST exist in the pipeline with the `renewal` tag, the contract's client, owner, and annualized value
 - AND the contract's renewalLeadRef MUST point at that lead
+@e2e exclude covered by RenewalEngineServiceTest::testProcessCreatesExpiringAndOneLead (phpunit): exactly one lead is saved with the renewal tag, the contract's client and the annualized value (9000 for 750 a month), and the contract is saved with a non-empty renewalLeadRef. The lead's owner and the equality of the ref with the lead's id are not asserted.
 
 #### Scenario: Won renewal drafts the successor
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testReconcileWonDraftsSuccessor and ::testReconcileWonDoesNotDraftASecondSuccessor (phpunit): a won lead on a contract ending 2027-06-30 saves it as renewed and drafts one successor with status draft, startDate 2027-07-01 and predecessorContractRef k-1
 
 - GIVEN an `expiring` contract ending 2027-06-30 whose renewal lead is moved to won
 - WHEN the engine reconciles
 - THEN the contract MUST become `renewed`
 - AND a successor contract MUST exist with status `draft`, startDate 2027-07-01, and predecessorContractRef pointing at the renewed contract
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileWonDraftsSuccessor (phpunit): reconciling an expiring contract ending 2027-06-30 with a won lead answers renewed, saves it as renewed and saves a draft successor starting 2027-07-01 with predecessorContractRef set to the renewed contract.
 
 #### Scenario: Renewing from the action list drafts the successor once
 
@@ -101,6 +107,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - WHEN a colleague runs the `renew` move from OpenRegister's action list, or the engine reconciles it
 - THEN the contract MUST become `renewed`
 - AND exactly one successor contract MUST name it as predecessorContractRef, however many of those paths ran
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileWonDoesNotDraftASecondSuccessor (phpunit): the engine drafts no second successor when one already names the contract. The `renew` move through OpenRegister's action list is not run, so that path's own drafting is not asserted here.
 
 #### Scenario: Renew and cancel keep their conditions in the lifecycle
 
@@ -109,16 +116,20 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - THEN the move MUST be refused with the lifecycle's message, and nothing MUST be drafted
 
 #### Scenario: Lost renewal churns the contract
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testReconcileLostChurns (phpunit): reconciling an expiring contract whose lead outcome is lost answers 'churned' and saves it with status churned
 
 - GIVEN an `expiring` contract whose renewal lead is marked lost
 - WHEN the engine reconciles
 - THEN the contract MUST become `churned`
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileLostChurns (phpunit): reconciling an expiring contract whose lead outcome is lost answers churned and saves the contract as churned. churns the contract
 
 #### Scenario: Silent expiry churns the contract
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testSilentExpiryChurns (phpunit): an expiring contract ending 2026-06-30 with the lead still open is processed on 2026-07-01 as 'churned-silent' and saved with status churned
 
 - GIVEN an `expiring` contract whose endDate has passed with the renewal lead still open
 - WHEN the nightly job runs
 - THEN the contract MUST become `churned`
+@e2e exclude covered by RenewalEngineServiceTest::testSilentExpiryChurns (phpunit): an expiring contract ending 2026-06-30 with no lead outcome, processed on 2026-07-01, answers churned-silent and is saved as churned. The nightly job itself is not run.
 
 ---
 
@@ -135,6 +146,7 @@ Renewal notifications MUST be declared as schema rules in the x-openregister-not
 - THEN `maria` MUST receive a Nextcloud notification produced by the OpenRegister notification engine from the declared schema rule
 
 #### Scenario: Notice deadline lands in My Work
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testNoticeDeadlineMyWorkEntry (phpunit): an expiring autoRenew contract whose notice deadline is the run day is answered 'noticed' and saves one task for maria saying the contract renews automatically unless cancelled by the notice deadline
 
 - GIVEN an `expiring` autoRenew contract whose notice deadline is today
 - WHEN the nightly job runs
@@ -186,6 +198,7 @@ is a plain cross-app OpenRegister read.
 **Feature tier**: MVP
 
 #### Scenario: Tile shows the recurring run-rate from shillinq's order lines
+@e2e exclude covered by tests/vitest/recurringRevenueTile.spec.js 'sums monthValue over shillinq's recurring sales order lines' and 'formats the run-rate as currency in the reporting currency (EUR by default)' (vitest): the mrr stat tile requires shillinq and sums monthValue over SalesOrderLine with nature RECURRING in the shillinq register, formatted as currency in the configured reporting currency
 
 - GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
 - WHEN the commercial dashboard loads
@@ -226,9 +239,11 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND the contract records the invoice reference, invoicedAt and invoicedBy
 
 #### Scenario: A draft contract is not sent
+@e2e exclude covered by SemanticHandoverCoverageTest::testADraftContractIsNotSent (phpunit): a draft contract answers 409 invalid-status, handoff() is never called and nothing is saved; dropping the status check fails it.
 - GIVEN a draft contract
 - WHEN "Send to invoicing" is called
 - THEN it is refused with invalid-status and nothing is handed off
+@e2e exclude covered by SemanticHandoffControllerTest::testSendContractInvalidStatus (phpunit): a draft contract answers 409 invalid-status and handoff() is never called (mutation-checked on the status guard)
 
 #### Scenario: Hidden without an invoice implementer
 - GIVEN no installed app implements `ns#Invoice`
@@ -237,7 +252,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND a direct endpoint call MUST be refused with a not-available error
 
 #### Scenario: Failed handoff leaves the contract untouched
-- @e2e exclude fault injection — the GIVEN is "an implementer whose target creation fails", and there is no way to make the handoff engine throw from a browser against a live instance without breaking the instance for every other spec in the suite.
+@e2e exclude covered by SemanticHandoverCoverageTest::testInvoiceHandoffFailureIsBadGatewayAndSavesNothing (phpunit): when the invoice implementer's handoff fails, invoice() answers 502 handoff-failed with the reason and saves nothing on the contract.
 - GIVEN an implementer whose target creation fails
 - WHEN the handoff is triggered
 - THEN the contract MUST remain unchanged and the failure MUST be reported to the user
@@ -247,6 +262,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 The app SHALL answer a contract's figures to a user who may access the contract: the monthly and annual value, the notice date and the days to the end date, and for the current year the amount sent to invoicing, the number of sends and the number of billing periods that start within the year and the contract's term. Every send to invoicing SHALL be added to the contract's invoice history.
 
 #### Scenario: PqContract CON-2026-0031
+@e2e exclude covered by ContractFiguresServiceTest::testContractFigures (phpunit) and tests/vitest/contractBilling.spec.js 'reads the three tiles from the contract's figures, as the board captions them' (vitest): an annual EUR 42,000 contract 1 Jan-31 Dec 2026 with 60 days' notice, invoiced 2 Jan, read on 7 Oct 2026 gives monthlyValue 3500, annualValue 42000, noticeDate 2026-11-01, daysToEnd 85, invoicedThisYear 42000 and 1 of 1 invoices, and the tiles caption exactly those fields
 
 - **GIVEN** an annual contract of € 42.000 from 1 January to 31 December 2026, 60 days' notice, sent to invoicing on 2 January 2026
 - **WHEN** the page is read on 7 October 2026
@@ -257,6 +273,7 @@ The app SHALL answer a contract's figures to a user who may access the contract:
 The contract's Overview SHALL show the billing fields (period, value per period, value, currency), the invoice reference with a copy button and the line "On {date} sent to invoicing by {user}", and the line items as a table of product, description, quantity and unit value.
 
 #### Scenario: a contract that went to invoicing
+@e2e exclude covered by tests/vitest/contractBilling.spec.js 'shows the invoice reference with a copy button, and when and by whom it went' and 'reads the invoicing line in Dutch, as the spec quotes it' (vitest): the Facturering card shows invoiceReference with copy: true and the line 'Op {invoicedAt:date-long} naar facturering gestuurd door {invoicedBy:user}'
 - GIVEN CON-2026-0031 with invoice reference INV-2026-0187, sent on 2 January 2026 by Pieter Jansen
 - WHEN its page opens
 - THEN Facturering shows INV-2026-0187 with a copy button and "Op 2 januari 2026 naar facturering gestuurd door Pieter Jansen"
@@ -266,6 +283,7 @@ The contract's Overview SHALL show the billing fields (period, value per period,
 The system SHALL let a user create a contract from a won lead, carrying over the lead's client and value and giving the contract a contract number of its own.
 
 #### Scenario: Creating a contract from a won deal
+@e2e exclude covered by ContractControllerTest::testCreateFromAWonLeadFillsTheTermAndNamesTheLead (phpunit): creating from a won lead saves a draft with the lead's clientRef and value, a contract number that is not the existing one, and sourceLeadRef naming the lead
 
 - GIVEN a lead in a won stage
 - WHEN a user chooses Create contract on it
@@ -277,9 +295,9 @@ The system SHALL let a user create a contract from a won lead, carrying over the
 When a user moves a contract to `renewed`, the system SHALL draft the successor contract in the same step. The draft SHALL have the same client, lines, interval and value, start the day after the current contract ends, and point back to it.
 
 #### Scenario: Renewing a yearly contract
+@e2e exclude covered by ContractServiceTest::testRenewingAYearlyContractCopiesItsTerms and ContractSuccessorDrafterTest::testTheSuccessorIsSavedOrTheRefusalThrown (phpunit): the successor of C-2026-004 (Acme, ends 2026-12-31) is a draft for Acme from 2027-01-01 with the same lineItems, billingInterval and value and predecessorContractRef C-2026-004, and the drafter saves it
 - GIVEN contract C-2026-004 for client Acme ends on 31 December 2026
 - WHEN the account manager moves it to Renewed
 - THEN a draft contract for Acme exists that starts on 1 January 2027
 - AND it has the same lines, interval and value as C-2026-004
 - AND it names C-2026-004 as its predecessor
-- @e2e exclude covered by PHPUnit `ContractServiceTest` over the successor draft

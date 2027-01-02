@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Controller\ClientHistorySummaryController;
 use OCA\Pipelinq\Service\ClientHistorySummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -34,15 +35,18 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The history summary route reads the client as the caller first (task 2.2).
  *
- * @covers \OCA\Pipelinq\Controller\ClientHistorySummaryController
- * @uses \OCA\Pipelinq\Service\RegisterSchema
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ClientHistorySummaryController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientHistorySummaryControllerTest extends TestCase {
 
 	/**
@@ -70,27 +74,27 @@ class ClientHistorySummaryControllerTest extends TestCase {
 	 * @return ClientHistorySummaryController
 	 */
 	private function controller(?string $uid = 'anna', mixed $found = true, ?Throwable $throw = null, string $check = ''): ClientHistorySummaryController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($key === 'check' ? $check : $default)
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'r', 'client_schema' => 'client'][$key] ?? $default)
 		);
 
-		$entity  = $this->createMock(ObjectEntityInterface::class);
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$entity  = $this->createStub(ObjectEntityInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (...$args) use ($found, $throw, $entity): ?ObjectEntityInterface {
 				$args = LegacyObjectArgs::positional(method: 'find', args: $args);
@@ -105,7 +109,7 @@ class ClientHistorySummaryControllerTest extends TestCase {
 
 		$this->summary = $this->createMock(ClientHistorySummaryService::class);
 
-		return new ClientHistorySummaryController($request, $this->summary, $objects, $session, $appConfig, $this->createMock(LoggerInterface::class));
+		return new ClientHistorySummaryController($request, $this->summary, $objects, $session, $appConfig, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end controller()
 
 	/**

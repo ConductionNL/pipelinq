@@ -70,7 +70,12 @@ import { leadSourceLabel } from '../../services/leadSourceLabels.js'
 import { initializeStores } from '../../store/store.js'
 import { toText } from '../../utils/widgetText.js'
 import createWidgetMixin from './createWidgetMixin.js'
-import { createWidgetObject, optionValue, readWidgetObjects, widgetObjectsUrl } from './widgetObjects.js'
+import {
+	createWidgetObject,
+	optionValue,
+	readWidgetObjects,
+	widgetObjectsUrl,
+} from './widgetObjects.js'
 
 export default {
 	name: 'CreateLeadWidget',
@@ -138,7 +143,9 @@ export default {
 		async fetchPipelines() {
 			if (!this.config?.pipeline) return
 			try {
-				const pipelines = await readWidgetObjects(widgetObjectsUrl(this.config.pipeline, '?_limit=50'))
+				const pipelines = await readWidgetObjects(
+					widgetObjectsUrl(this.config.pipeline, '?_limit=50'),
+				)
 				if (pipelines === null) return
 				this.pipelines = pipelines
 

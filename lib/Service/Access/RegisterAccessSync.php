@@ -51,6 +51,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterAccessSyncInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -108,12 +109,12 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 	/**
 	 * OpenRegister's register mapper, resolved lazily.
 	 */
-	private const REGISTER_MAPPER = 'OCA\\OpenRegister\\Db\\RegisterMapper';
+	public const REGISTER_MAPPER = 'OCA\\OpenRegister\\Db\\RegisterMapper';
 
 	/**
 	 * OpenRegister's schema mapper, resolved lazily.
 	 */
-	private const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
+	public const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
 
 	/**
 	 * Constructor.
@@ -142,6 +143,7 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
+	#[Override]
 	public function sync(bool $force=false): int {
 		$groups = $this->groupSettings();
 		if ($force === false && $groups['crm'] === $groups['crmApplied'] && $groups['read'] === $groups['readApplied']) {
@@ -423,8 +425,7 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 			}
 
 			$rules = self::withoutPrevious(rules: $rules, plan: $plan);
-			$reads = in_array($verb, self::READ_VERBS, true) === true && in_array(self::STAFF_GROUP, $rules, true) === true;
-			if ($plan['addable'] === true && $reads === true && in_array($group, $rules, true) === false) {
+			if (in_array($verb, self::READ_VERBS, true) === true && self::joins(rules: $rules, plan: $plan) === true) {
 				$rules[] = $group;
 			}
 
@@ -433,6 +434,21 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 
 		return $authorization;
 	}//end readBlock()
+
+	/**
+	 * Whether the plan's group joins a read verb's rules: the plan may add it, staff have the
+	 * verb, and the group is not there yet.
+	 *
+	 * @param array<int, mixed>    $rules The verb's rules, without the previous group.
+	 * @param array<string, mixed> $plan  The access plan.
+	 *
+	 * @return bool True when the group is added.
+	 */
+	private static function joins(array $rules, array $plan): bool {
+		return $plan['addable'] === true
+			&& in_array(self::STAFF_GROUP, $rules, true) === true
+			&& in_array($plan['group'], $rules, true) === false;
+	}//end joins()
 
 	/**
 	 * A setting's trimmed value.

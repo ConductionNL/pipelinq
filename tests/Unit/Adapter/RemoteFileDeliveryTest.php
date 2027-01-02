@@ -24,13 +24,14 @@ use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for RemoteFileDelivery's source resolution.
- *
- * @covers \OCA\Pipelinq\Adapter\RemoteFileDelivery
- * @uses   \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Adapter\RemoteFileDelivery::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class RemoteFileDeliveryTest extends TestCase {
 	/**
 	 * What the remote-file client was asked to deliver, as [source, path, contents].
@@ -48,7 +49,7 @@ class RemoteFileDeliveryTest extends TestCase {
 	 * @return RemoteFileDelivery
 	 */
 	private function delivery(?string $registerSlug, mixed $source): RemoteFileDelivery {
-		$register = $this->createMock(ConnectorSourceRegister::class);
+		$register = $this->createStub(ConnectorSourceRegister::class);
 		$register->method('slugOrNull')->willReturn($registerSlug);
 
 		$objects = new class ($source) {
@@ -107,7 +108,7 @@ class RemoteFileDeliveryTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($register, $objects, $client): object {
 				if ($id === ConnectorSourceRegister::class) {

@@ -16,12 +16,12 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pipelinq offers its New ticket and New lead dialogs on Mail's page, for a signed-in user, and nowhere else.
- *
- * @covers \OCA\Pipelinq\Listener\MailCreateDialogListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\MailCreateDialogListener::class)]
 class MailCreateDialogListenerTest extends TestCase {
 
 	/**
@@ -70,8 +70,8 @@ class MailCreateDialogListenerTest extends TestCase {
 	 * @spec openspec/changes/mail-entry-translations-on-demand/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	public function testMailsPageCarriesTheTranslatedTitles(): void {
-		$state = $this->createMock(originalClassName: IInitialState::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$state = $this->createMock(type: IInitialState::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['Ticket' => 'Verzoek', 'Lead' => 'Kans'][$text] ?? $text);
 		$state->expects($this->once())->method('provideInitialState')->with('mailCreateTitles', ['ticket' => 'Verzoek', 'lead' => 'Kans']);
 

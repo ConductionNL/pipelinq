@@ -1,10 +1,11 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Gate-19 behavioral e2e coverage for the Tasks index page (/tasks).
  * Maps to openspec/specs/task-background-jobs/spec.md.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
@@ -34,7 +35,9 @@ test('Tasks: list table and primary actions render', async ({ page }) => {
 	await navClick(page, 'Tasks', /\/tasks/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Plan a callback' })).toBeVisible()
+	await expect(
+		content.getByRole('button', { name: 'Plan a callback' }),
+	).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')

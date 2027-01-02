@@ -31,14 +31,16 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
- * @covers \OCA\Pipelinq\Service\SettingsService
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  *
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceRegisterAccessTest extends TestCase {
 
 	/**

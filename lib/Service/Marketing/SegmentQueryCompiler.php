@@ -215,12 +215,7 @@ class SegmentQueryCompiler {
 		$property = new SegmentProperty(field: $field, numeric: in_array($types[$field], self::NUMERIC_TYPES, true));
 
 		if (isset(self::COMPARISONS[$operator]) === true) {
-			$node = $this->comparison(property: $property, condition: ['operator' => self::COMPARISONS[$operator], 'value' => $value]);
-			if (in_array(self::COMPARISONS[$operator], ['gte', 'lte'], true) === false) {
-				return $node;
-			}
-
-			return $this->orNull(field: $field, node: $node);
+			return $this->comparisonLeaf(property: $property, condition: ['operator' => self::COMPARISONS[$operator], 'value' => $value]);
 		}
 
 		return match ($operator) {
@@ -235,6 +230,23 @@ class SegmentQueryCompiler {
 	}//end leaf()
 
 	/**
+	 * A comparison leaf; the inclusive ones also match a missing value, so they gain an OR-null.
+	 *
+	 * @param SegmentProperty                       $property  The property and whether it is numeric.
+	 * @param array{operator: string, value: mixed} $condition OpenRegister's operator and the rule value.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function comparisonLeaf(SegmentProperty $property, array $condition): ?array {
+		$node = $this->comparison(property: $property, condition: $condition);
+		if (in_array($condition['operator'], ['gte', 'lte'], true) === false) {
+			return $node;
+		}
+
+		return $this->orNull(field: $property->field, node: $node);
+	}//end comparisonLeaf()
+
+	/**
 	 * A numeric comparison on a numeric property; other comparisons stay in PHP.
 	 *
 	 * @param SegmentProperty                       $property  The property and whether it is numeric.
@@ -243,12 +255,12 @@ class SegmentQueryCompiler {
 	 * @return array<string, mixed>|null
 	 */
 	private function comparison(SegmentProperty $property, array $condition): ?array {
-		$value = $condition['value'];
-		if ($property->numeric === false || is_numeric($value) === false || is_string($value) === true && trim($value) !== $value) {
+		$value = (new SegmentPlainNumber())->fromValue(value: $condition['value']);
+		if ($property->numeric === false || $value === null) {
 			return null;
 		}
 
-		return ['field' => $property->field, 'operator' => $condition['operator'], 'value' => ($value + 0)];
+		return ['field' => $property->field, 'operator' => $condition['operator'], 'value' => $value];
 	}//end comparison()
 
 	/**

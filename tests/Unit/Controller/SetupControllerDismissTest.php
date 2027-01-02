@@ -28,10 +28,13 @@ use OCA\Pipelinq\Controller\SetupController;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -39,9 +42,12 @@ use Psr\Log\NullLogger;
  * Closing the wizard used to live in one browser's localStorage, so every
  * fresh browser opened it again. nextcloud-vue 2.71 posts the manifest's
  * `setup.dismissAction` and reads `dismissed` back from the status.
- *
- * @covers \OCA\Pipelinq\Controller\SetupController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Iban::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerDismissTest extends TestCase {
 
 	/**
@@ -76,7 +82,7 @@ class SetupControllerDismissTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function controller(array $params = []): SetupController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);
@@ -89,25 +95,24 @@ class SetupControllerDismissTest extends TestCase {
 				return true;
 			});
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')
 			->willReturnCallback(static function (string $key, $default = null) use ($params) {
 				return ($params[$key] ?? $default);
 			});
 
-		$demoSeed = $this->createMock(DemoSeedService::class);
+		$demoSeed = $this->createStub(DemoSeedService::class);
 		$demoSeed->method('listChoices')->willReturn([]);
 
 		return new SetupController(
 			'pipelinq',
 			$request,
 			$appConfig,
-			$this->createMock(SettingsService::class),
-			$demoSeed,
-			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			$this->createStub(SettingsService::class),
+			new DemoDataSetup($appConfig, $demoSeed, $this->createStub(DemoRegisterImporter::class), new NullLogger()),
+			$this->createStub(IAppManager::class),
+			new NullLogger()
 		);
 	}//end controller()
 

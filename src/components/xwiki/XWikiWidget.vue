@@ -27,7 +27,10 @@
 			role="search"
 			class="xwiki-widget__search-bar"
 			@submit.prevent="refresh">
-			<Magnify :size="18" class="xwiki-widget__search-icon" aria-hidden="true" />
+			<Magnify
+				:size="18"
+				class="xwiki-widget__search-icon"
+				aria-hidden="true" />
 			<input
 				v-model="localQuery"
 				type="search"

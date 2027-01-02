@@ -29,6 +29,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * ContactMomentLeafController::create called as Nextcloud dispatches it: the
@@ -37,11 +39,11 @@ use Throwable;
  * set CONTACT_MOMENT_CREATE_GOLDEN_RECORD=1 to rewrite it, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Controller\ContactMomentLeafController
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
  *
  * @spec openspec/changes/contact-moments-on-pipelinq-schema/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ContactMomentLeafController::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 class ContactMomentCreateGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ContactMomentCreateGolden.json';
 
@@ -129,13 +131,13 @@ class ContactMomentCreateGoldenTest extends TestCase {
 	private function runScenario(array $scenario): array {
 		$this->trace = [];
 		$params = ($scenario['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$provider = $this->createMock(ContactMomentLeafProvider::class);
+		$provider = $this->createStub(ContactMomentLeafProvider::class);
 		$provider->method('create')->willReturnCallback(
 			function (string $hostId, array $payload) use ($scenario): array {
 				$this->trace[] = ['create' => ['hostId' => $hostId, 'payload' => $payload]];
@@ -146,7 +148,7 @@ class ContactMomentCreateGoldenTest extends TestCase {
 		$controller = new ContactMomentLeafController(
 			request: $request,
 			provider: $provider,
-			filingService: $this->createMock(ContactMomentFilingService::class),
+			filingService: $this->createStub(ContactMomentFilingService::class),
 		);
 
 		try {

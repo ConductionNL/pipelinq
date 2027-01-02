@@ -54,9 +54,9 @@ class EstimationScaleControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->scales = $this->createMock(originalClassName: EstimationScaleAdmin::class);
+		$this->scales = $this->createMock(type: EstimationScaleAdmin::class);
 		$this->controller = new EstimationScaleController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			scales: $this->scales,
 		);
 	}//end setUp()
@@ -94,8 +94,7 @@ class EstimationScaleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalKeepsItsStatus(): void {
-		$this->scales->method('setActive')->with('tsh', true)
-			->willReturn(['status' => 409, 'error' => 'Scope Projecten already has an active scale: Fibonacci.', 'blocking' => 'Fibonacci']);
+		$this->scales->method('setActive')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tsh', true], array_slice($args, 0, count(['tsh', true]))) ?? ['status' => 409, 'error' => 'Scope Projecten already has an active scale: Fibonacci.', 'blocking' => 'Fibonacci']));
 
 		$response = $this->controller->setActive(id: 'tsh', active: true);
 
@@ -110,7 +109,7 @@ class EstimationScaleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateAnswers201(): void {
-		$this->scales->method('create')->with('Uren', 'Taken', '1, 2')->willReturn(['status' => 201]);
+		$this->scales->method('create')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['Uren', 'Taken', '1, 2'], array_slice($args, 0, count(['Uren', 'Taken', '1, 2']))) ?? ['status' => 201]));
 
 		$this->assertSame(expected: 201, actual: $this->controller->create(name: 'Uren', scope: 'Taken', values: '1, 2')->getStatus());
 	}//end testCreateAnswers201()

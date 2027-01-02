@@ -80,7 +80,7 @@ class FilinqLetterAdapterTest extends TestCase
      */
     private function adapter(?object $templates, ?object $documents, ?string $uid='ann', ?object $slugs=null): FilinqLetterAdapter
     {
-        $container = $this->createMock(originalClassName: ContainerInterface::class);
+        $container = $this->createMock(type: ContainerInterface::class);
         $container->method('get')->willReturnCallback(
             static function (string $id) use ($templates, $documents, $slugs): object {
                 if ($id === 'OCA\Filinq\Service\TemplateSlugResolver' && $slugs !== null) {
@@ -99,10 +99,10 @@ class FilinqLetterAdapterTest extends TestCase
             }
         );
 
-        $session = $this->createMock(originalClassName: IUserSession::class);
+        $session = $this->createMock(type: IUserSession::class);
         $user    = null;
         if ($uid !== null) {
-            $user = $this->createMock(originalClassName: IUser::class);
+            $user = $this->createMock(type: IUser::class);
             $user->method('getUID')->willReturn($uid);
         }
 
@@ -111,7 +111,7 @@ class FilinqLetterAdapterTest extends TestCase
         return new FilinqLetterAdapter(
 	container: $container,
 	userSession: $session,
-	logger: $this->createMock(originalClassName: LoggerInterface::class)
+	logger: $this->createMock(type: LoggerInterface::class)
 );
 
     }//end adapter()
@@ -589,6 +589,37 @@ class FilinqLetterAdapterTest extends TestCase
         $this->assertTrue(condition: $preview['complete']);
 
     }//end testPreviewPassesTheFieldsOn()
+
+
+    /**
+     * A field filinq could not fill is passed on as unfilled, labelled by its path, and an incomplete preview says so.
+     *
+     * @return void
+     */
+    public function testPreviewKeepsAnUnfilledFieldAndSaysWhenItIsIncomplete(): void
+    {
+        $adapter = $this->adapter(
+            templates: $this->templates(rows: []),
+            documents: $this->documents(
+                result: [
+                    'html'     => '<p></p>',
+                    'warnings' => ['Geen adres', 42],
+                    'fields'   => [['path' => 'adres.straat']],
+                    'complete' => false,
+                ]
+            )
+        );
+
+        $preview = $adapter->preview(templateId: 'tpl-1', dataRefs: []);
+
+        $this->assertSame(
+            expected: [['label' => 'adres.straat', 'value' => '', 'source' => '', 'filled' => false]],
+            actual: $preview['fields']
+        );
+        $this->assertFalse(condition: $preview['complete']);
+        $this->assertSame(expected: ['Geen adres', '42'], actual: $preview['warnings']);
+
+    }//end testPreviewKeepsAnUnfilledFieldAndSaysWhenItIsIncomplete()
 
 
     /**

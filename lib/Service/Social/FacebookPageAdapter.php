@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Social;
 
 use OCA\Pipelinq\Service\Social\Support\PostMetricsCall;
+use Override;
 
 /**
  * A Facebook page.
@@ -63,6 +64,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[Override]
 	public function network(): string {
 		return 'facebook';
 	}//end network()
@@ -74,6 +76,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[Override]
 	public function brokerProvider(): string {
 		return 'meta-graph';
 	}//end brokerProvider()
@@ -86,6 +89,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[Override]
 	public function bodyLimit(): int {
 		return 5000;
 	}//end bodyLimit()
@@ -100,6 +104,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[Override]
 	public function publishCall(SocialPublishRequest $request): SocialAdapterCall {
 		$payload = ['message' => trim($request->body)];
 		if ($request->link !== '') {
@@ -126,6 +131,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[Override]
 	protected function readPublishedUrl(array $payload, SocialPublishRequest $request): string {
 		$id = (string)($payload['id'] ?? '');
 		if ($id === '') {
@@ -152,6 +158,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) A post is addressed by
 	 *  its own composite id.
 	 */
+	#[Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		return $this->postMetricsGet(
 			externalId: $externalId,
@@ -174,6 +181,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
+	#[Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		$series = $this->seriesByName(payload: $payload);
 
@@ -284,6 +292,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) There is no reachable
 	 *  endpoint for this, whatever the account.
 	 */
+	#[Override]
 	public function followersCall(array $account): ?SocialAdapterCall {
 		return null;
 	}//end followersCall()
@@ -295,6 +304,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 	 */
+	#[Override]
 	public function messagingPlatform(): string {
 		return 'messenger';
 	}//end messagingPlatform()
@@ -308,6 +318,7 @@ class FacebookPageAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
+	#[Override]
 	public function composerUrl(SocialPublishRequest $request): string {
 		if ($request->link !== '') {
 			return 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($request->link);

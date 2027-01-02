@@ -31,10 +31,12 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -50,6 +52,7 @@ use Throwable;
  * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
  */
 class TemplateInUseGuard implements IEventListener {
+	use ResolvesRegister;
 
 	/**
 	 * The mailing status that blocks a template delete.
@@ -83,6 +86,7 @@ class TemplateInUseGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletingEvent) === false) {
 			return;
@@ -133,26 +137,14 @@ class TemplateInUseGuard implements IEventListener {
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
 	private function scheduledMailingUsing(string $templateId): ?string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', '');
-		if ($templateId === '' || $register === '' || $schema === '') {
+		if (in_array('', [$templateId, $register, $schema], true) === true) {
 			return null;
 		}
 
 		try {
-			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-						'templateId' => $templateId,
-						'status' => self::BLOCKING_STATUS,
-					],
-					'limit' => 10,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$rows = $this->blockingRows(target: ['register' => $register, 'schema' => $schema], templateId: $templateId);
 		} catch (Throwable $e) {
 			// Unreadable mailings: refuse rather than risk deleting a template a
 			// scheduled send still needs.
@@ -160,21 +152,83 @@ class TemplateInUseGuard implements IEventListener {
 			return $this->l10n->t('(the mailings could not be checked)');
 		}
 
+		return self::blockingMailingName(rows: $rows, templateId: $templateId);
+	}//end scheduledMailingUsing()
+
+	/**
+	 * The scheduled mailings that use the template.
+	 *
+	 * @param array{register: string, schema: string} $target     The register slug and the mailing schema slug.
+	 * @param string                                  $templateId The template UUID.
+	 *
+	 * @return mixed The mailing rows, as the object service answers.
+	 */
+	private function blockingRows(array $target, string $templateId): mixed {
+		return $this->objectService->findAll(
+			config: [
+				'filters' => [
+					'register' => $target['register'],
+					'schema' => $target['schema'],
+					'templateId' => $templateId,
+					'status' => self::BLOCKING_STATUS,
+				],
+				'limit' => 10,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end blockingRows()
+
+	/**
+	 * The name of the first scheduled mailing among the rows that uses the template.
+	 *
+	 * @param iterable<mixed> $rows       The mailings read.
+	 * @param string          $templateId The template UUID.
+	 *
+	 * @return string|null The mailing's name, or null when none uses it.
+	 *
+	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
+	 */
+	private static function blockingMailingName(iterable $rows, string $templateId): ?string {
 		foreach ($rows as $row) {
-			$data = $row;
-			if ($row instanceof ObjectEntity) {
-				$data = (array)$row->getObject();
-			}
-
-			if (is_array($data) === false) {
-				continue;
-			}
-
-			if ((string)($data['templateId'] ?? '') === $templateId && (string)($data['status'] ?? '') === self::BLOCKING_STATUS) {
+			$data = (self::rowData(row: $row) ?? []);
+			if (self::blocks(data: $data, templateId: $templateId) === true) {
 				return (string)($data['name'] ?? '');
 			}
 		}
 
 		return null;
-	}//end scheduledMailingUsing()
+	}//end blockingMailingName()
+
+	/**
+	 * Whether a mailing's data is a scheduled send of the template.
+	 *
+	 * @param array<string, mixed> $data       The mailing's data.
+	 * @param string               $templateId The template UUID.
+	 *
+	 * @return bool
+	 */
+	private static function blocks(array $data, string $templateId): bool {
+		return (string)($data['templateId'] ?? '') === $templateId
+			&& (string)($data['status'] ?? '') === self::BLOCKING_STATUS;
+	}//end blocks()
+
+	/**
+	 * A mailing row's data, whether it came as an entity or an array; null otherwise.
+	 *
+	 * @param mixed $row One row of the read.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function rowData(mixed $row): ?array {
+		if ($row instanceof ObjectEntity) {
+			return (array)$row->getObject();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end rowData()
 }//end class

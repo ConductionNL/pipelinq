@@ -17,18 +17,31 @@ use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeAccounts;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeReader;
+use OCA\Pipelinq\Service\MailIntake\MailIntakeSender;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeService;
 use OCA\Pipelinq\Service\MailMessageKey;
+use OCA\Pipelinq\Service\Support\TicketSenderParties;
+use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
 /**
  * Tests for {@see MailIntakeService}.
- *
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeService
- * @uses   \OCA\Pipelinq\Service\MailMessageKey
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeSender::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\TicketSenderParties::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class MailIntakeServiceTest extends TestCase {
 
 	/** @var MailIntakeAccounts&MockObject */
@@ -56,15 +69,15 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(originalClassName: MailIntakeAccounts::class);
-		$this->reader = $this->createMock(originalClassName: MailIntakeReader::class);
-		$this->matcher = $this->createMock(originalClassName: EmailMatchService::class);
-		$this->intake = $this->createMock(originalClassName: InboundTicketService::class);
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->accounts = $this->createMock(type: MailIntakeAccounts::class);
+		$this->reader = $this->createMock(type: MailIntakeReader::class);
+		$this->matcher = $this->createMock(type: EmailMatchService::class);
+		$this->intake = $this->createMock(type: InboundTicketService::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->accounts->method('mailboxes')->willReturn([
 			['id' => 3, 'address' => 'Service@Gemeente.nl', 'name' => 'Service', 'owner' => 'functional'],
 		]);
-		$this->config->method('getValueString')->with('pipelinq', 'inboundMail.cursor.3', '0')->willReturn('10');
+		$this->config->method('getValueString')->willReturnMap([['pipelinq', 'inboundMail.cursor.3', '0', '10']]);
 		$this->intake->method('tryReceive')->willReturnCallback(function (array $message): string {
 			$this->received[] = $message;
 			return 'ticket-' . $message['threadKey'];
@@ -82,7 +95,7 @@ final class MailIntakeServiceTest extends TestCase {
 			self::row(id: 12, thread: 'root-a', subject: 'Re: Bestelling'),
 		]);
 		$this->reader->method('senderOf')->willReturn('info@bakkerij.nl');
-		$this->matcher->method('matchEmailToEntities')->with('info@bakkerij.nl')->willReturn([
+		$this->matcher->expects($this->exactly(count: 2))->method('matchEmailToEntities')->with('info@bakkerij.nl')->willReturn([
 			['entityType' => 'contact', 'entityId' => 'contact-1'],
 			['entityType' => 'client', 'entityId' => 'client-1'],
 			['entityType' => 'lead', 'entityId' => 'lead-1'],
@@ -112,7 +125,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	public function testMailFromAMailboxsOwnAddressOpensNoTicketButTheCursorStillAdvances(): void {
 		$this->reader->method('inboxSince')->willReturn([self::row(id: 15, thread: 'root-b', subject: 'Antwoord')]);
-		$this->reader->method('senderOf')->with(15)->willReturn('service@gemeente.nl');
+		$this->reader->method('senderOf')->willReturnMap([[15, 'service@gemeente.nl']]);
 		$this->intake->expects($this->never())->method('tryReceive');
 		$this->matcher->expects($this->never())->method('linkMessageTo');
 		$this->config->expects($this->once())->method('setValueString')->with('pipelinq', 'inboundMail.cursor.3', '15');
@@ -134,7 +147,7 @@ final class MailIntakeServiceTest extends TestCase {
 		);
 		$this->reader->method('senderOf')->willReturn('piet@example.org');
 		$this->matcher->method('matchEmailToEntities')->willReturn([]);
-		$this->matcher->method('matchDomainToOrganization')->with('example.org')->willReturn(['entityType' => 'client', 'entityId' => 'org-1']);
+		$this->matcher->method('matchDomainToOrganization')->willReturnMap([['example.org', ['entityType' => 'client', 'entityId' => 'org-1']]]);
 		$links = [];
 		$this->matcher->method(
 			'linkMessageTo'
@@ -164,7 +177,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedIntakeLinksNothingAndAnEmptyInboxWritesNoCursor(): void {
-		$intake = $this->createMock(originalClassName: InboundTicketService::class);
+		$intake = $this->createMock(type: InboundTicketService::class);
 		$intake->method('tryReceive')->willReturn('');
 		$this->reader->method('inboxSince')->willReturnOnConsecutiveCalls([self::row(id: 31, thread: 'x', subject: 'S')], []);
 		$this->reader->method('senderOf')->willReturn('a@b.nl');
@@ -174,7 +187,7 @@ final class MailIntakeServiceTest extends TestCase {
 		$service = new MailIntakeService(
 			accounts: $this->accounts,
 			reader: $this->reader,
-			matcher: $this->matcher,
+			sender: new MailIntakeSender($this->matcher),
 			intake: $intake,
 			appConfig: $this->config
 		);
@@ -224,7 +237,87 @@ final class MailIntakeServiceTest extends TestCase {
 		return new MailIntakeService(
 			accounts: $this->accounts,
 			reader: $this->reader,
-			matcher: $this->matcher,
+			sender: new MailIntakeSender($this->matcher),
+			intake: $this->intake,
+			appConfig: $this->config
+		);
+	}
+
+	/**
+	 * Mail from a known contact names that contact and the contact's own client, not the domain's.
+	 *
+	 * @return void
+	 */
+	public function testMailFromAKnownContactNamesTheContactAndItsClient(): void {
+		$this->reader->method('inboxSince')->willReturn([self::row(id: 51, thread: 'z', subject: 'Storing')]);
+		$this->reader->method('senderOf')->willReturn('jan@klant.nl');
+		$this->matcher->method('matchEmailToEntities')->willReturn([['entityType' => 'contact', 'entityId' => 'c-1']]);
+		$this->matcher->expects($this->never())->method('matchDomainToOrganization');
+
+		$this->withSenders(contacts: [['uuid' => 'c-1', 'email' => 'jan@klant.nl', 'client' => 'k-1']])->run();
+
+		$this->assertSame(expected: 'c-1', actual: $this->received[0]['contact']);
+		$this->assertSame(expected: 'k-1', actual: $this->received[0]['client']);
+	}
+
+	/**
+	 * Mail from an address two contacts share links no contact, and no client through them.
+	 *
+	 * @return void
+	 */
+	public function testMailFromAnAddressTwoContactsShareLinksNoContact(): void {
+		$this->reader->method('inboxSince')->willReturn([self::row(id: 52, thread: 'z', subject: 'Vraag')]);
+		$this->reader->method('senderOf')->willReturn('info@gmail.com');
+		$this->matcher->method('matchEmailToEntities')->willReturn(
+			[['entityType' => 'contact', 'entityId' => 'c-1'], ['entityType' => 'contact', 'entityId' => 'c-2']]
+		);
+		$this->matcher->method('matchDomainToOrganization')->willReturn(null);
+
+		$this->withSenders(
+			contacts: [
+				['uuid' => 'c-1', 'email' => 'info@gmail.com', 'client' => 'k-1'],
+				['uuid' => 'c-2', 'email' => 'info@gmail.com', 'client' => 'k-2'],
+			]
+		)->run();
+
+		$this->assertArrayNotHasKey(key: 'contact', array: $this->received[0]);
+		$this->assertArrayNotHasKey(key: 'client', array: $this->received[0]);
+	}
+
+	/**
+	 * Mail from an unknown sender links nothing and creates no contact.
+	 *
+	 * @return void
+	 */
+	public function testMailFromAnUnknownSenderLinksNothingAndCreatesNoContact(): void {
+		$this->reader->method('inboxSince')->willReturn([self::row(id: 53, thread: 'z', subject: 'Vraag')]);
+		$this->reader->method('senderOf')->willReturn('nieuw@gmail.com');
+		$this->matcher->method('matchEmailToEntities')->willReturn([]);
+		$this->matcher->method('matchDomainToOrganization')->willReturn(null);
+		$store = new InMemoryListObjectStore(['contact' => []]);
+
+		$this->withSenders(contacts: [], store: $store)->run();
+
+		$this->assertArrayNotHasKey(key: 'contact', array: $this->received[0]);
+		$this->assertArrayNotHasKey(key: 'client', array: $this->received[0]);
+		$this->assertSame(expected: [], actual: $store->writes);
+	}
+
+	/**
+	 * The service with the sender lookup over these contacts.
+	 *
+	 * @param array<int, array<string, mixed>> $contacts The contacts.
+	 * @param InMemoryListObjectStore|null     $store    The store, when the test reads it.
+	 *
+	 * @return MailIntakeService
+	 */
+	private function withSenders(array $contacts, ?InMemoryListObjectStore $store = null): MailIntakeService {
+		$store = ($store ?? new InMemoryListObjectStore(['contact' => $contacts]));
+
+		return new MailIntakeService(
+			accounts: $this->accounts,
+			reader: $this->reader,
+			sender: new MailIntakeSender($this->matcher, new TicketSenderParties($store, $this->createMock(LoggerInterface::class))),
 			intake: $this->intake,
 			appConfig: $this->config
 		);

@@ -104,58 +104,120 @@ class BookingLinkConfirmation {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function confirm(string $owner, array $booking, string $ics): void {
-		$l10n = $this->owners->translations(owner: $owner);
-		$ownerName = $this->owners->displayName(owner: $owner);
-		$ownerEmail = $this->owners->email(owner: $owner);
-		$name = (string)$booking['name'];
-		$email = (string)$booking['email'];
-		$details = $this->details(owner: $owner, l10n: $l10n, booking: $booking);
+		$ctx = $this->confirmation(owner: $owner, booking: $booking);
 
-		$forBooker = $this->mailer->createMessage();
-		$forBooker->setTo([$email => $name]);
-		$forBooker->setSubject($l10n->t('Your appointment with %s', [$ownerName]));
-		$forBooker->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('Your appointment with %s is booked.', [$ownerName]),
-					'',
-					...$details,
-					'',
-					$l10n->t('The invitation is attached, so you can add the appointment to your calendar.'),
-					...$this->manageLines(l10n: $l10n, booking: $booking),
-				]
-			)
-		);
-		$forBooker->attach($this->mailer->createAttachment($ics, self::INVITATION, 'text/calendar'));
-		if ($ownerEmail !== '') {
-			$forBooker->setReplyTo([$ownerEmail => $ownerName]);
-		}
+		$this->send(message: $this->bookerMessage(ctx: $ctx, ics: $ics), to: 'booker');
 
-		$this->send(message: $forBooker, to: 'booker');
-
-		if ($ownerEmail === '') {
+		if ($ctx['ownerEmail'] === '') {
 			return;
 		}
 
-		$forOwner = $this->mailer->createMessage();
-		$forOwner->setTo([$ownerEmail => $ownerName]);
-		$forOwner->setReplyTo([$email => $name]);
-		$forOwner->setSubject($l10n->t('%s booked an appointment through your link', [$name]));
-		$forOwner->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('%1$s (%2$s) booked an appointment through your booking link.', [$name, $email]),
-					'',
-					...$details,
-					'',
-					$l10n->t('It is in your calendar.'),
-				]
-			)
-		);
-		$this->send(message: $forOwner, to: 'owner');
+		$this->send(message: $this->ownerMessage(ctx: $ctx), to: 'owner');
 	}//end confirm()
+
+	/**
+	 * What both mails of a confirmation are written from.
+	 *
+	 * @param string               $owner   The owner's uid.
+	 * @param array<string, mixed> $booking The booking.
+	 *
+	 * @return array<string, mixed> `l10n`, `ownerName`, `ownerEmail`, `name`, `email`, `details` and `booking`.
+	 */
+	private function confirmation(string $owner, array $booking): array {
+		$l10n = $this->owners->translations(owner: $owner);
+
+		return [
+			'l10n' => $l10n,
+			'ownerName' => $this->owners->displayName(owner: $owner),
+			'ownerEmail' => $this->owners->email(owner: $owner),
+			'name' => (string)$booking['name'],
+			'email' => (string)$booking['email'],
+			'details' => $this->details(owner: $owner, l10n: $l10n, booking: $booking),
+			'booking' => $booking,
+		];
+	}//end confirmation()
+
+	/**
+	 * The mail to the booker: the appointment, the invitation attached and how to move or cancel it.
+	 *
+	 * @param array<string, mixed> $ctx What `confirmation()` made.
+	 * @param string               $ics The appointment as an iCalendar file.
+	 *
+	 * @return IMessage The message.
+	 */
+	private function bookerMessage(array $ctx, string $ics): IMessage {
+		$l10n      = $ctx['l10n'];
+		$ownerName = $ctx['ownerName'];
+		$message   = $this->mailer->createMessage();
+		$message->setTo([$ctx['email'] => $ctx['name']]);
+		$message->setSubject($l10n->t('Your appointment with %s', [$ownerName]));
+		$message->setPlainBody(implode("\n", $this->bookerLines(ctx: $ctx)));
+		$message->attach($this->mailer->createAttachment($ics, self::INVITATION, 'text/calendar'));
+		if ($ctx['ownerEmail'] !== '') {
+			$message->setReplyTo([$ctx['ownerEmail'] => $ownerName]);
+		}
+
+		return $message;
+	}//end bookerMessage()
+
+	/**
+	 * The mail to the owner: who booked, the appointment and that it is in their calendar.
+	 *
+	 * @param array<string, mixed> $ctx What `confirmation()` made.
+	 *
+	 * @return IMessage The message.
+	 */
+	private function ownerMessage(array $ctx): IMessage {
+		$l10n    = $ctx['l10n'];
+		$message = $this->mailer->createMessage();
+		$message->setTo([$ctx['ownerEmail'] => $ctx['ownerName']]);
+		$message->setReplyTo([$ctx['email'] => $ctx['name']]);
+		$message->setSubject($l10n->t('%s booked an appointment through your link', [$ctx['name']]));
+		$message->setPlainBody(implode("\n", $this->ownerLines(ctx: $ctx)));
+
+		return $message;
+	}//end ownerMessage()
+
+	/**
+	 * The lines of the booker's mail.
+	 *
+	 * @param array<string, mixed> $ctx What `confirmation()` made.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function bookerLines(array $ctx): array {
+		$l10n = $ctx['l10n'];
+		$details = (array)$ctx['details'];
+
+		return [
+			$l10n->t('Your appointment with %s is booked.', [$ctx['ownerName']]),
+			'',
+			...$details,
+			'',
+			$l10n->t('The invitation is attached, so you can add the appointment to your calendar.'),
+			...$this->manageLines(l10n: $l10n, booking: $ctx['booking']),
+		];
+	}//end bookerLines()
+
+	/**
+	 * The lines of the owner's mail.
+	 *
+	 * @param array<string, mixed> $ctx What `confirmation()` made.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function ownerLines(array $ctx): array {
+		$l10n = $ctx['l10n'];
+		$details = (array)$ctx['details'];
+
+		return [
+			$l10n->t('%1$s (%2$s) booked an appointment through your booking link.', [$ctx['name'], $ctx['email']]),
+			'',
+			...$details,
+			'',
+			$l10n->t('It is in your calendar.'),
+		];
+	}//end ownerLines()
 
 	/**
 	 * Tell the owner that the booker cancelled an appointment booked through the link.
@@ -180,40 +242,82 @@ class BookingLinkConfirmation {
 		}
 
 		$l10n = $this->owners->translations(owner: $owner);
-		$ownerName = $this->owners->displayName(owner: $owner);
-		$name = (string)$booking['name'];
+		$ctx  = ['l10n' => $l10n, 'booking' => $booking, 'stamp' => $stamp];
 
 		$message = $this->mailer->createMessage();
-		$message->setTo([$ownerEmail => $ownerName]);
-		$message->setSubject($l10n->t('%s cancelled the appointment booked through your link', [$name]));
-		$message->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('%s cancelled the appointment booked through your booking link.', [$name]),
-					'',
-					...$this->details(owner: $owner, l10n: $l10n, booking: $booking),
-					'',
-					$l10n->t('The appointment is still in your calendar: remove it from your calendar.'),
-				]
-			)
-		);
-		$uid = trim((string)($booking['uid'] ?? ''));
-		if ($uid !== '') {
-			$ics = self::cancellationIcs(
-				event: [
-					'uid' => $uid,
-					'start' => new DateTimeImmutable((string)$booking['start']),
-					'end' => new DateTimeImmutable((string)$booking['end']),
-					'summary' => $l10n->t('Meeting with %s', [$name]),
-				],
-				stamp: $stamp
-			);
-			$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
-		}
+		$message->setTo([$ownerEmail => $this->owners->displayName(owner: $owner)]);
+		$message->setSubject($l10n->t('%s cancelled the appointment booked through your link', [(string)$booking['name']]));
+		$message->setPlainBody($this->cancellationBody(ctx: $ctx, details: $this->details(owner: $owner, l10n: $l10n, booking: $booking)));
+		$this->attachCancellation(message: $message, ctx: $ctx);
 
 		return $this->send(message: $message, to: 'owner');
 	}//end cancelled()
+
+	/**
+	 * The plain-text body of the owner's cancellation mail.
+	 *
+	 * @param array<string, mixed> $ctx     `l10n` (the owner's translations) and `booking`.
+	 * @param array<int, string>   $details The lines `details()` made for the booking.
+	 *
+	 * @return string The body.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
+	 */
+	private function cancellationBody(array $ctx, array $details): string {
+		$l10n = $ctx['l10n'];
+
+		return implode(
+			"\n",
+			[
+				$l10n->t('%s cancelled the appointment booked through your booking link.', [(string)$ctx['booking']['name']]),
+				'',
+				...$details,
+				'',
+				$l10n->t('The appointment is still in your calendar: remove it from your calendar.'),
+			]
+		);
+	}//end cancellationBody()
+
+	/**
+	 * Attach the METHOD:CANCEL iCalendar when the booking's UID is known.
+	 *
+	 * @param IMessage             $message The mail.
+	 * @param array<string, mixed> $ctx     `l10n` (the owner's translations), `booking` and `stamp` (when it was cancelled).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
+	 */
+	private function attachCancellation(IMessage $message, array $ctx): void {
+		$uid = trim((string)($ctx['booking']['uid'] ?? ''));
+		if ($uid === '') {
+			return;
+		}
+
+		$ics = self::cancellationIcs(event: self::cancelledEvent(ctx: $ctx, uid: $uid), stamp: $ctx['stamp']);
+		$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
+	}//end attachCancellation()
+
+	/**
+	 * The cancelled booking as the event `cancellationIcs()` writes.
+	 *
+	 * @param array<string, mixed> $ctx `l10n` (the owner's translations) and `booking`.
+	 * @param string               $uid The event's UID.
+	 *
+	 * @return array{uid: string, start: DateTimeImmutable, end: DateTimeImmutable, summary: string} The event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
+	 */
+	private static function cancelledEvent(array $ctx, string $uid): array {
+		$booking = $ctx['booking'];
+
+		return [
+			'uid' => $uid,
+			'start' => new DateTimeImmutable((string)$booking['start']),
+			'end' => new DateTimeImmutable((string)$booking['end']),
+			'summary' => $ctx['l10n']->t('Meeting with %s', [(string)$booking['name']]),
+		];
+	}//end cancelledEvent()
 
 	/**
 	 * The iCalendar METHOD:CANCEL for one event.

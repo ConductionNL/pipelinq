@@ -27,16 +27,17 @@ use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCP\App\IAppManager;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads the register as the import composes it (the monolith with every
  * `register.d` fragment merged onto it) and validates what the Contacts sync
  * really writes into `preferredName` against the property as it is declared.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @covers \OCA\Pipelinq\Service\ContactDataBuilder
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ContactDataBuilder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class PreferredNameSchemaTest extends TestCase {
 	/**
 	 * A schema as the import composes it.
@@ -46,7 +47,7 @@ class PreferredNameSchemaTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function schema(string $key): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

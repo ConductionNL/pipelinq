@@ -48,10 +48,12 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -61,6 +63,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  *
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-survey-fatigue-throttling-and-opt-out
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It sends surveys through several mail and register seams and now
+ * asks the register resolver too; each collaborator is a single seam.
  */
 class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	use JsonSerializableRows;
@@ -100,12 +105,14 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param ISecureRandom $random Source of the per-invitation token.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ISecureRandom $random,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -151,6 +158,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-configurable-survey-dispatch-rules
 	 */
+	#[Override]
 	public function matchingRules(string $entityType, string $status, string $channel = ''): array {
 		$matching = [];
 		$interaction = new CompletedInteraction(entityType: $entityType, status: $status, channel: $channel);
@@ -352,33 +360,21 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * persist a suppressed invitation with the same code path as a scheduled
 	 * one.
 	 *
-	 * @param array<string, mixed> $rule The matching rule.
-	 * @param array<string, mixed> $contact The recipient.
-	 * @param array<string, mixed> $entity The record that completed.
+	 * @param SurveyInvitationOccasion $occasion The rule, recipient, record that completed and the moment to judge at.
 	 * @param array<int, array<string, mixed>> $recentInvitations This contact's invitations.
-	 * @param DateTimeImmutable|null $now The moment to judge at.
 	 *
 	 * @return array<string, mixed> The invitation to persist.
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
-	public function buildInvitation(
-		array $rule,
-		array $contact,
-		array $entity,
-		array $recentInvitations = [],
-		?DateTimeImmutable $now = null,
-	): array {
-		$now = ($now ?? new DateTimeImmutable());
-		$invitation = $this->draftInvitation(
-			occasion: new SurveyInvitationOccasion(rule: $rule, contact: $contact, entity: $entity, now: $now)
-		);
+	public function buildInvitation(SurveyInvitationOccasion $occasion, array $recentInvitations = []): array {
+		$invitation = $this->draftInvitation(occasion: $occasion);
 
 		$reason = $this->suppressionReason(
-			rule: $rule,
-			contact: $contact,
+			rule: $occasion->rule,
+			contact: $occasion->contact,
 			recentInvitations: $recentInvitations,
-			now: $now,
+			now: $occasion->now,
 		);
 
 		return $this->withStatus(invitation: $invitation, reason: $reason);
@@ -451,6 +447,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
+	#[Override]
 	public function onInteractionCompleted(string $entityType, array $entity, array $contact): array {
 		$rules = $this->matchingRules(
 			entityType: $entityType,
@@ -482,9 +479,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 		$written = [];
 		foreach ($rules as $rule) {
 			$invitation = $this->buildInvitation(
-				rule: $rule,
-				contact: $contact,
-				entity: $interaction['entity'],
+				occasion: new SurveyInvitationOccasion(rule: $rule, contact: $contact, entity: $interaction['entity'], now: new DateTimeImmutable()),
 				recentInvitations: $recent,
 			);
 
@@ -520,8 +515,9 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-survey-fatigue-throttling-and-opt-out
 	 */
+	#[Override]
 	public function read(array $filters): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyInvitation_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug('SurveyDispatchService: the survey surface is not configured');
@@ -561,9 +557,12 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * @param string|null $uuid Its uuid, for an update.
 	 *
 	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
+	#[Override]
 	public function write(array $invitation, ?string $uuid = null): bool {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyInvitation_schema', '');
 		if ($register === '' || $schema === '') {
 			return false;
@@ -606,6 +605,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-response-rate-analytics
 	 */
+	#[Override]
 	public function responseRate(array $invitations): array {
 		$figures = new SurveyInvitationFigures();
 		$out     = $figures->rate(invitations: $invitations);
@@ -625,6 +625,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-response-rate-analytics
 	 */
+	#[Override]
 	public function withinDays(array $invitations, int $days, ?DateTimeImmutable $now = null): array {
 		return (new SurveyInvitationFigures())->withinDays(invitations: $invitations, days: $days, now: $now);
 	}//end withinDays()

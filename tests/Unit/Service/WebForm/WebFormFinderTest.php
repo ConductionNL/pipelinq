@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmitException;
 use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeObjectStore;
@@ -30,10 +31,15 @@ use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\ObjectServiceContract;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Only a form whose own body says published and matches is taken.
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormSubmitException::class)]
 class WebFormFinderTest extends TestCase {
 
 	use ObjectServiceContract;
@@ -59,7 +65,7 @@ class WebFormFinderTest extends TestCase {
 		);
 		$this->store = new FakeObjectStore(rows: ['40' => $rows]);
 
-		return new WebFormFinder($config, $this->contractOver($this->store));
+		return new WebFormFinder($config, $this->contractOver($this->store), registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end finder()
 
 	/**
@@ -172,7 +178,7 @@ class WebFormFinderTest extends TestCase {
 		$config->method('getValueString')->willReturn('');
 
 		$this->expectException(RuntimeException::class);
-		(new WebFormFinder($config, $this->contractOver(new FakeObjectStore())))->publishedByKey(key: 'website-support');
+		(new WebFormFinder($config, $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $config)))->publishedByKey(key: 'website-support');
 	}//end testUnconfiguredThrows()
 
 	/**
@@ -229,7 +235,7 @@ class WebFormFinderTest extends TestCase {
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => '40'][$key] ?? $default
 		);
-		$finder = new WebFormFinder($config, $contract);
+		$finder = new WebFormFinder($config, $contract, registerResolver: new RegisterResolverService(appConfig: $config));
 
 		$this->assertSame([], $finder->allPublishedByKey(key: 'k'));
 		$this->assertSame([[2, false, false]], $flags);
@@ -251,13 +257,11 @@ class WebFormFinderTest extends TestCase {
 		);
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Pipelinq: the webForm register or schema is not configured.');
-		(new WebFormFinder($registerOnly, $contract))->publishedByKey(key: 'k');
+		(new WebFormFinder($registerOnly, $contract, registerResolver: new RegisterResolverService(appConfig: $registerOnly)))->publishedByKey(key: 'k');
 	}//end testEveryWayAPublishedLookupEnds()
 
 	/**
 	 * Every published form, read in one bounded query without a key filter, drafts left out.
-	 *
-	 * @covers \OCA\Pipelinq\Service\WebForm\WebFormFinder
 	 *
 	 * @return void
 	 */

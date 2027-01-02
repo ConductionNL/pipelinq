@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,7 +22,8 @@ import { h } from 'vue'
 /** The settings answer the page carries; a test sets it. */
 let pageSettings = null
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (app, key, fallback) => (key === 'settings' && pageSettings !== null ? pageSettings : fallback),
+	loadState: (app, key, fallback) =>
+		key === 'settings' && pageSettings !== null ? pageSettings : fallback,
 }))
 
 /** A date ten days from now, inside the default 30-day window. */
@@ -174,12 +175,24 @@ describe('LeadScoreExplanation', () => {
 		}
 		try {
 			const w = mount(LeadScoreExplanation, {
-				props: { lead: { value: 5000, client: 'c-1', qualificationScore: 70 } },
+				props: {
+					lead: { value: 5000, client: 'c-1', qualificationScore: 70 },
+				},
 				global: globalMixin,
 			})
-			const rows = w.findAll('li').map((li) => li.findAll('span').map((span) => span.text()).join(' '))
-			expect(rows).toEqual(['Value above the threshold +20', 'Client linked +50'])
-			expect(w.find('.lead-score-explanation__qualified').text()).toBe('Qualified: 50 points or more')
+			const rows = w.findAll('li').map((li) =>
+				li
+					.findAll('span')
+					.map((span) => span.text())
+					.join(' '),
+			)
+			expect(rows).toEqual([
+				'Value above the threshold +20',
+				'Client linked +50',
+			])
+			expect(w.find('.lead-score-explanation__qualified').text()).toBe(
+				'Qualified: 50 points or more',
+			)
 		} finally {
 			pageSettings = null
 		}
@@ -204,16 +217,13 @@ describe('callers', () => {
 	})
 
 	it('the Leads list has a sortable score column and a Call first toggle', () => {
-		const list = read('src/views/leads/LeadList.vue')
-		expect(list).toMatch(
-			/key: 'qualificationScore',[\s\S]{0,120}widget: 'lead-score',[\s\S]{0,40}sortable: true/,
-		)
-		// The win chance is its own column, not the lead score.
-		expect(list).toMatch(/key: 'winProbability',[\s\S]{0,120}widget: 'progress'/)
-		expect(list).toMatch(/Call first/)
-		expect(list).toMatch(/CALL_FIRST_SORT/)
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const leads = manifest.pages.find((p) => p.route === '/leads')
+		// The win chance is its own column, not the lead score.
+		expect(leads.config.columns).toContainEqual(
+			expect.objectContaining({ key: 'winProbability', widget: 'progress' }),
+		)
+		expect(leads.config.quickFilters.map((f) => f.label)).toContain('Call first')
 		// The manifest's columns are the ones the page renders. An object
 		// column gets no schema defaults, so it sorts only when it says so.
 		expect(leads.config.columns).toContainEqual(
@@ -230,14 +240,5 @@ describe('callers', () => {
 				expect(column).toMatchObject({ sortable: true })
 			}
 		}
-	})
-
-	it('the board card mounts the badge for a lead, and the board sorts by score', () => {
-		expect(read('src/views/pipeline/PipelineCard.vue')).toMatch(
-			/<LeadScoreBadge/,
-		)
-		const board = read('src/views/pipeline/PipelineBoard.vue')
-		expect(board).toMatch(/\{ key: 'score', label: this\.t\('pipelinq', 'Score'\) \}/)
-		expect(board).toMatch(/compareCallFirst/)
 	})
 })

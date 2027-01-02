@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Adapter;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\Contracts\ExportSinkRegistryInterface;
+use Override;
 
 /**
  * Registry / factory for export sink adapters keyed by destination type.
@@ -66,6 +67,7 @@ class ExportSinkRegistry implements ExportSinkRegistryInterface {
 	 * @return void
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[Override]
 	public function register(ExportSinkInterface $sink): void {
 		$this->sinks[$sink->getType()] = $sink;
 	}//end register()
@@ -78,6 +80,7 @@ class ExportSinkRegistry implements ExportSinkRegistryInterface {
 	 * @return bool True when supported.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[Override]
 	public function supports(string $type): bool {
 		return isset($this->sinks[$type]);
 	}//end supports()
@@ -92,6 +95,7 @@ class ExportSinkRegistry implements ExportSinkRegistryInterface {
 	 * @throws \InvalidArgumentException When no adapter handles the type.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[Override]
 	public function get(string $type): ExportSinkInterface {
 		if (isset($this->sinks[$type]) === false) {
 			throw new InvalidArgumentException("No export sink adapter registered for type '{$type}'.");

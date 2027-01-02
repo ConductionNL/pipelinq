@@ -54,7 +54,10 @@ export function draftWebForm(choice) {
 		status: 'draft',
 		formsFormId: Number(choice.formsForm?.id) || 0,
 		destination: { register: 'pipelinq', schema: 'ticket' },
-		mapping: { fields: [], fixed: { ticketType: choice.ticketType, channel: 'website' } },
+		mapping: {
+			fields: [],
+			fixed: { ticketType: choice.ticketType, channel: 'website' },
+		},
 	}
 }
 
@@ -67,18 +70,33 @@ export function draftWebForm(choice) {
  * @return {Promise<Array<{id: number, title: string}>>} The forms; empty when Forms does not answer.
  */
 export async function readFormsForms(http = axios, ocsUrl = generateOcsUrl) {
-	const lists = await Promise.all(['owned', 'shared'].map(async (type) => {
-		try {
-			const { data } = await http.get(ocsUrl('apps/forms/api/v3/forms'), { params: { type }, headers: { 'OCS-APIRequest': 'true' } })
-			return Array.isArray(data?.ocs?.data) ? data.ocs.data : []
-		} catch {
-			return []
-		}
-	}))
+	const lists = await Promise.all(
+		['owned', 'shared'].map(async (type) => {
+			try {
+				const { data } = await http.get(ocsUrl('apps/forms/api/v3/forms'), {
+					params: { type },
+					headers: { 'OCS-APIRequest': 'true' },
+				})
+				return Array.isArray(data?.ocs?.data) ? data.ocs.data : []
+			} catch {
+				return []
+			}
+		}),
+	)
 	const seen = new Set()
-	return lists.flat()
-		.filter((form) => form && Number(form.id) > 0 && !seen.has(Number(form.id)) && seen.add(Number(form.id)))
-		.map((form) => ({ id: Number(form.id), title: String(form.title || t('pipelinq', 'Form {id}', { id: form.id })) }))
+	return lists
+		.flat()
+		.filter(
+			(form) =>
+				form
+				&& Number(form.id) > 0
+				&& !seen.has(Number(form.id))
+				&& seen.add(Number(form.id)),
+		)
+		.map((form) => ({
+			id: Number(form.id),
+			title: String(form.title || t('pipelinq', 'Form {id}', { id: form.id })),
+		}))
 		.sort((a, b) => a.title.localeCompare(b.title))
 }
 
@@ -92,7 +110,10 @@ export async function readFormsForms(http = axios, ocsUrl = generateOcsUrl) {
  * @return {Promise<string>} The page of the saved form.
  */
 export async function createWebForm(body, http = axios, url = generateUrl) {
-	const { data } = await http.post(url('/apps/openregister/api/objects/pipelinq/webForm'), body)
+	const { data } = await http.post(
+		url('/apps/openregister/api/objects/pipelinq/webForm'),
+		body,
+	)
 	const id = String(data?.id ?? data?.['@self']?.id ?? '')
 	return url(`/apps/pipelinq/intake-forms/${encodeURIComponent(id)}`)
 }

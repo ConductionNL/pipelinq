@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Queued once by ClientCustomFieldService::remove(). A failed run is logged
@@ -66,6 +67,7 @@ class ClientCustomFieldPurgeJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		$args = (array) $argument;
 		$key = (string) ($args['key'] ?? '');

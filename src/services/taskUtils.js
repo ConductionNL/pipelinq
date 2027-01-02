@@ -103,7 +103,10 @@ const TASK_PRIORITY_COLORS = {
  * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-services/tasks.md#task-49
  */
 export function getTaskPriorityColor(priority) {
-	if (typeof priority === 'string' && Object.hasOwn(TASK_PRIORITY_COLORS, priority)) {
+	if (
+		typeof priority === 'string'
+		&& Object.hasOwn(TASK_PRIORITY_COLORS, priority)
+	) {
 		return TASK_PRIORITY_COLORS[priority]
 	}
 	return 'var(--color-text-maxcontrast)'
@@ -201,10 +204,12 @@ export async function searchAssignees(query) {
  * @return {string} The sharee search URL.
  */
 function shareeSearchUrl(query) {
-	return '/ocs/v2.php/apps/files_sharing/api/v1/sharees'
+	return (
+		'/ocs/v2.php/apps/files_sharing/api/v1/sharees'
 		+ '?search='
 		+ encodeURIComponent(query)
 		+ '&itemType=file&perPage=20&format=json'
+	)
 }
 
 /**

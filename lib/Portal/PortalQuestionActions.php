@@ -63,8 +63,8 @@ final class PortalQuestionActions {
 			// mandates, so the action names them here.
 			'requiredFields' => ['title', 'description'],
 			'fieldConfigs' => [
-				'title' => ['label' => 'Onderwerp', 'required' => true, 'placeholder' => 'Waar gaat uw vraag over?'],
-				'description' => ['label' => 'Uw vraag', 'required' => true, 'size' => 'full'],
+				'title' => ['label' => 'Onderwerp', 'required' => true, 'placeholder' => 'Waar gaat je vraag over?'],
+				'description' => ['label' => 'Je vraag', 'required' => true, 'size' => 'full'],
 			],
 			// The moment it was asked: "Gesteld" on Mijn vragen. Portaliq
 			// stamps it when it writes the ticket.
@@ -73,7 +73,7 @@ final class PortalQuestionActions {
 			'confirmationMail' => 'contact-confirmation',
 			'topicField' => 'title',
 			'submitLabel' => 'Vraag versturen',
-			'successMessage' => 'Wij hebben uw vraag ontvangen. U vindt hem terug bij Mijn vragen.',
+			'successMessage' => 'Wij hebben je vraag ontvangen. Je vindt hem terug bij Mijn vragen.',
 		];
 	}//end ask()
 
@@ -103,16 +103,16 @@ final class PortalQuestionActions {
 			// field a schema mandates.
 			'requiredFields' => ['question'],
 			'fieldConfigs' => [
-				'title' => ['label' => 'Onderwerp', 'size' => 'large', 'placeholder' => 'Waar gaat uw vraag over?'],
+				'title' => ['label' => 'Onderwerp', 'size' => 'large', 'placeholder' => 'Waar gaat je vraag over?'],
 				'question' => [
-					'label' => 'Uw vraag',
+					'label' => 'Je vraag',
 					'required' => true,
 					'size' => 'full',
-					'help' => 'De medewerker ziet welke documenten in uw dossier staan. Uw aantekeningen ziet de medewerker niet.',
+					'help' => 'De medewerker ziet welke documenten in je dossier staan. Je aantekeningen ziet de medewerker niet.',
 				],
 			],
 			'submitLabel' => 'Vraag versturen',
-			'successMessage' => 'Uw vraag is verstuurd. U krijgt bericht als er een antwoord is.',
+			'successMessage' => 'Je vraag is verstuurd. Je krijgt bericht als er een antwoord is.',
 		];
 	}//end askAboutDossier()
 
@@ -143,10 +143,10 @@ final class PortalQuestionActions {
 			'requiredFields' => ['message'],
 			'fieldConfigs' => [
 				'ticket' => ['visible' => false, 'required' => true],
-				'message' => ['label' => 'Uw reactie', 'required' => true, 'size' => 'full'],
+				'message' => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
 			],
 			'submitLabel' => 'Reactie versturen',
-			'successMessage' => 'Uw reactie is verstuurd.',
+			'successMessage' => 'Je reactie is verstuurd.',
 		];
 	}//end reply()
 }//end class

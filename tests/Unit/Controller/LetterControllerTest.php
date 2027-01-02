@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Letter\LetterLog;
 use OCA\Pipelinq\Service\Letter\LoggedLetter;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IAppConfig;
@@ -122,21 +123,21 @@ class LetterControllerTest extends TestCase
      */
     private function controller(array $params=[], ?string $uid='ann'): LetterController
     {
-        $request = $this->createMock(IRequest::class);
+        $request = $this->createStub(IRequest::class);
         $request->method('getParam')->willReturnCallback(
             static fn(string $key, $default=null) => ($params[$key] ?? $default)
         );
 
-        $session = $this->createMock(IUserSession::class);
+        $session = $this->createStub(IUserSession::class);
         $user    = null;
         if ($uid !== null) {
-            $user = $this->createMock(IUser::class);
+            $user = $this->createStub(IUser::class);
             $user->method('getUID')->willReturn($uid);
         }
 
         $session->method('getUser')->willReturn($user);
 
-        $config = $this->createMock(IAppConfig::class);
+        $config = $this->createStub(IAppConfig::class);
         $config->method('getValueString')->willReturnCallback(
             static fn(string $app, string $key, string $default=''): string => match ($key) {
                 'register' => '7',
@@ -149,7 +150,7 @@ class LetterControllerTest extends TestCase
         );
 
         $readable      = $this->readable;
-        $objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+        $objectService = $this->createStub(\OCA\OpenRegister\Service\ObjectService::class);
         $objectService->method('find')->willReturnCallback(
             static function (int|string $id) use ($readable): ?ObjectEntity {
                 if (isset($readable[$id]) === false) {
@@ -163,21 +164,21 @@ class LetterControllerTest extends TestCase
             }
         );
 
-        $container = $this->createMock(ContainerInterface::class);
+        $container = $this->createStub(ContainerInterface::class);
         $container->method('get')->willReturn($objectService);
 
         // The REAL policy, so a guard that stops calling it cannot stay green.
-        $groups = $this->createMock(IGroupManager::class);
+        $groups = $this->createStub(IGroupManager::class);
         $groups->method('isInGroup')->willReturn($this->privileged);
 
-        $logger = $this->createMock(LoggerInterface::class);
+        $logger = $this->createStub(LoggerInterface::class);
 
         return new LetterController(
             $request,
             $this->letters,
             new LetterLog($this->tickets, $logger),
             $session,
-            new CallerObjectReader($container, $config, $logger),
+            new CallerObjectReader($container, $config, $logger, new RegisterResolverService($config)),
             new ObjectOwnerAccessPolicy($groups, $config)
         );
 

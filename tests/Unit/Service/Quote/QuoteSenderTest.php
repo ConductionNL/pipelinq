@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\SentQuote;
 use OCA\Pipelinq\Service\QuoteNumberSequence;
 use OCA\Pipelinq\Service\QuoteService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -141,6 +142,13 @@ class QuoteSenderTest extends TestCase {
 	private array $company = [];
 
 	/**
+	 * The configured salesQuote schema id ('' when not configured).
+	 *
+	 * @var string
+	 */
+	private string $salesQuoteSchema = '17';
+
+	/**
 	 * A lead with a contact and a client, two lines at 21 and 9 percent.
 	 *
 	 * @return void
@@ -157,10 +165,10 @@ class QuoteSenderTest extends TestCase {
 			['name' => 'Advies', 'product' => self::ADVICE, 'quantity' => 10, 'unitPrice' => 100, 'total' => 1000],
 			['name' => 'Handboek', 'product' => self::BOOK, 'quantity' => 20, 'unitPrice' => 25, 'total' => 500],
 		];
-		$this->letters  = $this->createMock(originalClassName: FilinqLetterAdapter::class);
-		$this->mailer   = $this->createMock(originalClassName: QuoteMailer::class);
-		$this->tickets  = $this->createMock(originalClassName: TicketService::class);
-		$this->numbers  = $this->createMock(originalClassName: QuoteNumberSequence::class);
+		$this->letters  = $this->createMock(type: FilinqLetterAdapter::class);
+		$this->mailer   = $this->createMock(type: QuoteMailer::class);
+		$this->tickets  = $this->createMock(type: TicketService::class);
+		$this->numbers  = $this->createMock(type: QuoteNumberSequence::class);
 	}//end setUp()
 
 	/**
@@ -170,8 +178,9 @@ class QuoteSenderTest extends TestCase {
 	 */
 	private function sender(): QuoteSender {
 		$folder  = $this->folder;
-		$company = $this->company;
-		$config  = $this->createMock(originalClassName: IAppConfig::class);
+		$company  = $this->company;
+		$sqSchema = $this->salesQuoteSchema;
+		$config   = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'quote_pdf_folder' => $folder,
@@ -180,13 +189,13 @@ class QuoteSenderTest extends TestCase {
 				'contact_schema' => '12',
 				'product_schema' => '15',
 				'leadProduct_schema' => '16',
-				'salesQuote_schema' => '17',
+				'salesQuote_schema' => $sqSchema,
 				default => ($company[$key] ?? $default),
 			}
 		);
 
 		$readable      = $this->readable;
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id) use ($readable): ?ObjectEntity {
 				if (isset($readable[$id]) === false) {
@@ -227,24 +236,24 @@ class QuoteSenderTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$catalog = new ProductCatalogService(
 			appConfig: $config,
 			logger: $logger,
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 		$quotes  = new QuoteService(catalog: $catalog, numbers: $this->numbers, math: new LineTotalMath());
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(
 			static fn (string $uid): ?string => (['joost' => 'Joost Hermans'][$uid] ?? null)
 		);
@@ -254,7 +263,7 @@ class QuoteSenderTest extends TestCase {
 			letters: $this->letters,
 			mailer: $this->mailer,
 			tickets: $this->tickets,
-			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger),
+			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $config)),
 			objectService: $objectService,
 			appConfig: $config,
 			l10n: $l10n,
@@ -429,6 +438,8 @@ class QuoteSenderTest extends TestCase {
 
 		$this->assertSame(expected: 'OFF-2026-0042', actual: $result['number']);
 		$this->assertSame(expected: 4711, actual: $result['fileId']);
+		$this->assertSame(expected: '2026-12-17', actual: $result['validUntil']);
+		$this->assertSame(expected: '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', actual: $result['path']);
 		$this->assertSame(expected: 'cm-1', actual: $result['contactMomentId']);
 		$this->assertSame(expected: 'contact', actual: $result['recipient']['source']);
 	}//end testSendsToTheContactAndLogsTheQuote()
@@ -597,8 +608,7 @@ class QuoteSenderTest extends TestCase {
 			path: null
 		);
 		$payload = $this->sender()->contactMomentPayload(
-			leadId: self::LEAD,
-			parties: ['contactId' => null, 'clientId' => null],
+			target: ['leadId' => self::LEAD, 'contactId' => null, 'clientId' => null],
 			quote: $quote,
 			recipient: ['email' => 'a@b.example', 'name' => '', 'source' => 'client'],
 			occurredAt: new DateTimeImmutable('2026-11-17T10:00:00+01:00')
@@ -750,9 +760,9 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
 	 */
 	public function testTheTemplateGetsWhatTheBoardPrints(): void {
 		$this->readable[self::CLIENT] = [
@@ -833,8 +843,8 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
 	 */
 	public function testWithoutASalesQuoteTheLeadFillsIn(): void {
 		$this->salesQuotes = [['title' => 'Akkoord', 'status' => 'accepted', 'paymentTerm' => '50% nu, 50% later']];
@@ -870,4 +880,37 @@ class QuoteSenderTest extends TestCase {
 			actual: $data['sender']
 		);
 	}//end testWithoutASalesQuoteTheLeadFillsIn()
+
+	/**
+	 * Without a configured salesQuote schema no quote is read: the lead's own
+	 * title and adviser fill the document, though an open quote exists.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASalesQuoteSchemaNoQuoteIsRead(): void {
+		$this->salesQuoteSchema = '';
+		$this->salesQuotes      = [['title' => 'Zonnepanelen', 'status' => 'sent', 'version' => 4, 'assignee' => 'joost']];
+		$this->numbers->method('next')->willReturn('OFF-2026-0043');
+		$this->mailer->method('send')->willReturn(true);
+		$this->tickets->method('save')->willReturn(new ObjectEntity());
+
+		$data = null;
+		$this->letters->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$data): array {
+				$data = $output['adHocData'];
+				return ['content' => '%PDF-1.7 quote', 'fileId' => 1, 'path' => '/x.pdf', 'warnings' => []];
+			}
+		);
+
+		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+
+		$this->assertSame(expected: 'Nieuw kantoor', actual: $data['quote']['title']);
+		$this->assertSame(expected: 1, actual: $data['quote']['version']);
+		$this->assertSame(expected: 'sanne', actual: $data['quote']['adviser']);
+		$this->assertSame(
+			expected: [],
+			actual: array_filter($this->lineQueries, static fn (array $query): bool => ($query['filters']['schema'] ?? null) === ''),
+			message: 'no query runs against an unconfigured schema'
+		);
+	}//end testWithoutASalesQuoteSchemaNoQuoteIsRead()
 }//end class

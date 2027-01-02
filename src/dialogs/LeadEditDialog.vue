@@ -20,6 +20,7 @@
 			:schema="schema"
 			:item="item"
 			register="pipelinq"
+			:fieldOverrides="fieldOverrides"
 			data-testid="lead-edit-form"
 			@confirm="onConfirm"
 			@close="onClose" />
@@ -96,6 +97,11 @@ export default {
 		return {
 			/** The form values waiting for a slip reason, or null. */
 			pending: null,
+			/**
+			 * The stage is picked from the chosen pipeline's stages, and a
+			 * newly chosen pipeline moves the lead to its first open stage.
+			 */
+			fieldOverrides: { stage: { widget: 'PipelineStageField' } },
 		}
 	},
 
@@ -190,7 +196,10 @@ export default {
 				}
 			}
 			const full = stageRefusal(this.item, data, result?.error)
-			if (full !== null && typeof this.$refs.formDialog?.setValidationErrors === 'function') {
+			if (
+				full !== null
+				&& typeof this.$refs.formDialog?.setValidationErrors === 'function'
+			) {
 				this.$refs.formDialog.setValidationErrors({ stage: full }, full)
 				return
 			}

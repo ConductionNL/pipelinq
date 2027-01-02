@@ -44,7 +44,9 @@ export async function incomingCall() {
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
  */
 export async function customerSummary(clientId) {
-	const { data } = await axios.get(base('/api/customer-360/summary'), { params: { clientId } })
+	const { data } = await axios.get(base('/api/customer-360/summary'), {
+		params: { clientId },
+	})
 	return data
 }
 

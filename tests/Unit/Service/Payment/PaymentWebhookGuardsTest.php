@@ -31,6 +31,8 @@ use OCA\Pipelinq\Service\Payment\MollieAdapter;
 use OCA\Pipelinq\Service\Payment\StripeAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__.'/StubHttpTransport.php';
 
@@ -39,14 +41,14 @@ require_once __DIR__.'/StubHttpTransport.php';
  * secret; the CCV and Adyen parsers map their payloads; Adyen accepts a
  * non-hex secret as literal bytes.
  *
- * @covers \OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter
- * @covers \OCA\Pipelinq\Service\Payment\AdyenAdapter
- * @covers \OCA\Pipelinq\Service\Payment\CcvAdapter
- * @covers \OCA\Pipelinq\Service\Payment\MollieAdapter
- * @covers \OCA\Pipelinq\Service\Payment\StripeAdapter
  *
  * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
  */
+#[CoversClass(\OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Payment\AdyenAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Payment\CcvAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Payment\MollieAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Payment\StripeAdapter::class)]
 class PaymentWebhookGuardsTest extends TestCase {
 
 	/**
@@ -62,7 +64,7 @@ class PaymentWebhookGuardsTest extends TestCase {
 		return new $class(
 			credentials: $credentials,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			http: new StubHttpTransport(responses: [])
 		);
 	}//end adapter()
@@ -86,10 +88,9 @@ class PaymentWebhookGuardsTest extends TestCase {
 	 *
 	 * @param class-string<AbstractPaymentAdapter> $class The adapter class.
 	 *
-	 * @dataProvider adapters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adapters')]
 	public function testEmptyPayloadOrSignatureIsRefused(string $class): void {
 		$adapter = $this->adapter(class: $class, credentials: ['webhookSecret' => 'secret']);
 
@@ -102,10 +103,9 @@ class PaymentWebhookGuardsTest extends TestCase {
 	 *
 	 * @param class-string<AbstractPaymentAdapter> $class The adapter class.
 	 *
-	 * @dataProvider adapters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adapters')]
 	public function testMissingOrNonStringSecretIsRefused(string $class): void {
 		$this->assertFalse(
 			condition: $this->adapter(class: $class, credentials: [])->validateWebhook(rawPayload: '{"a":1}', signature: 't=1,v1=ab')

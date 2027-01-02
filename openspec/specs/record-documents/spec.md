@@ -26,8 +26,10 @@ or a template that is not pipelinq's, SHALL answer 404.
 - **WHEN** the quote's document is asked for
 - **THEN** pipelinq resolves "offerte" through filinq's slug resolver in pipelinq's namespace and renders the template it
   names, with the quote's lines passed as the list `lines`
+@e2e exclude covered by RecordDocumentControllerTest::testSlugTemplateRendersWithTheRecordsLists (phpunit) and FilinqLetterAdapterTest::testFindTemplateResolvesASlugInPipelinqsNamespace (phpunit): 'offerte' is resolved through filinq in pipelinq's namespace and rendered with the quote's salesQuoteLine rows (filter quote, sortOrder ASC) as the list lines
 
 #### Scenario: A schema without a document
+@e2e exclude covered by RecordDocumentControllerTest::testUnconfiguredSchemaHasNoDocument (phpunit): GET document for schema client with no template entry answers 404, and neither the reader nor filinq's render is called.
 
 - **GIVEN** `record_document_templates` has no entry for `client`
 - **WHEN** someone asks `GET /api/records/client/{id}/document`
@@ -40,6 +42,7 @@ the record's owner (`ownerField`, default `ownerId`) or in a privileged group. O
 record that does not exist.
 
 #### Scenario: Someone else's quote
+@e2e exclude covered by RecordDocumentControllerTest::testNoDocumentForSomeoneElsesRecord (phpunit): when the access policy refuses the caller for the record's owner field, the document answers 404 and filinq's render is never called; the owner-field resolution itself is in ObjectOwnerAccessPolicyTest
 
 - **GIVEN** a quote assigned to Pieter Jansen and `ownerField` `assignee`
 - **WHEN** a user who is not Pieter and not privileged asks for its document
@@ -52,6 +55,7 @@ configured template and filinq can render it, and `{ available: false, reason }`
 only when it works.
 
 #### Scenario: Without filinq
+@e2e exclude covered by RecordDocumentControllerTest::testTemplateUnavailableReasons (phpunit) and tests/vitest/quotesBoardLook.spec.js 'offers "Voorbeeld pdf" beside the header actions while a template can make it' (vitest): without filinq the template endpoint answers available false (filinq_not_installed), and the quote page's Voorbeeld pdf action shows only when that endpoint says available true
 
 - **GIVEN** filinq is not installed
 - **WHEN** the quote page asks whether a quote has a document

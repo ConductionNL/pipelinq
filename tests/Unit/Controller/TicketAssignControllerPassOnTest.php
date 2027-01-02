@@ -34,6 +34,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A ticket is passed to a colleague with a note, in one save.
@@ -55,9 +56,9 @@ class TicketAssignControllerPassOnTest extends TestCase {
 	 * @return TicketAssignController The controller.
 	 */
 	private function controller(bool $signedIn=true): TicketAssignController {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createStub(type: TicketService::class);
 		$tickets->method('isConfigured')->willReturn(true);
 		$tickets->method('getRegisterId')->willReturn('20');
 		$tickets->method('getSchemaId')->willReturn('40');
@@ -65,14 +66,14 @@ class TicketAssignControllerPassOnTest extends TestCase {
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new TicketAssignController(request: $this->createMock(originalClassName: IRequest::class), tickets: $tickets, userSession: $session);
+		return new TicketAssignController(request: $this->createMock(type: IRequest::class), tickets: $tickets, userSession: $session);
 	}//end controller()
 
 	/**
@@ -160,10 +161,9 @@ class TicketAssignControllerPassOnTest extends TestCase {
 	 * @param boolean $signedIn Whether a user is signed in.
 	 * @param integer $status   The expected status.
 	 *
-	 * @dataProvider refusedRequests
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedRequests')]
 	public function testRefusedRequestsWriteNothing(string $id, string $assignee, string $note, bool $signedIn, int $status): void {
 		$controller = $this->controller(signedIn: $signedIn);
 		$this->objects->expects($this->never())->method('find');

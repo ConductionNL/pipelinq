@@ -28,10 +28,9 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
-/**
- * @covers \OCA\Pipelinq\Controller\OpenRegisterServiceLookup
- */
+#[CoversTrait(\OCA\Pipelinq\Controller\OpenRegisterServiceLookup::class)]
 class OpenRegisterServiceLookupTest extends TestCase {
 
 	/**
@@ -40,7 +39,7 @@ class OpenRegisterServiceLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectServiceComesFromTheContainer(): void {
-		$service = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$service = $this->createStub(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
@@ -56,7 +55,7 @@ class OpenRegisterServiceLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConfigurationServiceComesFromTheContainer(): void {
-		$service = $this->createMock(\OCA\OpenRegister\Service\ConfigurationService::class);
+		$service = $this->createStub(\OCA\OpenRegister\Service\ConfigurationService::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
@@ -103,7 +102,7 @@ class OpenRegisterServiceLookupTest extends TestCase {
 	 * @return object The trait host.
 	 */
 	private function host(array $apps, ContainerInterface $container): object {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($apps);
 
 		return new class($container, $appManager) {

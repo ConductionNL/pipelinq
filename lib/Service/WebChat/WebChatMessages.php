@@ -93,10 +93,7 @@ class WebChatMessages {
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-2.1
 	 */
 	public function view(array $message, bool $showAgentName): array {
-		$metadata = ($message['metadata'] ?? []);
-		if (is_array($metadata) === false) {
-			$metadata = [];
-		}
+		$metadata = $this->metadataOf(message: $message);
 
 		$author = $this->authorOf(message: $message, metadata: $metadata);
 		$view   = [
@@ -105,17 +102,52 @@ class WebChatMessages {
 			'body'   => (string)($message['body'] ?? ''),
 			'at'     => (string)($message['sentAt'] ?? ''),
 		];
-		if ($author === 'assistant') {
-			$view['sources']    = (array)($metadata['sources'] ?? []);
-			$view['disclosure'] = (string)($metadata['disclosure'] ?? '');
+		$extras = $this->authorExtras(author: $author, metadata: $metadata);
+		if ($showAgentName === false) {
+			unset($extras['agentName']);
 		}
 
-		if ($author === 'agent' && $showAgentName === true && (string)($metadata['agentFirstName'] ?? '') !== '') {
-			$view['agentName'] = (string)$metadata['agentFirstName'];
-		}
-
-		return $view;
+		return ($view + $extras);
 	}//end view()
+
+	/**
+	 * A message's metadata, or an empty array when it holds none.
+	 *
+	 * @param array<string, mixed> $message The channelMessage row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function metadataOf(array $message): array {
+		$metadata = ($message['metadata'] ?? []);
+		if (is_array($metadata) === false) {
+			return [];
+		}
+
+		return $metadata;
+	}//end metadataOf()
+
+	/**
+	 * The fields a message carries only for some authors.
+	 *
+	 * @param string               $author   visitor, assistant or agent.
+	 * @param array<string, mixed> $metadata The message metadata.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function authorExtras(string $author, array $metadata): array {
+		if ($author === 'assistant') {
+			return [
+				'sources'    => (array)($metadata['sources'] ?? []),
+				'disclosure' => (string)($metadata['disclosure'] ?? ''),
+			];
+		}
+
+		if ($author === 'agent' && (string)($metadata['agentFirstName'] ?? '') !== '') {
+			return ['agentName' => (string)$metadata['agentFirstName']];
+		}
+
+		return [];
+	}//end authorExtras()
 
 	/**
 	 * The first thing the visitor asked, as the ticket title.

@@ -25,10 +25,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Service\PosRefundService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,16 +42,17 @@ use RuntimeException;
 /**
  * Coverage tests for PosRefundService's failure paths: transition error
  * mapping, CloudEvent dispatch failures and refund-line persistence.
- *
- * @covers \OCA\Pipelinq\Service\PosRefundService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Support\RandomUuid
- * @uses   \OCA\Pipelinq\Service\Support\PosRegisterSchemaIds
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Util\PosObjectFetch
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosRefundService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PosObjectFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\PosRefundTransitionErrors::class)]
 class PosRefundServiceCoverageTest extends TestCase {
 
 	/**
@@ -145,6 +151,7 @@ class PosRefundServiceCoverageTest extends TestCase {
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
 			transitionEngine: $this->engine,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 
@@ -174,12 +181,12 @@ class PosRefundServiceCoverageTest extends TestCase {
 	}//end transitionErrors()
 
 	/**
-	 * @dataProvider transitionErrors
 	 *
 	 * @param \Throwable $thrown The engine error.
 	 * @param class-string $expected Expected exception class.
 	 * @param string $message Expected message.
 	 */
+	#[DataProvider('transitionErrors')]
 	public function testRejectRefundMapsTransitionErrors(\Throwable $thrown, string $expected, string $message): void {
 		$this->rows['posRefund_schema']['r1'] = ['status' => 'pending'];
 		$this->engine->method('transition')->willThrowException($thrown);

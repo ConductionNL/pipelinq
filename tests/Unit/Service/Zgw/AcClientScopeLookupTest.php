@@ -31,15 +31,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * AcClient: guards on the endpoint and scope, the lazy refresh on a cold
  * cache, the fallback refresh interval and require() on a granted scope.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\AcClient
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-006
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\AcClient::class)]
 class AcClientScopeLookupTest extends TestCase {
 
 	/**
@@ -148,7 +149,8 @@ class AcClientScopeLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonPositiveIntervalFallsBackToTheDefault(): void {
-		$this->appConfig->method('getValueInt')
+		$this->appConfig->expects(self::atLeastOnce())
+			->method('getValueInt')
 			->with('pipelinq', 'zgw.ac_refresh_interval', 900)
 			->willReturn(0);
 		$this->registers->expects(self::once())->method('findClientForEndpoint')->willReturn(null);

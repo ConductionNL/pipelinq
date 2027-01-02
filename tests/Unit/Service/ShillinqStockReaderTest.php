@@ -27,6 +27,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ShillinqStockReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,6 +37,11 @@ use Psr\Log\LoggerInterface;
 /**
  * ShillinqStockReader coverage.
  */
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqStockReader::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ShillinqStockReaderTest extends TestCase {
 
 	/**
@@ -279,8 +287,6 @@ class ShillinqStockReaderTest extends TestCase {
 	/**
 	 * The real probe asks whether shillinq's application class loads; in this suite it does not,
 	 * so an unprobed reader says shillinq is missing and reads nothing.
-	 *
-	 * @covers \OCA\Pipelinq\Service\ShillinqStockReader
 	 *
 	 * @return void
 	 */

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,7 +29,13 @@ const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
  */
 function ticketStatuses() {
 	let status = null
-	const files = ['lib/Settings/pipelinq_register.json', ...fs.readdirSync(path.join(ROOT, 'lib/Settings/register.d')).sort().map((f) => `lib/Settings/register.d/${f}`)]
+	const files = [
+		'lib/Settings/pipelinq_register.json',
+		...fs
+			.readdirSync(path.join(ROOT, 'lib/Settings/register.d'))
+			.sort()
+			.map((f) => `lib/Settings/register.d/${f}`),
+	]
 	for (const file of files.filter((f) => f.endsWith('.json'))) {
 		const ticket = read(file).components?.schemas?.ticket
 		if (ticket?.properties?.status) {
@@ -77,26 +83,66 @@ const lean = findWidget(simple, 'ticket-history')
 describe('ticket handover history', () => {
 	it('puts a History tab on the ticket page, rendered by the tab strip', () => {
 		const panels = detail.widgets.find((w) => w.id === 'ticket-panels')
-		expect(panels.content.tabs).toContainEqual({ widgetId: 'ticket-history', label: 'History' })
+		expect(panels.content.tabs).toContainEqual({
+			widgetId: 'ticket-history',
+			label: 'History',
+		})
 		expect(full.type).toBe('audit-trail')
-		expect(detail.layout.map((cell) => cell.widgetId)).not.toContain('ticket-history')
+		expect(detail.layout.map((cell) => cell.widgetId)).not.toContain(
+			'ticket-history',
+		)
 	})
 
 	it('words creation and a handover', () => {
 		const { actionLabels, changeLabels } = full.content
 		expect(actionLabels.create).toBe('Created by {actor}')
 		expect(actionLabels.update).toBe('Updated by {actor}')
-		expect(changeLabels[0]).toEqual({ action: 'update', field: 'assignee', label: 'Passed to {to} by {actor}', values: 'user', note: 'handoverNote' })
+		expect(changeLabels[0]).toEqual({
+			action: 'update',
+			field: 'assignee',
+			label: 'Passed to {to} by {actor}',
+			values: 'user',
+			note: 'handoverNote',
+		})
+	})
+
+	it('words a change of team next to a handover', () => {
+		const rules = full.content.changeLabels
+		const handover = rules.findIndex((rule) => rule.field === 'assignee')
+		expect(rules[handover + 1]).toEqual({
+			action: 'update',
+			field: 'team',
+			label: 'Moved to team {to} by {actor}',
+		})
 	})
 
 	it('words every status of the ticket schema, for updates only', () => {
-		const statusRules = full.content.changeLabels.filter((rule) => rule.field === 'status')
-		expect(statusRules.map((rule) => rule.to).sort()).toEqual([...ticketStatuses()].sort())
+		const statusRules = full.content.changeLabels.filter(
+			(rule) => rule.field === 'status',
+		)
+		expect(statusRules.map((rule) => rule.to).sort()).toEqual(
+			[...ticketStatuses()].sort(),
+		)
 		for (const rule of full.content.changeLabels) {
 			expect(rule.action).toBe('update')
 			expect(rule.label).toMatch(/ by \{actor\}$/)
 		}
-		expect(statusRules.find((rule) => rule.to === 'closed').label).toBe('Closed by {actor}')
+		expect(statusRules.find((rule) => rule.to === 'closed').label).toBe(
+			'Closed by {actor}',
+		)
+		expect(
+			statusRules.find((rule) => rule.to === 'awaiting_customer').label,
+		).toBe('Waiting for the customer by {actor}')
+	})
+
+	it('words a change to a field without a label as "Updated by"', () => {
+		const { actionLabels, changeLabels } = full.content
+		const labelled = new Set(changeLabels.map((rule) => rule.field))
+		// Only these fields have their own sentence; every other field of an update
+		// falls through to the generic update line.
+		expect([...labelled].sort()).toEqual(['assignee', 'status', 'team'])
+		expect(labelled.has('description')).toBe(false)
+		expect(actionLabels.update).toBe('Updated by {actor}')
 	})
 
 	it('leaves read entries out', () => {
@@ -109,15 +155,33 @@ describe('ticket handover history', () => {
 	})
 
 	it('passes a ticket on with a note, written with the assignee in one call', () => {
-		const lanes = [detail.headerActions, simple.pages.find((p) => p.id === 'TicketDetail').config.headerActions]
+		const lanes = [
+			detail.headerActions,
+			simple.pages.find((p) => p.id === 'TicketDetail').config.headerActions,
+		]
 		for (const actions of lanes) {
 			const passOn = actions.find((a) => a.id === 'pass-on')
 			expect(passOn.type).toBe('open-form')
-			expect(passOn.endpoint).toEqual({ url: '/apps/pipelinq/api/tickets/@objectId/pass-on', method: 'POST' })
-			expect(Object.keys(passOn.formProperties)).toEqual(['assignee', 'handoverNote'])
-			expect(passOn.formProperties.assignee).toMatchObject({ format: 'user', required: true })
+			expect(passOn.endpoint).toEqual({
+				url: '/apps/pipelinq/api/tickets/@objectId/pass-on',
+				method: 'POST',
+			})
+			expect(Object.keys(passOn.formProperties)).toEqual([
+				'assignee',
+				'handoverNote',
+			])
+			expect(passOn.formProperties.assignee).toMatchObject({
+				format: 'user',
+				required: true,
+			})
 			expect(passOn.formProperties.handoverNote.maxLength).toBe(1000)
-			for (const text of [passOn.label, passOn.successMessage, passOn.errorMessage, passOn.formProperties.handoverNote.title, passOn.formProperties.handoverNote.description]) {
+			for (const text of [
+				passOn.label,
+				passOn.successMessage,
+				passOn.errorMessage,
+				passOn.formProperties.handoverNote.title,
+				passOn.formProperties.handoverNote.description,
+			]) {
 				expect(nl[text], text).toBeTruthy()
 				expect(nlJs).toContain(`"${text}": "${nl[text]}"`)
 			}
@@ -125,7 +189,11 @@ describe('ticket handover history', () => {
 	})
 
 	it('has every word in both Dutch catalogues', () => {
-		const words = [...Object.values(full.content.actionLabels), ...full.content.changeLabels.map((rule) => rule.label), full.title]
+		const words = [
+			...Object.values(full.content.actionLabels),
+			...full.content.changeLabels.map((rule) => rule.label),
+			full.title,
+		]
 		for (const text of words) {
 			expect(nl[text], text).toBeTruthy()
 			expect(nl[text]).not.toBe(text)

@@ -26,6 +26,8 @@ use OCA\Pipelinq\Repair\RemoveLegacyPspKeys;
 use OCA\Pipelinq\Service\PosPaymentService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,6 +35,8 @@ use RuntimeException;
 /**
  * Pins which retired PSP keys are deleted, in which order, and every output and log line.
  */
+#[CoversClass(\OCA\Pipelinq\Repair\RemoveLegacyPspKeys::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\RetiredPspKey::class)]
 final class RemoveLegacyPspKeysTest extends TestCase {
 	/**
 	 * Run the step over the given stored keys.
@@ -44,7 +48,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 	 */
 	private function runStep(array $stored, array $undeletable = []): array {
 		$events = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
@@ -56,7 +60,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 				}
 			}
 		);
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				static function (string $message) use ($level, &$events): void {
@@ -65,7 +69,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 			);
 		}
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$events): void {
 				$events[] = ['log.error', $message, $context];
@@ -114,12 +118,10 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 	/**
 	 * The repair step names what it removes.
 	 *
-	 * @covers \OCA\Pipelinq\Repair\RemoveLegacyPspKeys
-	 *
 	 * @return void
 	 */
 	public function testNameSaysWhatIsRemoved(): void {
-		$step = new RemoveLegacyPspKeys($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+		$step = new RemoveLegacyPspKeys($this->createStub(IAppConfig::class), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame('Remove the legacy app-held PSP API keys (they live in the credential broker now)', $step->getName());
 	}//end testNameSaysWhatIsRemoved()

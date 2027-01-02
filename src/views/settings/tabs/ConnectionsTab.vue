@@ -8,9 +8,7 @@
 	     mailboxes are on the Algemeen tab, as board PqAdmin draws them. -->
 	<!-- Telephony and channels: configuration, not an operator surface
 	     (nav-ia-cleanup). -->
-	<CtiSettings
-		v-if="isAdmin && isConfigured"
-		class="cn-settings-section--wide">
+	<CtiSettings v-if="isAdmin && isConfigured" class="cn-settings-section--wide">
 		<!-- Board PqAdminConnections draws the webhook log inside the CTI card. -->
 		<CtiEventLog embedded />
 	</CtiSettings>
@@ -85,10 +83,7 @@
 				)
 			" />
 		<div class="xwiki-actions">
-			<NcButton
-				variant="primary"
-				:disabled="savingXwiki"
-				@click="saveXwiki">
+			<NcButton variant="primary" :disabled="savingXwiki" @click="saveXwiki">
 				<template #icon>
 					<NcLoadingIcon v-if="savingXwiki" :size="16" />
 				</template>

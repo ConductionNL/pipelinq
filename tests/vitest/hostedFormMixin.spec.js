@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-leads-ui/tasks.md#task-45
  */
+
 import { describe, expect, it, vi } from 'vitest'
 import mixin from '../../src/mixins/hostedFormMixin.js'
 
@@ -14,7 +15,9 @@ import mixin from '../../src/mixins/hostedFormMixin.js'
  * @param {string|undefined} title The form title.
  * @return {boolean} Whether the form counts as valid.
  */
-const valid = (errors, title) => !!mixin.computed.isValid.call({ errors, form: { title } })
+function valid(errors, title) {
+	return !!mixin.computed.isValid.call({ errors, form: { title } })
+}
 
 describe('hostedFormMixin', () => {
 	it('shows the built-in actions unless the host opts out', () => {
@@ -40,6 +43,9 @@ describe('hostedFormMixin', () => {
 		expect(mixin.watch.isValid.immediate).toBe(true)
 		mixin.watch.isValid.handler.call(vm, 'Lead')
 		mixin.watch.isValid.handler.call(vm, '')
-		expect(vm.$emit.mock.calls).toEqual([['update:valid', true], ['update:valid', false]])
+		expect(vm.$emit.mock.calls).toEqual([
+			['update:valid', true],
+			['update:valid', false],
+		])
 	})
 })

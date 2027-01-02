@@ -32,6 +32,8 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once dirname(__DIR__).'/Support/Portaliq/ArticleUsagesRequestedEvent.php';
 
@@ -39,9 +41,9 @@ require_once dirname(__DIR__).'/Support/Portaliq/ArticleUsagesRequestedEvent.php
  * A question without any name reads nothing, a failing store is logged and
  * answers nothing, a non-list articleIds never matches, and a usage without a
  * name, title, subject or body is titled by its id.
- *
- * @covers \OCA\Pipelinq\Listener\ArticleUsageListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ArticleUsageListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ObjectIdentities::class)]
 class ArticleUsageListenerEdgesTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -9,12 +9,15 @@
  *
  * @spec openspec/changes/card-table-heads-sort-filter/specs/dashboard-widgets/spec.md#requirement-card-tables-sort-and-filter-from-their-heads
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 /**
  * @param {Array<string>} file The manifest file under src/.
  * @param {string} pageRoute The page's route.
@@ -29,7 +32,11 @@ function widgetOf(file, pageRoute, widgetId) {
 
 describe('card tables that sort and filter from their heads', () => {
 	it.each([
-		[['manifest.d', '70-loyalty-program.json'], '/loyalty/reporting', 'loyalty-tier-table'],
+		[
+			['manifest.d', '70-loyalty-program.json'],
+			'/loyalty/reporting',
+			'loyalty-tier-table',
+		],
 		[['manifest.json'], '/operational', 'client-overview'],
 		[['manifest.d', '82-quotes.json'], '/quotes/:id', 'quote-lines'],
 	])('%s %s %s draws sort and filter buttons in every head', (file, route, id) => {
@@ -40,9 +47,14 @@ describe('card tables that sort and filter from their heads', () => {
 	})
 })
 
-describe('the till\'s purchase history and payments tables', () => {
-	const source = fs.readFileSync(path.join(ROOT, 'src/views/pos/PosTransactionForm.vue'), 'utf8')
-	const tables = [...source.matchAll(/<CnDataTable([^>]*)>/g)].map((match) => match[1])
+describe("the till's purchase history and payments tables", () => {
+	const source = fs.readFileSync(
+		path.join(ROOT, 'src/views/pos/PosTransactionForm.vue'),
+		'utf8',
+	)
+	const tables = [...source.matchAll(/<CnDataTable([^>]*)>/g)].map(
+		(match) => match[1],
+	)
 
 	it('sorts and filters both tables from their heads, in the browser', () => {
 		expect(tables).toHaveLength(2)
@@ -52,9 +64,14 @@ describe('the till\'s purchase history and payments tables', () => {
 		}
 	})
 
-	it.each(['historyColumns', 'paymentColumns'])('makes every %s column sortable', (computed) => {
-		const body = source.match(new RegExp(`${computed}\\(\\) \\{([\\s\\S]*?)\\n\\t\\t\\},`))[1]
-		const columns = body.match(/\{ key: /g).length
-		expect(body.match(/sortable: true/g) || []).toHaveLength(columns)
-	})
+	it.each(['historyColumns', 'paymentColumns'])(
+		'makes every %s column sortable',
+		(computed) => {
+			const body = source.match(
+				new RegExp(`${computed}\\(\\) \\{([\\s\\S]*?)\\n\\t\\t\\},`),
+			)[1]
+			const columns = body.match(/\bkey: /g).length
+			expect(body.match(/sortable: true/g) || []).toHaveLength(columns)
+		},
+	)
 })

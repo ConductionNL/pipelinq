@@ -4,7 +4,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "development"
     open-pull-requests-limit: 10
     # HELD BACK DELIBERATELY, not out of caution. Each of these is blocked by a
     # package we do not control, and dependabot cannot see that, so it proposes
@@ -19,6 +18,11 @@ updates:
     # @babel/core 8: the same package peers `@babel/core: ^7.22.9`, and
     #                preset-env 8 requires core 8, so the pair moves together
     #                or not at all.
+    #
+    # stylelint 18: @nextcloud/stylelint-config 3.2.2, the latest, peers
+    #                `stylelint: ^17.9.1` and extends the extension-less path
+    #                `stylelint-config-recommended-vue/scss`, which stylelint 18
+    #                no longer resolves, so `npm run stylelint` cannot start.
     #
     # Lift each the moment its blocker ships support. These are compatibility
     # limits, not security ones: `npm audit` reports no advisory against any of
@@ -35,6 +39,8 @@ updates:
       # Vite migration, not a bump. versioniq is already on Vite and is the
       # natural pilot.
       - dependency-name: "vue-router"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "stylelint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "webpack-cli"
         update-types: ["version-update:semver-major"]
@@ -66,7 +72,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "development"
     open-pull-requests-limit: 10
     cooldown:
       default-days: 2

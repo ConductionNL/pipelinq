@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\BsnAuditService;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\OptOutService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -77,9 +78,9 @@ class BrpControllerRoleGoldenTest extends TestCase {
 	 */
 	private function controller(array $config = [], bool $hasUser = true, array $admins = [], array $groups = []): BrpController {
 		$user = $this->createConfiguredMock(IUser::class, ['getUID' => 'u-1']);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($hasUser === true ? $user : null);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $admins, true));
 		$groupManager->method('get')->willReturnCallback(
 			function (string $groupId) use ($groups, $user): ?IGroup {
@@ -87,18 +88,18 @@ class BrpControllerRoleGoldenTest extends TestCase {
 					return null;
 				}
 
-				$group = $this->createMock(IGroup::class);
+				$group = $this->createStub(IGroup::class);
 				$group->method('inGroup')->willReturnCallback(static fn (IUser $who): bool => ($who === $user && $groups[$groupId] === true));
 				return $group;
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
 				$this->errors[] = $message;
@@ -121,6 +122,7 @@ class BrpControllerRoleGoldenTest extends TestCase {
 			$this->createMock(BrpMutationWebhookListener::class),
 			$logger,
 			objectService: $this->objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 

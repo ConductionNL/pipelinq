@@ -64,6 +64,7 @@ and the step where billing starts (`open-quick-draft`), so the billing leg
 continues in shillinq instead of landing on a page with nothing to follow.
 
 #### Scenario: Billing hand-off deep-links to shillinq
+@e2e exclude covered by tests/vitest/tourHandoff.spec.js 'hands off to shillinq on the billing step' and 'resumes a tour shillinq ships, at the step where billing starts' (vitest): in the manifest built the way the app builds it, the send-to-shillinq step declares the hand-off to /index.php/apps/shillinq/ for Shillinq, resuming shillinq:getting-started at open-quick-draft. Following the link is the walkthrough engine's own act in nextcloud-vue and is not driven here.
 
 - **GIVEN** the final `send-to-shillinq` step
 - **WHEN** the user activates "Continue in Shillinq"
@@ -90,6 +91,7 @@ stored walkthrough seen version SHALL read the installed app version as their se
 its own. The setting SHALL NOT write any per-user value, and a user-initiated replay SHALL keep working.
 
 #### Scenario: A story install keeps the tour closed
+@e2e exclude covered by PreferencesControllerTest::testWalkthroughSeenReadsInstalledVersionWhenAutostartIsOff (phpunit): with walkthrough_autostart false and no stored value, walkthrough_seen_version answers the installed version 1.4.2 and nothing is written; that the shell then keeps the tour closed is the library's first-visit check, not asserted here
 - **GIVEN** the app setting `walkthrough_autostart` is `false`
 - **AND** a user who never saw the walkthrough
 - **WHEN** the shell reads `walkthrough_seen_version`
@@ -97,15 +99,18 @@ its own. The setting SHALL NOT write any per-user value, and a user-initiated re
 - **AND** the getting-started tour SHALL NOT open on its own
 
 #### Scenario: Default installs keep the first visit
+@e2e exclude covered by PreferencesControllerTest::testWalkthroughSeenStaysNullWhenAutostartIsOn (phpunit): with walkthrough_autostart true a fresh user reads walkthrough_seen_version null, so the first-visit tour starts; unset falls back to the default 'true' in the controller
 - **GIVEN** the app setting `walkthrough_autostart` is unset or `true`
 - **WHEN** a fresh user reads `walkthrough_seen_version`
 - **THEN** the answer SHALL be null and the first-visit tour SHALL start
 
 #### Scenario: A stored seen version wins
+@e2e exclude covered by PreferencesControllerTest::testAutostartOffLeavesStoredAndOtherKeysAlone (phpunit): with autostart false and a stored seen version 1.0.0, walkthrough_seen_version answers 1.0.0.
 - **GIVEN** `walkthrough_autostart` is `false` and the user stored seen version `1.0.0`
 - **WHEN** the shell reads `walkthrough_seen_version`
 - **THEN** the answer SHALL be `1.0.0`
 
 #### Scenario: The KvK set keeps the tour closed for the cast
+@e2e exclude covered by KvkExampleSetTest::testTheWalkthroughAndTheWizardStayClosed (phpunit): the kvk example set's appConfig sets walkthrough_autostart to 'false' (and dismisses the setup wizard)
 - **GIVEN** the `kvk` example set is installed
 - **THEN** `walkthrough_autostart` SHALL be `false`

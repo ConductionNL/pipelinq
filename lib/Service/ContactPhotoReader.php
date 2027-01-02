@@ -36,12 +36,14 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactPhotoReaderInterface;
+use OCA\Pipelinq\Util\TemporaryFileRemoval;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -52,6 +54,8 @@ use Throwable;
  * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-a-business-card-photo-is-read-into-the-same-fields-req-ccc-002
  */
 class ContactPhotoReader implements ContactPhotoReaderInterface {
+	use TemporaryFileRemoval;
+
 
 	/**
 	 * The hidden folder in the user's own storage the photo waits in while it is read.
@@ -85,6 +89,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-no-recognition-provider
 	 */
+	#[Override]
 	public function isAvailable(?string $userId): bool {
 		try {
 			$types = $this->taskProcessing->getAvailableTaskTypes(false, $userId);
@@ -106,27 +111,17 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-a-sales-rep-scans-a-card-at-a-fair
 	 */
+	#[Override]
 	public function read(string $bytes, string $userId): array {
 		if ($this->isAvailable(userId: $userId) === false) {
 			return ['status' => self::STATUS_UNAVAILABLE, 'text' => ''];
 		}
 
-		$file = null;
-		$task = null;
 		try {
-			$created = $this->folder(userId: $userId)->newFile('card-'.bin2hex(random_bytes(8)).'.img', $bytes);
-			if (($created instanceof File) === false) {
-				throw new RuntimeException('The temporary photo file could not be created');
-			}
-
-			$file = $created;
-			$task = $this->taskProcessing->runTask(new Task(self::TASK_TYPE, ['input' => [$file->getId()]], AppIdentity::APP_ID, $userId));
-			$text = $this->text(task: $task);
+			$text = $this->recognise(bytes: $bytes, userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning('ContactPhotoReader: the photo could not be read', ['exception' => $e->getMessage()]);
 			return ['status' => self::STATUS_FAILED, 'text' => ''];
-		} finally {
-			$this->discard(file: $file, task: $task);
 		}
 
 		if ($text === '') {
@@ -137,6 +132,45 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	}//end read()
 
 	/**
+	 * Write the photo, run the recognition task and discard both whatever the outcome.
+	 *
+	 * @param string $bytes  The photo.
+	 * @param string $userId The user the photo is read for.
+	 *
+	 * @return string The recognised text.
+	 */
+	private function recognise(string $bytes, string $userId): string {
+		$file = null;
+		$task = null;
+		try {
+			$file = $this->writePhoto(bytes: $bytes, userId: $userId);
+			$task = $this->taskProcessing->runTask(new Task(self::TASK_TYPE, ['input' => [$file->getId()]], AppIdentity::APP_ID, $userId));
+			return $this->text(task: $task);
+		} finally {
+			$this->discard(file: $file, task: $task);
+		}
+	}//end recognise()
+
+	/**
+	 * Write the photo into the user's hidden folder as a temporary file.
+	 *
+	 * @param string $bytes  The photo.
+	 * @param string $userId The user.
+	 *
+	 * @return File The temporary file.
+	 *
+	 * @throws RuntimeException When the file could not be created.
+	 */
+	private function writePhoto(string $bytes, string $userId): File {
+		$created = $this->folder(userId: $userId)->newFile('card-'.bin2hex(random_bytes(8)).'.img', $bytes);
+		if (($created instanceof File) === false) {
+			throw new RuntimeException('The temporary photo file could not be created');
+		}
+
+		return $created;
+	}//end writePhoto()
+
+	/**
 	 * The text of a finished task; a task that did not succeed throws.
 	 *
 	 * @param Task $task The finished task.
@@ -144,12 +178,32 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return string The recognised text, one line per text the provider returned.
 	 */
 	private function text(Task $task): string {
+		$parts = [];
+		foreach ($this->textList(task: $task) as $part) {
+			if (is_string($part) === true && trim($part) !== '') {
+				$parts[] = trim($part);
+			}
+		}
+
+		return implode("\n", $parts);
+	}//end text()
+
+	/**
+	 * The text list a successful recognition task returned.
+	 *
+	 * @param Task $task The finished task.
+	 *
+	 * @return array<mixed> The raw text list.
+	 *
+	 * @throws RuntimeException When the task failed or returned no list.
+	 */
+	private function textList(Task $task): array {
 		$output = $task->getOutput();
 		if ($task->getStatus() !== Task::STATUS_SUCCESSFUL || is_array($output) === false) {
 			throw new RuntimeException('The recognition task did not succeed: '.(string) $task->getErrorMessage());
 		}
 
-		$texts = $output['output'] ?? null;
+		$texts = ($output['output'] ?? null);
 		if (is_string($texts) === true) {
 			$texts = [$texts];
 		}
@@ -158,15 +212,8 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			throw new RuntimeException('The recognition task returned no text list');
 		}
 
-		$parts = [];
-		foreach ($texts as $part) {
-			if (is_string($part) === true && trim($part) !== '') {
-				$parts[] = trim($part);
-			}
-		}
-
-		return implode("\n", $parts);
-	}//end text()
+		return $texts;
+	}//end textList()
 
 	/**
 	 * The hidden folder in the user's storage, created when absent.
@@ -199,13 +246,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return void
 	 */
 	private function discard(?File $file, ?Task $task): void {
-		if ($file !== null) {
-			try {
-				$file->delete();
-			} catch (Throwable $e) {
-				$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
-			}
-		}
+		$this->deletePhoto(file: $file);
 
 		if ($task === null || $task->getId() === null) {
 			return;
@@ -217,4 +258,15 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			$this->logger->info('ContactPhotoReader: the finished task could not be deleted', ['exception' => $e->getMessage()]);
 		}
 	}//end discard()
+
+	/**
+	 * Delete the temporary photo, logging a failure.
+	 *
+	 * @param File|null $file The photo, or null when none was written.
+	 *
+	 * @return void
+	 */
+	private function deletePhoto(?File $file): void {
+		$this->deleteTemporaryFile(file: $file, failure: 'ContactPhotoReader: the temporary photo could not be deleted');
+	}//end deletePhoto()
 }//end class

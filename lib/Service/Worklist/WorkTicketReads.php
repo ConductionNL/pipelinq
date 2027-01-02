@@ -77,35 +77,68 @@ class WorkTicketReads {
 			return $grouped;
 		}
 
-		$cap = ($limit * count($grouped));
-		$rows = $this->readAll(
-			filters: array_merge(
-				[
-					'register'   => $this->tickets->getRegisterId(),
-					'schema'     => $this->tickets->getSchemaId(),
-					'ticketType' => array_keys($grouped),
-				],
-				$extraFilters
-			),
-			cap: $cap
-		);
+		$cap  = ($limit * count($grouped));
+		$rows = $this->readAll(filters: $this->filtersFor(ticketTypes: array_keys($grouped), extraFilters: $extraFilters), cap: $cap);
 		if (count($rows) >= $cap) {
-			foreach (array_keys($grouped) as $ticketType) {
-				$grouped[$ticketType] = $this->tickets->findByType(ticketType: (string)$ticketType, extraFilters: $extraFilters, limit: $limit);
-			}
-
-			return $grouped;
+			return $this->readPerType(grouped: $grouped, query: ['filters' => $extraFilters, 'limit' => $limit]);
 		}
 
-		foreach ($rows as $row) {
+		return $this->groupRows(grouped: $grouped, read: ['rows' => $rows, 'limit' => $limit]);
+	}//end byTypes()
+
+	/**
+	 * The filters of the one read: the ticket register and schema, the subtypes, and the extra filters.
+	 *
+	 * @param array<int, string>   $ticketTypes  The subtypes.
+	 * @param array<string, mixed> $extraFilters Additional equality filters.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function filtersFor(array $ticketTypes, array $extraFilters): array {
+		return array_merge(
+			[
+				'register'   => $this->tickets->getRegisterId(),
+				'schema'     => $this->tickets->getSchemaId(),
+				'ticketType' => $ticketTypes,
+			],
+			$extraFilters
+		);
+	}//end filtersFor()
+
+	/**
+	 * One read per subtype, for when the one read hit its cap and may have cut a subtype short.
+	 *
+	 * @param array<string, array<int, mixed>>                $grouped The subtypes, in order.
+	 * @param array{filters: array<string, mixed>, limit: int} $query   The extra filters and the limit per subtype.
+	 *
+	 * @return array<string, array<int, mixed>>
+	 */
+	private function readPerType(array $grouped, array $query): array {
+		foreach (array_keys($grouped) as $ticketType) {
+			$grouped[$ticketType] = $this->tickets->findByType(ticketType: (string)$ticketType, extraFilters: $query['filters'], limit: $query['limit']);
+		}
+
+		return $grouped;
+	}//end readPerType()
+
+	/**
+	 * The rows of the one read, per subtype, at most the limit each.
+	 *
+	 * @param array<string, array<int, mixed>>     $grouped The subtypes, in order.
+	 * @param array{rows: array<int, mixed>, limit: int} $read    The rows and the limit per subtype.
+	 *
+	 * @return array<string, array<int, mixed>>
+	 */
+	private function groupRows(array $grouped, array $read): array {
+		foreach ($read['rows'] as $row) {
 			$ticketType = $this->ticketTypeOf(row: $row);
-			if (isset($grouped[$ticketType]) === true && count($grouped[$ticketType]) < $limit) {
+			if (isset($grouped[$ticketType]) === true && count($grouped[$ticketType]) < $read['limit']) {
 				$grouped[$ticketType][] = $row;
 			}
 		}
 
 		return $grouped;
-	}//end byTypes()
+	}//end groupRows()
 
 	/**
 	 * The one read; no rows (logged) when OpenRegister fails.

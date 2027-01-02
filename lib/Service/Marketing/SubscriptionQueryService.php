@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\ListTokenService;
 use OCA\Pipelinq\Service\SubscriptionService;
 use OCA\Pipelinq\Service\Support\SubscriptionContactKey;
+use Override;
 
 /**
  * SubscriptionQueryService — counts, listings and the blast audience.
@@ -205,6 +206,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[Override]
 	public function countsForList(string $listId): array {
 		$counts = [
 			SubscriptionService::STATE_PENDING => 0,
@@ -237,6 +239,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[Override]
 	public function listSubscriptionsForList(string $listId, int $page, int $limit): array {
 		$page = max(1, $page);
 		$limit = min(100, max(1, $limit));
@@ -285,6 +288,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
+	#[Override]
 	public function listSubscriptionsForContact(string $contactId): array {
 		if ($contactId === '') {
 			return [];

@@ -41,14 +41,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PosTransactionController.
- *
- * @covers \OCA\Pipelinq\Controller\PosTransactionController
- * @uses   \OCA\Pipelinq\Controller\PosResponses
- * @uses   \OCA\Pipelinq\Service\InvalidTenderException
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosTransactionController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
+#[UsesClass(\OCA\Pipelinq\Service\InvalidTenderException::class)]
 class PosTransactionControllerTest extends TestCase {
 
 	/**
@@ -93,11 +94,11 @@ class PosTransactionControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PosTransactionService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->service = $this->createMock(type: PosTransactionService::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosTransactionController(
@@ -117,7 +118,7 @@ class PosTransactionControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -163,7 +164,7 @@ class PosTransactionControllerTest extends TestCase {
 	 */
 	public function testRefundCarriesTheReason(): void {
 		$this->signIn(uid: 'manager');
-		$this->request->method('getParam')->with('reason', '')->willReturn('Damaged item');
+		$this->request->method('getParam')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['reason', ''], array_slice($args, 0, count(['reason', '']))) ?? 'Damaged item'));
 		$this->service->expects(self::once())->method('refundTransaction')
 			->with('t1', 'Damaged item', 'manager')
 			->willReturn(['status' => 'refunded']);
@@ -181,7 +182,7 @@ class PosTransactionControllerTest extends TestCase {
 	 */
 	public function testTaxReportFiltersOnAGivenStatus(): void {
 		$this->signIn(uid: 'manager');
-		$this->request->method('getParam')->with('status', '')->willReturnOnConsecutiveCalls('settled', '');
+		$this->request->expects(self::exactly(count: 2))->method('getParam')->with('status', '')->willReturnOnConsecutiveCalls('settled', '');
 		$this->service->expects(self::exactly(count: 2))->method('taxReport')
 			->willReturnCallback(
 				static fn (?string $status, string $userId): array => ['status' => $status, 'user' => $userId]

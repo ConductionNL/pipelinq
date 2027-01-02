@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\Customer360SummaryServiceInterface;
 use OCA\Pipelinq\Service\Support\CastingSerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -136,6 +137,7 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-360/spec.md#requirement-consolidated-customer-360-summary
 	 */
+	#[Override]
 	public function getSummary(string $clientId): array {
 		$now = new DateTimeImmutable('now');
 

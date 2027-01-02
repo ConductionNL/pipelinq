@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — n8n workflow automation UI bridge not yet implemented; no UI surface to test
-
 Expose n8n workflow automation capabilities within the Pipelinq UI. Visual workflow builder for CRM automation: trigger-action workflows, conditional branching, and scheduled actions. Bridges the gap between n8n's powerful backend automation and Pipelinq's user-facing CRM interface.
 
 ## Context
@@ -161,6 +159,7 @@ Automation configurations MUST be stored as OpenRegister objects with a dedicate
 **Feature tier**: MVP
 
 #### Scenario: Automation schema definition
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 - GIVEN the Pipelinq register in OpenRegister
 - THEN an `automation` schema MUST be defined with the following properties:
   - `title` (string, required): automation name
@@ -184,6 +183,7 @@ Automation configurations MUST be stored as OpenRegister objects with a dedicate
 - AND execution logs older than 90 days MUST be automatically purged
 
 #### Scenario: Automation CRUD via OpenRegister API
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the automation schema is registered
 - THEN automations MUST be queryable via the standard OpenRegister API
 - AND the frontend automation list MUST use the same Pinia store pattern as leads, requests, and contacts
@@ -196,6 +196,7 @@ The system MUST support SLA-based escalation automations that monitor time-sensi
 **Feature tier**: V1
 
 #### Scenario: Lead stale detection escalation
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 - GIVEN an automation with trigger "Lead stale" and threshold 7 days
 - WHEN a lead has not been updated for 7 days
 - THEN the automation MUST fire with action: send notification to the lead's assignee
@@ -281,6 +282,7 @@ surfaced for object-level visibility by the OpenRegister flow leaf
 (`integration-flow`) (hydra ADR-022).
 
 #### Scenario: Bespoke automation engine and schemas are removed
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** the migrate-automation-to-flow-leaf change is applied
 - **THEN** `src/views/automations/AutomationBuilder.vue`, the webhook-firing/DMN
@@ -330,6 +332,7 @@ performed by this change and SHALL be documented as a separate follow-up
 (ADR-032 bounded scope).
 
 #### Scenario: Follow-up is recorded, not silently dropped
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** existing `automation` rules and `automationLog` history
 - **WHEN** this migration is applied

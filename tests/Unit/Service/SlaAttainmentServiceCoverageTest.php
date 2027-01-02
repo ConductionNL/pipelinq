@@ -27,14 +27,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
-/**
- * @covers \OCA\Pipelinq\Service\SlaAttainmentService
- * @uses   \OCA\Pipelinq\Service\SlaAttainmentFigures
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Service\BreachTally
- * @uses   \OCA\Pipelinq\Service\SlaGrouping
- */
+#[CoversClass(\OCA\Pipelinq\Service\SlaAttainmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SlaAttainmentFigures::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BreachTally::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SlaGrouping::class)]
 class SlaAttainmentServiceCoverageTest extends TestCase {
 	private const CONFIG = [
 		'sla_register' => '26',

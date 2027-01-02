@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\WebhookProcessorJob;
 use OCA\Pipelinq\Kernel\Contracts\SmsAdapterInterface;
 use OCA\Pipelinq\Kernel\Contracts\WhatsAppAdapterInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -29,16 +30,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for the failed-run path of WebhookProcessorJob.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\WebhookProcessorJob
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\WebhookProcessorJob::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebhookProcessorJobFailureTest extends TestCase {
 
 	/**
@@ -106,7 +110,7 @@ class WebhookProcessorJobFailureTest extends TestCase {
 			$whatsApp,
 			$this->createMock(SmsAdapterInterface::class),
 			$logger,
-		);
+			new RegisterResolverService($this->createMock(IAppConfig::class)),);
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 

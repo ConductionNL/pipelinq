@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\ExportRunServiceInterface;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -88,6 +89,7 @@ class ExportWorkerJob extends TimedJob {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-02
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		// Cron runs with nobody signed in; the run records are updated as the
 		// system account. A mailed report still reads its rows as each recipient.

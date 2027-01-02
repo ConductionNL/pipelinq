@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/lead-management/spec.md
  */
+
 export const STAGE_COLORS = Object.freeze({
 	nieuw: 'default',
 	new: 'default',

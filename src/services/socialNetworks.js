@@ -94,7 +94,8 @@ export function messagingLine(account) {
 		return null
 	}
 	const state = MESSAGING_STATES[account?.messagingStatus] || 'waiting'
-	const reason = state === 'receiving' ? '' : String(account?.messagingStatusReason || '')
+	const reason =
+		state === 'receiving' ? '' : String(account?.messagingStatusReason || '')
 	return { state, reason }
 }
 

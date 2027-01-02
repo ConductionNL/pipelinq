@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalSessionManagerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Manages portal session tokens.
@@ -186,7 +187,7 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 *
 	 * `clearMfaPending()` flipped a session from half-open to fully
 	 * authenticated. It had no caller, and there is nothing for it to clear:
-	 * `PortalAuthService` verifies the TOTP code in `completeMfaStage()` and
+	 * the sign-in service verifies the TOTP code in `completeMfaStage()` and
 	 * only calls `createSession()` afterwards, so no half-open session is ever
 	 * created. Giving this method a caller would have introduced the one
 	 * primitive that promotes a session past MFA — a widening of the auth
@@ -234,6 +235,7 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function extendSessionOrThrow(string $sessionId, int $ttlHours = self::DEFAULT_TTL_HOURS): array {
 		$updated = $this->extendSession(sessionId: $sessionId, ttlHours: $ttlHours);
 		if ($updated === null) {
@@ -259,6 +261,7 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function revokeSession(string $sessionId, string $reason): void {
 		$session = $this->repository->find(self::SCHEMA, $sessionId);
 		if ($session === null) {

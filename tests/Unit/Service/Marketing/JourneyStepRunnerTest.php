@@ -100,6 +100,12 @@ class JourneyStepRunnerTest extends TestCase {
 		$this->assertSame('refused', $outcomes[0]['state']);
 		$this->assertSame('no_consent', $outcomes[0]['reason']);
 		$this->assertSame('contact-1', $outcomes[0]['contactId']);
+
+		$runs = $this->store->findAll('journeyRun');
+		$this->assertCount(1, $runs);
+		$this->assertSame('contact-1', $runs[0]['contactId']);
+		$this->assertSame('refused', $runs[0]['state']);
+		$this->assertSame('no_consent', $runs[0]['reason']);
 	}//end testRefusesASendToAContactWithoutConsent()
 
 	/**

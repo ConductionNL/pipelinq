@@ -23,10 +23,9 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Adapter\ExportSinkInterface;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Adapter\ExportSinkRegistry
- */
+#[CoversClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
 class ExportSinkRegistryTest extends TestCase {
 
 	/**
@@ -37,7 +36,7 @@ class ExportSinkRegistryTest extends TestCase {
 	 * @return ExportSinkInterface The sink.
 	 */
 	private function sink(string $type): ExportSinkInterface {
-		$sink = $this->createMock(ExportSinkInterface::class);
+		$sink = $this->createStub(ExportSinkInterface::class);
 		$sink->method('getType')->willReturn($type);
 		return $sink;
 	}//end sink()

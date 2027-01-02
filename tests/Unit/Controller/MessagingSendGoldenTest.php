@@ -35,6 +35,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * MessagingController::send called as Nextcloud dispatches it: the session
@@ -44,14 +47,14 @@ use Throwable;
  * Compared with MessagingSendGolden.json; set MESSAGING_SEND_GOLDEN_RECORD=1
  * to rewrite it, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Controller\MessagingController
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
- * @uses   \OCA\Pipelinq\Service\Messaging\MessageContent
- * @uses   \OCA\Pipelinq\Service\Messaging\MessageRoute
  *
  * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MessagingController::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageRoute::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 class MessagingSendGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/MessagingSendGolden.json';
 
@@ -147,7 +150,7 @@ class MessagingSendGoldenTest extends TestCase {
 	private function runScenario(array $scenario): array {
 		$this->trace = [];
 		$params = ($scenario['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
@@ -156,13 +159,13 @@ class MessagingSendGoldenTest extends TestCase {
 		$uid = (array_key_exists('user', $scenario) === true ? $scenario['user'] : 'agent');
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(
 			function (string $uid): bool {
 				$this->trace[] = ['isPrivileged' => $uid];
@@ -170,7 +173,7 @@ class MessagingSendGoldenTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(MessagingService::class);
+		$service = $this->createStub(MessagingService::class);
 		$service->method('loadContact')->willReturnCallback(
 			function (string $contactId) use ($scenario): ?array {
 				$this->trace[] = ['loadContact' => $contactId];
@@ -187,8 +190,8 @@ class MessagingSendGoldenTest extends TestCase {
 		$controller = new MessagingController(
 			request: $request,
 			messagingService: $service,
-			providerRepo: $this->createMock(ChannelProviderRepository::class),
-			consentService: $this->createMock(ConsentService::class),
+			providerRepo: $this->createStub(ChannelProviderRepository::class),
+			consentService: $this->createStub(ConsentService::class),
 			privilege: new CrmPrivilegeCheck($session, $policy),
 		);
 

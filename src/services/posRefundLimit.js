@@ -28,7 +28,9 @@ export const REFUND_LIMIT_KEY = 'pos.refund_limit'
  * @spec openspec/changes/pos-refund-limit/specs/pos-lifecycle-guard-adoption/spec.md#requirement-a-refund-up-to-the-configured-limit-shall-need-no-manager-req-plg-007
  */
 export function refundLimitFrom(config) {
-	const raw = String((config && config[REFUND_LIMIT_KEY]) ?? '').trim().replace(',', '.')
+	const raw = String((config && config[REFUND_LIMIT_KEY]) ?? '')
+		.trim()
+		.replace(',', '.')
 	if (raw === '' || !/^\d+(\.\d+)?$/.test(raw)) {
 		return null
 	}
@@ -49,5 +51,7 @@ export function refundApprover(total, limit) {
 	if (limit === null || limit === undefined) {
 		return 'manager'
 	}
-	return Math.round(Number(total || 0) * 100) / 100 <= limit ? 'tillUser' : 'aboveLimit'
+	return Math.round(Number(total || 0) * 100) / 100 <= limit
+		? 'tillUser'
+		: 'aboveLimit'
 }

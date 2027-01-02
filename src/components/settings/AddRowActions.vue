@@ -6,7 +6,10 @@
 	<!-- The Add and Cancel buttons at the end of an admin card's add row
 	     (board PqAdmin: Feestdagenkalender, Schattingsschalen). -->
 	<div class="add-row-actions">
-		<NcButton variant="primary" :disabled="saving || !canAdd" @click="$emit('add')">
+		<NcButton
+			variant="primary"
+			:disabled="saving || !canAdd"
+			@click="$emit('add')">
 			{{ t('pipelinq', 'Add') }}
 		</NcButton>
 		<NcButton :disabled="saving" @click="$emit('cancel')">

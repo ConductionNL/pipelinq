@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\TicketService;
 use OutOfBoundsException;
+use Override;
 
 /**
  * Looks up a mail's sender and logs a mail as a contact moment.
@@ -93,6 +94,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-the-pane-shows-the-senders-record-or-adds-it-req-mai-002
 	 */
+	#[Override]
 	public function lookup(string $email): array {
 		$email = strtolower(trim($email));
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
@@ -160,6 +162,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-the-pane-shows-the-senders-record-or-adds-it-req-mai-002
 	 */
+	#[Override]
 	public function addSender(string $name, string $email, string $client = ''): array {
 		$form = self::senderForm(name: $name, email: $email);
 		return $this->contactSync->createWithContact(objectType: 'contact', form: $this->withSenderClient(form: $form, client: trim($client)));
@@ -226,6 +229,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-a-mail-can-be-logged-as-a-contact-moment-req-mai-003
 	 */
+	#[Override]
 	public function logMail(string $entityType, string $entityId, string $subject, string $sentAt, string $preview): array {
 		$payload = $this->contactMomentFor(entityType: $entityType, entityId: $entityId);
 		$mail = ['title' => $this->required(value: $subject, field: 'subject'), 'occurredAt' => $this->occurredAt(sentAt: $sentAt)];
@@ -338,15 +342,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 */
 	private function contactMomentFor(string $entityType, string $entityId): array {
 		$entityId = trim($entityId);
-		if (isset(self::SCHEMA_KEYS[$entityType]) === false || $entityId === '') {
-			throw new InvalidArgumentException('entityType must be contact or client, with an entityId');
-		}
-
-		$record = $this->reader->read(id: $entityId, schemaKey: self::SCHEMA_KEYS[$entityType]);
-		if ($record === null) {
-			throw new OutOfBoundsException('record not found');
-		}
-
+		$record   = $this->linkedRecord(entityType: $entityType, entityId: $entityId);
 		if ($entityType === 'client') {
 			return ['client' => $entityId];
 		}
@@ -359,6 +355,30 @@ class OpenMailService implements OpenMailServiceInterface {
 
 		return $links;
 	}//end contactMomentFor()
+
+	/**
+	 * The contact or client a contact moment is linked to, when the caller can read it.
+	 *
+	 * @param string $entityType `contact` or `client`.
+	 * @param string $entityId   The record's id, trimmed.
+	 *
+	 * @return array<string, mixed> The record.
+	 *
+	 * @throws InvalidArgumentException When the type or id is not usable.
+	 * @throws OutOfBoundsException When the caller cannot read the record.
+	 */
+	private function linkedRecord(string $entityType, string $entityId): array {
+		if (isset(self::SCHEMA_KEYS[$entityType]) === false || $entityId === '') {
+			throw new InvalidArgumentException('entityType must be contact or client, with an entityId');
+		}
+
+		$record = $this->reader->read(id: $entityId, schemaKey: self::SCHEMA_KEYS[$entityType]);
+		if ($record === null) {
+			throw new OutOfBoundsException('record not found');
+		}
+
+		return $record;
+	}//end linkedRecord()
 
 	/**
 	 * What the pane shows of one record, or null when the caller may not

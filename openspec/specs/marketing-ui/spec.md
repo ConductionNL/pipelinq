@@ -41,7 +41,6 @@ template because the templates offered are the channel's own.
 
 #### Scenario: Missing-consent modal on send
 
-@e2e exclude the modal is raised only when the compliance preflight returns a non-empty missing-contacts list for the chosen segment, and the send it guards dispatches through openconnector, which the CI instance does not install (.github/workflows/code-quality.yml pins `additional-apps` to openregister only) — so the branch cannot be entered in a browser run. The preflight that decides it is asserted by tests/Unit/Service/ComplianceServiceTest.php (testCheckSegmentComplianceMissingContacts, testPreflightBlastReturnsValidWhenAllChecksPass) and tests/Unit/Service/BlastServiceTest.php (testSendBlastQueuesCompliantSkipsNonCompliant).
 
 - **GIVEN** a segment with contacts lacking email consent
 - **WHEN** the marketer attempts to send
@@ -227,6 +226,7 @@ have a Remove condition button. The editor SHALL be nc-vue's
 - **THEN** one `POST /api/segments/preview` carries the whole tree
 - **AND** the note shows "Estimated members: N" with the count the server returns
 - **AND** while any condition or group is unfinished, no preview is sent
+@e2e exclude covered by tests/vitest/segmentEstimate.spec.js 'sends one preview with the audience and the whole tree, and shows the count' and 'asks nothing while a condition or a group is unfinished' (vitest): after 400 ms one POST /api/segments/preview carries the whole tree and the note shows 'Estimated members:' with 12; an unfinished condition or group sends nothing
 
 #### Scenario: Saving keeps the groups
 
@@ -289,7 +289,6 @@ The send monitor of a mailing SHALL list its recipients with their latest status
 - WHEN the marketer opens the send monitor
 - THEN Anna is listed as Clicked and Bram as Opened
 - AND Anna's delivery record lists the pricing page link under clicked links
-- @e2e exclude tracking events need a live mail provider; covered by PHPUnit `TrackingLinkServiceTest`
 
 ### Requirement: The Marketing menu no longer carries Articles
 

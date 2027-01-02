@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WhatsAppAdapterInterface;
 use OCA\Pipelinq\Service\Provider\InboundWebhookDelivery;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
@@ -48,6 +49,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -114,16 +116,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug.
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Default messageTemplate schema slug.
 	 */
 	private const DEFAULT_TEMPLATE_SCHEMA_SLUG = 'messageTemplate';
@@ -158,6 +150,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @param NotificationService $notificationService Admin notifications.
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhoneNormaliser $phoneNormaliser Normalises an inbound sender to E.164.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -171,6 +164,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		private NotificationService $notificationService,
 		private LoggerInterface $logger,
 		private PhoneNormaliser $phoneNormaliser,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -859,6 +853,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[Override]
 	public function handleInboundWebhook(string $rawBody, string $signature, string $providerId): array {
 		// The webhook is a PublicPage with no user. The provider lookup is a
 		// read without RBAC and its row stays in-process; after the signature
@@ -873,8 +868,48 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 			return ['status' => 'invalidSignature'];
 		}
 
-		return $this->ingestVerifiedDelivery(row: $row, delivery: $delivery);
+		return $this->costOrIngest(row: $row, delivery: $delivery);
 	}//end handleInboundWebhook()
+
+
+	/**
+	 * Answer a delivery webhook by recording its cost; any other body is ingested as an inbound message.
+	 *
+	 * @param array<string, mixed>   $row      The provider row.
+	 * @param InboundWebhookDelivery $delivery The verified delivery.
+	 *
+	 * @return array<string, mixed> Outcome envelope.
+	 */
+	private function costOrIngest(array $row, InboundWebhookDelivery $delivery): array {
+		$route = new MessageRoute(vendor: (string)($row['vendor'] ?? 'meta'), channel: 'whatsapp');
+		$cost = $this->costRecorder()?->recordFromWebhook(
+			webhook: new DeliveryWebhook(rawBody: $delivery->rawBody, providerId: $delivery->providerId, route: $route)
+		);
+		if ($cost !== null) {
+			return ['status' => 'received'] + $cost;
+		}
+
+		return $this->ingestVerifiedDelivery(row: $row, delivery: $delivery);
+	}//end costOrIngest()
+
+	/**
+	 * The recorder of delivery-webhook costs, or null when the container has none.
+	 *
+	 * @return DeliveryCostRecorder|null The recorder.
+	 */
+	private function costRecorder(): ?DeliveryCostRecorder {
+		try {
+			$recorder = $this->container->get(DeliveryCostRecorder::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (($recorder instanceof DeliveryCostRecorder) === false) {
+			return null;
+		}
+
+		return $recorder;
+	}//end costRecorder()
 
 	/**
 	 * Whether a delivery carries a valid signature for its provider row; an
@@ -933,34 +968,14 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	private function ingestInbound(array $providerRow, string $providerId, array $extracted, string $from): array {
 		$body = (string)$extracted['body'];
 		$contactId = $this->findContactByPhone(phone: $from);
-
-		// An unknown number has no conversation to join: every unknown number
-		// would share the one keyed on an empty contact.
-		$conversationId = '';
-		if ($contactId !== '') {
-			$conversationId = $this->findOrOpenConversation(
-				contactId: $contactId,
-				providerId: $providerId,
-				channel: 'whatsapp',
-				scope: self::LOOKUP_SCOPE,
-			);
-		}
-
+		$conversationId = $this->openInboundConversation(contactId: $contactId, providerId: $providerId);
 		$windowExpiresAt = gmdate('Y-m-d\TH:i:s\Z', (time() + self::SESSION_WINDOW_SECONDS));
 
 		$persisted = $this->persistMessage(
-			payload: [
-				'contactId' => $contactId,
-				'conversationId' => $conversationId,
-				'channel' => 'whatsapp',
-				'direction' => 'inbound',
-				'body' => $body,
-				'providerId' => $providerId,
-				'deliveryStatus' => 'delivered',
-				'sentAt' => $this->nowIso(),
-				'windowExpiresAt' => $windowExpiresAt,
-				'metadata' => ['raw' => $extracted],
-			],
+			payload: $this->inboundPayload(
+				ids: ['contactId' => $contactId, 'conversationId' => $conversationId, 'providerId' => $providerId],
+				message: ['extracted' => $extracted, 'windowExpiresAt' => $windowExpiresAt],
+			),
 		);
 
 		$this->touchConversationWindow(conversationId: $conversationId, windowExpiresAt: $windowExpiresAt);
@@ -976,6 +991,52 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 			inbound: new WhatsAppInbound(contactId: $contactId, from: $from, body: $body, providerRow: $providerRow),
 		);
 	}//end ingestInbound()
+
+	/**
+	 * The message object stored for an inbound WhatsApp message.
+	 *
+	 * @param array<string, string> $ids     contactId, conversationId and providerId.
+	 * @param array<string, mixed>  $message `extracted` (the Meta message: its `body` is the text, the whole of it is
+	 *                                       kept as raw metadata) and `windowExpiresAt` (end of the 24-hour session
+	 *                                       window, ISO 8601).
+	 *
+	 * @return array<string, mixed> Message payload.
+	 */
+	private function inboundPayload(array $ids, array $message): array {
+		return [
+			'contactId' => $ids['contactId'],
+			'conversationId' => $ids['conversationId'],
+			'channel' => 'whatsapp',
+			'direction' => 'inbound',
+			'body' => (string)$message['extracted']['body'],
+			'providerId' => $ids['providerId'],
+			'deliveryStatus' => 'delivered',
+			'sentAt' => $this->nowIso(),
+			'windowExpiresAt' => $message['windowExpiresAt'],
+			'metadata' => ['raw' => $message['extracted']],
+		];
+	}//end inboundPayload()
+
+	/**
+	 * The conversation an inbound message joins; an unknown number has none.
+	 *
+	 * Every unknown number would otherwise share the one keyed on an empty contact.
+	 *
+	 * @param string $contactId  Contact UUID, empty for an unknown number.
+	 * @param string $providerId channelProvider UUID.
+	 *
+	 * @return string Conversation id, empty when there is no contact.
+	 */
+	private function openInboundConversation(string $contactId, string $providerId): string {
+		if ($contactId === '') {
+			return '';
+		}
+
+		return $this->findOrOpenConversation(
+			identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'whatsapp'],
+			scope: self::LOOKUP_SCOPE,
+		);
+	}//end openInboundConversation()
 
 	/**
 	 * Act on a persisted inbound message: a STOP opts the sender out (the
@@ -1239,9 +1300,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function failedMessagePayload(WhatsAppSendRun $run, WhatsAppSendFailure $failure): array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $run->message->contactId,
-			providerId: $failure->providerId,
-			channel: 'whatsapp',
+			identity: ['contactId' => $run->message->contactId, 'providerId' => $failure->providerId, 'channel' => 'whatsapp'],
 		);
 
 		return ['contactId' => $run->message->contactId, 'conversationId' => $conversationId]
@@ -1320,9 +1379,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function persistOutbound(WhatsAppProviderAttempt $attempt, string $externalMessageId): ?array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $attempt->run->message->contactId,
-			providerId: $attempt->providerId,
-			channel: 'whatsapp',
+			identity: ['contactId' => $attempt->run->message->contactId, 'providerId' => $attempt->providerId, 'channel' => 'whatsapp'],
 		);
 
 		return $this->persistMessage(
@@ -1416,61 +1473,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	}//end extractMetaMessage()
 
 	/**
-	 * Find or open a conversation row for (contact, provider, channel).
-	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $providerId Provider UUID.
-	 * @param string $channel Channel.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup (LOOKUP_SCOPE from the webhook); the open runs as the caller.
-	 *
-	 * @return string Conversation UUID.
-	 */
-	private function findOrOpenConversation(string $contactId, string $providerId, string $channel, array $scope = []): string {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return '';
-		}
-
-		$schema = $this->resolveSchemaSlug(key: 'conversation_schema', default: self::DEFAULT_CONVERSATION_SCHEMA_SLUG);
-		$conversation = ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => $channel, 'status' => 'open'];
-
-		$existingId = $this->findOpenConversation(objectService: $objectService, conversation: $conversation, schema: $schema, scope: $scope);
-		if ($existingId !== null) {
-			return $existingId;
-		}
-
-		return $this->openConversation(objectService: $objectService, conversation: $conversation, schema: $schema);
-	}//end findOrOpenConversation()
-
-	/**
-	 * The id of the first open conversation matching the identity, or null when there is none.
-	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param array<string, string> $conversation The contact, provider, channel and open status.
-	 * @param string $schema The conversation schema slug.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup.
-	 *
-	 * @return string|null The conversation id, or null when none is open.
-	 */
-	private function findOpenConversation(object $objectService, array $conversation, string $schema, array $scope): string|null {
-		try {
-			$rows = $objectService->findAll(
-				config: ['filters' => $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema]],
-				_rbac: ($scope['_rbac'] ?? true),
-				_multitenancy: ($scope['_multitenancy'] ?? true),
-			);
-		} catch (Throwable $e) {
-			$rows = [];
-		}
-
-		if (is_array($rows) === true && $rows !== []) {
-			return $this->extractId(payload: $this->toArray(value: $rows[0]));
-		}
-
-		return null;
-	}//end findOpenConversation()
-
-	/**
 	 * Open a new conversation, returning its id or '' when the save fails.
 	 *
 	 * @param object $objectService The OpenRegister ObjectService.
@@ -1478,8 +1480,10 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @param string $schema The conversation schema slug.
 	 *
 	 * @return string The new conversation id.
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	private function openConversation(object $objectService, array $conversation, string $schema): string {
+	protected function openConversation(object $objectService, array $conversation, string $schema): string {
 		try {
 			$saved = $objectService->saveObject(
 				object: $conversation,

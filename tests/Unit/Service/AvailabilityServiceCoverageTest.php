@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -32,20 +33,23 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Guard and degrade paths of AvailabilityService.
- *
- * @covers \OCA\Pipelinq\Service\AvailabilityService
- * @uses   \OCA\Pipelinq\Service\AvailabilityCacheScope
- * @uses   \OCA\Pipelinq\Util\RowIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  */
+#[CoversClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AvailabilityCacheScope::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AvailabilityServiceCoverageTest extends TestCase {
 
 	/**
@@ -101,7 +105,7 @@ class AvailabilityServiceCoverageTest extends TestCase {
 			cacheFactory: $this->cacheFactory,
 			logger: $this->logger,
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**
@@ -163,7 +167,7 @@ class AvailabilityServiceCoverageTest extends TestCase {
 	public function testResourceComesFromL1Cache(): void {
 		$service = $this->service();
 		$cache = $this->createMock(ICache::class);
-		$cache->method('get')->with('res:res-1')->willReturn(self::resource());
+		$cache->expects($this->once())->method('get')->with('res:res-1')->willReturn(self::resource());
 		$this->cacheFactory->method('createLocal')->willReturn($cache);
 		$this->objects->expects($this->never())->method('find');
 

@@ -23,12 +23,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\FiscalPeriodService;
 use OCA\Pipelinq\Service\ForecastSlipRule;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The slip rule over a mocked fiscal calendar.
- *
- * @covers \OCA\Pipelinq\Service\ForecastSlipRule
  */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastSlipRule::class)]
 class ForecastSlipRuleTest extends TestCase {
 
 	/**

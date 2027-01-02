@@ -60,13 +60,13 @@ class TemplateVariableControllerTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(bool $signedIn): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		if ($signedIn === false) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('marketer');
 		$session->method('getUser')->willReturn($user);
 		return $session;
@@ -82,19 +82,19 @@ class TemplateVariableControllerTest extends TestCase {
 	 * @return TemplateVariableController The controller.
 	 */
 	private function controller(array $params = [], bool $privileged = true, bool $signedIn = true): TemplateVariableController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
-		$names = $this->createMock(originalClassName: RecipientNameReader::class);
+		$names = $this->createStub(type: RecipientNameReader::class);
 		$names->method('greetingName')->willReturn('');
 
-		$this->compliance = $this->createMock(originalClassName: ComplianceServiceInterface::class);
-		$this->blasts     = $this->createMock(originalClassName: BlastServiceInterface::class);
+		$this->compliance = $this->createMock(type: ComplianceServiceInterface::class);
+		$this->blasts     = $this->createMock(type: BlastServiceInterface::class);
 		$counter = new EmptyVariableCounter(templates: $this->compliance, audiences: $this->blasts, recipientNames: $names);
 
 		return new TemplateVariableController(
@@ -111,7 +111,7 @@ class TemplateVariableControllerTest extends TestCase {
 	 */
 	public function testAnswersTheReportForASegment(): void {
 		$controller = $this->controller(params: ['segmentId' => ' seg-1 ']);
-		$this->compliance->method('getTemplateById')->with('welcome')->willReturn(['bodyText' => '{{city}}']);
+		$this->compliance->expects($this->once())->method('getTemplateById')->with('welcome')->willReturn(['bodyText' => '{{city}}']);
 		$this->blasts->expects(self::once())->method('audienceRecipients')
 			->with('seg-1', '', 'email')
 			->willReturn([['contactId' => 'c-1'], ['contactId' => 'c-2']]);

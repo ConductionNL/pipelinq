@@ -23,7 +23,9 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
  */
 export async function fetchPortaliqArticles() {
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/templates/articles'))
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/templates/articles'),
+	)
 	return {
 		available: data?.available === true,
 		data: Array.isArray(data?.data) ? data.data : [],
@@ -39,7 +41,11 @@ export async function fetchPortaliqArticles() {
  */
 export function portaliqArticleUrl(id = '') {
 	const safe = typeof id === 'string' ? id.trim() : ''
-	return generateUrl(safe === '' ? '/apps/portaliq/articles' : `/apps/portaliq/articles/${encodeURIComponent(safe)}`)
+	return generateUrl(
+		safe === ''
+			? '/apps/portaliq/articles'
+			: `/apps/portaliq/articles/${encodeURIComponent(safe)}`,
+	)
 }
 
 /**

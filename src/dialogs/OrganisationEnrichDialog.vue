@@ -12,74 +12,134 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Fill in missing details')"
-		:eyebrow="n('pipelinq', 'Organisations · %n selected', 'Organisations · %n selected', selectedIds.length)"
+		:eyebrow="
+			n(
+				'pipelinq',
+				'Organisations · %n selected',
+				'Organisations · %n selected',
+				selectedIds.length,
+			)
+		"
 		size="large"
 		width="wizard"
 		:noClose="saving"
 		@closing="$emit('close')">
 		<div class="enrich">
 			<p class="enrich__intro">
-				{{ n('pipelinq', '%n organisation selected. Pipelinq looked it up in the KvK Handelsregister and only fills empty fields, unless you tick a change.', '%n organisations selected. Pipelinq looked them up in the KvK Handelsregister and only fills empty fields, unless you tick a change.', selectedIds.length) }}
+				{{
+					n(
+						'pipelinq',
+						'%n organisation selected. Pipelinq looked it up in the KvK Handelsregister and only fills empty fields, unless you tick a change.',
+						'%n organisations selected. Pipelinq looked them up in the KvK Handelsregister and only fills empty fields, unless you tick a change.',
+						selectedIds.length,
+					)
+				}}
 			</p>
 
 			<NcLoadingIcon v-if="loading" :size="28" />
 
 			<template v-else>
 				<div class="enrich__pills" data-testid="enrich-summary">
-					<CnStatusBadge :label="n('pipelinq', '%n proposal', '%n proposals', proposals.length)" variant="primary" />
+					<CnStatusBadge
+						:label="
+							n(
+								'pipelinq',
+								'%n proposal',
+								'%n proposals',
+								proposals.length,
+							)
+						"
+						variant="primary" />
 					<CnStatusBadge
 						v-if="differing > 0"
-						:label="n('pipelinq', '%n differs from your details', '%n differ from your details', differing)"
+						:label="
+							n(
+								'pipelinq',
+								'%n differs from your details',
+								'%n differ from your details',
+								differing,
+							)
+						"
 						variant="warning" />
 					<CnStatusBadge
 						v-if="notFound.length"
-						:label="t('pipelinq', '{count} not found: {names}', { count: notFound.length, names: notFound.join(', ') })"
+						:label="
+							t('pipelinq', '{count} not found: {names}', {
+								count: notFound.length,
+								names: notFound.join(', '),
+							})
+						"
 						variant="default" />
 				</div>
 
 				<div v-if="proposals.length" class="enrich__table-card">
-				<table class="enrich__table" data-testid="enrich-proposals">
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Use') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Organisation') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Field') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Now') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Found') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Source') }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="(proposal, index) in proposals" :key="proposal.clientId + proposal.field">
-							<td>
-								<input
-									v-model="accepted[index]"
-									type="checkbox"
-									:aria-label="t('pipelinq', 'Use {field} for {name}', { field: fieldLabel(proposal.field), name: proposal.name })">
-							</td>
-							<td><strong>{{ proposal.name }}</strong></td>
-							<td>{{ fieldLabel(proposal.field) }}</td>
-							<td>
-								<span v-if="proposal.current === ''" class="enrich__empty">{{ t('pipelinq', 'empty') }}</span>
-								<template v-else>
-									{{ proposal.current }}
-								</template>
-							</td>
-							<td>{{ proposal.found }}</td>
-							<td>
-								{{ proposal.source }}
-								<CnStatusBadge
-									v-if="proposal.differs"
-									:label="t('pipelinq', 'differs from what you have')"
-									variant="warning" />
-							</td>
-						</tr>
-					</tbody>
-				</table>
+					<table class="enrich__table" data-testid="enrich-proposals">
+						<thead>
+							<tr>
+								<th scope="col">{{ t('pipelinq', 'Use') }}</th>
+								<th scope="col">
+									{{ t('pipelinq', 'Organisation') }}
+								</th>
+								<th scope="col">{{ t('pipelinq', 'Field') }}</th>
+								<th scope="col">{{ t('pipelinq', 'Now') }}</th>
+								<th scope="col">{{ t('pipelinq', 'Found') }}</th>
+								<th scope="col">{{ t('pipelinq', 'Source') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="(proposal, index) in proposals"
+								:key="proposal.clientId + proposal.field">
+								<td>
+									<input
+										v-model="accepted[index]"
+										type="checkbox"
+										:aria-label="
+											t('pipelinq', 'Use {field} for {name}', {
+												field: fieldLabel(proposal.field),
+												name: proposal.name,
+											})
+										" />
+								</td>
+								<td>
+									<strong>{{ proposal.name }}</strong>
+								</td>
+								<td>{{ fieldLabel(proposal.field) }}</td>
+								<td>
+									<span
+										v-if="proposal.current === ''"
+										class="enrich__empty"
+										>{{ t('pipelinq', 'empty') }}</span
+									>
+									<template v-else>
+										{{ proposal.current }}
+									</template>
+								</td>
+								<td>{{ proposal.found }}</td>
+								<td>
+									{{ proposal.source }}
+									<CnStatusBadge
+										v-if="proposal.differs"
+										:label="
+											t(
+												'pipelinq',
+												'differs from what you have',
+											)
+										"
+										variant="warning" />
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 
 				<p class="enrich__note" data-testid="enrich-note">
-					{{ t('pipelinq', 'Every field filled in keeps its source and date in the organisation\'s history. Personal data from the BRP is never filled in bulk.') }}
+					{{
+						t(
+							'pipelinq',
+							"Every field filled in keeps its source and date in the organisation's history. Personal data from the BRP is never filled in bulk.",
+						)
+					}}
 				</p>
 			</template>
 		</div>
@@ -103,7 +163,14 @@
 				<template #icon>
 					<Check :size="18" />
 				</template>
-				{{ n('pipelinq', 'Fill in %n field', 'Fill in %n fields', acceptedCount) }}
+				{{
+					n(
+						'pipelinq',
+						'Fill in %n field',
+						'Fill in %n fields',
+						acceptedCount,
+					)
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -183,7 +250,9 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const { data } = await axios.post(generateUrl(`${BASE}/proposals`), { ids: this.selectedIds })
+				const { data } = await axios.post(generateUrl(`${BASE}/proposals`), {
+					ids: this.selectedIds,
+				})
 				this.proposals = Array.isArray(data?.proposals) ? data.proposals : []
 				this.notFound = Array.isArray(data?.notFound) ? data.notFound : []
 				this.accepted = this.proposals.map((proposal) => !proposal.differs)
@@ -200,7 +269,9 @@ export default {
 		 * @spec openspec/specs/client-management/spec.md
 		 */
 		fieldLabel(field) {
-			return FIELD_LABELS[field] ? this.t('pipelinq', FIELD_LABELS[field]) : field
+			return FIELD_LABELS[field]
+				? this.t('pipelinq', FIELD_LABELS[field])
+				: field
 		},
 
 		/**
@@ -214,9 +285,22 @@ export default {
 			try {
 				const changes = this.proposals
 					.filter((proposal, index) => this.accepted[index])
-					.map((proposal) => ({ clientId: proposal.clientId, field: proposal.field, value: proposal.found }))
-				const { data } = await axios.post(generateUrl(`${BASE}/apply`), { changes })
-				showSuccess(this.n('pipelinq', '%n field filled in.', '%n fields filled in.', Number(data?.updated) || 0))
+					.map((proposal) => ({
+						clientId: proposal.clientId,
+						field: proposal.field,
+						value: proposal.found,
+					}))
+				const { data } = await axios.post(generateUrl(`${BASE}/apply`), {
+					changes,
+				})
+				showSuccess(
+					this.n(
+						'pipelinq',
+						'%n field filled in.',
+						'%n fields filled in.',
+						Number(data?.updated) || 0,
+					),
+				)
 				emit('cn:page:refresh', {})
 				this.$emit('close')
 			} catch {
@@ -232,10 +316,31 @@ export default {
 		 * @spec openspec/specs/client-management/spec.md
 		 */
 		download() {
-			const quote = (value) => '"' + String(value ?? '').replace(/"/g, '""') + '"'
-			const lines = [[this.t('pipelinq', 'Organisation'), this.t('pipelinq', 'Field'), this.t('pipelinq', 'Now'), this.t('pipelinq', 'Found'), this.t('pipelinq', 'Source')].map(quote).join(',')]
+			const quote = (value) =>
+				'"' + String(value ?? '').replace(/"/g, '""') + '"'
+			const lines = [
+				[
+					this.t('pipelinq', 'Organisation'),
+					this.t('pipelinq', 'Field'),
+					this.t('pipelinq', 'Now'),
+					this.t('pipelinq', 'Found'),
+					this.t('pipelinq', 'Source'),
+				]
+					.map(quote)
+					.join(','),
+			]
 			for (const proposal of this.proposals) {
-				lines.push([proposal.name, this.fieldLabel(proposal.field), proposal.current, proposal.found, proposal.source].map(quote).join(','))
+				lines.push(
+					[
+						proposal.name,
+						this.fieldLabel(proposal.field),
+						proposal.current,
+						proposal.found,
+						proposal.source,
+					]
+						.map(quote)
+						.join(','),
+				)
 			}
 			const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' })
 			const link = document.createElement('a')

@@ -28,7 +28,10 @@ export async function fetchTerm(ticketType) {
 	try {
 		// Loaded when New request asks, so the form's module needs no request token.
 		const { default: axios } = await import('@nextcloud/axios')
-		const { data } = await axios.get(generateUrl('/apps/pipelinq/api/sla/term'), { params: { type: ticketType } })
+		const { data } = await axios.get(
+			generateUrl('/apps/pipelinq/api/sla/term'),
+			{ params: { type: ticketType } },
+		)
 		return data && data.term && data.term.duration ? data.term : null
 	} catch {
 		return null
@@ -48,7 +51,9 @@ export function durationParts(duration) {
 	if (!match || match.slice(1).every((part) => part === undefined)) {
 		return null
 	}
-	const [weeks, days, hours, minutes] = match.slice(1).map((part) => Number(part || 0))
+	const [weeks, days, hours, minutes] = match
+		.slice(1)
+		.map((part) => Number(part || 0))
 	return { weeks, days, hours, minutes }
 }
 
@@ -71,14 +76,18 @@ export function termWords(duration, calendar) {
 		words.push(n('pipelinq', '%n week', '%n weeks', parts.weeks))
 	}
 	if (parts.days) {
-		words.push(calendar === 'business'
-			? n('pipelinq', '%n working day', '%n working days', parts.days)
-			: n('pipelinq', '%n day', '%n days', parts.days))
+		words.push(
+			calendar === 'business'
+				? n('pipelinq', '%n working day', '%n working days', parts.days)
+				: n('pipelinq', '%n day', '%n days', parts.days),
+		)
 	}
 	if (parts.hours) {
-		words.push(calendar === 'business'
-			? n('pipelinq', '%n working hour', '%n working hours', parts.hours)
-			: n('pipelinq', '%n hour', '%n hours', parts.hours))
+		words.push(
+			calendar === 'business'
+				? n('pipelinq', '%n working hour', '%n working hours', parts.hours)
+				: n('pipelinq', '%n hour', '%n hours', parts.hours),
+		)
 	}
 	if (parts.minutes) {
 		words.push(n('pipelinq', '%n minute', '%n minutes', parts.minutes))
@@ -100,5 +109,8 @@ export function dueDayWords(dueAt, language = 'en') {
 	if (!dueAt || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return new Intl.DateTimeFormat(language || 'en', { day: 'numeric', month: 'long' }).format(date)
+	return new Intl.DateTimeFormat(language || 'en', {
+		day: 'numeric',
+		month: 'long',
+	}).format(date)
 }

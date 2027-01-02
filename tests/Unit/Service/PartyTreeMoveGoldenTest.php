@@ -31,6 +31,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The answer and every write of a move, for moves under another node, to the
@@ -39,11 +42,12 @@ use RuntimeException;
  * PARTY_TREE_MOVE_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\PartyOrganisationTreeService
- * @uses \OCA\Pipelinq\Util\SerialisedEntity
  *
  * @spec openspec/changes/typed-fields-and-indicators-on-a-party/specs/party-fields-and-indicators/spec.md#requirement-organisations-shall-nest-as-a-guarded-tree-carrying-their-own-fields-req-pfi-005
  */
+#[CoversClass(\OCA\Pipelinq\Service\PartyOrganisationTreeService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyTreeMoveGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/PartyTreeMoveGolden.json';
 
@@ -123,19 +127,19 @@ class PartyTreeMoveGoldenTest extends TestCase {
 			$config['register'] = $options['register'];
 		}
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use ($tree): ?ObjectEntityInterface {
 				if (isset($tree[(string)$id]) === false) {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($tree[(string)$id]);
 				return $entity;
 			}
@@ -148,14 +152,14 @@ class PartyTreeMoveGoldenTest extends TestCase {
 					throw new RuntimeException('locked');
 				}
 
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 
 		return new PartyOrganisationTreeService(
 			appConfig: $appConfig,
 			objectService: $objects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

@@ -27,9 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\Pipelinq\Kernel\Contracts\RetentionMetadataBackfillServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Repair step: retention metadata for clients and contact persons made before
@@ -53,10 +54,10 @@ class BackfillClientRetention implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param RetentionMetadataBackfillServiceInterface $service Does the work.
+	 * @param RetentionBackfillServiceInterface $service Does the work.
 	 */
 	public function __construct(
-		private readonly RetentionMetadataBackfillServiceInterface $service,
+		private readonly RetentionBackfillServiceInterface $service,
 	) {
 	}//end __construct()
 
@@ -67,6 +68,7 @@ class BackfillClientRetention implements IRepairStep {
 	 *
 	 * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Give existing clients and contact persons their retention term';
 	}//end getName()
@@ -80,6 +82,7 @@ class BackfillClientRetention implements IRepairStep {
 	 *
 	 * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill(schemaKeys: self::SCHEMA_KEYS);
 

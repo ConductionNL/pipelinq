@@ -26,13 +26,16 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Client ids are read through OpenRegister; a failed read is logged and reads
  * as none, and serialisable rows are read through jsonSerialize.
- *
- * @covers \OCA\Pipelinq\Integration\TicketLeafProvider
  */
+#[CoversClass(\OCA\Pipelinq\Integration\TicketLeafProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class TicketLeafProviderEdgesTest extends TestCase {
 
 	/**
@@ -44,12 +47,12 @@ class TicketLeafProviderEdgesTest extends TestCase {
 	 * @return TicketLeafProvider
 	 */
 	private function provider(ObjectServiceInterface $objects, LoggerInterface $logger): TicketLeafProvider {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'reg', 'client_schema' => 'clients'][$key] ?? $default)
 		);
 
-		return new TicketLeafProvider($appConfig, $objects, $this->createMock(IUserManager::class), $logger);
+		return new TicketLeafProvider($appConfig, $objects, $this->createStub(IUserManager::class), $logger, new RegisterResolverService($appConfig));
 	}//end provider()
 
 	/**
@@ -58,7 +61,7 @@ class TicketLeafProviderEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadGivesNoClients(): void {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('db down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
@@ -97,6 +100,6 @@ class TicketLeafProviderEdgesTest extends TestCase {
 				]
 			);
 
-		$this->assertSame(['c-1', 'c-2'], $this->provider($objects, $this->createMock(LoggerInterface::class))->clientIdsOf(ref: ' kvk:1 '));
+		$this->assertSame(['c-1', 'c-2'], $this->provider($objects, $this->createStub(LoggerInterface::class))->clientIdsOf(ref: ' kvk:1 '));
 	}//end testSerialisableRowsAreRead()
 }//end class

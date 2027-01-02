@@ -44,7 +44,7 @@ class RegisterResolverServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 	}//end setUp()
 
 	/**
@@ -55,8 +55,7 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testResolveReturnsConfiguredRegisterId(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'register', '')
-			->willReturn('reg-42');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'register', ''], array_slice($args, 0, count([Application::APP_ID, 'register', '']))) ?? 'reg-42'));
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
@@ -71,8 +70,7 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testResolveReturnsEmptyFallbackWhenUnconfigured(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'register', '')
-			->willReturn('');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'register', ''], array_slice($args, 0, count([Application::APP_ID, 'register', '']))) ?? ''));
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
@@ -90,8 +88,7 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testAllLogicalNamesResolveToSameRegister(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'register', '')
-			->willReturn('reg-shared');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'register', ''], array_slice($args, 0, count([Application::APP_ID, 'register', '']))) ?? 'reg-shared'));
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
@@ -121,6 +118,27 @@ class RegisterResolverServiceTest extends TestCase {
 		$this->assertSame('reg-cached', $first);
 		$this->assertSame($first, $second);
 	}//end testResolveMemoisesPerLogicalName()
+
+	/**
+	 * Test that an unconfigured answer is not memoised, so a register written
+	 * later in the same process (the install's register import) is found.
+	 *
+	 * @return void
+	 */
+	public function testResolveReadsAgainWhileUnconfigured(): void {
+		$this->appConfig
+			->expects($this->exactly(count: 3))
+			->method('getValueString')
+			->with(Application::APP_ID, 'register', '')
+			->willReturnOnConsecutiveCalls('', 'reg-imported', 'reg-changed');
+
+		$service = new RegisterResolverService(appConfig: $this->appConfig);
+
+		$this->assertSame(expected: '', actual: $service->resolve('party'));
+		$this->assertSame(expected: 'reg-imported', actual: $service->resolve('party'));
+		$this->assertSame(expected: 'reg-imported', actual: $service->resolve('party'));
+		$this->assertSame(expected: 'reg-changed', actual: $service->resolve('contact'));
+	}//end testResolveReadsAgainWhileUnconfigured()
 
 	// testFlushClearsCache was removed with RegisterResolverService::flush().
 	// The method was documented as "primarily for tests" and had no production

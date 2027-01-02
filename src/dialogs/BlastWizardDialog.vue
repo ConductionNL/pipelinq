@@ -14,7 +14,12 @@
 	<CnDialog
 		v-if="show"
 		:name="t('pipelinq', 'New newsletter')"
-		:eyebrow="t('pipelinq', 'New newsletter, step {step} of {total}', { step: currentStep + 1, total: steps.length })"
+		:eyebrow="
+			t('pipelinq', 'New newsletter, step {step} of {total}', {
+				step: currentStep + 1,
+				total: steps.length,
+			})
+		"
 		:subtitle="stepSubtitle"
 		width="wizard"
 		data-testid="blast-wizard-dialog"
@@ -172,7 +177,15 @@
 						class="blast-wizard__note"
 						data-testid="blast-empty-variables">
 						<p v-for="gap in emptyVariableGaps" :key="gap.variable">
-							{{ n('pipelinq', '%n recipient has no value for {variable}', '%n recipients have no value for {variable}', gap.count, { variable: gap.variable }) }}
+							{{
+								n(
+									'pipelinq',
+									'%n recipient has no value for {variable}',
+									'%n recipients have no value for {variable}',
+									gap.count,
+									{ variable: gap.variable },
+								)
+							}}
 						</p>
 					</NcNoteCard>
 
@@ -340,7 +353,9 @@
 					<dl class="blast-wizard__review">
 						<template v-for="row in reviewRows" :key="row.key">
 							<dt>{{ row.label }}</dt>
-							<dd class="blast-wizard__review-value">{{ row.value }}</dd>
+							<dd class="blast-wizard__review-value">
+								{{ row.value }}
+							</dd>
 							<dd class="blast-wizard__review-change">
 								<NcButton
 									variant="tertiary"
@@ -355,7 +370,9 @@
 						class="blast-wizard__consent"
 						role="status"
 						data-testid="blast-review-consent">
-						<AlertOutline :size="20" class="blast-wizard__consent-icon" />
+						<AlertOutline
+							:size="20"
+							class="blast-wizard__consent-icon" />
 						<div class="blast-wizard__consent-body">
 							<strong>{{ t('pipelinq', 'Consent missing') }}</strong>
 							<p>{{ reviewConsentLine }}</p>
@@ -363,7 +380,9 @@
 								{{ reviewMissingNames }}
 							</p>
 							<span class="blast-wizard__consent-actions">
-								<NcButton data-testid="blast-review-consent-request" @click="onConsentRequest">
+								<NcButton
+									data-testid="blast-review-consent-request"
+									@click="onConsentRequest">
 									<template #icon>
 										<EmailOutline :size="20" />
 									</template>
@@ -384,10 +403,18 @@
 					<p
 						v-if="templateChecked"
 						class="blast-wizard__check"
-						:class="{ 'blast-wizard__check--error': templateValidationError }"
+						:class="{
+							'blast-wizard__check--error': templateValidationError,
+						}"
 						data-testid="blast-review-template-check">
 						<CheckCircle v-if="!templateValidationError" :size="20" />
-						{{ templateValidationError || t('pipelinq', 'Unsubscribe link found in the template') }}
+						{{
+							templateValidationError
+							|| t(
+								'pipelinq',
+								'Unsubscribe link found in the template',
+							)
+						}}
 					</p>
 				</section>
 
@@ -633,13 +660,23 @@ export default {
 		stepSubtitle() {
 			const position = { step: this.currentStep + 1, total: this.steps.length }
 			return this.isLastStep
-				? this.t('pipelinq', 'Step {step} of {total}: check everything before the blast is created', position)
-				: this.t('pipelinq', 'Step {step} of {total}: {label}', { ...position, label: this.steps[this.currentStep].label })
+				? this.t(
+						'pipelinq',
+						'Step {step} of {total}: check everything before the blast is created',
+						position,
+					)
+				: this.t('pipelinq', 'Step {step} of {total}: {label}', {
+						...position,
+						label: this.steps[this.currentStep].label,
+					})
 		},
 
 		/** @return {string} "7 contacten in dit segment hebben geen toestemming voor e-mail. Kies hoe je verdergaat." */
 		reviewConsentLine() {
-			const channel = this.selectedChannel === 'sms' ? this.t('pipelinq', 'SMS') : this.t('pipelinq', 'email')
+			const channel =
+				this.selectedChannel === 'sms'
+					? this.t('pipelinq', 'SMS')
+					: this.t('pipelinq', 'email')
 			return this.n(
 				'pipelinq',
 				'%n contact in this segment has no consent for {channel}. Choose how to continue.',
@@ -651,15 +688,29 @@ export default {
 
 		/** @return {string} The first three names, and how many more. */
 		reviewMissingNames() {
-			const names = this.reviewMissing.map((c) => c.name || c.email || '').filter(Boolean)
+			const names = this.reviewMissing
+				.map((c) => c.name || c.email || '')
+				.filter(Boolean)
 			const shown = names.slice(0, 3).join(', ')
 			const more = names.length - 3
-			return more > 0 ? this.n('pipelinq', '{names} and %n other', '{names} and %n others', more, { names: shown }) : shown
+			return more > 0
+				? this.n(
+						'pipelinq',
+						'{names} and %n other',
+						'{names} and %n others',
+						more,
+						{ names: shown },
+					)
+				: shown
 		},
 
 		/** @return {boolean} Whether an email template was checked, so the review can say how it went. */
 		templateChecked() {
-			return this.selectedChannel === 'email' && !!this.selectedTemplate && !this.templateValidating
+			return (
+				this.selectedChannel === 'email'
+				&& !!this.selectedTemplate
+				&& !this.templateValidating
+			)
 		},
 
 		isLastStep() {
@@ -988,8 +1039,10 @@ export default {
 		 * @return {string} The chosen channel's label, or ''.
 		 */
 		reviewChannel() {
-			return this.channelOptions.find((o) => o.value === this.selectedChannel)
-				?.label || ''
+			return (
+				this.channelOptions.find((o) => o.value === this.selectedChannel)
+					?.label || ''
+			)
 		},
 
 		/**
@@ -1123,14 +1176,25 @@ export default {
 			this.saveTemplateError = ''
 			this.savingTemplate = true
 			try {
-				const created = await saveAsTemplate(this.selectedTemplate, this.saveTemplateName)
-				const stored = { ...created, name: created?.name || this.saveTemplateName.trim() }
+				const created = await saveAsTemplate(
+					this.selectedTemplate,
+					this.saveTemplateName,
+				)
+				const stored = {
+					...created,
+					name: created?.name || this.saveTemplateName.trim(),
+				}
 				this.templates = [...this.templates, stored]
 				this.selectedTemplate = stored
 				this.saveTemplateName = ''
-				showSuccess(this.t('pipelinq', 'Saved as template "{name}"', { name: stored.name }))
+				showSuccess(
+					this.t('pipelinq', 'Saved as template "{name}"', {
+						name: stored.name,
+					}),
+				)
 			} catch (error) {
-				this.saveTemplateError = error?.response?.data?.message
+				this.saveTemplateError =
+					error?.response?.data?.message
 					|| error?.message
 					|| this.t('pipelinq', 'The template could not be saved')
 			} finally {
@@ -1353,10 +1417,13 @@ export default {
 				return
 			}
 			try {
-				this.emptyVariableGaps = await emptyVariables(this.selectedTemplate.id, {
-					segmentId: this.model.segmentId,
-					listId: this.model.listId,
-				})
+				this.emptyVariableGaps = await emptyVariables(
+					this.selectedTemplate.id,
+					{
+						segmentId: this.model.segmentId,
+						listId: this.model.listId,
+					},
+				)
 			} catch {
 				this.emptyVariableGaps = []
 			}
@@ -1376,7 +1443,9 @@ export default {
 			}
 			try {
 				const { data } = await axios.get(
-					generateUrl(`/apps/pipelinq/api/segments/${this.selectedSegment.id}/compliance`),
+					generateUrl(
+						`/apps/pipelinq/api/segments/${this.selectedSegment.id}/compliance`,
+					),
 					{ params: { channel: this.selectedChannel } },
 				)
 				this.reviewMissing = data?.missingConsent || []

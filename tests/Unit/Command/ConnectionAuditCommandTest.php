@@ -25,12 +25,12 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Prints the audit's counts, or its failure.
- *
- * @covers \OCA\Pipelinq\Command\ConnectionAuditCommand
  */
+#[CoversClass(\OCA\Pipelinq\Command\ConnectionAuditCommand::class)]
 class ConnectionAuditCommandTest extends TestCase {
 
 	/**
@@ -58,7 +58,7 @@ class ConnectionAuditCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAuditFails(): void {
-		$audit = $this->createMock(ConnectionAuditService::class);
+		$audit = $this->createStub(ConnectionAuditService::class);
 		$audit->method('run')->willThrowException(new RuntimeException('rate limited'));
 		$tester = new CommandTester(new ConnectionAuditCommand($audit));
 

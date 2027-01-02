@@ -34,9 +34,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
+use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -53,6 +56,7 @@ use RuntimeException;
  */
 class MainRegisterReader implements MainRegisterReaderInterface {
 	use CastingPayloadToArray;
+	use RowsOrEmpty;
 
 	/**
 	 * Constructor.
@@ -60,11 +64,13 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -80,7 +86,7 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 	 *   audit are all unspecified
 	 */
 	public function hasSchema(string $schemaKey): bool {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->schemaIdFor(schemaKey: $schemaKey);
 		return $register !== '' && $schema !== '';
 	}//end hasSchema()
@@ -107,28 +113,17 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 
 		[$register, $schema] = $this->config(schemaKey: $schemaKey);
 
-		try {
-			// No Nextcloud user on a portal read (see save()); callers scope the
-			// rows to the resident themselves.
-			$results = $this->objectService()->findAll(
+		// No Nextcloud user on a portal read (see save()); callers scope the
+		// rows to the resident themselves.
+		return $this->rowsOrEmpty(
+			fetch: fn () => $this->objectService()->findAll(
 				config: ['filters' => array_merge(['register' => $register, 'schema' => $schema], $filters)],
 				_rbac: false,
 				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq portal: main-register findAll failed',
-				['schemaKey' => $schemaKey, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(object: $result);
-		}
-
-		return $objects;
+			),
+			failure: 'Pipelinq portal: main-register findAll failed',
+			context: ['schemaKey' => $schemaKey]
+		);
 	}//end findAll()
 
 	/**
@@ -179,6 +174,7 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
+	#[Override]
 	public function findAsCaller(string $schemaKey, string $id): ?array {
 		if ($id === '' || $this->hasSchema(schemaKey: $schemaKey) === false) {
 			return null;
@@ -288,7 +284,7 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 	 * @throws RuntimeException When unconfigured.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->schemaIdFor(schemaKey: $schemaKey);
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException("Main register schema '{$schemaKey}' is not configured.");

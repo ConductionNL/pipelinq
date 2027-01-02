@@ -36,8 +36,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContractFiguresServiceInterface;
+use OCA\Pipelinq\Service\ContractFiguresReader;
 use OCA\Pipelinq\Kernel\Contracts\ContractServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RecurringRevenueServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
@@ -62,7 +62,7 @@ class ContractController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param ContractServiceInterface $contractService Contract lifecycle service.
-	 * @param RecurringRevenueServiceInterface $revenueService Recurring-revenue service.
+	 * @param ContractFiguresReader $revenueReader Reads the recurring revenue and renewal figures from the report engine.
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param ObjectOwnerAccessPolicy $accessPolicy Per-object owner authorization.
 	 * @param ContainerInterface $container The DI container.
@@ -72,7 +72,7 @@ class ContractController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private ContractServiceInterface $contractService,
-		private RecurringRevenueServiceInterface $revenueService,
+		private ContractFiguresReader $revenueReader,
 		private CrmPrivilegeCheck $privilege,
 		private ObjectOwnerAccessPolicy $accessPolicy,
 		private ContainerInterface $container,
@@ -233,7 +233,11 @@ class ContractController extends Controller {
 			return $refusal;
 		}
 
-		return new JSONResponse($this->revenueService->getSummary());
+		try {
+			return new JSONResponse($this->revenueReader->summary());
+		} catch (Throwable $e) {
+			return $this->reportUnavailable(error: $e);
+		}
 	}//end summary()
 
 	/**
@@ -258,9 +262,25 @@ class ContractController extends Controller {
 		$from = (string)$this->request->getParam('from', date('Y-m-d', strtotime('-3 months')));
 		$to = (string)$this->request->getParam('to', date('Y-m-d'));
 
-		$contracts = $this->contractService->loadAll();
-		return new JSONResponse($this->revenueService->computeRenewalMetrics($contracts, $from, $to));
+		try {
+			return new JSONResponse($this->revenueReader->renewals(from: $from, to: $to));
+		} catch (Throwable $e) {
+			return $this->reportUnavailable(error: $e);
+		}
 	}//end renewalMetrics()
+
+	/**
+	 * The answer when the report engine cannot render the contract figures.
+	 *
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return JSONResponse A 503 without the internals.
+	 */
+	private function reportUnavailable(Throwable $error): JSONResponse {
+		$this->logger->warning('ContractController: the contract figures report failed', ['error' => $error->getMessage()]);
+
+		return new JSONResponse(['message' => 'The contract figures are not available'], Http::STATUS_SERVICE_UNAVAILABLE);
+	}//end reportUnavailable()
 
 	/**
 	 * Load a contract object by UUID via OpenRegister.

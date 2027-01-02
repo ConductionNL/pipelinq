@@ -64,6 +64,7 @@ use OCA\Pipelinq\Service\Support\SocialPostRecord;
 use OCA\Pipelinq\Util\ConfiguredTenantId;
 use OCA\Pipelinq\Service\Support\SocialSpendBudget;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * The social post lifecycle, its variants and its publishing.
@@ -234,6 +235,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[Override]
 	public function listPosts(string $status = ''): array {
 		$filters = [];
 		if ($status !== '') {
@@ -252,6 +254,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[Override]
 	public function getPost(string $postId): ?array {
 		return $this->store->find(schemaSlug: $this->schema(), id: $postId);
 	}//end getPost()
@@ -267,6 +270,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[Override]
 	public function createPost(array $payload, string $uid, string $agent = ''): array {
 		if (trim((string)($payload['body'] ?? '')) === '') {
 			return ['error' => 'A post needs something to say.'];
@@ -294,6 +298,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[Override]
 	public function updatePost(string $postId, array $payload, string $uid): array {
 		$post = $this->getPost(postId: $postId);
 		if ($post === null) {
@@ -387,6 +392,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[Override]
 	public function submitForApproval(string $postId): array {
 		$post = $this->getPost(postId: $postId);
 		if ($post === null) {
@@ -422,6 +428,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[Override]
 	public function approve(string $postId, string $uid, string $note = ''): array {
 		return $this->decide(
 			review: new PostReview(postId: $postId, uid: $uid),
@@ -440,6 +447,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[Override]
 	public function reject(string $postId, string $uid, string $note = ''): array {
 		return $this->decide(
 			review: new PostReview(postId: $postId, uid: $uid),
@@ -456,6 +464,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[Override]
 	public function publishDuePosts(?string $now = null): int {
 		$moment = ($now ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$attempted = 0;
@@ -521,24 +530,16 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[Override]
 	public function retryPublication(string $publicationId, string $uid): array {
 		$publication = $this->publications->find(publicationId: $publicationId);
 		if ($publication === null) {
 			return ['error' => 'That publication does not exist.'];
 		}
 
-		$account = $this->accounts->getAccount(accountId: (string)($publication['accountId'] ?? ''));
-		if ($account === null) {
-			return ['error' => 'That publication has no account.'];
-		}
-
-		if ($this->accounts->mayActOn(uid: $uid, account: $account) === false) {
-			return ['error' => 'You may not publish to this account.'];
-		}
-
-		$code = (string)($publication['failureCode'] ?? '');
-		if (in_array($code, SocialGatewayResult::RETRYABLE, true) === false) {
-			return ['error' => (string)($publication['failureReason'] ?? 'This failure cannot be fixed by trying again.')];
+		$refusal = $this->retryRefusal(publication: $publication, uid: $uid);
+		if ($refusal !== null) {
+			return ['error' => $refusal];
 		}
 
 		$postId = (string)($publication['postId'] ?? '');
@@ -552,6 +553,31 @@ class SocialPostService implements SocialPostServiceInterface {
 
 		return ['publication' => ($row ?? $publication)];
 	}//end retryPublication()
+
+	/**
+	 * Why a publication may not be retried by this user, or null when it may.
+	 *
+	 * @param array<string, mixed> $publication The failed publication.
+	 * @param string               $uid         The user.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function retryRefusal(array $publication, string $uid): ?string {
+		$account = $this->accounts->getAccount(accountId: (string)($publication['accountId'] ?? ''));
+		if ($account === null) {
+			return 'That publication has no account.';
+		}
+
+		if ($this->accounts->mayActOn(uid: $uid, account: $account) === false) {
+			return 'You may not publish to this account.';
+		}
+
+		if (in_array((string)($publication['failureCode'] ?? ''), SocialGatewayResult::RETRYABLE, true) === false) {
+			return (string)($publication['failureReason'] ?? 'This failure cannot be fixed by trying again.');
+		}
+
+		return null;
+	}//end retryRefusal()
 
 	/**
 	 * Publish one post to one account, recording whatever happened.

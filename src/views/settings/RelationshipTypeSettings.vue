@@ -8,7 +8,12 @@
 	<CnSettingsSection
 		class="relationship-types"
 		:name="t('pipelinq', 'Relationship types')"
-		:description="t('pipelinq', 'How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.')">
+		:description="
+			t(
+				'pipelinq',
+				'How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.',
+			)
+		">
 		<table class="relationship-types__table">
 			<thead>
 				<tr>
@@ -22,7 +27,9 @@
 						{{ t('pipelinq', 'Between') }}
 					</th>
 					<th scope="col">
-						<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
 					</th>
 				</tr>
 			</thead>
@@ -39,7 +46,7 @@
 								class="relationship-types__input"
 								:aria-label="t('pipelinq', 'Type')"
 								@keyup.enter="saveEdit(pair)"
-								@keyup.escape="cancelEdit">
+								@keyup.escape="cancelEdit" />
 						</td>
 						<td>
 							<input
@@ -48,7 +55,7 @@
 								class="relationship-types__input"
 								:aria-label="t('pipelinq', 'Inverse')"
 								@keyup.enter="saveEdit(pair)"
-								@keyup.escape="cancelEdit">
+								@keyup.escape="cancelEdit" />
 							<template v-else>
 								{{ editForm.label }}
 							</template>
@@ -73,7 +80,9 @@
 						</td>
 					</template>
 					<template v-else>
-						<td><strong>{{ pair.type.label }}</strong></td>
+						<td>
+							<strong>{{ pair.type.label }}</strong>
+						</td>
 						<td>{{ pair.inverse.label }}</td>
 						<td>{{ betweenLabel(pair.type) }}</td>
 						<td class="relationship-types__actions">
@@ -186,14 +195,20 @@ export default {
 			const labels = {
 				'person-person': t('pipelinq', 'Person and person'),
 				'person-organization': t('pipelinq', 'Person and organisation'),
-				'organization-organization': t('pipelinq', 'Organisation and organisation'),
+				'organization-organization': t(
+					'pipelinq',
+					'Organisation and organisation',
+				),
 			}
-			return BETWEEN_OPTIONS.map((option) => ({ id: option.id, label: labels[option.id] }))
+			return BETWEEN_OPTIONS.map((option) => ({
+				id: option.id,
+				label: labels[option.id],
+			}))
 		},
 	},
 
 	watch: {
-		'config.relationship_types': function(raw) {
+		'config.relationship_types': function (raw) {
 			if (!this.saving) {
 				this.types = parseRelationshipTypes(raw)
 			}
@@ -216,7 +231,10 @@ export default {
 		startEdit(pair) {
 			this.error = ''
 			this.editing = pair.type.value
-			this.editForm = { label: pair.type.label, inverseLabel: pair.inverse.label }
+			this.editForm = {
+				label: pair.type.label,
+				inverseLabel: pair.inverse.label,
+			}
 			this.$nextTick(() => this.$refs.editLabel?.[0]?.focus())
 		},
 
@@ -230,7 +248,9 @@ export default {
 		 * @param {{type: object, inverse: object}} pair The row.
 		 */
 		async saveEdit(pair) {
-			const saved = await this.store(relabelRelationshipPair(this.types, pair.type.value, this.editForm))
+			const saved = await this.store(
+				relabelRelationshipPair(this.types, pair.type.value, this.editForm),
+			)
 			if (saved) {
 				this.editing = null
 			}
@@ -246,7 +266,9 @@ export default {
 			let count = 0
 			if (this.usageCheck) {
 				const values = [...new Set([pair.type.value, pair.inverse.value])]
-				const counts = await Promise.all(values.map((value) => this.usageCheck(value)))
+				const counts = await Promise.all(
+					values.map((value) => this.usageCheck(value)),
+				)
 				count = counts.reduce((sum, c) => sum + (Number(c) || 0), 0)
 			}
 			if (count > 0) {
@@ -259,10 +281,18 @@ export default {
 				)
 				return
 			}
-			if (!confirm(t('pipelinq', 'Remove the relationship type "{name}"?', { name: pair.type.label }))) {
+			if (
+				!confirm(
+					t('pipelinq', 'Remove the relationship type "{name}"?', {
+						name: pair.type.label,
+					}),
+				)
+			) {
 				return
 			}
-			const saved = await this.store(removeRelationshipPair(this.types, pair.type.value))
+			const saved = await this.store(
+				removeRelationshipPair(this.types, pair.type.value),
+			)
 			if (saved) {
 				this.editing = null
 			}
@@ -276,16 +306,25 @@ export default {
 				return
 			}
 			if (problem === 'exists') {
-				this.error = t('pipelinq', 'A relationship type with that name already exists.')
+				this.error = t(
+					'pipelinq',
+					'A relationship type with that name already exists.',
+				)
 				return
 			}
 			if (problem === 'between') {
 				this.error = t('pipelinq', 'Choose what the type connects.')
 				return
 			}
-			const saved = await this.store(addRelationshipPair(this.types, this.addForm))
+			const saved = await this.store(
+				addRelationshipPair(this.types, this.addForm),
+			)
 			if (saved) {
-				this.addForm = { label: '', inverseLabel: '', between: 'person-person' }
+				this.addForm = {
+					label: '',
+					inverseLabel: '',
+					between: 'person-person',
+				}
 			}
 		},
 
@@ -301,7 +340,9 @@ export default {
 			const value = serialiseRelationshipTypes(types)
 			try {
 				const settingsStore = useSettingsStore()
-				const config = await settingsStore.saveSettings({ [CONFIG_KEY]: value })
+				const config = await settingsStore.saveSettings({
+					[CONFIG_KEY]: value,
+				})
 				if (!config) {
 					throw new Error(settingsStore.error || '')
 				}
@@ -309,7 +350,10 @@ export default {
 				this.$emit('saved', { [CONFIG_KEY]: value })
 				return true
 			} catch {
-				this.error = t('pipelinq', 'The relationship types could not be saved.')
+				this.error = t(
+					'pipelinq',
+					'The relationship types could not be saved.',
+				)
 				return false
 			} finally {
 				this.saving = false

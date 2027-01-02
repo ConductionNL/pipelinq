@@ -1,0 +1,18 @@
+{
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.6.0",
+        "properties": {
+          "processingAgreementSignedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Processing agreement signed on",
+            "description": "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart)."
+          }
+        }
+      }
+    }
+  }
+}

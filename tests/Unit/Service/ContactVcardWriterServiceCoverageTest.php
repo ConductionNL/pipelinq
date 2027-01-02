@@ -32,13 +32,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths and fallbacks of the vCard writer.
- *
- * @covers \OCA\Pipelinq\Service\ContactVcardWriterService
- * @uses \OCA\Pipelinq\Service\VcardWrite
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactVcardWriterService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VcardWrite::class)]
 class ContactVcardWriterServiceCoverageTest extends TestCase {
 	/**
 	 * The logger mock.
@@ -207,6 +208,32 @@ class ContactVcardWriterServiceCoverageTest extends TestCase {
 	}//end testArrayUidHitUpdatesByUri()
 
 	/**
+	 * A new card goes into the first addressbook the user can write to, skipping a read-only
+	 * book and the system addressbook, and no later book receives it.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md#scenario-default-address-book-is-used-for-write-back
+	 *
+	 * @return void
+	 */
+	public function testANewCardGoesIntoTheFirstWritableAddressBook(): void {
+		$readOnly = $this->book(false);
+		$system   = $this->book(true, true);
+		$first    = $this->book(true);
+		$second   = $this->book(true);
+		$readOnly->expects($this->never())->method('createOrUpdate');
+		$system->expects($this->never())->method('createOrUpdate');
+		$second->expects($this->never())->method('createOrUpdate');
+		$first->expects($this->once())->method('createOrUpdate')
+			->with(['FN' => 'A'])
+			->willReturn(['UID' => 'new-uid']);
+
+		$this->assertSame(
+			'new-uid',
+			$this->service([$readOnly, $system, $first, $second])->writeVcard(['FN' => 'A'])
+		);
+	}//end testANewCardGoesIntoTheFirstWritableAddressBook()
+
+	/**
 	 * A failing UID lookup is logged and treated as "not found": a new card is made.
 	 *
 	 * @return void
@@ -309,7 +336,7 @@ class ContactVcardWriterServiceCoverageTest extends TestCase {
 			->willThrowException(new RuntimeException('save failed'));
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Pipelinq: Failed to store contactsUid back on object',
-			['exception' => 'save failed']
+			['exception' => 'save failed', 'id' => 'o']
 		);
 
 		$this->assertSame('u-7', $this->service([$book])->writeToAddressBook(['FN' => 'A'], ['id' => 'o'], 'client'));

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Command;
 
+use Override;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -68,6 +69,7 @@ class ReferencesAuditCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName('pipelinq:references:audit')
 			->setDescription(
@@ -91,6 +93,7 @@ class ReferencesAuditCommand extends Command {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$write = (bool)$input->getOption('write');
 

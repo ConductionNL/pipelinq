@@ -61,7 +61,7 @@
 
 		<!-- Board PqPointOfSaleCustomerSearch: the till's customer lookup settings. -->
 		<template #tab-pos-lookup>
-			<PosCustomerSettings v-if="isAdmin && isConfigured" />
+			<PosCustomerSettingsSection v-if="isAdmin && isConfigured" />
 		</template>
 
 		<template #tab-marketing>
@@ -86,7 +86,6 @@ import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import PortalSettings from '../../components/admin/PortalSettings.vue'
-import PosCustomerSettings from '../admin/PosCustomerSettings.vue'
 import ConnectionsTab from './tabs/ConnectionsTab.vue'
 import GeneralTab from './tabs/GeneralTab.vue'
 import IntegrationsTab from './tabs/IntegrationsTab.vue'
@@ -94,6 +93,7 @@ import MarketingTab from './tabs/MarketingTab.vue'
 import PosTab from './tabs/PosTab.vue'
 import manifest from '../../manifest.json'
 import { useSettingsStore } from '../../store/modules/settings.js'
+import { PosCustomerSettingsSection } from '../admin/posCustomerSettingsSection.js'
 
 /**
  * The admin page's tabs (boards PqAdmin, PqAdminConnections,
@@ -203,7 +203,7 @@ export default {
 		IntegrationsTab,
 		MarketingTab,
 		PortalSettings,
-		PosCustomerSettings,
+		PosCustomerSettingsSection,
 		PosTab,
 	},
 

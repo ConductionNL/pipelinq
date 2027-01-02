@@ -43,10 +43,12 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	 *
 	 * @param MirroredCallReader $mirror Reads the agent's open calls from the call mirror.
 	 * @param CallerResolver $resolver Looks the caller's number up in pipelinq.
+	 * @param AgentPanelRows $rows Builds the panel rows of the focused call.
 	 */
 	public function __construct(
 		private MirroredCallReader $mirror,
 		private CallerResolver $resolver,
+		private AgentPanelRows $rows = new AgentPanelRows(),
 	) {
 	}//end __construct()
 
@@ -68,31 +70,61 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	#[Override]
 	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array {
 		if ($this->mirror->isActive() === false) {
-			return ['enabled' => false, 'calls' => [], 'call' => null];
+			$panel = $this->rows->forCall(call: null, absence: AgentPanelRows::ABSENT_UNMIRRORED);
+			return ['enabled' => false, 'calls' => [], 'call' => null, 'panel' => $panel];
 		}
 
 		$calls = $this->mirror->openCallsFor(agentId: $userId, now: $now);
 		if ($calls === []) {
-			return ['enabled' => true, 'calls' => [], 'call' => null];
+			return ['enabled' => true, 'calls' => [], 'call' => null, 'panel' => $this->rows->forCall(call: null)];
 		}
 
-		$focused = $calls[0];
-		foreach ($calls as $call) {
-			if ($callId !== null && $callId !== '' && $call['callId'] === $callId) {
-				$focused = $call;
-				break;
-			}
-		}
-
+		$focused = $this->focusedCall(calls: $calls, callId: $callId);
 		$focused['inPipelinq'] = $this->resolver->inPipelinqForSignedInUser(e164: $focused['fromNumber']);
 
 		return [
 			'enabled' => true,
-			'calls' => array_map(
-				static fn (array $call): array => ['callId' => $call['callId'], 'fromNumber' => $call['fromNumber'], 'startedAt' => $call['startedAt']],
-				$calls
-			),
+			'calls' => $this->callSummaries(calls: $calls),
 			'call' => $focused,
+			'panel' => $this->rows->forCall(call: $focused),
 		];
 	}//end forAgent()
+
+	/**
+	 * The open calls as the id, number and start the panel lists.
+	 *
+	 * @param array<int, array<string, mixed>> $calls The agent's open calls.
+	 *
+	 * @return array<int, array<string, string>> The summaries.
+	 */
+	private function callSummaries(array $calls): array {
+		return array_map(
+			static fn (array $call): array => ['callId' => $call['callId'], 'fromNumber' => $call['fromNumber'], 'startedAt' => $call['startedAt']],
+			$calls
+		);
+	}//end callSummaries()
+
+	/**
+	 * The open call a link asked to focus, or the newest when the id names none of the agent's calls.
+	 *
+	 * @param array<int, array<string, mixed>> $calls  The agent's open calls, newest first (never empty).
+	 * @param string|null                      $callId The call id a link asked for, or null.
+	 *
+	 * @return array<string, mixed> The focused call.
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 */
+	private function focusedCall(array $calls, ?string $callId): array {
+		if ($callId === null || $callId === '') {
+			return $calls[0];
+		}
+
+		foreach ($calls as $call) {
+			if ($call['callId'] === $callId) {
+				return $call;
+			}
+		}
+
+		return $calls[0];
+	}//end focusedCall()
 }//end class

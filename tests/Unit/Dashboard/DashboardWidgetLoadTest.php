@@ -40,6 +40,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 if (class_exists(\OC::class) === false) {
 	require_once __DIR__ . '/WidgetLoadRuntimeStub.php';
@@ -48,17 +50,16 @@ if (class_exists(\OC::class) === false) {
 /**
  * Every widget loads only its own registrar entry and the widget styles; the
  * shared chunks and nextcloud-vue's stylesheet load when the widget is drawn.
- *
- * @covers \OCA\Pipelinq\Dashboard\AbstractPipelinqWidget
- * @covers \OCA\Pipelinq\Dashboard\CreateLeadWidget
- * @covers \OCA\Pipelinq\Dashboard\DealsOverviewWidget
- * @covers \OCA\Pipelinq\Dashboard\FindClientWidget
- * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
- * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
- * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
- * @uses   \OCA\Pipelinq\Dashboard\MyRequestsWidget
- * @uses   \OCA\Pipelinq\Dashboard\OpenTasksWidget
  */
+#[CoversClass(\OCA\Pipelinq\Dashboard\AbstractPipelinqWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\CreateLeadWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\DealsOverviewWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\FindClientWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\MyLeadsWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\RecentActivitiesWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\StartRequestWidget::class)]
+#[UsesClass(\OCA\Pipelinq\Dashboard\MyRequestsWidget::class)]
+#[UsesClass(\OCA\Pipelinq\Dashboard\OpenTasksWidget::class)]
 class DashboardWidgetLoadTest extends TestCase {
 
 	/**
@@ -100,11 +101,11 @@ class DashboardWidgetLoadTest extends TestCase {
 		\OC_Util::$styles  = [];
 
 		if ($this->savedServer === null) {
-			$factory = $this->createMock(IFactory::class);
-			$factory->method('findLanguage')->with('pipelinq')->willReturn('nl');
+			$factory = $this->createStub(IFactory::class);
+			$factory->method('findLanguage')->willReturnCallback(static fn (string $app = ''): string => $app === 'pipelinq' ? 'nl' : 'en');
 
-			$container = $this->createMock(ContainerInterface::class);
-			$container->method('get')->with(IFactory::class)->willReturn($factory);
+			$container = $this->createStub(ContainerInterface::class);
+			$container->method('get')->willReturnCallback(static fn (string $id) => $id === IFactory::class ? $factory : null);
 
 			\OC::$server = $container;
 		}
@@ -171,7 +172,7 @@ class DashboardWidgetLoadTest extends TestCase {
 	 */
 	#[DataProvider('widgets')]
 	public function testLoadQueuesOnlyTheWidgetEntry(string $class, string $entry): void {
-		$widget = new $class($this->createMock(IL10N::class));
+		$widget = new $class($this->createStub(IL10N::class));
 
 		$widget->load();
 
@@ -196,8 +197,8 @@ class DashboardWidgetLoadTest extends TestCase {
 	 * @return void
 	 */
 	public function testTwoWidgetsQueueBothEntries(): void {
-		(new MyLeadsWidget($this->createMock(IL10N::class)))->load();
-		(new DealsOverviewWidget($this->createMock(IL10N::class)))->load();
+		(new MyLeadsWidget($this->createStub(IL10N::class)))->load();
+		(new DealsOverviewWidget($this->createStub(IL10N::class)))->load();
 
 		$this->assertSame(
 			[
@@ -206,9 +207,11 @@ class DashboardWidgetLoadTest extends TestCase {
 			],
 			$this->queuedScripts()
 		);
+		// Both widgets queue the one shared sheet. Nextcloud's own Util::addStyle() drops a repeat,
+		// the test stand-in keeps it, so compare the sheets queued, not how often.
 		$this->assertSame(
-			['pipelinq/css/dashboardWidgets', 'pipelinq/css/dashboardWidgets'],
-			\OC_Util::$styles
+			['pipelinq/css/dashboardWidgets'],
+			array_values(array_unique(\OC_Util::$styles))
 		);
 	}//end testTwoWidgetsQueueBothEntries()
 }//end class

@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\KvkCompanyLookup;
 use OCA\Pipelinq\Service\ViesVatLookup;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The scheme dispatch over mocked lookups.
- *
- * @covers \OCA\Pipelinq\Service\ClientIdentifierChecks
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientIdentifierChecks::class)]
 class ClientIdentifierChecksTest extends TestCase {
 
 	/**
@@ -41,13 +41,13 @@ class ClientIdentifierChecksTest extends TestCase {
 	 */
 	public function testTheVatSchemeIsCheckedAtVies(): void {
 		$format = $this->createMock(ClientIdentifierFormat::class);
-		$format->method('normalise')->with('vat', 'nl 8000.01.234 b01')->willReturn('NL800001234B01');
+		$format->expects($this->once())->method('normalise')->with('vat', 'nl 8000.01.234 b01')->willReturn('NL800001234B01');
 		$kvk = $this->createMock(KvkCompanyLookup::class);
 		$kvk->expects($this->never())->method('company');
 		$vies = $this->createMock(ViesVatLookup::class);
 		$vies->expects($this->once())->method('check')->with('NL800001234B01')
 			->willReturn(['checkStatus' => ClientIdentifierChecks::STATUS_VALID, 'checkSource' => 'VIES']);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1765000000);
 
 		$outcome = (new ClientIdentifierChecks($format, $kvk, $vies, $time))->checkScheme(scheme: 'vat', value: 'nl 8000.01.234 b01');

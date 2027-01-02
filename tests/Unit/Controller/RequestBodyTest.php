@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\RequestBody;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Under the CLI php://input is empty, so these exercise the params fallback.
- *
- * @covers \OCA\Pipelinq\Controller\RequestBody
  */
+#[CoversClass(\OCA\Pipelinq\Controller\RequestBody::class)]
 class RequestBodyTest extends TestCase {
 
 	/**
@@ -71,7 +71,7 @@ class RequestBodyTest extends TestCase {
 	 * @return RequestBody The subject.
 	 */
 	private function body(array $params): RequestBody {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return new RequestBody(request: $request);

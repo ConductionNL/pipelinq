@@ -26,16 +26,15 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\Contracts\TicketPhoneNumberInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
+use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,6 +48,7 @@ use Throwable;
  */
 class BackfillTicketPhoneE164 implements IRepairStep {
 	use FirstAdminUser;
+	use TicketBackfillRows;
 	use JsonSerializableToArray;
 
 	/**
@@ -79,6 +79,7 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Store the phone number of every ticket in E.164 for the phone search';
 	}//end getName()
@@ -92,6 +93,7 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->ticketService->isConfigured() === false) {
 			$output->info('Ticket surface not configured — skipping the ticket phone backfill.');
@@ -107,50 +109,13 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 			}
 
 			$offset += self::BATCH_SIZE;
-		} while (count($rows) === self::BATCH_SIZE);
+			$more    = (count($rows) === self::BATCH_SIZE);
+		} while ($more === true);
 
 		$output->info(
 			sprintf('Ticket phone numbers: %d stored in E.164, %d unchanged.', $tally['updated'], $tally['unchanged'])
 		);
 	}//end run()
-
-	/**
-	 * One batch of tickets, read with RBAC off: a repair step has no session,
-	 * and an RBAC-filtered read would see only what an anonymous caller may.
-	 *
-	 * @param int $offset Rows to skip.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function batch(int $offset): array {
-		try {
-			$rows = $this->ticketService->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->ticketService->getRegisterId(),
-						'schema' => $this->ticketService->getSchemaId(),
-					],
-					'limit' => self::BATCH_SIZE,
-					'offset' => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false,
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('BackfillTicketPhoneE164: reading tickets failed', ['exception' => $e->getMessage()]);
-			return [];
-		}
-
-		$batch = [];
-		foreach ($rows as $row) {
-			$data = $this->toArray(row: $row);
-			if ($data !== null) {
-				$batch[] = $data;
-			}
-		}
-
-		return $batch;
-	}//end batch()
 
 	/**
 	 * Store one ticket's number when it differs from what is stored.
@@ -169,19 +134,7 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 		$row[TicketPhoneNumberInterface::FIELD] = $e164;
 
 		try {
-			$this->ticketService->getObjectService()->saveObject(
-				object: $this->ticketService->sanitizeForSave(payload: $row),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: $this->ticketService->getRegisterId(),
-							schema: $this->ticketService->getSchemaId()
-						),
-					uuid: $uuid,
-					actor: new SaveActor(currentUser: $this->actingAdmin())
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveTicket(row: $row, uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'BackfillTicketPhoneE164: failed to save ticket',

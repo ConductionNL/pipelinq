@@ -12,7 +12,12 @@
 <template>
 	<div class="list-signup" data-testid="list-signup-form">
 		<p class="list-signup__intro">
-			{{ t('pipelinq', 'Paste this form into a page so people can sign up. They get a link and are only added once they open it.') }}
+			{{
+				t(
+					'pipelinq',
+					'Paste this form into a page so people can sign up. They get a link and are only added once they open it.',
+				)
+			}}
 		</p>
 		<p class="list-signup__label">
 			{{ t('pipelinq', 'Sign-up form') }}
@@ -58,7 +63,11 @@ export default {
 		 * @spec openspec/specs/marketing-lists/spec.md#requirement-self-service-subscribe-creates-a-pending-subscription
 		 */
 		snippet() {
-			const action = window.location.origin + generateUrl(`/apps/pipelinq/api/lists/${encodeURIComponent(this.listId)}/subscribe`)
+			const action =
+				window.location.origin
+				+ generateUrl(
+					`/apps/pipelinq/api/lists/${encodeURIComponent(this.listId)}/subscribe`,
+				)
 			return [
 				`<form method="post" action="${action}">`,
 				'  <input type="email" name="email" required>',

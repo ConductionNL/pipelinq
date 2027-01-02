@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -152,7 +152,9 @@ describe('callArguments', () => {
 
 describe('literalValue', () => {
 	it('joins literals glued with a dot and refuses anything else', () => {
-		expect(literalValue(String.raw`'Hello, ' . "world\n"`)).toBe('Hello, world\n')
+		expect(literalValue(String.raw`'Hello, ' . "world\n"`)).toBe(
+			'Hello, world\n',
+		)
 		expect(literalValue('$text')).toBe(null)
 		expect(literalValue(`'Hello ' . $name`)).toBe(null)
 		expect(literalValue('')).toBe(null)

@@ -65,7 +65,12 @@
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ConvertToCaseDialog from '../../dialogs/ConvertToCaseDialog.vue'
-import { handoffAvailability, handoffRefusal, noLongerAvailable, postHandoff } from '../../services/semanticHandoffApi.js'
+import {
+	handoffAvailability,
+	handoffRefusal,
+	noLongerAvailable,
+	postHandoff,
+} from '../../services/semanticHandoffApi.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { sectionObjectId } from '../../utils/sectionContext.js'
 
@@ -191,12 +196,16 @@ export default {
 			this.dialogOpen = true
 			const store = useObjectStore()
 			try {
-				this.ticket = (await store.fetchObject('ticket', this.resolvedId)) || {}
+				this.ticket =
+					(await store.fetchObject('ticket', this.resolvedId)) || {}
 				const clientId = this.ticket.client
 				if (typeof clientId === 'string' && clientId !== '') {
 					const client = await store.fetchObject('client', clientId)
 					this.requester = client?.name || ''
-					this.requesterAddress = typeof client?.address === 'string' ? client.address.split(',')[0].trim() : ''
+					this.requesterAddress =
+						typeof client?.address === 'string'
+							? client.address.split(',')[0].trim()
+							: ''
 				}
 			} catch {
 				this.ticket = {}

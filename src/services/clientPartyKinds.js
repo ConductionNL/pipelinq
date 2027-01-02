@@ -27,19 +27,23 @@ const SHAPE_OF_TYPE = { person: 'naturalPerson', organization: 'organization' }
  * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
  */
 export function kindOptions(kinds) {
-	const options = []
-	for (const kind of (Array.isArray(kinds) ? kinds : [])) {
-		const id = kind?.id ?? kind?.uuid ?? kind?.['@self']?.id
-		if (!id || kind.active === false) {
-			continue
-		}
-		options.push({
-			id: String(id),
-			label: String(kind.label || kind.code || id),
+	return (Array.isArray(kinds) ? kinds : [])
+		.filter((kind) => kindId(kind) && kind.active !== false)
+		.map((kind) => ({
+			id: String(kindId(kind)),
+			label: String(kind.label || kind.code || kindId(kind)),
 			shapes: Array.isArray(kind.identityShapes) ? kind.identityShapes : [],
-		})
-	}
-	return options
+		}))
+}
+
+/**
+ * A kind's id, wherever the registry put it.
+ *
+ * @param {object|null} kind A kind the registry answered.
+ * @return {string|undefined} The id.
+ */
+function kindId(kind) {
+	return kind?.id ?? kind?.uuid ?? kind?.['@self']?.id
 }
 
 /**
@@ -50,9 +54,12 @@ export function kindOptions(kinds) {
  */
 export async function clientPartyKinds() {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/pipelinq/api/party-kinds'), {
-			params: { recordType: CLIENT_KIND_RECORD_TYPE },
-		})
+		const { data } = await axios.get(
+			generateUrl('/apps/pipelinq/api/party-kinds'),
+			{
+				params: { recordType: CLIENT_KIND_RECORD_TYPE },
+			},
+		)
 		return kindOptions(data?.kinds)
 	} catch {
 		return []
@@ -72,8 +79,11 @@ export async function clientPartyKinds() {
  */
 export function partyKindsForType(options, type, chosen) {
 	const shape = SHAPE_OF_TYPE[type] ?? null
-	return (Array.isArray(options) ? options : []).filter((option) => option.id === chosen
-		|| shape === null
-		|| option.shapes.length === 0
-		|| option.shapes.includes(shape))
+	return (Array.isArray(options) ? options : []).filter(
+		(option) =>
+			option.id === chosen
+			|| shape === null
+			|| option.shapes.length === 0
+			|| option.shapes.includes(shape),
+	)
 }

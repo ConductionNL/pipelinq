@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *   REQ-CMS-004 "Filing a call onto a second case creates no second record"
  *   REQ-CMS-006 "The last reference cannot be removed"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -121,6 +122,7 @@ test.describe('one contact moment on several cases', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e contactmomenten::each-of-three-cases-sees-the-one-call
 	test('filing a call onto a second case creates no second record', async ({
 		page,
 	}) => {

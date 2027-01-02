@@ -1,0 +1,14 @@
+{
+    "$comment": "product-catalog-quoting, Create quote without a lead: a quote can be made from the Quotes list (New quote) with a client and contact picked by hand; the lead is optional. Only the title stays required. salesQuote 1.9.0 -> 1.10.0.",
+    "components": {
+        "schemas": {
+            "salesQuote": {
+                "slug": "salesQuote",
+                "version": "1.10.0",
+                "required": [
+                    "title"
+                ]
+            }
+        }
+    }
+}

@@ -17,7 +17,13 @@
 					<span class="product-revenue__name">{{ item.name }}</span>
 					<span class="product-revenue__count">
 						{{
-							n('pipelinq', '{count} lead', '{count} leads', item.leadCount, { count: item.leadCount })
+							n(
+								'pipelinq',
+								'{count} lead',
+								'{count} leads',
+								item.leadCount,
+								{ count: item.leadCount },
+							)
 						}}
 					</span>
 				</div>
@@ -124,9 +130,10 @@ export default {
 			this.loading = true
 			try {
 				const lineItems = await this.fetchLineItems()
-				this.topProducts = lineItems.length === 0
-					? []
-					: await this.withProductNames(topProductTotals(lineItems))
+				this.topProducts =
+					lineItems.length === 0
+						? []
+						: await this.withProductNames(topProductTotals(lineItems))
 			} catch {
 				this.topProducts = []
 			} finally {
@@ -167,8 +174,7 @@ export default {
 						'product',
 						entry.productId,
 					)
-					entry.name =
-						product?.name || t('pipelinq', 'Unknown Product')
+					entry.name = product?.name || t('pipelinq', 'Unknown Product')
 				} catch {
 					entry.name = t('pipelinq', 'Unknown Product')
 				}

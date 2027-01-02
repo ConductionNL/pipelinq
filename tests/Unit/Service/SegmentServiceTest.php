@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
@@ -333,10 +334,10 @@ class SegmentServiceTest extends TestCase {
 
 		$this->signals = new StubSignalService();
 
-		$this->service = new SegmentService($this->container,
-			$this->appConfig,
+		$this->service = new SegmentService(
+			$this->container,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$this->schemaMapService,
-			$this->cacheFactory,
 			$this->logger,
 			$this->signals,
 		);
@@ -803,6 +804,7 @@ class SegmentServiceTest extends TestCase {
 		];
 		$error = $this->service->validateRules($rules, 'contact');
 		$this->assertIsString($error);
+		$this->assertStringContainsString('field "industry.kind" is not declared on the entity schema.', $error);
 	}//end testValidateRulesRejectsDottedFieldOnNonArrayParent()
 
 	/**

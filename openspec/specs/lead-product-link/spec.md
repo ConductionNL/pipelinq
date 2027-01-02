@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend data model — lead-product line items are OR-object CRUD; product-attachment UI not yet exposed as a testable standalone surface; covered by PHPUnit
-
 The lead-product link enables sales reps to attach specific products (with quantities and pricing) to leads, replacing or supplementing manual value entry. This creates an accurate, auditable breakdown of what a lead is worth based on actual product line items. It follows the standard CRM pattern where Products are the master catalog and Line Items are deal-specific instances.
 
 **Feature tier**: V1
@@ -45,6 +43,7 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 - AND the line item MUST appear in the lead's product list
 
 #### Scenario: Override unit price on line item
+@e2e exclude covered by LeadProductLineScenariosTest::testATypedLinePriceIsKeptAndTheTotalFollowsItWhileTheProductKeepsItsPrice (phpunit): a typed unit price of 90 is saved as typed (no unitPrice in the server figures, priceSource manual), the total becomes 5 * 90 * (1 - 10/100) = 405, and the catalogue product keeps its own price.
 - GIVEN a LeadProduct line item
 - WHEN the user changes the unitPrice field
 - THEN the new price MUST be saved on the line item
@@ -52,6 +51,7 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 - AND the original product's unitPrice MUST NOT be affected
 
 #### Scenario: Apply percentage-based discount to line item
+@e2e exclude covered by tests/Unit/Service/LineTotals/LineTotalMathTest.php::testAPercentDiscountOnALeadLineTakesOffTenPercentOfFiveHundred (phpunit): five at 100 with a 10 percent discount total 450; the line's total is computed by the server and the percent label is the form's
 - GIVEN a LeadProduct line item with quantity 5, unitPrice 100
 - WHEN the user sets discount to 10 (percent)
 - THEN the total MUST be calculated as: 5 * 100 * (1 - 10/100) = 450
@@ -66,6 +66,7 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 - AND the lead's calculated value MUST update to reflect the removal
 
 #### Scenario: Edit line item quantity
+@e2e exclude covered by tests/Unit/Service/LineTotals/LineTotalMathTest.php::testChangingTheQuantityRecalculatesTheLineAndTheLeadValue (phpunit): two at 500 total 1,000, five at 500 total 2,500, and the lead's value patch follows it to 2,500
 - GIVEN a LeadProduct with quantity 2 and unitPrice 500
 - WHEN the user changes quantity to 5
 - THEN the total MUST recalculate to 2,500
@@ -78,18 +79,21 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 The system MUST auto-calculate a lead's value from its line items, while preserving the ability to manually override the value.
 
 #### Scenario: Lead value from line items
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue (phpunit): a lead line whose server total is 3000 writes value and calculatedValue 3000 on the lead.
 - GIVEN a lead with LeadProduct line items totaling EUR 5,000
 - WHEN the user views the lead detail
 - THEN the lead's displayed value MUST show EUR 5,000
 - AND the value MUST reflect the sum of all line item totals
 
 #### Scenario: Lead value with no line items
+@e2e exclude covered by LineRollUpTest::testALeadWithoutLinesKeepsItsTypedValue (phpunit): with no lines the roll-up patches nothing, so the typed value stays.
 - GIVEN a lead with no LeadProduct line items
 - WHEN the user views the lead detail
 - THEN the lead's value MUST remain as the manually entered value
 - AND the user MUST be able to edit the value directly
 
 #### Scenario: Lead value manual override
+@e2e exclude covered by tests/vitest/leadUseCalculatedValue.spec.js (vitest): the lead keeps a typed value next to the read-only calculatedValue with valueOverridden materialised, the Deal card shows calculatedValue under the value only when overridden, and the 'Use calculated value' action PATCHes value to @object.calculatedValue
 - GIVEN a lead with line items totaling EUR 5,000
 - WHEN the user manually sets the lead value to EUR 6,000
 - THEN the system MUST store the override value
@@ -97,12 +101,14 @@ The system MUST auto-calculate a lead's value from its line items, while preserv
 - AND the user MUST be able to click "Use calculated value" to reset to the line item total
 
 #### Scenario: Lead value update on line item change
+@e2e exclude covered by LineTotalMathTest::testALeadValueFollowsTheLinesUntilItIsTypedOver (phpunit): A lead whose value still equals the calculated value gets value and calculatedValue set to the new line sum.
 - GIVEN a lead with line items and no manual override
 - WHEN a line item is added, modified, or removed
 - THEN the lead's value MUST automatically recalculate as the sum of all line item totals
 - AND the updated value MUST be reflected in the lead list and pipeline board
 
 #### Scenario: Auto-update only for zero or unset lead values
+@e2e exclude covered by LineTotalMathTest::testALeadValueFollowsTheLinesUntilItIsTypedOver (phpunit): An unset lead value follows a first 3000 line and keeps following when the lines change to 3200.
 - GIVEN a lead with value EUR 0 or null
 - WHEN the first line item is added with total EUR 3,000
 - THEN the lead's value MUST automatically update to EUR 3,000
@@ -202,18 +208,21 @@ The system MUST track which products appear most frequently across leads to supp
 The system MUST support lead scoring adjustments based on product interest patterns.
 
 #### Scenario: High-value product interest
+@e2e exclude not built: no value tier indicator exists on the pipeline board, the list, My Work or the dashboard
 - GIVEN a lead with product line items totaling more than EUR 10,000
 - WHEN the lead is displayed on the pipeline board or list
 - THEN the lead SHOULD be visually distinguished (e.g., with a value tier indicator)
 - AND the system SHOULD surface high-value leads in the "My Work" and dashboard views
 
 #### Scenario: Product category scoring
+@e2e exclude not built: lead scoring does not look at product categories and the admin settings have no such rule
 - GIVEN product categories exist (e.g., "Implementatie", "Training", "Support")
 - WHEN a lead has products from the "Implementatie" category
 - THEN the lead MAY receive a higher priority score
 - AND the scoring rules SHOULD be configurable via admin settings
 
 #### Scenario: Cross-sell recommendation
+@e2e exclude not built: the add-product dialog suggests nothing, there is no together-bought analysis
 - GIVEN a lead has "OpenRegister Implementatie" as a line item
 - WHEN the user views the lead's "Product toevoegen" (Add Product) dialog
 - THEN the system SHOULD suggest complementary products (e.g., "Training beheerders", "Support pakket")
@@ -226,6 +235,7 @@ The system MUST support lead scoring adjustments based on product interest patte
 The system MUST support efficient product management across multiple leads.
 
 #### Scenario: Copy products from another lead
+@e2e exclude not built: the products section has no Copy from lead action
 - GIVEN a lead with no line items
 - WHEN the user clicks "Copy from lead" in the Products section
 - THEN a dialog MUST appear allowing selection of an existing lead
@@ -233,12 +243,14 @@ The system MUST support efficient product management across multiple leads.
 - AND the copied items MUST be new objects (not references to originals)
 
 #### Scenario: Add product to multiple leads
+@e2e exclude not built: the product detail has no Add to leads action
 - GIVEN a product "Support pakket" at EUR 500/month
 - WHEN the user views the product detail and clicks "Add to leads"
 - THEN the user SHOULD be able to select multiple leads
 - AND a LeadProduct MUST be created for each selected lead with default quantity and price
 
 #### Scenario: Bulk price update
+@e2e exclude not built: no notice about leads that reference the old price is sent when a product price changes
 - GIVEN a product's catalog price changes from EUR 500 to EUR 600
 - WHEN the admin updates the product price
 - THEN existing LeadProduct line items MUST NOT be affected (they store their own unitPrice)
@@ -255,6 +267,8 @@ The system MUST validate line item data to prevent invalid entries.
 - WHEN the user enters a value less than 0.01
 - THEN the system MUST reject the value and show a validation error
 - AND the minimum allowed value MUST be 0.01
+
+@e2e exclude covered by LeadProductQuantityConstraintTest::testQuantityIsRequiredAndAtLeastACent (phpunit): the leadProduct schema OpenRegister receives declares quantity as a required number with minimum 0.01, which is the rule that refuses a smaller value on save.
 
 #### Scenario: Discount range validation
 - GIVEN the user edits the discount percentage field
@@ -287,6 +301,7 @@ The system MUST handle edge cases around product deletion and data consistency.
 - AND the line item MUST still be editable and removable
 
 #### Scenario: Product price drift tracking
+@e2e exclude covered by LeadProductLineScenariosTest::testALineKeepsItsOriginalPriceWhenTheCatalogPriceChanges (phpunit): with the catalogue price at 600 a re-save of a 500 line asks the catalogue nothing and changes no figure, so the line total stays 500.
 - GIVEN a LeadProduct was created with unitPrice EUR 500 from the catalog
 - WHEN the catalog product's price later changes to EUR 600
 - THEN the line item MUST retain the original EUR 500 price
@@ -307,7 +322,6 @@ the deal's Related card lists the product, not "Lead Product" or a uuid.
 
 #### Scenario: Add a line to a deal
 
-@e2e exclude The template is asserted on the merged register in tests/Unit/Settings/ReviewRound3RegisterTest.php; OpenRegister resolves it on save, checked live.
 - GIVEN a deal and the product "Adviesuur"
 - WHEN the user adds a line for "Adviesuur"
 - THEN the line item's name SHALL be "Adviesuur"
@@ -319,7 +333,6 @@ a reload.
 
 #### Scenario: The count after adding a line
 
-@e2e exclude Asserted in tests/vitest/pageRefreshOnCreate.spec.js: a created line item broadcasts the page refresh the stats widget listens to.
 - GIVEN a deal with no line items
 - WHEN the user adds a line
 - THEN the Line items count SHALL read 1
@@ -340,12 +353,14 @@ The lead form MUST show the lead's products as a table in the form, where a prod
 When a lead line is created, changed or deleted, the system MUST write the sum of the lead's line totals as its calculated value, and MUST write it as the lead's value too unless the value was typed over the calculated one. A lead without lines MUST keep the value typed by hand. While the value differs from the calculated value, the lead page MUST show the calculated value under it and offer "Use calculated value", which MUST set the value to the calculated value.
 
 #### Scenario: A line is added
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue (phpunit): A lead line totalling 3000 patches the lead with calculatedValue and value 3000.
 
 - GIVEN a lead with no lines and no value
 - WHEN a line with total 3.000 is added
 - THEN the lead's value and calculated value MUST be 3.000
 
 #### Scenario: A typed value stays
+@e2e exclude covered by LineTotalMathTest::testATypedOverValueStays (phpunit): With value 6000 typed over a 3000 calculation, lines of 3200 patch only calculatedValue 3200.
 
 - GIVEN a lead with lines adding up to 3.000 and a value typed as 6.000
 - WHEN a line changes and the lines add up to 3.200
@@ -362,13 +377,15 @@ When a lead line is created, changed or deleted, the system MUST write the sum o
 
 When a lead line is created, changed or deleted, the system MUST write the lead's value as the sum of its line totals. A lead without lines MUST keep the value typed by hand.
 
-#### Scenario: A line is added
+#### Scenario: A line is added and the server keeps the lead value
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue (phpunit): A lead line totalling 3000 patches the lead's value to 3000.
 
 - GIVEN a lead with no lines and no value
 - WHEN a line with total 3.000 is added
 - THEN the lead's value MUST be 3.000
 
 #### Scenario: The last line is removed
+@e2e exclude covered by LineRollUpTest::testALeadWithoutLinesKeepsItsTypedValue (phpunit): When the lead has no lines left the lead is not patched, so its value stays.
 
 - GIVEN a lead whose value is 3.000 from its one line
 - WHEN that line is deleted

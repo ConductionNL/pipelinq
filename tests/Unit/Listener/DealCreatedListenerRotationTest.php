@@ -25,18 +25,23 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
+use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\LeadRotationService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\ReadOnlyStamp;
 
 require_once __DIR__.'/RecordingDeferralService.php';
 
@@ -44,13 +49,14 @@ require_once __DIR__.'/RecordingDeferralService.php';
  * With rotation switched off nothing is assigned; switched on, a lead without
  * an assignee is assigned in the same save as the forecast default, and a lead
  * with an assignee keeps it.
- *
- * @covers \OCA\Pipelinq\Listener\DealCreatedListener
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\DealCreatedListener::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DealCreatedListenerRotationTest extends TestCase {
 
 	/**
@@ -149,8 +155,6 @@ class DealCreatedListenerRotationTest extends TestCase {
 				$this->test->recordStamp(stamped: ReadOnlyStamp::allows(uuid: $uuid, property: 'assignmentReason'));
 			}//end saveObject()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -162,14 +166,34 @@ class DealCreatedListenerRotationTest extends TestCase {
 			$rotationService = $this->rotation;
 		}
 
+		// Without rotation wired the container cannot build it, as on an
+		// instance where the service is missing.
+		$deals     = $this->deals;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($objects, $deals, $rotationService): object {
+				if ($id === ForecastDealServiceInterface::class) {
+					return $deals;
+				}
+
+				if ($id === LeadRotationServiceInterface::class) {
+					if ($rotationService === null) {
+						throw new \RuntimeException('No service '.$id);
+					}
+
+					return $rotationService;
+				}
+
+				return $objects;
+			}
+		);
+
 		return new DealCreatedListener(
 			schemaMapService: $this->createMock(SchemaMapService::class),
-			dealService: $this->deals,
 			container: $container,
 			appConfig: $appConfig,
 			deferral: new RecordingDeferralService(),
 			logger: $this->createMock(LoggerInterface::class),
-			rotation: $rotationService,
 		);
 	}//end listener()
 

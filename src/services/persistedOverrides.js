@@ -52,10 +52,12 @@ export async function loadPersistedOverrides(manifest) {
  * @spec openspec/specs/declarative-view-system/spec.md
  */
 function isNonEmptyDelta(data) {
-	return data !== null
+	return (
+		data !== null
 		&& typeof data === 'object'
 		&& !Array.isArray(data)
 		&& Object.keys(data).length > 0
+	)
 }
 
 /**

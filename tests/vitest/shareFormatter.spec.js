@@ -23,10 +23,22 @@ describe('share formatter', () => {
 
 	it('is empty without a base, or with a base of zero', () => {
 		expect(share(5, row, null, {})).toBe('')
-		expect(share(5, { totals: { delivered: 0 } }, null, { over: 'totals.delivered' })).toBe('')
+		expect(
+			share(5, { totals: { delivered: 0 } }, null, {
+				over: 'totals.delivered',
+			}),
+		).toBe('')
 	})
 
 	it('is empty without a count', () => {
 		expect(share(null, row, null, { over: 'totals.delivered' })).toBe('')
+		expect(share('', row, null, { over: 'totals.delivered' })).toBe('')
+		expect(share('n/a', row, null, { over: 'totals.delivered' })).toBe('')
+	})
+
+	it('is empty when the path leaves the row', () => {
+		const flat = { totals: 'none', delivered: 119 }
+		expect(share(5, flat, null, { over: 'totals.delivered' })).toBe('')
+		expect(share(5, null, null, { over: 'totals.delivered' })).toBe('')
 	})
 })

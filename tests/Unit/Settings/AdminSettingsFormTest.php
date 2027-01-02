@@ -25,37 +25,37 @@ use OCA\Pipelinq\Service\SettingsService;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Initial state, template and the delegated-settings answers of the admin page.
- *
- * @covers \OCA\Pipelinq\Settings\AdminSettings
- * @uses   \OCA\Pipelinq\Service\Settings\MenuStructure
  */
+#[CoversClass(\OCA\Pipelinq\Settings\AdminSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Settings\MenuStructure::class)]
 class AdminSettingsFormTest extends TestCase {
 
 	/**
 	 * The settings double.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var SettingsService
 	 */
-	private SettingsService&MockObject $settings;
+	private SettingsService $settings;
 
 	/**
 	 * The app manager double.
 	 *
-	 * @var IAppManager&MockObject
+	 * @var IAppManager
 	 */
-	private IAppManager&MockObject $appManager;
+	private IAppManager $appManager;
 
 	/**
 	 * The integration detector double.
 	 *
-	 * @var IntegrationDetector&MockObject
+	 * @var IntegrationDetector
 	 */
-	private IntegrationDetector&MockObject $integrations;
+	private IntegrationDetector $integrations;
 
 	/**
 	 * The initial state the page provided, keyed by name.
@@ -70,9 +70,9 @@ class AdminSettingsFormTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settings     = $this->createMock(SettingsService::class);
-		$this->appManager   = $this->createMock(IAppManager::class);
-		$this->integrations = $this->createMock(IntegrationDetector::class);
+		$this->settings     = $this->createStub(SettingsService::class);
+		$this->appManager   = $this->createStub(IAppManager::class);
+		$this->integrations = $this->createStub(IntegrationDetector::class);
 	}//end setUp()
 
 	/**
@@ -80,8 +80,8 @@ class AdminSettingsFormTest extends TestCase {
 	 *
 	 * @return AdminSettings
 	 */
-	private function admin(): AdminSettings {
-		$initialState = $this->createMock(IInitialState::class);
+	private function admin(?IAppManager $appManager = null, ?IntegrationDetector $integrations = null): AdminSettings {
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $data): void {
 				$this->provided[$key] = $data;
@@ -90,10 +90,10 @@ class AdminSettingsFormTest extends TestCase {
 
 		return new AdminSettings(
 			$this->settings,
-			$this->appManager,
+			$appManager ?? $this->appManager,
 			$initialState,
 			new MenuStructure(),
-			$this->integrations
+			$integrations ?? $this->integrations
 		);
 	}//end admin()
 
@@ -111,13 +111,15 @@ class AdminSettingsFormTest extends TestCase {
 			MenuStructure::KEY         => ' FULL ',
 			MenuStructure::MODULES_KEY => 'marketing, nonsense,SALES',
 		]);
-		$this->appManager->expects(self::once())
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->expects(self::once())
 			->method('getAppVersion')
 			->with('pipelinq')
 			->willReturn('3.4.5');
-		$this->integrations->expects(self::once())->method('all')->willReturn($detected);
+		$integrations = $this->createMock(IntegrationDetector::class);
+		$integrations->expects(self::once())->method('all')->willReturn($detected);
 
-		$this->admin()->getForm();
+		$this->admin($appManager, $integrations)->getForm();
 
 		self::assertSame(
 			['version', MenuStructure::KEY, MenuStructure::MODULES_KEY, 'detected_integrations'],

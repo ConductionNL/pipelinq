@@ -21,7 +21,10 @@
 				:key="index"
 				class="lead-signals__line"
 				data-testid="lead-signal">
-				<span class="lead-signals__dot" :class="[`lead-signals__dot--${line.tone}`]" aria-hidden="true" />
+				<span
+					class="lead-signals__dot"
+					:class="[`lead-signals__dot--${line.tone}`]"
+					aria-hidden="true" />
 				<span>{{ line.text }}</span>
 			</li>
 		</ul>

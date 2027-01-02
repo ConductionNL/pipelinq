@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Controller\ProductCatalogController;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\ProductCatalogService;
 use OCP\AppFramework\Http;
@@ -111,7 +112,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return IL10N&MockObject
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')
 			->willReturnCallback(
 				static function (string $text, array $parameters = []): string {
@@ -135,7 +136,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier', bool $isPos = true): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 		$this->policy->method('isPosUser')->willReturn($isPos);
@@ -167,18 +168,18 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return ProductCatalogController
 	 */
 	private function controllerWithRealService(array $params): ProductCatalogController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')
 			->willReturnCallback(
 				static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
 			);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(PosAccessPolicy::class);
+		$policy = $this->createStub(PosAccessPolicy::class);
 		$policy->method('isPosUser')->willReturn(true);
 
 		$service = new ProductCatalogService($this->createMock(IAppConfig::class),
@@ -291,6 +292,31 @@ class ProductCatalogControllerTest extends TestCase {
 	}//end testLookupBarcodeMaps404WhenNothingMatches()
 
 	/**
+	 * A barcode that two products carry answers 409 with both products named, not the first match.
+	 *
+	 * @return void
+	 */
+	public function testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous(): void {
+		$this->loginAs();
+		$this->withParams(['barcode' => '8712345000124']);
+		$this->service->method('lookupByBarcode')->willThrowException(
+			new AmbiguousBarcodeException(
+				barcode: '8712345000124',
+				products: [['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']]
+			)
+		);
+
+		$response = $this->controller->lookupBarcode();
+		$data = $response->getData();
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('ambiguous', $data['status']);
+		$this->assertSame('8712345000124', $data['barcode']);
+		$this->assertSame([['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']], $data['products']);
+		$this->assertArrayNotHasKey('product', $data);
+	}//end testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous()
+
+	/**
 	 * A malformed barcode is a client error (422), not a 500 or an empty 200.
 	 *
 	 * @return void
@@ -378,6 +404,51 @@ class ProductCatalogControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->resolvePrice()->getStatus());
 	}//end testResolvePriceForAReaderTakesTheIdOfTheProductObject()
+
+	/**
+	 * A POS operator who names the product by id only (the quote and lead
+	 * line tables send productId and quantity, no product object) gets the
+	 * STORED product priced; the empty object answered unit price 0 for
+	 * every catalogue line picked on a quote.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-form-edits-the-lines-as-a-table
+	 *
+	 * @return void
+	 */
+	public function testResolvePriceForAPosUserWithOnlyAnIdPricesTheStoredProduct(): void {
+		$this->loginAs(uid: 'admin', isPos: true);
+		$this->withParams(params: ['productId' => 'p-3', 'quantity' => 2]);
+		$stored = ['id' => 'p-3', 'unitPrice' => 100.0];
+		$this->reader->expects($this->once())->method('read')->with('p-3', 'product_schema')->willReturn($stored);
+		$this->service->expects($this->once())
+			->method('resolveEffectivePrice')
+			->with($stored, 2.0, null, null, null)
+			->willReturn(['unitPrice' => 100.0]);
+
+		$response = $this->controller->resolvePrice();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 100.0, actual: $response->getData()['unitPrice']);
+	}//end testResolvePriceForAPosUserWithOnlyAnIdPricesTheStoredProduct()
+
+	/**
+	 * A POS operator's product object is still priced as sent (the till's
+	 * catalogue), without reading the stored product.
+	 *
+	 * @return void
+	 */
+	public function testResolvePriceForAPosUserPricesTheObjectAsSent(): void {
+		$this->loginAs(uid: 'cashier', isPos: true);
+		$sent = ['id' => 'p-4', 'unitPrice' => 3.5];
+		$this->withParams(params: ['product' => $sent, 'quantity' => 1]);
+		$this->reader->expects($this->never())->method('read');
+		$this->service->expects($this->once())
+			->method('resolveEffectivePrice')
+			->with($sent, 1.0, null, null, null)
+			->willReturn(['unitPrice' => 3.5]);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->resolvePrice()->getStatus());
+	}//end testResolvePriceForAPosUserPricesTheObjectAsSent()
 
 	/**
 	 * A product the caller cannot read is not found, and nothing is priced.

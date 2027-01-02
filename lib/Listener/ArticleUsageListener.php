@@ -37,9 +37,11 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
+use OCA\Pipelinq\Service\Marketing\ObjectIdentities;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IURLGenerator;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -84,6 +86,7 @@ class ArticleUsageListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-tells-portaliq-where-an-article-is-used
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($this->isUsageQuestion(event: $event) === false) {
 			return;
@@ -162,11 +165,13 @@ class ArticleUsageListener implements IEventListener {
 	 * @param array<int, array<string, mixed>> $templates The templates that name the article.
 	 *
 	 * @return array<int, array{id: string, title: string, kind: string, url: string}> The usages.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectIdentities is the pure identity reader shared with the article move.
 	 */
 	private function blastUsages(array $templates): array {
 		$templateIds = [];
 		foreach ($templates as $template) {
-			$templateIds = array_merge($templateIds, $this->identitiesOf(object: $template));
+			$templateIds = array_merge($templateIds, ObjectIdentities::all(object: $template));
 		}
 
 		if ($templateIds === []) {
@@ -250,44 +255,6 @@ class ArticleUsageListener implements IEventListener {
 
 		return false;
 	}//end namesAny()
-
-	/**
-	 * Every identity an object answers to: uuid, id and slug, at the top level and under `@self`.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return array<int, string> Non-empty identities.
-	 */
-	private function identitiesOf(array $object): array {
-		$sources = [$object, $this->selfOf(object: $object)];
-		$out     = [];
-		foreach (['uuid', 'id', 'slug'] as $key) {
-			foreach ($sources as $source) {
-				$value = ($source[$key] ?? null);
-				if (is_scalar($value) === true && (string)$value !== '') {
-					$out[] = (string)$value;
-				}
-			}
-		}
-
-		return array_values(array_unique($out));
-	}//end identitiesOf()
-
-	/**
-	 * An object's `@self` block, or an empty array when it has none.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return array<string, mixed> The block.
-	 */
-	private function selfOf(array $object): array {
-		$self = ($object['@self'] ?? []);
-		if (is_array($self) === false) {
-			return [];
-		}
-
-		return $self;
-	}//end selfOf()
 
 	/**
 	 * An object's display name.

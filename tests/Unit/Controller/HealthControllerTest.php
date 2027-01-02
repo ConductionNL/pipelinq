@@ -35,12 +35,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for HealthController::index.
- *
- * @covers \OCA\Pipelinq\Controller\HealthController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\HealthController::class)]
 class HealthControllerTest extends TestCase {
 
 	/**
@@ -64,12 +64,12 @@ class HealthControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$config = $this->createMock(originalClassName: IConfig::class);
-		$config->method('getAppValue')->with('pipelinq', 'installed_version', '')->willReturn('1.4.0');
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$config = $this->createMock(type: IConfig::class);
+		$config->method('getAppValue')->willReturnMap([['pipelinq', 'installed_version', '', '1.4.0']]);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 
 		$this->controller = new HealthController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $config,
 			container: $this->container
 		);
@@ -81,10 +81,11 @@ class HealthControllerTest extends TestCase {
 	 * @param string $status The health status.
 	 * @param int $httpStatus The status code the engine chose.
 	 * @param bool $cors Whether the manifest enables CORS.
+	 * @param array<string, string>|null $checks The per-check results, or null for the default pair.
 	 *
 	 * @return void
 	 */
-	private function engine(string $status, int $httpStatus, bool $cors): void {
+	private function engine(string $status, int $httpStatus, bool $cors, ?array $checks = null): void {
 		$manifest = (object)['cors' => $cors];
 		$loader = new class($manifest) {
 			/**
@@ -117,14 +118,16 @@ class HealthControllerTest extends TestCase {
 				return $appId . '-2.0.0';
 			}
 		};
-		$executor = new class($status, $httpStatus) {
+		$checks ??= ['database' => 'ok', 'openregister' => $status];
+		$executor = new class($status, $httpStatus, $checks) {
 			/**
 			 * Store the result.
 			 *
 			 * @param string $status The status.
 			 * @param int $httpStatus The status code.
+			 * @param array<string, string> $checks The per-check results.
 			 */
-			public function __construct(private string $status, private int $httpStatus) {
+			public function __construct(private string $status, private int $httpStatus, private array $checks) {
 			}
 
 			/**
@@ -137,7 +140,7 @@ class HealthControllerTest extends TestCase {
 			public function execute(object $manifest): object {
 				return (object)[
 					'status' => $this->status,
-					'checks' => ['database' => 'ok', 'openregister' => $this->status],
+					'checks' => $this->checks,
 					'httpStatusCode' => $this->httpStatus,
 				];
 			}
@@ -200,6 +203,52 @@ class HealthControllerTest extends TestCase {
 		self::assertSame(expected: '*', actual: self::headers(response: $response)['Access-Control-Allow-Origin']);
 		self::assertSame(expected: 'GET, OPTIONS', actual: self::headers(response: $response)['Access-Control-Allow-Methods']);
 	}//end testAFailingCheckWithCors()
+
+	/**
+	 * A failed database check is reported as an error with the engine's 503 and the reason beside it.
+	 *
+	 * @return void
+	 */
+	public function testADatabaseFailureIsAnError(): void {
+		$this->engine(
+			status: 'error',
+			httpStatus: Http::STATUS_SERVICE_UNAVAILABLE,
+			cors: false,
+			checks: ['database' => 'failed: Connection refused', 'filesystem' => 'ok']
+		);
+
+		$response = $this->controller->index();
+
+		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		self::assertSame(expected: 'error', actual: $response->getData()['status']);
+		self::assertSame(
+			expected: ['database' => 'failed: Connection refused', 'filesystem' => 'ok'],
+			actual: $response->getData()['checks']
+		);
+	}//end testADatabaseFailureIsAnError()
+
+	/**
+	 * A failed filesystem check with a healthy database is degraded and still answers 200.
+	 *
+	 * @return void
+	 */
+	public function testAFilesystemFailureIsDegradedButStillAnswers(): void {
+		$this->engine(
+			status: 'degraded',
+			httpStatus: Http::STATUS_OK,
+			cors: false,
+			checks: ['database' => 'ok', 'filesystem' => 'failed: cannot write to temp directory']
+		);
+
+		$response = $this->controller->index();
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'degraded', actual: $response->getData()['status']);
+		self::assertSame(
+			expected: ['database' => 'ok', 'filesystem' => 'failed: cannot write to temp directory'],
+			actual: $response->getData()['checks']
+		);
+	}//end testAFilesystemFailureIsDegradedButStillAnswers()
 
 	/**
 	 * Without OpenRegister's engine the endpoint still answers, as degraded.

@@ -18,6 +18,8 @@ use OCP\Util;
 $appId = OCA\Pipelinq\AppInfo\Application::APP_ID;
 Util::addTranslations($appId);
 Util::addScript($appId, $appId . '-mailAddIn');
+// Its styles, extracted to css/ by the build.
+Util::addStyle($appId, $appId . '-mailAddIn');
 ?>
 <?php
 // Nextcloud's policy carries 'strict-dynamic', under which a browser ignores

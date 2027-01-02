@@ -21,8 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\Pipelinq\Service\ContractService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RenewalEngineService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,10 +35,11 @@ use RuntimeException;
 
 /**
  * The branches of the engine not reached by the happy-path suite.
- *
- * @covers \OCA\Pipelinq\Service\RenewalEngineService
- * @uses   \OCA\Pipelinq\Service\ContractSystemStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\RenewalEngineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class RenewalEngineServiceTail2Test extends TestCase {
 
 	/**
@@ -194,6 +199,31 @@ class RenewalEngineServiceTail2Test extends TestCase {
 	}//end testFailingNoticeTaskIsLogged()
 
 	/**
+	 * A contract that does not renew by itself gets a decision task, written as a follow-up on the contract.
+	 *
+	 * @return void
+	 */
+	public function testManualRenewalNoticeAsksForADecision(): void {
+		$objects = $this->objects(result: null);
+		$contract = ['ownerId' => 'maria', 'uuid' => 'u-9'] + $this->noticeContract();
+		unset($contract['id']);
+		$contract['autoRenew'] = false;
+
+		$this->assertSame('noticed', $this->engine(objects: $objects)->processContract(contract: $contract, today: '2027-01-15'));
+		$this->assertSame(
+			[
+				'type' => 'follow_up',
+				'subject' => 'Renewal decision due for contract C-1',
+				'status' => 'open',
+				'assigneeUserId' => 'maria',
+				'relatedEntityType' => 'contract',
+				'relatedEntityId' => 'u-9',
+			],
+			$objects->calls[0]
+		);
+	}//end testManualRenewalNoticeAsksForADecision()
+
+	/**
 	 * An active contract inside its window without a lead.
 	 *
 	 * @return array<string, mixed>
@@ -278,6 +308,7 @@ class RenewalEngineServiceTail2Test extends TestCase {
 			container: $container,
 			contractService: $this->contracts,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 }//end class

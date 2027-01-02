@@ -1,0 +1,48 @@
+{
+  "$comment": "client-portal-team (board conduction/PtHome 'Je team bij Conduction'): `portalTeam` is the client-safe list of the people at the supplier a client's portal shows, each with a name, a role as the client reads it and one way to reach them. It is written on purpose for the portal, so the back-office accountOwner (a Nextcloud user id) stays server-side. Additive; the clientOrganisation portal collection projects it. Named to merge after every earlier client fragment so its version wins: client -> 1.11.0.",
+  "components": {
+    "schemas": {
+      "client": {
+        "slug": "client",
+        "version": "1.11.0",
+        "properties": {
+          "portalTeam": {
+            "type": "array",
+            "title": "Portal team",
+            "description": "The people at our side that this client's portal shows, in order: name, role and one action. Shown to the client's own people only.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name",
+                  "description": "The name the client reads, a person or a desk such as Conduction support.",
+                  "maxLength": 128
+                },
+                "role": {
+                  "type": "string",
+                  "title": "Role",
+                  "description": "The role as the client reads it, such as Je consultant.",
+                  "maxLength": 128
+                },
+                "actionLabel": {
+                  "type": "string",
+                  "title": "Action label",
+                  "description": "The words of the one action beside the person, such as Plan een gesprek.",
+                  "maxLength": 64
+                },
+                "actionHref": {
+                  "type": "string",
+                  "title": "Action link",
+                  "description": "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.",
+                  "maxLength": 512
+                }
+              },
+              "required": ["name"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -79,10 +79,10 @@ def merged_schemas(settings, bases, fragments=True):
     return out, cfg
 
 
-def to_jsonschema(node):
+def to_jsonschema(node, top=True):
     """OpenRegister's `$ref` names a schema slug; for a stored value it is a uuid string."""
     if isinstance(node, list):
-        return [to_jsonschema(n) for n in node]
+        return [to_jsonschema(n, top=False) for n in node]
     if not isinstance(node, dict):
         return node
     out = {}
@@ -91,14 +91,16 @@ def to_jsonschema(node):
             continue
         if k in ('example', 'examples', 'default'):
             continue
-        out[k] = to_jsonschema(v)
+        out[k] = to_jsonschema(v, top=False)
     if out.get('nullable') is True and isinstance(out.get('type'), str):
         out['type'] = [out['type'], 'null']
-    # OpenRegister stores null for a property the schema does not require, as for an absent one.
-    required = set(out.get('required') or [])
-    for name, prop in (out.get('properties') or {}).items():
-        if name not in required and isinstance(prop, dict) and isinstance(prop.get('type'), str):
-            prop['type'] = [prop['type'], 'null']
+    # OpenRegister stores null for a top-level property the schema does not require, as for an
+    # absent one; inside a nested object it validates the type as declared and refuses null.
+    if top:
+        required = set(out.get('required') or [])
+        for name, prop in (out.get('properties') or {}).items():
+            if name not in required and isinstance(prop, dict) and isinstance(prop.get('type'), str):
+                prop['type'] = [prop['type'], 'null']
     return out
 
 

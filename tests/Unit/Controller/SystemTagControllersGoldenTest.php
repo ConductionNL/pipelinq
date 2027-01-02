@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\LeadSourceController;
 use OCA\Pipelinq\Controller\RequestChannelController;
 use OCA\Pipelinq\Service\SystemTagService;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every allowed and refused outcome of both controllers, and the access
@@ -54,15 +56,32 @@ class SystemTagControllersGoldenTest extends TestCase {
 	}//end controllerProvider()
 
 	/**
+	 * The controllers alone, for tests that need only the class.
+	 *
+	 * @return array<string, array{0: class-string<Controller>}>
+	 */
+	public static function controllerClassProvider(): array {
+		return array_map(static fn (array $row): array => [$row[0]], self::controllerProvider());
+	}//end controllerClassProvider()
+
+	/**
+	 * The controllers with their tag type, for tests that do not read the log message.
+	 *
+	 * @return array<string, array{0: class-string<Controller>, 1: string}>
+	 */
+	public static function controllerTypeProvider(): array {
+		return array_map(static fn (array $row): array => [$row[0], $row[1]], self::controllerProvider());
+	}//end controllerTypeProvider()
+
+	/**
 	 * Listing needs a logged-in user (any user); the other actions are
 	 * admin-setting actions.
 	 *
 	 * @param class-string<Controller> $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerClassProvider')]
 	public function testAccessAttributes(string $class): void {
 		$attributes = [];
 		foreach (['index', 'create', 'update', 'destroy'] as $action) {
@@ -73,7 +92,7 @@ class SystemTagControllersGoldenTest extends TestCase {
 			);
 		}
 
-		$admin = [[AuthorizedAdminSetting::class, ['pipelinq']]];
+		$admin = [[AuthorizedAdminSetting::class, ['settings' => AdminSettings::class]]];
 		$this->assertSame(
 			['index' => [[NoAdminRequired::class, []]], 'create' => $admin, 'update' => $admin, 'destroy' => $admin],
 			$attributes
@@ -88,9 +107,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param string                   $type  The tag type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerTypeProvider')]
 	public function testIndexNeedsAUser(string $class, string $type): void {
 		$tags = $this->createMock(SystemTagService::class);
 		$tags->expects($this->never())->method('getTags');
@@ -111,9 +129,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param string                   $type  The tag type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerTypeProvider')]
 	public function testCreateAndRename(string $class, string $type): void {
 		$tags = $this->createMock(SystemTagService::class);
 		$tags->expects($this->once())->method('addTag')->with($type, 'Phone')->willReturn(['id' => 4, 'name' => 'Phone']);
@@ -146,9 +163,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param string                   $label The log message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testDestroy(string $class, string $type, string $label): void {
 		$tags = $this->createMock(SystemTagService::class);
 		$tags->expects($this->once())->method('removeTag')->with($type, 7);
@@ -176,11 +192,11 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @return LeadSourceController|RequestChannelController
 	 */
 	private function controller(string $class, SystemTagService $tags, bool $user, array $params = [], ?LoggerInterface $logger = null): Controller {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user === true ? $this->createMock(IUser::class) : null);
 
 		return new $class($request, $tags, $session, $logger ?? $this->createMock(LoggerInterface::class));

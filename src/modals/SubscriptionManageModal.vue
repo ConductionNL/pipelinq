@@ -20,7 +20,6 @@
 		:name="t('pipelinq', 'Manage subscriptions')"
 		@closing="$emit('close')">
 		<div class="subscription-manage">
-
 			<NcNoteCard v-if="message" :type="messageType">
 				{{ message }}
 			</NcNoteCard>
@@ -52,23 +51,23 @@
 			</p>
 		</div>
 		<template #actions>
-				<NcButton
-					variant="error"
-					:disabled="busy || subscriptions.length === 0"
-					data-testid="subscription-remove-all"
-					@click="removeAll">
-					<template #icon>
-						<NcLoadingIcon v-if="busy" :size="16" />
-					</template>
-					{{ t('pipelinq', 'Remove from every list') }}
-				</NcButton>
-				<NcButton
-					variant="secondary"
-					:disabled="busy"
-					data-testid="subscription-preference-link"
-					@click="copyPreferenceLink">
-					{{ t('pipelinq', 'Copy preference link') }}
-				</NcButton>
+			<NcButton
+				variant="error"
+				:disabled="busy || subscriptions.length === 0"
+				data-testid="subscription-remove-all"
+				@click="removeAll">
+				<template #icon>
+					<NcLoadingIcon v-if="busy" :size="16" />
+				</template>
+				{{ t('pipelinq', 'Remove from every list') }}
+			</NcButton>
+			<NcButton
+				variant="secondary"
+				:disabled="busy"
+				data-testid="subscription-preference-link"
+				@click="copyPreferenceLink">
+				{{ t('pipelinq', 'Copy preference link') }}
+			</NcButton>
 		</template>
 	</CnDialog>
 </template>

@@ -25,21 +25,18 @@ The dashboard SHALL be the contact centre dashboard (pipelinq/PqDashboard) with 
 The dashboard MUST display a row of four KPI summary cards at the top of the page using `CnStatsBlock` components, providing headline metrics at a glance. Each card MUST suppress its title bar (`showTitle: false`) and render in horizontal orientation.
 
 #### Scenario: Display open leads count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Open Leads" KPI card MUST display the count of leads whose `stage` name does NOT appear in any pipeline stage where `isClosed = true`
 - AND the card MUST use the `TrendingUp` icon with `variant="primary"`
 - AND clicking the card MUST navigate to the Leads view filtered by `status=open`
 
 #### Scenario: Display open requests count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Open Requests" KPI card MUST display the count of requests with `status` equal to `new` or `in_progress`
 - AND the card MUST use the `FileDocument` icon with `variant="primary"`
 - AND clicking the card MUST navigate to the Requests view filtered by `status=open`
 
 #### Scenario: Display pipeline total value
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Pipeline Value" KPI card MUST display the sum of `value` for all leads in non-closed stages
 - AND the value MUST be formatted as EUR currency with Dutch locale (e.g., "EUR 125.200")
@@ -47,7 +44,6 @@ The dashboard MUST display a row of four KPI summary cards at the top of the pag
 - AND clicking the card MUST navigate to the Pipeline view
 
 #### Scenario: Display overdue items count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Overdue" KPI card MUST display the combined count of:
   - Leads in non-closed stages with `expectedCloseDate` in the past
@@ -68,7 +64,6 @@ The dashboard MUST display a row of four KPI summary cards at the top of the pag
 The dashboard MUST display a horizontal bar chart showing the distribution of requests across status values.
 
 #### Scenario: Render status distribution bars
-@e2e exclude chart data depends on OR API
 - GIVEN requests exist in the system
 - WHEN the user views the "Requests by Status" widget
 - THEN a horizontal bar chart MUST render one row per status that has at least one request
@@ -88,7 +83,6 @@ The dashboard MUST display a horizontal bar chart showing the distribution of re
 The dashboard MUST display a "My Work" widget showing items assigned to the current user, sorted by urgency.
 
 #### Scenario: Display assigned items
-@e2e exclude depends on test data
 - GIVEN leads and/or requests are assigned to the current user
 - WHEN the user views the "My Work" widget
 - THEN the widget MUST display up to 5 items (leads and requests combined)
@@ -103,7 +97,6 @@ The dashboard MUST display a "My Work" widget showing items assigned to the curr
 - AND the due date MUST be displayed in red with bold font weight
 
 #### Scenario: View all link for overflow
-@e2e exclude depends on data volume
 - GIVEN the user has more than 5 assigned items
 - WHEN the user views the "My Work" widget
 - THEN a "View all ({count})" link MUST appear below the list
@@ -134,7 +127,6 @@ The dashboard MUST display a "Client Overview" widget showing the most recent cl
 - AND clicking it MUST navigate to the `ClientList` view
 
 #### Scenario: No clients exist
-@e2e exclude depends on clean data state
 - GIVEN no clients exist in the system
 - WHEN the user views the "Client Overview" widget
 - THEN the widget MUST display the message "No clients yet"
@@ -146,7 +138,6 @@ The dashboard MUST display a "Client Overview" widget showing the most recent cl
 The dashboard MUST display a "Top Products by Pipeline Value" widget showing the top products by aggregated pipeline revenue from `LeadProduct` line items.
 
 #### Scenario: Revenue by product display
-@e2e exclude depends on OR product data
 - GIVEN leads exist with `LeadProduct` line items linked to products
 - WHEN the user views the dashboard
 - THEN a "Top Products" widget MUST display the top 3 products ranked by total pipeline value (sum of `total` from line items)
@@ -154,7 +145,7 @@ The dashboard MUST display a "Top Products by Pipeline Value" widget showing the
 - AND products with higher total value MUST appear first
 
 #### Scenario: No products in pipeline
-@e2e exclude depends on data state
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' and 'says there is no product data yet, without a request, when the line item schemas are not configured' (vitest): the mounted Top Products card reads 'No product data yet' in both cases
 - GIVEN no leads have `LeadProduct` line items, or `leadProduct`/`product` schemas are not configured
 - WHEN the user views the dashboard
 - THEN the "Top Products" widget MUST display "No product data yet"
@@ -217,7 +208,6 @@ The dashboard layout MUST support user customization through the `CnDashboardPag
 - AND each layout item MUST contain: `id`, `widgetId`, `gridX`, `gridY`, `gridWidth`, `gridHeight`, and optional `showTitle`
 
 #### Scenario: Widget definitions
-@e2e exclude static JSON config; covered by unit tests
 - WHEN the dashboard initializes
 - THEN it MUST register exactly 7 widget definitions with `CnDashboardPage`:
   - `count-open-leads` (Open Leads)
@@ -258,7 +248,6 @@ Pipelinq MUST register dashboard widgets with the Nextcloud Dashboard API (`OCP\
 The dashboard MUST render correctly under NL Design System government themes via CSS custom properties.
 
 #### Scenario: CSS variable usage for colors
-@e2e exclude CSS implementation detail; covered by style tests
 - WHEN the dashboard renders under any NL Design theme
 - THEN all background colors MUST use Nextcloud CSS variables (`--color-background-dark`, `--color-background-hover`)
 - AND all text colors MUST use Nextcloud CSS variables (`--color-text-maxcontrast`, `--color-error`)
@@ -278,7 +267,6 @@ The dashboard MUST adapt to different viewport sizes while maintaining usability
 - AND scrollable widget content (My Work, Client Overview) MUST use `overflow: auto` to prevent layout overflow
 
 #### Scenario: Widget content text overflow
-@e2e exclude CSS overflow behavior; covered by visual regression
 - WHEN widget content contains long text (client names, lead titles)
 - THEN text MUST be truncated with ellipsis (`text-overflow: ellipsis; white-space: nowrap; overflow: hidden`)
 - AND the full text MUST remain accessible (via browser-native title attribute or tooltip)
@@ -308,9 +296,8 @@ The dashboard screens implemented in this app MUST provide the operations enumer
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for dashboard UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for dashboard screens
@@ -324,9 +311,8 @@ Operations for dashboard screens MUST read their inputs from the relevant CRM en
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for dashboard UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing dashboard screens
 - WHEN a documented operation runs
@@ -341,9 +327,8 @@ Operations for dashboard screens MUST tolerate missing, empty, or malformed inpu
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for dashboard UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for dashboard screens is called with absent or invalid input
 - WHEN it executes
@@ -356,9 +341,8 @@ The dashboard widgets implemented in this app MUST provide the operations enumer
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for dashboard widget UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for dashboard widgets
@@ -372,9 +356,8 @@ Operations for dashboard widgets MUST read their inputs from the relevant CRM en
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for dashboard widget UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing dashboard widgets
 - WHEN a documented operation runs
@@ -389,9 +372,8 @@ Operations for dashboard widgets MUST tolerate missing, empty, or malformed inpu
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for dashboard widget UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for dashboard widgets is called with absent or invalid input
 - WHEN it executes
@@ -459,8 +441,8 @@ The Navi API MUST enforce Nextcloud authentication and MUST NOT expose data outs
 - AND the response body MUST contain `{ "message": "Unauthorized" }` (static, no stack trace)
 
 #### Scenario: Query scoped to user's data
+@e2e exclude covered by NaviServiceTest::testEveryFindAllCallUsesTheStandardMultiTenancyContext (phpunit) and NaviServiceScopeTest::testEveryQueryRunsUnderTheStandardAccessContext (phpunit): every findAll a Navi query dispatches keeps RBAC and multi-tenancy on and filters on the configured register
 
-@e2e exclude proving isolation needs TWO Nextcloud users with disjoint OpenRegister ACLs; `tests/e2e/global-setup.ts` provisions a single account (ADMIN_USER, default `admin`) and the suite has no way to create a second. The reachable half — the endpoint refusing a caller with no session — is asserted end-to-end by the sibling scenario `unauthenticated-request-rejected` in `tests/e2e/spec-coverage/dashboard.spec.ts` (test "POST /api/navi/query is rejected with 401 and leaks nothing") and at unit level by `tests/Unit/Controller/NaviControllerTest.php::testQueryReturnsUnauthorizedWithoutSession`.
 
 - GIVEN the user is authenticated
 - WHEN NaviService dispatches OpenRegister queries
@@ -575,33 +557,30 @@ The `AnalyticsController` MUST provide aggregate endpoints consumed by the Analy
 
 ### Requirement: Funder Reporting Export Panel (REQ-DASH-020)
 
-The Operational dashboard MUST include a "Report export" card (`ReportExportPanel.vue`), as board PqOperations draws it: one line of explanation and a CSV and a PDF button, both exporting the dashboard's figures for the period chosen at the top of the page. There is nothing to configure in the card.
+The Operational dashboard MUST include a "Report export" card (`ReportExportPanel.vue`), as board PqOperations draws it: one line of explanation and a CSV and a PDF button, both exporting the dashboard's figures for the period chosen at the top of the page, written by the report engine. There is nothing to configure in the card.
 
 **Feature tier**: V1
 **Frontend**: `ReportExportPanel.vue`
 **Board**: PqOperations ("Rapport exporteren")
 
 #### Scenario: The card shows one line and two exports
-
 - WHEN the Operational dashboard loads
 - THEN the Report export card MUST show "Export these figures for the chosen period." and a CSV and a PDF button
 - AND it MUST offer no entity, period or format picker of its own
 
 #### Scenario: CSV exports the figures for the chosen period
-
 - GIVEN a period is chosen at the top of the dashboard
 - WHEN the user presses CSV
-- THEN the frontend MUST read `GET /api/analytics/overview` for that period
-- AND download `pipelinq-report-<period>.csv` with one row per overview figure (lead conversion, average request turnaround, contacts, customer satisfaction), holding this period and the period before
-- AND no export controller of its own is added for this card
+- THEN the frontend MUST read `GET /api/analytics/export?format=csv` for that period
+- AND download `pipelinq-report-<period>.csv`, the engine's csv render of the `customer-360` template
 
-#### Scenario: PDF goes through the browser's print dialog
-
+#### Scenario: PDF is the engine's pdf render
+- GIVEN a period is chosen at the top of the dashboard
 - WHEN the user presses PDF
-- THEN the browser's print dialog MUST open for the dashboard, from which it is saved as PDF
+- THEN the frontend MUST read `GET /api/analytics/export?format=pdf` for that period
+- AND download `pipelinq-report-<period>.pdf`, the engine's pdf render of the `customer-360` template
 
 #### Scenario: Report export widget registration
-
 - WHEN the dashboard initializes
 - THEN the Report export card MUST be registered as `widget-id: "report-export"` in `CnDashboardPage`
 - AND it MUST span 6 columns, beside the other half-width cards
@@ -688,6 +667,7 @@ The sales overview SHALL draw the pipeline cover as a multiple, won against open
 the two best matching prospects with their fit and a link to the prospects page.
 
 #### Scenario: No pipeline target
+@e2e exclude covered by tests/vitest/salesOverviewBoardFigures.spec.js 'draws the pipeline cover as a multiple of what is still to come in' (vitest): the pipeline cover card's empty text is 'Set a pipeline target' (nl 'Stel een pijplijndoel in')
 
 - **WHEN** no pipeline target is set
 - **THEN** the pipeline cover card reads "Stel een pijplijndoel in"
@@ -750,7 +730,7 @@ The system SHALL offer a find-client search outside the client list that matches
 Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as My work (GET /api/worklist/items, sorted by deadline), as board PqDashboardWidgets draws them. "My requests" MUST list at most five open requests the signed-in user handles, each with its title, number, client and how its deadline stands (overdue by days, due today, or days left); a request converted to a case MUST say so and that it lives in dossiq. "Open tasks" MUST list at most five of the user's open tasks that have a deadline, overdue first, each with how its deadline stands (hours overdue within a day, days overdue after it, today with its time, or its date); a task without a deadline MUST NOT be listed. A row MUST open the request or task, and the line at the bottom MUST open the user's full list (My work, the task list).
 
 #### Scenario: Pieter sees his requests by deadline
-@e2e exclude unit; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js covers the read, the rows and the links (no live Nextcloud Dashboard in the build sandbox)
+@e2e exclude covered by dashboardWidgetsRequestsTasksFigures.spec.js "MyRequestsWidget reads My work's tickets by deadline and lists the requests with number, client and deadline" (vitest): the widget reads the tickets lens sorted by deadline, lists number, client and deadline words, and links the row to the ticket.
 
 - GIVEN request PQ-2026-0417 of Sanne de Vries is due today and assigned to Pieter
 - WHEN Pieter opens the Nextcloud Dashboard with "My requests" chosen under Customize
@@ -758,7 +738,7 @@ Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as
 - AND clicking it opens the ticket
 
 #### Scenario: A task without a deadline is not listed
-@e2e exclude unit; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js
+@e2e exclude covered by dashboardWidgetsRequestsTasksFigures.spec.js "OpenTasksWidget reads My work's tasks by deadline and leaves out tasks without one" (vitest): the undated task is dropped and the dated one reads 'overdue'.
 
 - GIVEN Pieter has one open task due an hour ago and one without a deadline
 - WHEN the "Open tasks" widget reads his work
@@ -769,15 +749,33 @@ Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as
 Pipelinq MUST offer a "CRM figures" Nextcloud Dashboard widget with four figures, as board PqDashboardWidgets draws them: clients (with the number added this month), open leads (with the number new this week), pipeline value (with the weighted forecast) and conversion over the quarter (with its change in whole points against the quarter before). The figures MUST come from the same analytics the pipelinq dashboard reads; a figure that cannot be read MUST show a dash, never a zero. The widget MUST be offered only to a user the analytics endpoints answer (CRM privilege): for anyone else it is not listed under Customize. Its bottom line MUST open the pipelinq dashboard.
 
 #### Scenario: A sales manager sees the figures
-@e2e exclude unit; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js and tests/Unit/Dashboard/CrmFiguresWidgetTest.php
+@e2e exclude covered by dashboardWidgetsRequestsTasksFigures.spec.js 'CrmFiguresWidget shows clients, open leads, pipeline value and conversion with their notes' (vitest): the four figures render with their notes, and 'says the quarter without a comparison, and a fall as negative points' covers the conversion note.
 
 - GIVEN 412 clients of which 18 were added this month, 11 open leads worth € 286.000 (weighted € 142.900), and a conversion of 28% this quarter against 23% the quarter before
 - WHEN a user with CRM privilege opens the widget
 - THEN it shows Clients 412 "+18 this month", Open leads 11, Pipeline value € 286.000 "weighted € 142.900" and Conversion 28% "quarter, +4 points"
 
 #### Scenario: A colleague without CRM privilege is not offered the widget
-@e2e exclude unit; tests/Unit/Dashboard/CrmFiguresWidgetTest.php
+@e2e exclude covered by CrmFiguresWidgetTest::testAUserWithoutPrivilegeIsNotOfferedTheWidget (phpunit): a 403 or 401 from the analytics privilege check makes the widget disabled, so Customize does not list it.
 
 - GIVEN a KCC agent without CRM privilege
 - WHEN they open Customize on the Nextcloud Dashboard
 - THEN "CRM figures" is not listed
+
+### Requirement: The customer 360 analytics are an engine report template
+Pipelinq SHALL ship the customer 360 analytics as the report template `customer-360` in its register configuration, rendered by OpenRegister's report engine, and SHALL carry no analytics computation of its own.
+
+#### Scenario: The template gives the same figures
+- **GIVEN** a fixture of objects and the figures the old customer 360 analytics code produces for it
+- **WHEN** the template `customer-360` renders through the engine for the same period and filters
+- **THEN** every figure equals the old output, or the proposal names each deliberate difference
+
+#### Scenario: The screen and the route read the engine
+- **GIVEN** the customer 360 analytics in pipelinq
+- **WHEN** a user opens them or a caller asks for their figures or an export
+- **THEN** the figures come from the engine's json render or its csv, xlsx, ods, html and pdf writers, exports and schedules are the engine's, and the user's read rights limit what is counted
+
+#### Scenario: The app's own report code is gone
+- **GIVEN** pipelinq main after this change
+- **WHEN** the tree is searched for `AnalyticsService` and `AnalyticsController`
+- **THEN** `AnalyticsService` no longer exists, and `AnalyticsController` is only the route adapter that checks the CRM privilege and answers from the engine render

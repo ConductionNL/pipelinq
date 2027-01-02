@@ -33,6 +33,7 @@ use OCA\Pipelinq\Repair\DrainMdmSyncQueue;
 use OCA\Pipelinq\Tests\Unit\Service\Mdm\InMemoryMdmObjectRepository;
 use OCP\EventDispatcher\Event;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -42,6 +43,7 @@ require_once __DIR__ . '/../Service/Mdm/InMemoryMdmObjectRepository.php';
 /**
  * Tests for DrainMdmSyncQueue.
  */
+#[CoversClass(\OCA\Pipelinq\Repair\DrainMdmSyncQueue::class)]
 final class DrainMdmSyncQueueTest extends TestCase {
 	/**
 	 * The in-memory repository.
@@ -257,7 +259,7 @@ final class DrainMdmSyncQueueTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recordingOutput(\ArrayObject $lines): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $message) use ($lines): void {
 			$lines[] = ['info', $message];
 		});
@@ -279,7 +281,7 @@ final class DrainMdmSyncQueueTest extends TestCase {
 		$this->seedRow('c', 'sending', 'erp');
 		$lines = new \ArrayObject();
 		$logged = new \ArrayObject();
-		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger = $this->createStub(\Psr\Log\LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(static function (string $message, array $context = []) use ($logged, $level): void {
 				$logged[] = [$level, $message, $context];
@@ -321,7 +323,7 @@ final class DrainMdmSyncQueueTest extends TestCase {
 		$this->buildStepOrAbsent()->run($this->recordingOutput(lines: $lines));
 		$this->assertSame([['warning', 'Pipelinq MDM sync-queue drain: OpenRegister WebhookService unavailable — rows left in place for a later run.']], $lines->getArrayCopy());
 
-		$repo = $this->createMock(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class);
+		$repo = $this->createStub(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class);
 		$repo->method('findAll')->willThrowException(new \RuntimeException('no such schema'));
 		$lines = new \ArrayObject();
 		(new DrainMdmSyncQueue($repo, $this->createStub(ContainerInterface::class), new NullLogger()))->run($this->recordingOutput(lines: $lines));
@@ -330,8 +332,6 @@ final class DrainMdmSyncQueueTest extends TestCase {
 
 	/**
 	 * The repair step names what it does.
-	 *
-	 * @covers \OCA\Pipelinq\Repair\DrainMdmSyncQueue
 	 *
 	 * @return void
 	 */
@@ -344,8 +344,6 @@ final class DrainMdmSyncQueueTest extends TestCase {
 
 	/**
 	 * A row without an id is dispatched and saved as sent under a fresh id, not under ''.
-	 *
-	 * @covers \OCA\Pipelinq\Repair\DrainMdmSyncQueue
 	 *
 	 * @return void
 	 */

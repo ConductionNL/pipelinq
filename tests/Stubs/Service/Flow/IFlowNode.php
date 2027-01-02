@@ -50,8 +50,6 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
- *
- * @spec openspec/specs/flow-nodes/spec.md
  */
 
 declare(strict_types=1);
@@ -76,8 +74,6 @@ interface IFlowNode {
 	 * not resolved by load order.
 	 *
 	 * @return string The type identifier.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function getId(): string;
 
@@ -85,8 +81,6 @@ interface IFlowNode {
 	 * Human-readable name for the palette. Mirrors `IOperation`.
 	 *
 	 * @return string The display name.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function getDisplayName(): string;
 
@@ -94,8 +88,6 @@ interface IFlowNode {
 	 * What this node does, in one sentence. Mirrors `IOperation`.
 	 *
 	 * @return string The description.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function getDescription(): string;
 
@@ -103,8 +95,6 @@ interface IFlowNode {
 	 * Absolute URL of the palette icon. Mirrors `IOperation`.
 	 *
 	 * @return string The icon URL.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function getIcon(): string;
 
@@ -118,8 +108,6 @@ interface IFlowNode {
 	 * @param int $scope The scope constant.
 	 *
 	 * @return bool Whether it is available.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function isAvailableForScope(int $scope): bool;
 
@@ -135,8 +123,6 @@ interface IFlowNode {
 	 * @return void
 	 *
 	 * @throws \UnexpectedValueException When the configuration is unusable.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function validateConfig(array $config): void;
 }//end interface

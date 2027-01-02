@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 use OCA\Pipelinq\BackgroundJob\ClientCustomFieldPurgeJob;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -117,7 +118,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 * @return ClientCustomFieldService
 	 */
 	private function service(): ClientCustomFieldService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -128,7 +129,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			}
 		);
 
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function ($job, $argument = null): void {
 				$this->jobs[] = [$job, $argument];
@@ -196,7 +197,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match (true) {
 				str_ends_with($id, 'CalculationRematerialiser') => $rematerialiser,
@@ -207,9 +208,10 @@ final class ClientCustomFieldServiceTest extends TestCase {
 
 		return new ClientCustomFieldService(
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			container: $container,
 			jobList: $jobList,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 
@@ -284,6 +286,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			$this->fail(message: 'A taken key must be refused.');
 		} catch (ClientCustomFieldException $e) {
 			$this->assertSame(expected: 409, actual: $e->httpStatus);
+			$this->assertSame(expected: 'The client schema already has a field with this name.', actual: $e->getMessage());
 		}
 
 		$this->assertSame(expected: 0, actual: $this->updates);

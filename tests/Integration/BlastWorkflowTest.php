@@ -22,10 +22,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Integration;
 
 use OCA\Pipelinq\Service\ArticleService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Service\SegmentService;
@@ -284,10 +286,10 @@ class BlastWorkflowTest extends TestCase {
 		$signals = $this->createMock(SegmentSignalService::class);
 		$signals->method('isSignalField')->willReturn(false);
 		$signals->method('schemaProperties')->willReturn([]);
-		$segmentService = new SegmentService($this->container,
-			$this->appConfig,
+		$segmentService = new SegmentService(
+			$this->container,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$this->schemaMapService,
-			$this->cacheFactory,
 			$this->logger,
 			$signals,
 		);
@@ -297,7 +299,7 @@ class BlastWorkflowTest extends TestCase {
 			$this->logger,
 			$signals,
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $this->appConfig, new \Psr\Log\NullLogger())),
-		);
+			new RegisterResolverService($this->appConfig),);
 		$mailTransportService = new MailTransportService(
 			$this->container,
 			$this->appConfig,
@@ -306,13 +308,15 @@ class BlastWorkflowTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 		$blastService = new BlastService($this->container,
 			$this->appConfig,
 			$segmentService,
 			$mailTransportService,
 			$this->logger,
+			new \OCA\Pipelinq\Service\RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$objectService = $this->objectService;

@@ -26,12 +26,14 @@ use ArrayIterator;
 use DateTimeInterface;
 use OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob;
 use OCA\Pipelinq\Service\ComplaintSlaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Sla\SlaEntitySweeper;
 use OCA\Pipelinq\Service\Sla\SlaSweepSource;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,20 +42,22 @@ use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs the sweep against scripted collaborators and compares every call it
  * makes (by parameter name) with SlaDeadlineSweepGolden.json. Set
  * SLA_SWEEP_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweepSource
- * @covers \OCA\Pipelinq\Service\Sla\SlaEntitySweeper
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweepRun
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweepSurface
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweptObject
- * @covers \OCA\Pipelinq\Service\Sla\MergesBreachEvents
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepSource::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaEntitySweeper::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweptObject::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaDeadlineSweepGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/SlaDeadlineSweepGolden.json';
@@ -410,12 +414,12 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function collaborators(array $scenario): array {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => (string) ($scenario['config'][$key] ?? $default)
 		);
 
-		$engine = $this->createMock(originalClassName: SlaEngineService::class);
+		$engine = $this->createMock(type: SlaEngineService::class);
 		$engine->method('loadActivePolicies')->willReturnCallback(
 			function () use ($scenario): array {
 				$this->record(call: 'loadActivePolicies', args: []);
@@ -456,7 +460,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 
-		$complaintSla = $this->createMock(originalClassName: ComplaintSlaService::class);
+		$complaintSla = $this->createMock(type: ComplaintSlaService::class);
 		$complaintSla->method('isOverdue')->willReturnCallback(
 			function (array $complaint, ?DateTimeInterface $now=null) use ($scenario): bool {
 				$this->record(call: 'isOverdue', args: ['complaint' => $complaint, 'now' => $now]);
@@ -464,11 +468,11 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 
-		$ticketService = $this->createMock(originalClassName: TicketService::class);
+		$ticketService = $this->createMock(type: TicketService::class);
 		$ticketService->method('getSchemaId')->willReturn($scenario['ticketSchema']);
 
 		$objectService = $this->objectService(scenario: $scenario);
-		$container     = $this->createMock(originalClassName: ContainerInterface::class);
+		$container     = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($scenario, $objectService): object {
 				$this->record(call: 'container.get', args: ['id' => $id]);
@@ -480,7 +484,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context=[]) use ($level): void {
@@ -490,7 +494,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 		}
 
 		return [
-			'time'          => $this->createMock(originalClassName: ITimeFactory::class),
+			'time'          => $this->createMock(type: ITimeFactory::class),
 			'appConfig'     => $appConfig,
 			'engine'        => $engine,
 			'complaintSla'  => $complaintSla,
@@ -510,7 +514,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 	private function makeJob(array $c): SlaDeadlineSweepJob {
 		return new SlaDeadlineSweepJob(
 			time: $c['time'],
-			source: new SlaSweepSource(ticketService: $c['ticketService'], appConfig: $c['appConfig'], container: $c['container'], logger: $c['logger']),
+			source: new SlaSweepSource(ticketService: $c['ticketService'], appConfig: $c['appConfig'], container: $c['container'], logger: $c['logger'], registerResolver: new RegisterResolverService(appConfig: $c['appConfig'])),
 			sweeper: new SlaEntitySweeper(engine: $c['engine'], complaintSla: $c['complaintSla'], logger: $c['logger']),
 			logger: $c['logger'],
 		);

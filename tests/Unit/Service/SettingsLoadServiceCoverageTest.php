@@ -31,12 +31,14 @@ use OCA\Pipelinq\Service\SettingsMapBuilder;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for SettingsLoadService.
- *
- * @covers \OCA\Pipelinq\Service\SettingsLoadService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsLoadService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
 class SettingsLoadServiceCoverageTest extends TestCase {
 	/**
 	 * The portal and SLA register ids and the default view are written from the import result.
@@ -64,7 +66,12 @@ class SettingsLoadServiceCoverageTest extends TestCase {
 		$fileLoader->method('loadConfigurationFile')->willReturn([]);
 		$fileLoader->method('ensureSourceType')->willReturnArgument(0);
 		$configService = $this->createMock(ConfigurationService::class);
-		$configService->method('importFromApp')->willReturn(['registers' => $registers, 'schemas' => [], 'views' => ['v']]);
+		$imported = ['registers' => $registers, 'schemas' => [], 'views' => ['v']];
+		$configService->method('importFromApp')->willReturn($imported);
+		// OpenRegister builds since importApp(AppImport) route the import there.
+		if (method_exists(ConfigurationService::class, 'importApp') === true) {
+			$configService->method('importApp')->willReturn($imported);
+		}
 		$mapBuilder = $this->createMock(SettingsMapBuilder::class);
 		$mapBuilder->method('buildSchemaSlugMap')->willReturn(['client' => 3, 'salesContract' => 9]);
 		$mapBuilder->method('findRegisterIdBySlug')->willReturn(null);

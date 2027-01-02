@@ -59,11 +59,14 @@ return a placeholder document.
 When a template is chosen, the letter dialog SHALL show filinq's preview of the letter for the client, and the ticket and contact if chosen. Beside the preview it SHALL list the fields filinq filled, each with its value and where the value came from. It SHALL add one line that says either that all fields are filled or which are still empty. A preview SHALL NOT make, file or log a letter. When the choice changes, the preview SHALL follow it.
 
 #### Scenario: every field is filled
+@e2e exclude covered by tests/vitest/letterFromTemplate.spec.js 'previews the chosen template and lists what filinq filled in' (vitest): choosing a template shows filinq's preview and lists each field with its value and source, and the line reads that all fields are filled in and nothing is missing. The test asserts the source-language wording with two fields; the Dutch wording comes from the catalogue and is not asserted.
 - GIVEN a client with a template whose four fields filinq fills
 - WHEN the user opens the letter dialog
 - THEN the preview shows the letter and the line reads "Alle 4 velden ingevuld, niets ontbreekt"
+@e2e exclude covered by LetterControllerTest::testThePreviewReturnsTheFilledFields (phpunit): the preview answers filinq's html, its fields with their label, value, source and filled flag, and complete = true, and makes no letter and saves no ticket. The test mocks filinq; the dialog and the line "Alle 4 velden ingevuld, niets ontbreekt" are not asserted.
 
 #### Scenario: a field stays empty
+@e2e exclude covered by tests/vitest/letterFromTemplate.spec.js 'names the fields that are still empty' (vitest): a field filinq could not fill reads "Not filled in" with its source, and the check line is the "Still empty" one. The names of the empty fields are filled in by the translation call, which the test's mock does not run, so they are not asserted; nor is the Dutch wording.
 - GIVEN a template that prints an appointment the client does not have
 - WHEN the preview is made
 - THEN that field reads "Niet ingevuld" with its source, and the line names it as still empty
@@ -76,6 +79,7 @@ The dialog SHALL offer "Pdf downloaden". It SHALL return the letter as a PDF wit
 - GIVEN a chosen template
 - WHEN the user chooses "Pdf downloaden"
 - THEN the PDF downloads, and nothing is filed or logged
+@e2e exclude covered by LetterControllerTest::testADownloadOnlyLetterIsNotFiledOrLogged (phpunit): with downloadOnly the letter is rendered for return, the PDF comes back, and no ticket is saved, so nothing is filed or logged
 
 ### Requirement: A person carries the salutation they asked for
 
@@ -86,7 +90,6 @@ A client and a contact person SHALL have a `salutation` field: the line that ope
 - AND a template whose Aanhef field reads `client.salutation`
 - WHEN a KCC employee opens the letter dialog on her page
 - THEN the preview opens with "Geachte mevrouw De Vries" and Aanhef is filled
-- @e2e exclude the letter needs filinq with a pipelinq template, which the e2e stack does not install; LetterControllerTest and the schema test cover it
 
 #### Scenario: no salutation stays empty
 - GIVEN a client without a salutation
@@ -102,10 +105,10 @@ The letter endpoints SHALL take an optional `appointmentId` and pass that appoin
 - GIVEN client Sanne de Vries with an appointment on 14 October at 10:30 for her open ticket
 - WHEN a KCC employee opens the letter dialog on that ticket
 - THEN filinq receives the appointment beside the client and the ticket, and Afspraak is filled
-- @e2e exclude the letter needs filinq with a pipelinq template, which the e2e stack does not install; LetterControllerTest and letterFromTemplate.spec.js cover it
+@e2e exclude covered by LetterControllerTest::testTheAppointmentReachesFilinq (phpunit): the preview passes the client, the ticket and the appointment (schema appointmentBooking) to filinq in that order and answers 200. The test mocks filinq, so it does not show the Afspraak field filled in the rendered letter.
 
 #### Scenario: another client's appointment is refused
 - GIVEN an appointment of another client that is not on the chosen ticket
 - WHEN a letter is asked for with its id
 - THEN the answer is 404 and filinq is not called
-- @e2e exclude a server guard, covered by LetterControllerTest
+@e2e exclude covered by LetterControllerTest::testAnAppointmentOfAnotherClientIs404 (phpunit): an appointment of another client answers 404 for create and preview, never calls the letter renderer, and stays refused on another ticket

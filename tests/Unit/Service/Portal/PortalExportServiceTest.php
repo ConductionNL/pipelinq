@@ -44,24 +44,25 @@ use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The GDPR export bundle and the export request (signed link, mail, audit),
  * with the real portal services wired around mocked storage, mailer and clock.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalExportService
- * @uses   \OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade
- * @uses   \OCA\Pipelinq\Service\Portal\AbstractPosTransactionFacade
- * @uses   \OCA\Pipelinq\Service\Portal\DocumentSigningService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalAuditService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalDelegationService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalInvoiceService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalMailService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalProfileService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalScopeResolver
- * @uses   \OCA\Pipelinq\Service\Portal\PortalTokenService
- * @uses   \OCA\Pipelinq\Service\Portal\ScopedOwner
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\AbstractPosTransactionFacade::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\DocumentSigningService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalAuditService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalDelegationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalInvoiceService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalMailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalProfileService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalScopeResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalTokenService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\ScopedOwner::class)]
 class PortalExportServiceTest extends TestCase {
 	/**
 	 * Fixed clock, in seconds.
@@ -127,7 +128,7 @@ class PortalExportServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$audit       = new PortalAuditService($this->repository, $time, $logger);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $params): string => 'https://crm.example.test/' . $route . '/' . $params['token']
 		);
@@ -169,7 +170,7 @@ class PortalExportServiceTest extends TestCase {
 				return [];
 			}
 		);
-		$this->reader->method('findAll')->with('posTransaction')->willReturn(
+		$this->reader->expects($this->once())->method('findAll')->with('posTransaction')->willReturn(
 			[
 				['id' => 'inv-1', 'client' => 'org-1', 'invoiceNumber' => 'F-1', 'confirmedAt' => '2026-01-05', 'total' => 10],
 				['id' => 'inv-2', 'client' => 'org-2', 'invoiceNumber' => 'F-2', 'confirmedAt' => '2026-01-06', 'total' => 20],

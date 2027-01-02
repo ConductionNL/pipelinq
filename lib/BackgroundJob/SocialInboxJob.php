@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Service\Social\SocialInboxService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -76,6 +77,7 @@ class SocialInboxJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) A TimedJob takes an argument it does not need here.
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$totals = $this->inbox->run();

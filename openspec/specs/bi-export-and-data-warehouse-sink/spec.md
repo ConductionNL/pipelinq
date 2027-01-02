@@ -25,18 +25,6 @@ Connection MUST be tested before saving.
 
 **Files**: `lib/Service/Export/ExportDestinationService.php`
 
-@e2e exclude carried forward unchanged from the archived
-`bi-export-and-data-warehouse-sink` change (2026-06-14), not touched by
-`export-destination-credentials-fix` — page-level coverage already exists in
-`tests/e2e/spec-coverage/bi-export.spec.ts` ("export destinations list page
-renders", "export destination form page renders for new destination"), and
-the server-side validation/type-enforcement behaviour is asserted in
-`ExportDestinationServiceTest`. The existing Playwright annotations still
-point at the archived change's path (`openspec/changes/bi-export-and-
-data-warehouse-sink/specs.md`); reconciling them to this newly-synced
-canonical spec path is separate spec-hygiene follow-up work, not a
-credentials-resolution change.
-
 #### Scenario: Create destination with OpenConnector credentials
 
 - **GIVEN** an admin opens the "Export Destinations" page
@@ -54,6 +42,7 @@ credentials-resolution change.
 - **GIVEN** a destination with `validationStatus = "invalid"`
 - **WHEN** an admin attempts to enable an export job using this destination
 - **THEN** the system MUST prevent job enablement
+@e2e exclude covered by ExportJobServiceTest::testEnableJobRefusesInvalidDestination (phpunit): enabling a job whose destination is not valid answers 'Destination is invalid. Test connection first.' and saves nothing (mutation-checked on the guard)
 
 #### Scenario: Support all destination types
 
@@ -69,14 +58,7 @@ Upload failures SHALL retry with exponential backoff.
 
 **Files**: `lib/Service/Export/ExportUploadService.php`
 
-@e2e exclude carried forward unchanged from the archived
-`bi-export-and-data-warehouse-sink` change (2026-06-14), not touched by
-`export-destination-credentials-fix` — upload retry/backoff and manifest
-behaviour is asserted in `ExportUploadServiceTest`
-(`testSuccessfulUpload`/`testExponentialBackoffRetrySucceeds`/
-`testPartialUpload`); the archived spec (REQ-BIE-008) already carried the
-identical exclusion for the same reason. No browser-observable surface
-exists for retry timing.
+@e2e exclude timing: upload retry with exponential backoff runs server-side in ExportUploadService during an export run; no page shows retry attempts or their timing (asserted in ExportUploadServiceTest).
 
 #### Scenario: Successful file upload
 
@@ -118,12 +100,12 @@ empty credentials map, never throw to the destination/upload caller.
 
 **Files**: `lib/Service/Export/ExportDestinationService.php`, `lib/Service/Export/ExportUploadService.php`
 
-@e2e exclude backend credential-resolution mechanism — covered by PHPUnit
 against a mocked `ObjectServiceInterface`; no browser-observable UI
 difference (the connectivity-test/upload endpoints already existed and their
 request/response shape is unchanged)
 
 #### Scenario: Legacy inline credentials resolve from a raw source read
+@e2e exclude covered by ExportSourceCredentialsScenarioTest::testALegacyApikeyResolvesFromARawSourceRead (phpunit): a source with apikey set resolves to a map with that apikey, read with the resolved openconnector register, schema source and render false (mutation-checked on render); the register slug comes from ConnectorSourceRegister rather than a literal.
 
 - **GIVEN** an export destination referencing an OpenConnector source that
   has `apikey` set (a legacy inline credential field)
@@ -133,6 +115,7 @@ request/response shape is unchanged)
 - **AND** the resolved credentials map SHALL include the `apikey` value
 
 #### Scenario: A missing or unresolvable source fails closed
+@e2e exclude covered by ExportDestinationServiceTest::testTestConnectionFailsClosedWhenSourceLookupThrows and ::testTestConnectionFailsClosedWhenSourceNotFound (phpunit): a throwing or missing source gives the sink an empty credentials map and no exception reaches the caller.
 
 - **GIVEN** an export destination whose `connectorSourceId` does not resolve
   to any OpenConnector source, or OpenRegister is unavailable
@@ -141,6 +124,7 @@ request/response shape is unchanged)
 - **AND** SHALL NOT throw an exception to the caller
 
 #### Scenario: A broker-vaulted source yields no directly extractable secret
+@e2e exclude covered by ExportSourceCredentialsScenarioTest::testABrokerVaultedSourceYieldsNoRawSecret (phpunit): a source whose only authentication is configuration.authentication.credentialRef resolves to the non-secret authentication block alone, with none of the legacy secret fields (mutation-checked).
 
 - **GIVEN** an export destination referencing a source whose only
   authentication is `configuration.authentication.credentialRef` (no legacy
@@ -192,6 +176,7 @@ The system SHALL compare each source schema with the previous run, export an add
 - WHEN the field phone is added and the export runs
 - THEN phone is exported with the other fields
 - AND the run records added: phone
+@e2e exclude covered by ExportSchemaFieldsTest::testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne (phpunit): a field added to the schema is exported with its values and the snapshot comparison records added: phone
 
 #### Scenario: A field is removed
 
@@ -199,3 +184,4 @@ The system SHALL compare each source schema with the previous run, export an add
 - WHEN legacy_field is removed and the export runs
 - THEN legacy_field is exported as empty
 - AND the run records removed: legacy_field with a warning
+@e2e exclude covered by ExportSchemaFieldsTest::testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne (phpunit): a field gone from the schema is exported empty and the run snapshot comparison records removed: legacy_field

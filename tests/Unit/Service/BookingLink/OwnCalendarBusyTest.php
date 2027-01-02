@@ -28,12 +28,12 @@ use OCP\Calendar\ICalendar;
 use OCP\Calendar\ICalendarQuery;
 use OCP\Calendar\IManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Deleted calendars, events without a start and non-text properties in busy().
- *
- * @covers \OCA\Pipelinq\Service\BookingLink\OwnCalendar
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingLink\OwnCalendar::class)]
 class OwnCalendarBusyTest extends TestCase {
 
 	/**
@@ -66,7 +66,7 @@ class OwnCalendarBusyTest extends TestCase {
 		$query->expects($this->once())->method('addSearchCalendar')->with('personal');
 
 		$manager = $this->createMock(IManager::class);
-		$manager->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn(
+		$manager->expects($this->once())->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn(
 			[$this->calendar(uri: 'trashed', deleted: true), $this->calendar(uri: 'personal', deleted: false)]
 		);
 		$manager->method('newQuery')->willReturn($query);

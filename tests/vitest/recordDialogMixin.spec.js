@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,13 +6,14 @@
  *
  * @spec openspec/specs/nav-ia-cleanup/spec.md#requirement-admin-configuration-lives-on-the-admin-page
  */
+
 import { describe, expect, it } from 'vitest'
 import mixin from '../../src/mixins/recordDialogMixin.js'
 
 /**
  * @return {object} A host with the mixin's data and methods bound.
  */
-function host () {
+function host() {
 	const vm = { ...mixin.data() }
 	for (const [name, fn] of Object.entries(mixin.methods)) {
 		vm[name] = fn.bind(vm)
@@ -22,7 +23,11 @@ function host () {
 
 describe('recordDialogMixin', () => {
 	it('starts closed with no record', () => {
-		expect(mixin.data()).toEqual({ dialogOpen: false, editingId: '', reloadKey: 0 })
+		expect(mixin.data()).toEqual({
+			dialogOpen: false,
+			editingId: '',
+			reloadKey: 0,
+		})
 	})
 
 	it('opens an existing record', () => {

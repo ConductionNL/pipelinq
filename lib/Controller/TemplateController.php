@@ -48,6 +48,21 @@ use OCP\IUserSession;
  */
 class TemplateController extends Controller {
 	/**
+	 * The template fields a create or update takes from the request, as strings.
+	 */
+	private const TEMPLATE_FIELDS = [
+		'name',
+		'channel',
+		'subject',
+		'bodyHtml',
+		'bodyText',
+		'senderName',
+		'senderEmail',
+		'replyTo',
+		'footerOverride',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -86,7 +101,7 @@ class TemplateController extends Controller {
 	public function index(int $page = 1, int $limit = 20): JSONResponse {
 		// Message templates carry customer-facing copy and compliance state —
 		// a CRM capability. Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -107,7 +122,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function articles(): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -124,7 +139,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		$user = $this->crmGate()->privilegedUserId();
+		$user = $this->crmGate()->requirePrivilegedUserId();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
@@ -147,7 +162,7 @@ class TemplateController extends Controller {
 	public function show(string $id): JSONResponse {
 		// Message templates carry customer-facing copy and compliance state —
 		// a CRM capability. Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -173,7 +188,7 @@ class TemplateController extends Controller {
 	public function update(string $id): JSONResponse {
 		// Message templates carry customer-facing copy and compliance state —
 		// a CRM capability. Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -200,7 +215,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function preview(string $id): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -210,32 +225,7 @@ class TemplateController extends Controller {
 			return $this->notFound();
 		}
 
-		$ids = ($template['articleIds'] ?? []);
-		if (is_array($ids) === false) {
-			$ids = [];
-		}
-
-		$articles = $this->articleService->loadArticlesByIds(articleIds: $ids);
-		$footer = (string)($template['footerOverride'] ?? '');
-
-		return new JSONResponse([
-			'subject' => (string)($template['subject'] ?? ''),
-			...$this->sendableBodies(
-				bodies: [
-					ArticleServiceInterface::FORMAT_HTML => (string)($template['bodyHtml'] ?? ''),
-					ArticleServiceInterface::FORMAT_TEXT => (string)($template['bodyText'] ?? ''),
-				],
-				articles: $articles,
-				footer: $footer
-			),
-			'articles' => array_map(
-				static fn (array $article): array => [
-					'title' => (string)($article['title'] ?? ''),
-					'summary' => (string)($article['summary'] ?? ''),
-				],
-				$articles,
-			),
-		]);
+		return new JSONResponse($this->templatePreview(template: $template));
 	}//end preview()
 
 	/**
@@ -248,45 +238,131 @@ class TemplateController extends Controller {
 	 * @return JSONResponse `{renderedHtml, renderedText, bodyHtml, bodyText}`, or 401 / 403.
 	 *
 	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-the-preview-shows-what-will-be-sent-req-mbe-002
+	 *
+	 * @no-admin-idor-exempt guarded in the body by crmGate()->requirePrivilegedUserId(), which answers 401/403 to
+	 *   a caller without the CRM privilege.
 	 */
 	#[NoAdminRequired]
 	public function render(): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
 
-		$blocks = $this->request->getParam('blocks');
-		if (is_array($blocks) === false) {
-			$blocks = [];
-		}
+		$rendered = $this->blockRenderer->render(blocks: $this->arrayParam(name: 'blocks'), options: $this->renderOptions());
+		$articles = $this->articleService->loadArticlesByIds(articleIds: $this->arrayParam(name: 'articleIds'));
 
-		$ids = $this->request->getParam('articleIds');
+		return new JSONResponse($this->renderedPreview(rendered: $rendered, articles: $articles));
+	}//end render()
+
+	/**
+	 * The preview of a stored template: subject, sendable bodies and the embedded articles.
+	 *
+	 * @param array<string, mixed> $template The stored template.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function templatePreview(array $template): array {
+		$articles = $this->templateArticles(template: $template);
+
+		return [
+			'subject' => (string)($template['subject'] ?? ''),
+			...$this->sendableBodies(
+				bodies: $this->templateBodies(template: $template),
+				articles: $articles,
+				footer: (string)($template['footerOverride'] ?? '')
+			),
+			'articles' => $this->articleSummaries(articles: $articles),
+		];
+	}//end templatePreview()
+
+	/**
+	 * The articles a stored template embeds.
+	 *
+	 * @param array<string, mixed> $template The stored template.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function templateArticles(array $template): array {
+		$ids = ($template['articleIds'] ?? []);
 		if (is_array($ids) === false) {
 			$ids = [];
 		}
 
-		$rendered = $this->blockRenderer->render(blocks: $blocks, options: $this->renderOptions());
-		$articles = $this->articleService->loadArticlesByIds(articleIds: $ids);
-		$footer   = (string)$this->request->getParam('footerOverride', '');
+		return $this->articleService->loadArticlesByIds(articleIds: $ids);
+	}//end templateArticles()
 
-		return new JSONResponse(
-			[
-				// What a save stores: kept as the HTML body when the marketer
-				// switches from Blocks to HTML.
-				'renderedHtml' => $rendered['html'],
-				'renderedText' => $rendered['text'],
-				...$this->sendableBodies(
-					bodies: [
-						ArticleServiceInterface::FORMAT_HTML => $rendered['html'],
-						ArticleServiceInterface::FORMAT_TEXT => $rendered['text'],
-					],
-					articles: $articles,
-					footer: $footer
-				),
-			]
+	/**
+	 * The stored HTML and text bodies of a template, keyed by article format.
+	 *
+	 * @param array<string, mixed> $template The stored template.
+	 *
+	 * @return array<string, string>
+	 */
+	private function templateBodies(array $template): array {
+		return [
+			ArticleServiceInterface::FORMAT_HTML => (string)($template['bodyHtml'] ?? ''),
+			ArticleServiceInterface::FORMAT_TEXT => (string)($template['bodyText'] ?? ''),
+		];
+	}//end templateBodies()
+
+	/**
+	 * Title and summary of each embedded article.
+	 *
+	 * @param array<int, array<string, mixed>> $articles The embedded articles.
+	 *
+	 * @return array<int, array{title: string, summary: string}>
+	 */
+	private function articleSummaries(array $articles): array {
+		return array_map(
+			static fn (array $article): array => [
+				'title' => (string)($article['title'] ?? ''),
+				'summary' => (string)($article['summary'] ?? ''),
+			],
+			$articles,
 		);
-	}//end render()
+	}//end articleSummaries()
+
+	/**
+	 * A request parameter that must be a list; anything else reads as empty.
+	 *
+	 * @param string $name The parameter name.
+	 *
+	 * @return array<mixed>
+	 */
+	private function arrayParam(string $name): array {
+		$value = $this->request->getParam($name);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayParam()
+
+	/**
+	 * What the Blocks preview answers: the rendered bodies a save stores, and the bodies as they will be sent.
+	 *
+	 * @param array{html: string, text: string} $rendered The rendered blocks.
+	 * @param array<int, array<string, mixed>>  $articles The embedded articles.
+	 *
+	 * @return array<string, string>
+	 */
+	private function renderedPreview(array $rendered, array $articles): array {
+		return [
+			// What a save stores: kept as the HTML body when the marketer
+			// switches from Blocks to HTML.
+			'renderedHtml' => $rendered['html'],
+			'renderedText' => $rendered['text'],
+			...$this->sendableBodies(
+				bodies: [
+					ArticleServiceInterface::FORMAT_HTML => $rendered['html'],
+					ArticleServiceInterface::FORMAT_TEXT => $rendered['text'],
+				],
+				articles: $articles,
+				footer: (string)$this->request->getParam('footerOverride', '')
+			),
+		];
+	}//end renderedPreview()
 
 	/**
 	 * The HTML and text bodies as they will be sent: articles expanded, then
@@ -331,7 +407,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function validate(string $id): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -357,20 +433,8 @@ class TemplateController extends Controller {
 	 * @return array<string, mixed> Sanitised payload.
 	 */
 	private function collectTemplateBody(): array {
-		$fields = [
-			'name',
-			'channel',
-			'subject',
-			'bodyHtml',
-			'bodyText',
-			'senderName',
-			'senderEmail',
-			'replyTo',
-			'footerOverride',
-		];
-
 		$body = [];
-		foreach ($fields as $field) {
+		foreach (self::TEMPLATE_FIELDS as $field) {
 			$value = $this->request->getParam($field);
 			if ($value !== null) {
 				$body[$field] = (string)$value;
@@ -398,30 +462,40 @@ class TemplateController extends Controller {
 	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-saved-blocks-become-mail-safe-html-req-mbe-003
 	 */
 	private function withRenderedBlocks(array $body): array {
-		$mode = $this->request->getParam('editorMode');
+		$mode = $this->requestedEditorMode();
 		if ($mode !== null) {
-			$body['editorMode'] = 'html';
-			if ($mode === 'blocks') {
-				$body['editorMode'] = 'blocks';
-			}
+			$body['editorMode'] = $mode;
 		}
 
 		if (($body['editorMode'] ?? null) !== 'blocks') {
 			return $body;
 		}
 
-		$blocks = $this->request->getParam('blocks');
-		if (is_array($blocks) === false) {
-			$blocks = [];
-		}
-
-		$body['blocks'] = $this->blockRenderer->normalise(blocks: $blocks);
+		$body['blocks'] = $this->blockRenderer->normalise(blocks: $this->arrayParam(name: 'blocks'));
 		$rendered       = $this->blockRenderer->render(blocks: $body['blocks'], options: $this->renderOptions());
 		$body['bodyHtml'] = $rendered['html'];
 		$body['bodyText'] = $rendered['text'];
 
 		return $body;
 	}//end withRenderedBlocks()
+
+	/**
+	 * The editor mode the request asks to store: `blocks` when asked for, `html` for any other value, null when absent.
+	 *
+	 * @return string|null
+	 */
+	private function requestedEditorMode(): ?string {
+		$mode = $this->request->getParam('editorMode');
+		if ($mode === null) {
+			return null;
+		}
+
+		if ($mode === 'blocks') {
+			return 'blocks';
+		}
+
+		return 'html';
+	}//end requestedEditorMode()
 
 	/**
 	 * The renderer options: the theming colour for buttons.

@@ -61,11 +61,13 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 * @param CtiService $ctiService Reads the telephony configuration.
 	 * @param TicketService $ticketService Reads the contactmoments the webhook wrote.
 	 * @param MirroredCallReader $mirror Reads the agent's open call from the call mirror.
+	 * @param ScreenPopRecord|null $record Remembers what the configuration says, for the app page.
 	 */
 	public function __construct(
 		private CtiService $ctiService,
 		private TicketService $ticketService,
 		private MirroredCallReader $mirror,
+		private ?ScreenPopRecord $record = null,
 	) {
 	}//end __construct()
 
@@ -80,34 +82,18 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
+	#[Override]
 	public function forAgent(string $userId, ?int $now = null): array {
-		$config = $this->ctiService->loadConfig();
-		$platform = (string)($config['platform'] ?? '');
+		$config   = $this->ctiService->loadConfig();
+		$this->record?->remember(config: $config);
 		$mirrored = $this->mirror->isActive();
 		if ($userId === '' || self::possibleUnder(config: $config, mirrored: $mirrored) === false) {
 			return ['enabled' => false, 'delayMs' => 0, 'call' => null];
 		}
 
-		$now = ($now ?? time());
-		$own = null;
-		if ($platform !== '') {
-			$rows = $this->ticketService->findByType(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
-				extraFilters: [
-					'assignee' => $userId,
-					'channel' => 'telephony',
-					'direction' => 'inbound',
-				],
-				limit: self::LOOKBACK,
-				sort: ['started_at' => 'desc'],
-			);
-			$own = $this->newestOpenCall(rows: $rows, scope: new IncomingCallScope(userId: $userId, now: $now));
-		}
-
-		$fromMirror = null;
-		if ($mirrored === true) {
-			$fromMirror = $this->mirroredCall(userId: $userId, now: $now);
-		}
+		$scope      = new IncomingCallScope(userId: $userId, now: ($now ?? time()));
+		$own        = $this->ownCall(platform: (string)($config['platform'] ?? ''), scope: $scope);
+		$fromMirror = $this->mirroredCallWhen(active: $mirrored, scope: $scope);
 
 		return [
 			'enabled' => true,
@@ -115,6 +101,45 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 			'call' => $this->newer(own: $own, mirrored: $fromMirror),
 		];
 	}//end forAgent()
+
+	/**
+	 * The newest open inbound call on the agent's own telephony line, or null
+	 * when no telephony platform is set up.
+	 *
+	 * @param string            $platform The configured telephony platform, '' for none.
+	 * @param IncomingCallScope $scope    The agent and the time to measure against.
+	 *
+	 * @return array<string, string>|null The call.
+	 */
+	private function ownCall(string $platform, IncomingCallScope $scope): ?array {
+		if ($platform === '') {
+			return null;
+		}
+
+		$rows = $this->ticketService->findByType(
+			ticketType: TicketService::TYPE_CONTACTMOMENT,
+			extraFilters: ['assignee' => $scope->userId, 'channel' => 'telephony', 'direction' => 'inbound'],
+			limit: self::LOOKBACK,
+			sort: ['started_at' => 'desc'],
+		);
+		return $this->newestOpenCall(rows: $rows, scope: $scope);
+	}//end ownCall()
+
+	/**
+	 * The agent's call from the call mirror, or null while the mirror is off.
+	 *
+	 * @param bool              $active Whether the call mirror is on.
+	 * @param IncomingCallScope $scope  The agent and the time to measure against.
+	 *
+	 * @return array<string, string>|null The call.
+	 */
+	private function mirroredCallWhen(bool $active, IncomingCallScope $scope): ?array {
+		if ($active === false) {
+			return null;
+		}
+
+		return $this->mirroredCall(userId: $scope->userId, now: $scope->now);
+	}//end mirroredCallWhen()
 
 	/**
 	 * Whether the screen pop can be on for any agent of this install.
@@ -129,7 +154,10 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 */
 	#[Override]
 	public function isPossible(): bool {
-		return self::possibleUnder(config: $this->ctiService->loadConfig(), mirrored: $this->mirror->isActive());
+		$config = $this->ctiService->loadConfig();
+		$this->record?->remember(config: $config);
+
+		return self::possibleUnder(config: $config, mirrored: $this->mirror->isActive());
 	}//end isPossible()
 
 	/**

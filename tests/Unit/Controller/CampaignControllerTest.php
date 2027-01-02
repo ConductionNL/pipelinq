@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for CampaignController.
@@ -78,11 +79,11 @@ class CampaignControllerTest extends TestCase {
 		?array $save = null,
 		array $params = [],
 	): CampaignController {
-		$reportService = $this->createMock(CampaignReportService::class);
+		$reportService = $this->createStub(CampaignReportService::class);
 		$reportService->method('forCampaign')->willReturn($report);
 
 		$this->savedPayload = null;
-		$campaigns = $this->createMock(CampaignService::class);
+		$campaigns = $this->createStub(CampaignService::class);
 		$campaigns->method('vocabularies')->willReturn(['sources' => ['email'], 'mediums' => ['email']]);
 		$campaigns->method('save')->willReturnCallback(
 			function (array $payload, ?string $id = null, string $uid = '') use ($save): array {
@@ -91,24 +92,24 @@ class CampaignControllerTest extends TestCase {
 			}
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
-		$provisioning = $this->createMock(LandingPageProvisioningService::class);
+		$provisioning = $this->createStub(LandingPageProvisioningService::class);
 		$provisioning->method('createFor')->willReturn(
 			($landingPage ?? ['error' => '', 'portal' => 'open-tilburg', 'route' => '/campagne/x', 'pageId' => 'page-1', 'publicUrl' => '', 'formId' => 'form-1'])
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('marketer');
 			$session->method('getUser')->willReturn($user);
 		} else {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		return new CampaignController(
@@ -186,9 +187,8 @@ class CampaignControllerTest extends TestCase {
 	 * @param int $status The status the controller pairs it with.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider portaliqErrors
 	 */
+	#[DataProvider('portaliqErrors')]
 	public function testPortaliqErrorsReachTheCallerVerbatim(string $error, int $status): void {
 		$response = $this->build(
 			landingPage: ['error' => $error, 'portal' => '', 'route' => '', 'pageId' => '', 'publicUrl' => '', 'formId' => '']
@@ -196,6 +196,7 @@ class CampaignControllerTest extends TestCase {
 
 		$this->assertSame($status, $response->getStatus());
 		$this->assertSame($error, $response->getData()['error']);
+		$this->assertNull($this->savedPayload, 'the campaign is not modified');
 	}//end testPortaliqErrorsReachTheCallerVerbatim()
 
 	/**

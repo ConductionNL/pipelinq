@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -9,18 +9,27 @@
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDetailCard: { name: 'CnDetailCard', props: ['title', 'subtitle'], template: '<section class="card" :data-title="title" :data-subtitle="subtitle"><slot /></section>' },
+	CnDetailCard: {
+		name: 'CnDetailCard',
+		props: ['title', 'subtitle'],
+		template:
+			'<section class="card" :data-title="title" :data-subtitle="subtitle"><slot /></section>',
+	},
 }))
 
-const { sectionWidget } = await import('../../src/components/widgets/sectionWidget.js')
+const { sectionWidget } =
+	await import('../../src/components/widgets/sectionWidget.js')
 
 describe('a section widget card', () => {
 	it('passes the content subtitle to the card, translated', () => {
-		const Widget = sectionWidget('W', { template: '<p />' }, () => ({}), { card: true })
+		const Widget = sectionWidget('W', { template: '<p />' }, () => ({}), {
+			card: true,
+		})
 		const card = mount(Widget, {
 			props: { objectId: 'b-1', content: { title: 'T', subtitle: 'S' } },
 			global: { provide: { cnTranslate: (text) => text + '!' } },

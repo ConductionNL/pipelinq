@@ -32,7 +32,9 @@ const loadCatalogue = onDemandCatalogue('pipelinq', document.currentScript)
  */
 function carriedTitles() {
 	try {
-		const element = document.getElementById('initial-state-pipelinq-mailCreateTitles')
+		const element = document.getElementById(
+			'initial-state-pipelinq-mailCreateTitles',
+		)
 		const titles = element ? JSON.parse(atob(element.value)) : null
 		return titles && typeof titles === 'object' ? titles : {}
 	} catch {
@@ -44,15 +46,21 @@ const titles = carriedTitles()
 
 window.OCA = window.OCA || {}
 window.OCA.OpenRegister = window.OCA.OpenRegister || {}
-window.OCA.OpenRegister.mailCreateDialogs = window.OCA.OpenRegister.mailCreateDialogs || []
+window.OCA.OpenRegister.mailCreateDialogs =
+	window.OCA.OpenRegister.mailCreateDialogs || []
 for (const kind of MAIL_CREATE_KINDS) {
 	window.OCA.OpenRegister.mailCreateDialogs.push({
 		register: 'pipelinq',
 		schema: kind,
-		title: typeof titles[kind] === 'string' && titles[kind] !== '' ? titles[kind] : mailCreateTitle(kind),
+		title:
+			typeof titles[kind] === 'string' && titles[kind] !== ''
+				? titles[kind]
+				: mailCreateTitle(kind),
 		open: async (context) => {
 			await loadCatalogue()
-			const { openMailCreateDialog } = await import(/* webpackChunkName: "mail-create-dialog-app" */ './mailCreateDialog/openMailCreateDialog.js')
+			const { openMailCreateDialog } = await import(
+				/* webpackChunkName: "mail-create-dialog-app" */ './mailCreateDialog/openMailCreateDialog.js'
+			)
 			return openMailCreateDialog(kind, context)
 		},
 	})

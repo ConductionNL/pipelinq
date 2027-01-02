@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\PosRoleServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\PosObjectUpsert;
@@ -40,6 +41,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -66,12 +68,14 @@ class PosRoleService implements PosRoleServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param IL10N                  $l10n          Translates the refusals.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IL10N $l10n,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -82,6 +86,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[Override]
 	public function listRoles(): array {
 		[$register, $schema] = $this->config(schemaKey: 'posRole_schema');
 
@@ -114,6 +119,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[Override]
 	public function getRole(string $id): array {
 		[$register, $schema] = $this->config(schemaKey: 'posRole_schema');
 
@@ -146,6 +152,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[Override]
 	public function saveRole(array $data, string $id = ''): array {
 		$name = trim((string)($data['name'] ?? ''));
 		if ($name === '') {
@@ -186,6 +193,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[Override]
 	public function deleteRole(string $id): void {
 		// Ensure the role exists first (throws OCSNotFoundException).
 		$this->getRole(id: $id);
@@ -220,35 +228,8 @@ class PosRoleService implements PosRoleServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
 	public function countActiveStaffForRole(string $roleId): int {
-		try {
-			[$register, $staffSchema] = $this->config(schemaKey: 'posStaff_schema');
-		} catch (OCSNotFoundException $e) {
-			return 0;
-		}
-
-		try {
-			// Push the role-match filter down into OpenRegister instead of
-			// fetching up to 2000 posStaff records and filtering in PHP. The
-			// previous findAll() argument shape also did not match the OR
-			// ObjectService signature. The `isActive` predicate stays in PHP
-			// because the original semantics treat a *missing* isActive field as
-			// active ((bool) ($staff['isActive'] ?? true)), which a server-side
-			// `isActive == true` equality filter would wrongly exclude.
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $staffSchema,
-						'posRole' => $roleId,
-					],
-				]
-			);
-		} catch (\Throwable $e) {
-			return 0;
-		}
-
 		$count = 0;
-		foreach ($results as $result) {
+		foreach ($this->staffOfRole(roleId: $roleId) as $result) {
 			$staff = $this->toArray(object: $result);
 			if ((bool)($staff['isActive'] ?? true) === true) {
 				$count++;
@@ -257,4 +238,27 @@ class PosRoleService implements PosRoleServiceInterface {
 
 		return $count;
 	}//end countActiveStaffForRole()
+
+	/**
+	 * The posStaff records that reference a role, none when the store cannot answer.
+	 *
+	 * The role match is pushed down into OpenRegister instead of fetching up to
+	 * 2000 posStaff records and filtering in PHP. The `isActive` predicate stays
+	 * with the caller because a *missing* isActive field counts as active, which
+	 * a server-side `isActive == true` equality filter would wrongly exclude.
+	 *
+	 * @param string $roleId The posRole UUID.
+	 *
+	 * @return iterable<mixed> The staff records.
+	 */
+	private function staffOfRole(string $roleId): iterable {
+		try {
+			[$register, $staffSchema] = $this->config(schemaKey: 'posStaff_schema');
+			return $this->getObjectService()->findAll(
+				config: ['filters' => ['register' => $register, 'schema' => $staffSchema, 'posRole' => $roleId]]
+			);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end staffOfRole()
 }//end class

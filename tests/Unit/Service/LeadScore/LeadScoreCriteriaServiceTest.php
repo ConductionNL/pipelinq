@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LeadScore;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -123,7 +124,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 	 * @return LeadScoreCriteriaService
 	 */
 	private function service(bool $hasLength = true): LeadScoreCriteriaService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -186,7 +187,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match (true) {
 				str_ends_with($id, 'CalculationRematerialiser') => $rematerialiser,
@@ -195,7 +196,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		return new class ($appConfig, $container, $logger, $hasLength) extends LeadScoreCriteriaService {
 			/**
 			 * @param IAppConfig         $appConfig The app config.
@@ -204,7 +205,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			 * @param bool               $hasLength Whether OpenRegister knows `length`.
 			 */
 			public function __construct(IAppConfig $appConfig, ContainerInterface $container, LoggerInterface $logger, private bool $hasLength) {
-				parent::__construct(appConfig: $appConfig, container: $container, logger: $logger);
+				parent::__construct(appConfig: $appConfig, container: $container, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 			}
 
 			/**

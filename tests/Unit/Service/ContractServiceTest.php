@@ -62,8 +62,16 @@ class ContractServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTerminalStateIsImmutable(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->service->assertTransitionAllowed(['status' => 'churned'], 'active');
+		foreach (ContractService::VALID_STATES as $target) {
+			foreach ([false, true] as $byEngine) {
+				try {
+					$this->service->assertTransitionAllowed(['status' => 'churned'], $target, $byEngine);
+					$this->fail(sprintf('churned -> %s must be refused', $target));
+				} catch (InvalidArgumentException $e) {
+					$this->assertSame('Contract is in terminal state "churned" and cannot transition.', $e->getMessage());
+				}
+			}
+		}
 	}//end testTerminalStateIsImmutable()
 
 	/**
@@ -224,4 +232,38 @@ class ContractServiceTest extends TestCase {
 		$this->assertSame('maria', $successor['ownerId']);
 		$this->assertSame('', $successor['renewalLeadOutcome']);
 	}//end testSuccessorDraft()
+
+	/**
+	 * The spec's yearly example: C-2026-004 for Acme ending 31 December 2026 gets a
+	 * draft for Acme from 1 January 2027 with the same lines, interval and value,
+	 * naming C-2026-004 as its predecessor.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md
+	 */
+	public function testRenewingAYearlyContractCopiesItsTerms(): void {
+		$lines = [
+			['product' => 'p-1', 'description' => 'Hosting', 'quantity' => 1, 'unitValue' => 9000],
+			['product' => 'p-2', 'description' => 'Support', 'quantity' => 2, 'unitValue' => 1500],
+		];
+		$successor = $this->service->buildSuccessorDraft(
+			[
+				'id' => 'C-2026-004',
+				'clientRef' => 'acme',
+				'lineItems' => $lines,
+				'billingInterval' => 'annual',
+				'valuePerInterval' => 12000,
+				'endDate' => '2026-12-31',
+			]
+		);
+
+		$this->assertSame('draft', $successor['status']);
+		$this->assertSame('acme', $successor['clientRef']);
+		$this->assertSame('2027-01-01', $successor['startDate']);
+		$this->assertSame($lines, $successor['lineItems']);
+		$this->assertSame('annual', $successor['billingInterval']);
+		$this->assertSame(12000.0, $successor['valuePerInterval']);
+		$this->assertSame('C-2026-004', $successor['predecessorContractRef']);
+	}//end testRenewingAYearlyContractCopiesItsTerms()
 }//end class

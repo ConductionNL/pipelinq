@@ -38,8 +38,12 @@
 								"route": "Prospects"
 							},
 							{
+								"label": "Quotes",
+								"route": "Quotes"
+							},
+							{
 								"label": "Pipeline",
-								"route": "Pipeline"
+								"route": "Leads"
 							}
 						],
 						"settings": {
@@ -100,10 +104,6 @@
 							{
 								"label": "Social performance",
 								"route": "SocialPerformance"
-							},
-							{
-								"label": "Keywords",
-								"route": "KeywordIntelligence"
 							},
 							{
 								"label": "Competitors",

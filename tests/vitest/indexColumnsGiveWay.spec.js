@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/index-page/spec.md#requirement-a-board-look-list-starts-with-the-columns-that-fit
  */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -22,7 +23,9 @@ const ROOT = path.resolve(__dirname, '../..')
  * @return {Array<object>} The declared columns.
  */
 function fragmentColumns(file) {
-	const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', file), 'utf8'))
+	const fragment = JSON.parse(
+		fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', file), 'utf8'),
+	)
 	return fragment.pages[0].config.columns
 }
 
@@ -42,7 +45,14 @@ describe('board-look lists show the columns that fit', () => {
 	it('website submissions start without the page and the handler', () => {
 		const columns = fragmentColumns('26-website-submissions.json')
 
-		expect(shown(columns)).toEqual(['occurredAt', 'title', 'reporterName', 'reporterOrganisation', 'source', 'status'])
+		expect(shown(columns)).toEqual([
+			'occurredAt',
+			'title',
+			'reporterName',
+			'reporterOrganisation',
+			'source',
+			'status',
+		])
 		expect(columns.map((column) => column.key)).toContain('sourceUrl')
 		expect(columns.map((column) => column.key)).toContain('assignee')
 	})
@@ -50,12 +60,24 @@ describe('board-look lists show the columns that fit', () => {
 	it('contracts start without the billing period and name the number column briefly', () => {
 		const columns = fragmentColumns('96-contracts.json')
 
-		expect(shown(columns)).toEqual(['contractNumber', 'title', 'clientRef', 'status', 'valuePerInterval', 'endDate'])
-		expect(columns.find((column) => column.key === 'contractNumber').label).toBe('Number')
+		expect(shown(columns)).toEqual([
+			'contractNumber',
+			'title',
+			'clientRef',
+			'status',
+			'valuePerInterval',
+			'endDate',
+		])
+		expect(columns.find((column) => column.key === 'contractNumber').label).toBe(
+			'Number',
+		)
 	})
 
 	it('export jobs start without the next run, which the schedule column already says', () => {
-		const source = fs.readFileSync(path.join(ROOT, 'src', 'views', 'export', 'ExportJobs.vue'), 'utf8')
+		const source = fs.readFileSync(
+			path.join(ROOT, 'src', 'views', 'export', 'ExportJobs.vue'),
+			'utf8',
+		)
 
 		expect(source).toMatch(/key: 'nextRunAt',\s*\n\s*hidden: true,/)
 	})

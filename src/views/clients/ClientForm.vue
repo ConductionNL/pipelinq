@@ -1,5 +1,8 @@
 <template>
-	<div v-if="boardLayout" class="client-form client-form--board" data-testid="client-form">
+	<div
+		v-if="boardLayout"
+		class="client-form client-form--board"
+		data-testid="client-form">
 		<fieldset class="client-form__type">
 			<legend>{{ t('pipelinq', 'Type') }}</legend>
 			<NcCheckboxRadioSwitch
@@ -15,8 +18,12 @@
 		</fieldset>
 		<!-- The account owner sits under Type, with its note, as board
 		     PqNewCustomer draws it (it was under More details). -->
-		<div class="client-form__field client-form__wide" data-testid="client-board-account-owner">
-			<label for="client-board-account-owner" class="client-form__label">{{ t('pipelinq', 'Account owner') }}</label>
+		<div
+			class="client-form__field client-form__wide"
+			data-testid="client-board-account-owner">
+			<label for="client-board-account-owner" class="client-form__label">{{
+				t('pipelinq', 'Account owner')
+			}}</label>
 			<NcSelect
 				v-model="form.accountOwner"
 				inputId="client-board-account-owner"
@@ -31,10 +38,17 @@
 				aria-describedby="client-board-account-owner-note"
 				data-testid="client-account-owner-select"
 				@search="searchUsers" />
-			<span id="client-board-account-owner-note" class="client-form__note">{{ t('pipelinq', 'The colleague responsible for this client. Set to you by default; it does not limit who may see the client.') }}</span>
+			<span id="client-board-account-owner-note" class="client-form__note">{{
+				t(
+					'pipelinq',
+					'The colleague responsible for this client. Set to you by default; it does not limit who may see the client.',
+				)
+			}}</span>
 		</div>
 		<div class="client-form__field client-form__wide">
-			<label for="client-board-name" class="client-form__label">{{ t('pipelinq', 'Name') }}</label>
+			<label for="client-board-name" class="client-form__label">{{
+				t('pipelinq', 'Name')
+			}}</label>
 			<NcTextField
 				id="client-board-name"
 				:label="t('pipelinq', 'Name')"
@@ -47,7 +61,9 @@
 				@update:modelValue="(v) => (form.name = v)" />
 		</div>
 		<div class="client-form__field">
-			<label for="client-board-email" class="client-form__label">{{ t('pipelinq', 'Email') }}</label>
+			<label for="client-board-email" class="client-form__label">{{
+				t('pipelinq', 'Email')
+			}}</label>
 			<NcTextField
 				id="client-board-email"
 				:label="t('pipelinq', 'Email')"
@@ -60,7 +76,9 @@
 				@update:modelValue="(v) => (form.email = v)" />
 		</div>
 		<div class="client-form__field">
-			<label for="client-board-phone" class="client-form__label">{{ t('pipelinq', 'Phone') }}</label>
+			<label for="client-board-phone" class="client-form__label">{{
+				t('pipelinq', 'Phone')
+			}}</label>
 			<NcTextField
 				id="client-board-phone"
 				:label="t('pipelinq', 'Phone')"
@@ -71,18 +89,40 @@
 				data-testid="client-phone-input"
 				@update:modelValue="(v) => (form.phone = v)" />
 		</div>
-		<div v-if="duplicate" class="client-form__wide client-form__duplicate" role="status" data-testid="client-duplicate">
-			<AlertOutline class="client-form__duplicate-icon" :size="20" data-testid="client-duplicate-icon" />
+		<div
+			v-if="duplicate"
+			class="client-form__wide client-form__duplicate"
+			role="status"
+			data-testid="client-duplicate">
+			<AlertOutline
+				class="client-form__duplicate-icon"
+				:size="20"
+				data-testid="client-duplicate-icon" />
 			<span class="client-form__duplicate-body">
-				<strong>{{ t('pipelinq', 'Possible duplicate: {name} has the same {field}', { name: duplicate.name, field: duplicate.field }) }}</strong>
+				<strong>{{
+					t(
+						'pipelinq',
+						'Possible duplicate: {name} has the same {field}',
+						{ name: duplicate.name, field: duplicate.field },
+					)
+				}}</strong>
 				<span class="client-form__duplicate-actions">
-					<a :href="duplicate.href" data-testid="client-duplicate-open">{{ t('pipelinq', 'Open that client') }}</a>
-					<a href="#" data-testid="client-duplicate-save" @click.prevent="onSave">{{ t('pipelinq', 'Save anyway') }}</a>
+					<a :href="duplicate.href" data-testid="client-duplicate-open">{{
+						t('pipelinq', 'Open that client')
+					}}</a>
+					<a
+						href="#"
+						data-testid="client-duplicate-save"
+						@click.prevent="onSave"
+						>{{ t('pipelinq', 'Save anyway') }}</a
+					>
 				</span>
 			</span>
 		</div>
 		<div class="client-form__field client-form__wide">
-			<label for="client-board-address" class="client-form__label">{{ t('pipelinq', 'Address') }}</label>
+			<label for="client-board-address" class="client-form__label">{{
+				t('pipelinq', 'Address')
+			}}</label>
 			<NcTextField
 				id="client-board-address"
 				:label="t('pipelinq', 'Address')"
@@ -92,7 +132,9 @@
 				@update:modelValue="(v) => (form.address = v)" />
 		</div>
 		<div class="client-form__field">
-			<label for="client-board-industry" class="client-form__label">{{ t('pipelinq', 'Industry') }}</label>
+			<label for="client-board-industry" class="client-form__label">{{
+				t('pipelinq', 'Industry')
+			}}</label>
 			<NcSelect
 				v-model="form.industry"
 				inputId="client-board-industry"
@@ -104,7 +146,9 @@
 				data-testid="client-industry-select" />
 		</div>
 		<div class="client-form__field">
-			<label for="client-board-website" class="client-form__label">{{ t('pipelinq', 'Website') }}</label>
+			<label for="client-board-website" class="client-form__label">{{
+				t('pipelinq', 'Website')
+			}}</label>
 			<NcTextField
 				id="client-board-website"
 				:label="t('pipelinq', 'Website')"
@@ -116,7 +160,9 @@
 				@update:modelValue="(v) => (form.website = v)" />
 		</div>
 		<div class="client-form__field client-form__wide">
-			<label for="client-board-notes" class="client-form__label">{{ t('pipelinq', 'Client notes') }}</label>
+			<label for="client-board-notes" class="client-form__label">{{
+				t('pipelinq', 'Client notes')
+			}}</label>
 			<NcTextArea
 				id="client-board-notes"
 				:label="t('pipelinq', 'Client notes')"
@@ -130,7 +176,9 @@
 			<summary>{{ t('pipelinq', 'More details') }}</summary>
 			<div class="client-form__more-fields">
 				<div class="client-form__field">
-					<label for="client-board-language" class="client-form__label">{{ t('pipelinq', 'Correspondence language') }}</label>
+					<label for="client-board-language" class="client-form__label">{{
+						t('pipelinq', 'Correspondence language')
+					}}</label>
 					<NcSelect
 						v-model="form.correspondenceLanguage"
 						inputId="client-board-language"
@@ -142,7 +190,9 @@
 						data-testid="client-language-select" />
 				</div>
 				<div class="client-form__field">
-					<label for="client-board-timezone" class="client-form__label">{{ t('pipelinq', 'Timezone') }}</label>
+					<label for="client-board-timezone" class="client-form__label">{{
+						t('pipelinq', 'Timezone')
+					}}</label>
 					<NcSelect
 						v-model="form.timezone"
 						inputId="client-board-timezone"
@@ -153,7 +203,11 @@
 						data-testid="client-timezone-select" />
 				</div>
 				<div v-if="partyKindChoices.length" class="client-form__field">
-					<label for="client-board-party-kind" class="client-form__label">{{ t('pipelinq', 'Kind of party') }}</label>
+					<label
+						for="client-board-party-kind"
+						class="client-form__label"
+						>{{ t('pipelinq', 'Kind of party') }}</label
+					>
 					<NcSelect
 						v-model="partyKind"
 						inputId="client-board-party-kind"
@@ -205,7 +259,9 @@
 				</p>
 			</div>
 			<div v-if="partyKindChoices.length" class="form-group">
-				<label for="client-party-kind">{{ t('pipelinq', 'Kind of party') }}</label>
+				<label for="client-party-kind">{{
+					t('pipelinq', 'Kind of party')
+				}}</label>
 				<NcSelect
 					v-model="partyKind"
 					inputId="client-party-kind"
@@ -344,7 +400,10 @@
 				data-testid="client-notes-input" />
 		</div>
 
-		<fieldset v-if="customFields.length" class="client-form__other" data-testid="client-other-details">
+		<fieldset
+			v-if="customFields.length"
+			class="client-form__other"
+			data-testid="client-other-details">
 			<legend>{{ t('pipelinq', 'Other details') }}</legend>
 			<ClientCustomFieldInputs
 				:fields="customFields"
@@ -371,14 +430,27 @@
 import axios from '@nextcloud/axios'
 import { getLanguage, translate } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSelect,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import ClientCustomFieldInputs from '../../components/ClientCustomFieldInputs.vue'
 import LabelSelect from '../../components/LabelSelect.vue'
 import touchedErrorsMixin from '../../mixins/touchedErrorsMixin.js'
-import { customClientFields, customFieldValuesOf, customFieldValuesToSave } from '../../services/clientCustomFields.js'
+import {
+	customClientFields,
+	customFieldValuesOf,
+	customFieldValuesToSave,
+} from '../../services/clientCustomFields.js'
 import { findClientDuplicate } from '../../services/clientDuplicates.js'
-import { clientPartyKinds, partyKindsForType } from '../../services/clientPartyKinds.js'
+import {
+	clientPartyKinds,
+	partyKindsForType,
+} from '../../services/clientPartyKinds.js'
 import {
 	clientFormFrom,
 	defaultLanguage,
@@ -397,9 +469,21 @@ const URL_REGEX = /^https?:\/\/.+\..+/
  * The fields checked against a format once filled in, in form order.
  */
 const FORMAT_CHECKS = [
-	{ field: 'email', pattern: EMAIL_REGEX, message: () => t('pipelinq', 'Invalid email format') },
-	{ field: 'phone', pattern: PHONE_REGEX, message: () => t('pipelinq', 'Invalid phone format') },
-	{ field: 'website', pattern: URL_REGEX, message: () => t('pipelinq', 'Invalid URL format') },
+	{
+		field: 'email',
+		pattern: EMAIL_REGEX,
+		message: () => t('pipelinq', 'Invalid email format'),
+	},
+	{
+		field: 'phone',
+		pattern: PHONE_REGEX,
+		message: () => t('pipelinq', 'Invalid phone format'),
+	},
+	{
+		field: 'website',
+		pattern: URL_REGEX,
+		message: () => t('pipelinq', 'Invalid URL format'),
+	},
 ]
 
 /**
@@ -413,7 +497,9 @@ function nameError(name) {
 	if (!name.trim()) {
 		return t('pipelinq', 'Name is required')
 	}
-	return name.length > 255 ? t('pipelinq', 'Name must be at most 255 characters') : ''
+	return name.length > 255
+		? t('pipelinq', 'Name must be at most 255 characters')
+		: ''
 }
 
 /**
@@ -577,7 +663,11 @@ export default {
 		 * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
 		 */
 		partyKindChoices() {
-			return partyKindsForType(this.partyKindOptions, this.form.type, this.partyKind)
+			return partyKindsForType(
+				this.partyKindOptions,
+				this.form.type,
+				this.partyKind,
+			)
 		},
 
 		/** @return {string} What the duplicate check looks at. */
@@ -683,16 +773,28 @@ export default {
 		 */
 		async checkDuplicate() {
 			const key = this.duplicateKey
-			const found = await findClientDuplicate({ email: this.form.email, name: this.form.name })
+			const found = await findClientDuplicate({
+				email: this.form.email,
+				name: this.form.name,
+			})
 			if (key !== this.duplicateKey) {
 				return
 			}
 			this.duplicate = found
 				? {
-					...found,
-					field: found.field === 'email' ? translate('pipelinq', 'email address') : translate('pipelinq', 'name'),
-					href: this.$router ? this.$router.resolve({ name: 'ClientDetail', params: { id: found.id } }).href : '',
-				}
+						...found,
+						field:
+							found.field === 'email'
+								? translate('pipelinq', 'email address')
+								: translate('pipelinq', 'name'),
+
+						href: this.$router
+							? this.$router.resolve({
+									name: 'ClientDetail',
+									params: { id: found.id },
+								}).href
+							: '',
+					}
 				: null
 		},
 
@@ -731,13 +833,17 @@ export default {
 			try {
 				// Loaded here, not at the top: the store pulls in the whole
 				// nextcloud-vue surface, which the form itself does not need.
-				const { useObjectStore } = await import('../../store/modules/object.js')
+				const { useObjectStore } =
+					await import('../../store/modules/object.js')
 				const schema = await useObjectStore().fetchSchema('client')
 				this.customFields = customClientFields(schema)
 			} catch {
 				this.customFields = []
 			}
-			this.customValues = customFieldValuesOf(this.customFields, this.client?.id ? this.client : null)
+			this.customValues = customFieldValuesOf(
+				this.customFields,
+				this.client?.id ? this.client : null,
+			)
 		},
 
 		/**
@@ -810,7 +916,11 @@ export default {
 			}
 			const data = {
 				...this.form,
-				...customFieldValuesToSave(this.customFields, this.customValues, !!this.client?.id),
+				...customFieldValuesToSave(
+					this.customFields,
+					this.customValues,
+					!!this.client?.id,
+				),
 			}
 			if (this.partyKind) {
 				data.partyKind = this.partyKind

@@ -127,10 +127,7 @@ function unmappedMessage(result) {
  * @return {string} Its message, or that the send failed.
  */
 function failedMessage(result) {
-	return (
-		result.message
-		|| t('pipelinq', 'Could not send this batch to billing.')
-	)
+	return result.message || t('pipelinq', 'Could not send this batch to billing.')
 }
 
 /**
@@ -138,14 +135,15 @@ function failedMessage(result) {
  */
 const RESULT_MESSAGES = new Map([
 	['synced', syncedMessage],
-	['empty', () => t(
-		'pipelinq',
-		'No approved, un-billed hours in this period.',
-	)],
-	['conflict', () => t(
-		'pipelinq',
-		'This batch is already being processed by Shillinq — try again shortly.',
-	)],
+	['empty', () => t('pipelinq', 'No approved, un-billed hours in this period.')],
+	[
+		'conflict',
+		() =>
+			t(
+				'pipelinq',
+				'This batch is already being processed by Shillinq — try again shortly.',
+			),
+	],
 	['unmapped', unmappedMessage],
 ])
 
@@ -156,7 +154,7 @@ const DEFAULT_AVAILABILITY = {
 }
 
 /**
- * The first and last ISO 8601 date of the current month.
+ * The first and last date of the current month, as local calendar dates.
  *
  * @return {{start: string, end: string}} The default period.
  */
@@ -164,7 +162,10 @@ function currentMonthPeriod() {
 	const now = new Date()
 	const start = new Date(now.getFullYear(), now.getMonth(), 1)
 	const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-	const iso = (d) => d.toISOString().slice(0, 10)
+	// Local calendar dates: toISOString() would shift them to the UTC day.
+	const pad = (n) => String(n).padStart(2, '0')
+	const iso = (d) =>
+		`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 	return { start: iso(start), end: iso(end) }
 }
 
@@ -255,7 +256,8 @@ export default {
 			if (!this.lastResult) {
 				return ''
 			}
-			const message = RESULT_MESSAGES.get(this.lastResult.status) ?? failedMessage
+			const message =
+				RESULT_MESSAGES.get(this.lastResult.status) ?? failedMessage
 			return message(this.lastResult)
 		},
 	},

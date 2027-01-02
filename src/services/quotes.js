@@ -21,7 +21,9 @@ import { generateUrl } from '@nextcloud/router'
  */
 export async function fetchQuoteRecipient(leadId) {
 	const { data } = await axios.get(
-		generateUrl(`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/recipient`),
+		generateUrl(
+			`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/recipient`,
+		),
 	)
 	return data?.recipient || null
 }
@@ -84,7 +86,9 @@ export function defaultValidUntil(today = new Date(), days = 30) {
  */
 export async function sendQuoteReminder(leadId, quoteId) {
 	const { data } = await axios.post(
-		generateUrl(`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/reminder`),
+		generateUrl(
+			`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/reminder`,
+		),
 		{ quoteId },
 	)
 	return data
@@ -102,7 +106,9 @@ export async function sendQuoteReminder(leadId, quoteId) {
  */
 export async function sendQuoteForSigning(leadId, quoteId) {
 	const { data } = await axios.post(
-		generateUrl(`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/signing`),
+		generateUrl(
+			`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/signing`,
+		),
 		{ quoteId },
 	)
 	return data

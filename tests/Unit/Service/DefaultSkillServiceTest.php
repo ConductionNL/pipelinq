@@ -28,13 +28,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\DefaultSkillService
- */
+#[CoversClass(\OCA\Pipelinq\Service\DefaultSkillService::class)]
 class DefaultSkillServiceTest extends TestCase {
 	/**
 	 * A fresh install gets generic skills only, never the example ones.
+	 *
+	 * @spec openspec/specs/example-data/spec.md
 	 *
 	 * @return void
 	 */
@@ -76,7 +77,7 @@ class DefaultSkillServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('37');
 		$resolver = $this->createMock(RegisterResolverService::class);
-		$resolver->method('resolve')->with('skill')->willReturn($registerId);
+		$resolver->method('resolve')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['skill'], array_slice($args, 0, count(['skill']))) ?? $registerId));
 
 		return new DefaultSkillService($appConfig, $logger, $resolver, $objects);
 	}//end service()

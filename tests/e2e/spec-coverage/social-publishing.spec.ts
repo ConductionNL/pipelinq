@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,7 @@
  * instance is not connected to. Those requirements are excluded from gate-19
  * in the spec itself, each naming the PHPUnit test that asserts it instead.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -143,11 +144,10 @@ test.describe('Social accounts page', () => {
 
 		// The seeded account, found by its reason (verbatim from the register
 		// fragment): an example set can hold an Instagram account of its own.
-		const instagram = page
-			.getByTestId('social-account-instagram')
-			.filter({
-				hasText: 'Een persoonlijk Instagram-account kan door geen enkele applicatie beschreven worden',
-			})
+		const instagram = page.getByTestId('social-account-instagram').filter({
+			hasText:
+				'Een persoonlijk Instagram-account kan door geen enkele applicatie beschreven worden',
+		})
 		await expect(instagram).toBeVisible({ timeout: 15000 })
 		await expect(
 			instagram.getByRole('button', { name: /Connect|Verbinden/ }),
@@ -198,10 +198,16 @@ test.describe('Social posts page', () => {
 		// leave page one as soon as other runs publish posts. Find each one
 		// through the list's own search, as a user would.
 		const search = await openIndexSearch(page)
-		for (const title of ['Aankondiging OpenRegister 3.0', 'Uitnodiging Common Ground meetup']) {
+		for (const title of [
+			'Aankondiging OpenRegister 3.0',
+			'Uitnodiging Common Ground meetup',
+		]) {
 			await search.fill('')
 			await search.fill(title)
-			await expect(page.locator('#content-vue table').first()).toContainText(title, { timeout: 15000 })
+			await expect(page.locator('#content-vue table').first()).toContainText(
+				title,
+				{ timeout: 15000 },
+			)
 		}
 	})
 
@@ -226,7 +232,9 @@ test.describe('Social posts page', () => {
 		// The variants are a widget in the Overview tab now (board
 		// PqSocialPost), which opens with the agent note.
 		await expect(
-			page.locator('#content-vue').getByText('Written by an agent: marketing-agent'),
+			page
+				.locator('#content-vue')
+				.getByText('Written by an agent: marketing-agent'),
 		).toBeVisible({ timeout: 15000 })
 	})
 
@@ -287,14 +295,12 @@ test.describe('Social performance page', () => {
 	}) => {
 		await gotoAppRoute(page, `${APP}/social-performance`)
 
-		const performance = page.getByTestId('social-performance')
-		await expect(performance).toBeVisible({ timeout: 15000 })
-
-		// The heading and every column header are in the template
-		// unconditionally, so they are painted whether or not the one request
-		// that fills the rows has answered.
-		await expect(performance).toContainText('Engagement rate')
-		await expect(performance).toContainText('Followers')
+		// The page is a manifest dashboard (pipelinq#6879): its table widget
+		// draws its column headers before the one request that fills the rows
+		// has answered.
+		const main = page.locator('#app-content, main').first()
+		await expect(main.getByText('Engagement rate').first()).toBeVisible({ timeout: 15000 })
+		await expect(main.getByText('Followers').first()).toBeVisible()
 		await assertNoHardError(page)
 	})
 })

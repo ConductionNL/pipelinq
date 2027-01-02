@@ -19,27 +19,32 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Upl;
 
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Upl\UplListImporter;
 use OCA\Pipelinq\Service\Upl\UplListParser;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Creates what is new, updates what changed, leaves the rest, and refuses when it cannot read what is stored.
- *
- * @covers \OCA\Pipelinq\Service\Upl\UplListImporter
- * @uses   \OCA\Pipelinq\Service\Upl\UplListParser
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Upl\UplListImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Upl\UplListParser::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Upl\UplRowSaver::class)]
 class UplListImporterTest extends TestCase {
 
 	private const CSV = "UniformeProductnaam,URI,Burger,Bedrijf\n"
@@ -104,7 +109,8 @@ class UplListImporterTest extends TestCase {
 			$this->createMock(IClientService::class),
 			$this->appConfig(config: $config),
 			$container,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(config: $config)),
 		);
 	}//end importer()
 
@@ -216,7 +222,7 @@ class UplListImporterTest extends TestCase {
 	public function testWithoutOpenRegisterTheImportIsRefused(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not installed'));
-		$importer = new UplListImporter(new UplListParser(), $this->createMock(IClientService::class), $this->appConfig([]), $container, $this->createMock(LoggerInterface::class));
+		$importer = new UplListImporter(new UplListParser(), $this->createMock(IClientService::class), $this->appConfig([]), $container, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $this->appConfig([])));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenRegister is not available: not installed');
@@ -269,7 +275,7 @@ class UplListImporterTest extends TestCase {
 		} else {
 			$response = $this->createMock(IResponse::class);
 			$response->method('getBody')->willReturn($body);
-			$client->method('get')->with('https://upl.example.org/list.csv', ['timeout' => 60])->willReturn($response);
+			$client->expects($this->once())->method('get')->with('https://upl.example.org/list.csv', ['timeout' => 60])->willReturn($response);
 		}
 
 		$clients = $this->createMock(IClientService::class);
@@ -280,7 +286,8 @@ class UplListImporterTest extends TestCase {
 			$clients,
 			$this->appConfig([]),
 			$this->createMock(ContainerInterface::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig([])),
 		);
 	}//end importerDownloading()
 	/**

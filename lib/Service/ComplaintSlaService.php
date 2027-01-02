@@ -131,9 +131,7 @@ class ComplaintSlaService {
 			$start = new DateTimeImmutable($from->format('Y-m-d\TH:i:sP'));
 		}
 
-		// DateTimeImmutable::modify() always returns static here; assert confirms it.
 		$result = $start->modify('+' . $hours . ' hours');
-		assert($result !== false);
 
 		return $result;
 	}//end calculateDeadline()
@@ -153,7 +151,6 @@ class ComplaintSlaService {
 	public function answerDeadline(string $category, DateTimeInterface $received): DateTimeImmutable {
 		$start = new DateTimeImmutable($received->format('Y-m-d\TH:i:sP'));
 		$legal = $start->modify(self::LEGAL_ANSWER_TERM);
-		assert($legal !== false);
 
 		if (in_array($category, self::VALID_CATEGORIES, true) === false) {
 			return $legal;

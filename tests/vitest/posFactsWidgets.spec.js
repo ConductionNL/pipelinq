@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-failed-payment-can-be-tried-again-from-the-transaction
  */
+
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -47,8 +48,13 @@ describe('the payment provider on a POS transaction', () => {
 
 	it('is a facts card shown only when a provider handled the payment', () => {
 		expect(provider.type).toBe('facts')
-		expect(provider.visibleWhen.any.map((c) => c.field)).toEqual(['paymentProvider', 'paymentStatus'])
-		const panels = manifest.pages.find((p) => p.id === 'PosTransactionDetail').config.widgets.find((w) => w.id === 'pos-tx-panels')
+		expect(provider.visibleWhen.any.map((c) => c.field)).toEqual([
+			'paymentProvider',
+			'paymentStatus',
+		])
+		const panels = manifest.pages
+			.find((p) => p.id === 'PosTransactionDetail')
+			.config.widgets.find((w) => w.id === 'pos-tx-panels')
 		expect(panels.content.tabs[0].widgetIds).toContain('pos-tx-provider')
 	})
 
@@ -56,21 +62,39 @@ describe('the payment provider on a POS transaction', () => {
 		const retry = action(provider, 'payment-retry')
 		expect(retry.type).toBe('api-call')
 		expect(retry.url).toBe('/apps/pipelinq/api/pos-payments/@source.id/initiate')
-		expect(retry.payload).toEqual({ providerName: '@source.paymentProvider', paymentMethod: '@source.paymentMethod' })
-		expect(retry.visibleWhen).toEqual({ field: 'paymentStatus', value: 'failed' })
+		expect(retry.payload).toEqual({
+			providerName: '@source.paymentProvider',
+			paymentMethod: '@source.paymentMethod',
+		})
+		expect(retry.visibleWhen).toEqual({
+			field: 'paymentStatus',
+			value: 'failed',
+		})
 	})
 
 	it('completes a pending payment, and reverses a settled one for an admin with a reason', () => {
-		expect(action(provider, 'payment-complete').url).toBe('/apps/pipelinq/api/pos-payments/@source.id/capture')
+		expect(action(provider, 'payment-complete').url).toBe(
+			'/apps/pipelinq/api/pos-payments/@source.id/capture',
+		)
 		const reverse = action(provider, 'payment-reverse')
 		expect(reverse.adminOnly).toBe(true)
-		expect(reverse.endpoint).toEqual({ url: '/apps/pipelinq/api/pos-payments/@source.id/refund', method: 'POST' })
+		expect(reverse.endpoint).toEqual({
+			url: '/apps/pipelinq/api/pos-payments/@source.id/refund',
+			method: 'POST',
+		})
 		expect(Object.keys(reverse.formProperties)).toEqual(['reason'])
 	})
 
 	it('no longer ships the component whose Try again did nothing', () => {
-		expect(existsSync(resolve(root, 'src/components/pos/PaymentStatusCard.vue'))).toBe(false)
-		expect(readFileSync(resolve(root, 'src/components/pos/PosTransactionPaymentWidget.vue'), 'utf8')).not.toContain('PaymentStatusCard')
+		expect(
+			existsSync(resolve(root, 'src/components/pos/PaymentStatusCard.vue')),
+		).toBe(false)
+		expect(
+			readFileSync(
+				resolve(root, 'src/components/pos/PosTransactionPaymentWidget.vue'),
+				'utf8',
+			),
+		).not.toContain('PaymentStatusCard')
 	})
 })
 
@@ -89,9 +113,18 @@ describe('the cash difference on a shift', () => {
 	})
 
 	it('shows the amounts as money and the tolerance under the difference', () => {
-		const byPath = Object.fromEntries(variance.content.fields.map((f) => [f.path, f]))
-		expect(['expectedAmount', 'actualAmount', 'diffAmount'].map((p) => byPath[p].format)).toEqual(['currency', 'currency', 'currency'])
-		expect(byPath.diffAmount.note.parts[1]).toEqual({ path: 'withinTolerance', map: { true: 'within the margin', false: 'outside the margin' } })
+		const byPath = Object.fromEntries(
+			variance.content.fields.map((f) => [f.path, f]),
+		)
+		expect(
+			['expectedAmount', 'actualAmount', 'diffAmount'].map(
+				(p) => byPath[p].format,
+			),
+		).toEqual(['currency', 'currency', 'currency'])
+		expect(byPath.diffAmount.note.parts[1]).toEqual({
+			path: 'withinTolerance',
+			map: { true: 'within the margin', false: 'outside the margin' },
+		})
 		expect(byPath.approvedBy.format).toBe('user')
 	})
 
@@ -99,12 +132,24 @@ describe('the cash difference on a shift', () => {
 		const approve = action(variance, 'diff-approve')
 		expect(approve.payload).toEqual({ diffId: '@source.id' })
 		const reject = action(variance, 'diff-reject')
-		expect(reject.url).toBe('/apps/pipelinq/api/pos-shifts/@objectId/diff/reject')
-		expect(reject.payload).toEqual({ diffId: '@source.id', reason: '@input.reason' })
+		expect(reject.url).toBe(
+			'/apps/pipelinq/api/pos-shifts/@objectId/diff/reject',
+		)
+		expect(reject.payload).toEqual({
+			diffId: '@source.id',
+			reason: '@input.reason',
+		})
 		for (const declared of [approve, reject]) {
 			expect(declared.adminOnly).toBe(true)
-			expect(declared.visibleWhen).toEqual({ field: 'status', value: 'pending' })
+			expect(declared.visibleWhen).toEqual({
+				field: 'status',
+				value: 'pending',
+			})
 		}
-		expect(existsSync(resolve(root, 'src/components/pos/CashShiftVarianceWidget.vue'))).toBe(false)
+		expect(
+			existsSync(
+				resolve(root, 'src/components/pos/CashShiftVarianceWidget.vue'),
+			),
+		).toBe(false)
 	})
 })

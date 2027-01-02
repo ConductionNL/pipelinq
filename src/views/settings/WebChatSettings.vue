@@ -9,24 +9,37 @@
 -->
 <template>
 	<NcSettingsSection
-:name="t('pipelinq', 'Web chat')"
-		:description="t('pipelinq', 'A chat on your website. Visitors need no account; a chat they hand over becomes a ticket in the Queue.')">
+		:name="t('pipelinq', 'Web chat')"
+		:description="
+			t(
+				'pipelinq',
+				'A chat on your website. Visitors need no account; a chat they hand over becomes a ticket in the Queue.',
+			)
+		">
 		<ul class="web-chat-settings__list">
-			<li v-for="channel in channels" :key="idOf(channel)" class="web-chat-settings__channel">
+			<li
+				v-for="channel in channels"
+				:key="idOf(channel)"
+				class="web-chat-settings__channel">
 				<strong>{{ channel.name }}</strong>
 				<NcCheckboxRadioSwitch
-:modelValue="channel.active === true"
+					:modelValue="channel.active === true"
 					type="switch"
 					:disabled="busy"
 					@update:modelValue="toggle(channel, $event)">
 					{{ t('pipelinq', 'Switched on') }}
 				</NcCheckboxRadioSwitch>
 				<p class="web-chat-settings__origins">
-					{{ (channel.allowedOrigins || []).join(', ') || t('pipelinq', 'No websites yet: the chat runs nowhere.') }}
+					{{
+						(channel.allowedOrigins || []).join(', ')
+						|| t('pipelinq', 'No websites yet: the chat runs nowhere.')
+					}}
 				</p>
-				<label :for="'embed-' + idOf(channel)">{{ t('pipelinq', 'Paste this line into the website') }}</label>
+				<label :for="'embed-' + idOf(channel)">{{
+					t('pipelinq', 'Paste this line into the website')
+				}}</label>
 				<textarea
-:id="'embed-' + idOf(channel)"
+					:id="'embed-' + idOf(channel)"
 					class="web-chat-settings__embed"
 					readonly
 					rows="3"
@@ -38,13 +51,27 @@
 		</ul>
 		<form class="web-chat-settings__add" @submit.prevent="add">
 			<NcTextField v-model="draft.name" :label="t('pipelinq', 'Name')" />
-			<NcTextArea v-model="draft.origins" :label="t('pipelinq', 'Websites, one per line, such as https://www.example.org')" />
-			<NcTextField v-model="draft.greeting" :label="t('pipelinq', 'Greeting')" />
-			<NcTextField v-model="draft.offlineText" :label="t('pipelinq', 'Text when nobody is available')" />
+			<NcTextArea
+				v-model="draft.origins"
+				:label="
+					t(
+						'pipelinq',
+						'Websites, one per line, such as https://www.example.org',
+					)
+				" />
+			<NcTextField
+				v-model="draft.greeting"
+				:label="t('pipelinq', 'Greeting')" />
+			<NcTextField
+				v-model="draft.offlineText"
+				:label="t('pipelinq', 'Text when nobody is available')" />
 			<NcCheckboxRadioSwitch v-model="draft.assistantEnabled" type="switch">
 				{{ t('pipelinq', 'The assistant answers first') }}
 			</NcCheckboxRadioSwitch>
-			<NcButton variant="primary" type="submit" :disabled="busy || draft.name.trim() === ''">
+			<NcButton
+				variant="primary"
+				type="submit"
+				:disabled="busy || draft.name.trim() === ''">
 				{{ t('pipelinq', 'Add channel') }}
 			</NcButton>
 		</form>
@@ -53,8 +80,19 @@
 
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { NcButton, NcCheckboxRadioSwitch, NcSettingsSection, NcTextArea, NcTextField } from '@nextcloud/vue'
-import { channelEmbedLine, fetchChannels, parseOrigins, saveChannel } from '../../services/webChatChannels.js'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcSettingsSection,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
+import {
+	channelEmbedLine,
+	fetchChannels,
+	parseOrigins,
+	saveChannel,
+} from '../../services/webChatChannels.js'
 
 /**
  * An empty draft channel.
@@ -62,12 +100,25 @@ import { channelEmbedLine, fetchChannels, parseOrigins, saveChannel } from '../.
  * @return {object}
  */
 function emptyDraft() {
-	return { name: '', origins: '', greeting: '', offlineText: '', assistantEnabled: false }
+	return {
+		name: '',
+		origins: '',
+		greeting: '',
+		offlineText: '',
+		assistantEnabled: false,
+	}
 }
 
 export default {
 	name: 'WebChatSettings',
-	components: { NcButton, NcCheckboxRadioSwitch, NcSettingsSection, NcTextArea, NcTextField },
+	components: {
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcSettingsSection,
+		NcTextArea,
+		NcTextField,
+	},
+
 	data() {
 		return { channels: [], draft: emptyDraft(), busy: false }
 	},

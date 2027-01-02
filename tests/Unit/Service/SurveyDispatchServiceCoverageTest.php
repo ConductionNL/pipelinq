@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
@@ -31,15 +32,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Guard and degrade paths of the survey dispatch.
- *
- * @covers \OCA\Pipelinq\Service\SurveyDispatchService
- * @uses   \OCA\Pipelinq\Service\CompletedInteraction
- * @uses   \OCA\Pipelinq\Service\SurveyInvitationOccasion
- * @uses   \OCA\Pipelinq\Service\Support\JsonSerializableRows
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyDispatchService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CompletedInteraction::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SurveyInvitationOccasion::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\JsonSerializableRows::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SurveyDispatchServiceCoverageTest extends TestCase {
 
 	/**
@@ -75,7 +79,7 @@ class SurveyDispatchServiceCoverageTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('tok');
 
-		return new SurveyDispatchService($appConfig, $this->objects, $random, $this->logger);
+		return new SurveyDispatchService($appConfig, $this->objects, $random, $this->logger, new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**

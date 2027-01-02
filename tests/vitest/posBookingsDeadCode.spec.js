@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/changes/walk-in-queue-page/specs/appointment-booking/spec.md#requirement-a-walk-in-operator-works-the-queue-on-a-manifest-page
  */
+
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -31,11 +32,26 @@ describe('unreachable POS, product and booking code', () => {
 	})
 
 	it('has no refund edit page', () => {
-		const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-		expect(manifest.pages.some((page) => page.id === 'PosRefundEdit' || page.route === '/pos/refunds/:id/edit')).toBe(false)
+		const manifest = JSON.parse(
+			readFileSync(resolve(root, 'src/manifest.json'), 'utf8'),
+		)
+		expect(
+			manifest.pages.some(
+				(page) =>
+					page.id === 'PosRefundEdit'
+					|| page.route === '/pos/refunds/:id/edit',
+			),
+		).toBe(false)
 	})
 
 	it('specifies the walk-in page again', () => {
-		expect(existsSync(resolve(root, 'openspec/changes/archive/2026-11-24-walk-in-queue-page/specs/appointment-booking/spec.md'))).toBe(true)
+		expect(
+			existsSync(
+				resolve(
+					root,
+					'openspec/changes/archive/2026-11-24-walk-in-queue-page/specs/appointment-booking/spec.md',
+				),
+			),
+		).toBe(true)
 	})
 })

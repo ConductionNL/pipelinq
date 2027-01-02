@@ -93,7 +93,10 @@ export const exportApi = {
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-003
 	 */
 	describeSchedule(expression) {
-		return request(`/schedule/describe?expression=${encodeURIComponent(expression)}`, 'GET')
+		return request(
+			`/schedule/describe?expression=${encodeURIComponent(expression)}`,
+			'GET',
+		)
 	},
 
 	/**

@@ -147,7 +147,9 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await axios.put(this.url, { accounts: this.selected })
+				const { data } = await axios.put(this.url, {
+					accounts: this.selected,
+				})
 				this.selected = Array.isArray(data?.selected) ? data.selected : []
 				this.saved = true
 			} catch {

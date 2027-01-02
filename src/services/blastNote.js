@@ -39,7 +39,10 @@ function sendingNote(totals) {
 		.filter(([key]) => key !== 'queued')
 		.reduce((sum, [, count]) => sum + (Number(count) || 0), 0)
 	const all = done + (Number(totals.queued) || 0)
-	return t('pipelinq', '{done} of {total} sent', { done: done.toLocaleString(), total: all.toLocaleString() })
+	return t('pipelinq', '{done} of {total} sent', {
+		done: done.toLocaleString(),
+		total: all.toLocaleString(),
+	})
 }
 
 /**
@@ -53,10 +56,14 @@ function sendingNote(totals) {
 function sendSettingsNote(row) {
 	const noConsent = Number(row?.skippedNoConsent) || 0
 	if (noConsent > 0) {
-		return t('pipelinq', '{count} without consent, not sent', { count: noConsent })
+		return t('pipelinq', '{count} without consent, not sent', {
+			count: noConsent,
+		})
 	}
 	if (Number(row?.abSplitPercent) > 0) {
-		return t('pipelinq', 'A/B test, variant A {percent}%', { percent: Number(row.abSplitPercent) })
+		return t('pipelinq', 'A/B test, variant A {percent}%', {
+			percent: Number(row.abSplitPercent),
+		})
 	}
 	return null
 }

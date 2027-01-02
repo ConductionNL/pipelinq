@@ -182,11 +182,27 @@ export function summaryTiles(report) {
 	const engagement = report?.engagement || {}
 	const cost = report?.cost || {}
 	return {
-		leads: report?.totals?.leads || 0,
-		submissions: engagement.submit || 0,
-		clicks: engagement.click || 0,
-		attributedValue: report?.totals?.attributedValue || 0,
-		cost: cost.totalEur === undefined ? null : cost.totalEur,
-		budget: cost.budgetEur === undefined ? null : cost.budgetEur,
+		leads: orZero(report?.totals?.leads),
+		submissions: orZero(engagement.submit),
+		clicks: orZero(engagement.click),
+		attributedValue: orZero(report?.totals?.attributedValue),
+		cost: nullWhenUnset(cost.totalEur),
+		budget: nullWhenUnset(cost.budgetEur),
 	}
+}
+
+/**
+ * @param {unknown} value A figure.
+ * @return {number} The figure, or 0 when it is empty.
+ */
+function orZero(value) {
+	return value || 0
+}
+
+/**
+ * @param {unknown} value A figure.
+ * @return {(number|null)} The figure, or null when it is not there.
+ */
+function nullWhenUnset(value) {
+	return value === undefined ? null : value
 }

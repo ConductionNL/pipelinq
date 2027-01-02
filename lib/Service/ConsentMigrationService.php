@@ -32,8 +32,10 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentMigrationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\SerialisedRows;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -56,6 +58,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 	 * @param ContactAddressLookup     $addresses  The contact's number for a messaging record.
 	 * @param IAppConfig               $appConfig  Holds the flag.
 	 * @param LoggerInterface          $logger     Logs the counts.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IntegriqConsentClient $integriq,
@@ -65,6 +68,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 		private readonly ContactAddressLookup $addresses,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -82,6 +86,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
+	#[Override]
 	public function run(): array {
 		$this->counts = ['migrated' => 0, 'skippedBounce' => 0, 'skippedNoAddress' => 0, 'refused' => 0];
 		if ($this->integriq->canRecord() === false) {
@@ -210,7 +215,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 	 * @return array{0: string, 1: string}
 	 */
 	private function consentTarget(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'consent_record_schema', '');
 		if ($register === '') {
 			$register = 'pipelinq';

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MockPipelineCleanupServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -114,6 +115,7 @@ class MockPipelineCleanupService implements MockPipelineCleanupServiceInterface 
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-mock-pipelines-can-be-removed-when-nothing-is-on-them
 	 */
+	#[Override]
 	public function run(bool $dryRun=false): array {
 		return $this->systemAccount->runAsCurrentOrSystem(fn (): array => $this->runAsCaller(dryRun: $dryRun));
 	}//end run()

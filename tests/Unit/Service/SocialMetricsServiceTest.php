@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BlueskyAdapter;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
@@ -94,6 +95,7 @@ class SocialMetricsServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		);
 		$this->publications = new SocialPublicationStore($this->store);
 	}
@@ -315,8 +317,9 @@ class SocialMetricsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOneFailingPullDoesNotStopTheRest(): void {
-		$goodId = $this->seedPublished(network: 'mastodon', externalId: '109');
+		// The failing publication is seeded first: a pull that stopped at the first failure would never reach the good one.
 		$badId = $this->seedPublished(network: 'linkedin', externalId: 'urn:li:share:7');
+		$goodId = $this->seedPublished(network: 'mastodon', externalId: '109');
 
 		$stale = $this->publications->find(publicationId: $badId);
 		$stale['metrics'] = ['views' => 0, 'likes' => 7, 'comments' => 0, 'shares' => 0, 'clicks' => 0];
@@ -410,6 +413,53 @@ class SocialMetricsServiceTest extends TestCase {
 
 		$this->assertNull($row['engagementRate']);
 		$this->assertSame(5, $row['engagement']);
+	}
+
+	/**
+	 * Likes, comments and shares all count towards the engagement, and the rate is rounded to six decimals.
+	 *
+	 * @return void
+	 */
+	public function testEngagementSumsLikesCommentsAndSharesAndTheRateRoundsToSixDecimals(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'metrics' => ['likes' => 1, 'comments' => 2, 'shares' => 4]],
+			followers: ['acc-1' => 3],
+		);
+
+		$this->assertSame(7, $row['engagement']);
+		$this->assertSame(2.333333, $row['engagementRate']);
+	}
+
+	/**
+	 * A ranking row carries the network's name and the rate as a percentage,
+	 * so the manifest table shows both without arithmetic in the browser.
+	 *
+	 * @return void
+	 */
+	public function testRankRowCarriesTheNetworkLabelAndTheRateAsAPercentage(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'network' => 'linkedin', 'metrics' => ['likes' => 1, 'comments' => 2, 'shares' => 4]],
+			followers: ['acc-1' => 3],
+		);
+
+		$this->assertSame('LinkedIn', $row['networkLabel']);
+		$this->assertSame(233.33, $row['engagementPercent']);
+	}
+
+	/**
+	 * With no followers recorded there is no percentage either, and an
+	 * unknown network is shown by its key with a capital.
+	 *
+	 * @return void
+	 */
+	public function testRankRowWithoutFollowersHasNoPercentageAndAnUnknownNetworkKeepsItsKey(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'network' => 'pixelfed', 'metrics' => ['likes' => 5]],
+			followers: [],
+		);
+
+		$this->assertSame('Pixelfed', $row['networkLabel']);
+		$this->assertNull($row['engagementPercent']);
 	}
 
 	/**

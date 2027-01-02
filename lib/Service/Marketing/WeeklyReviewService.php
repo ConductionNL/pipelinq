@@ -37,6 +37,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\WeeklyReviewServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * WeeklyReviewService: the numbers, in one read.
@@ -110,27 +111,15 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
+	#[Override]
 	public function compose(string $weekStarting = ''): array {
 		$monday = $this->mondayOf(day: $weekStarting);
 		$sunday = date('Y-m-d', (strtotime($monday) + (6 * 86400)));
 
 		// One read per collection serves both weeks and the empty-source probe.
 		$this->numbers->reset();
-		$mail = $this->numbers->mail(from: $monday, to: $sunday);
-		$social = $this->numbers->social(from: $monday, to: $sunday);
-		$search = $this->numbers->search(from: $monday, to: $sunday);
-		$watch = $this->numbers->watch(from: $monday, to: $sunday);
-
-		$highlights = array_merge(
-			$mail['highlights'],
-			$social['highlights'],
-			$search['highlights'],
-			$watch['highlights']
-		);
-		$directions = $this->directionsOf(
-			current: ['mail' => $mail, 'social' => $social, 'search' => $search, 'watch' => $watch],
-			monday: $monday
-		);
+		$numbers = $this->readSources(from: $monday, to: $sunday);
+		$highlights = $this->highlightsOf(numbers: $numbers);
 
 		return [
 			'weekStarting' => $monday,
@@ -138,14 +127,64 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 			'degraded' => $this->degradedSources(),
 			'summary' => $this->summaryOf(monday: $monday, sunday: $sunday, highlights: $highlights),
 			'highlights' => $highlights,
-			'highlightDirections' => $directions,
-			'suggestions' => $this->suggestionsFor(numbers: ['mail' => $mail, 'social' => $social, 'search' => $search]),
+			'highlightDirections' => $this->directionsOf(current: $numbers, monday: $monday),
+			'suggestions' => $this->suggestionsFor(
+				numbers: [
+					'mail' => $numbers['mail'],
+					'social' => $numbers['social'],
+					'search' => $numbers['search'],
+				]
+			),
 			// A competitor's headline is a better prompt than a search query,
 			// so it goes first; the queries fill the rest.
-			'topicIdeas' => array_slice(array_merge($watch['ideas'], $search['ideas']), 0, self::IDEAS),
+			'topicIdeas' => $this->topicIdeasOf(numbers: $numbers),
 			'generatedAt' => date('c', $this->time->getTime()),
 		];
 	}//end compose()
+
+	/**
+	 * Read the four sources for one week.
+	 *
+	 * @param string $from The Monday.
+	 * @param string $to   The Sunday.
+	 *
+	 * @return array<string, array<string, mixed>> The numbers per source.
+	 */
+	private function readSources(string $from, string $to): array {
+		return [
+			'mail' => $this->numbers->mail(from: $from, to: $to),
+			'social' => $this->numbers->social(from: $from, to: $to),
+			'search' => $this->numbers->search(from: $from, to: $to),
+			'watch' => $this->numbers->watch(from: $from, to: $to),
+		];
+	}//end readSources()
+
+	/**
+	 * Every source's highlights, in source order.
+	 *
+	 * @param array<string, array<string, mixed>> $numbers The numbers per source.
+	 *
+	 * @return array<int, mixed> The highlights.
+	 */
+	private function highlightsOf(array $numbers): array {
+		return array_merge(
+			$numbers['mail']['highlights'],
+			$numbers['social']['highlights'],
+			$numbers['search']['highlights'],
+			$numbers['watch']['highlights']
+		);
+	}//end highlightsOf()
+
+	/**
+	 * The topic ideas: competitor headlines first, then search queries.
+	 *
+	 * @param array<string, array<string, mixed>> $numbers The numbers per source.
+	 *
+	 * @return array<int, mixed> The ideas, capped.
+	 */
+	private function topicIdeasOf(array $numbers): array {
+		return array_slice(array_merge($numbers['watch']['ideas'], $numbers['search']['ideas']), 0, self::IDEAS);
+	}//end topicIdeasOf()
 
 	/**
 	 * Compose the review and store it, one object per week.
@@ -156,6 +195,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
+	#[Override]
 	public function generate(string $weekStarting = ''): ?array {
 		$review = $this->compose(weekStarting: $weekStarting);
 		$existing = $this->findByWeek(weekStarting: (string)$review['weekStarting']);
@@ -174,6 +214,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
+	#[Override]
 	public function latest(): ?array {
 		$latest = null;
 		foreach ($this->store->findAll(schemaSlug: $this->schema()) as $review) {
@@ -269,24 +310,15 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 */
 	private function suggestionsFor(array $numbers): array {
 		['mail' => $mail, 'social' => $social, 'search' => $search] = $numbers;
-		$suggestions = [];
-		if ($mail['sent'] === 0) {
-			$suggestions[] = 'No mailing went out. Send the one that is waiting in draft.';
-		}
+		// Each suggestion with the condition that makes it apply, in the order they are shown.
+		$rules = [
+			'No mailing went out. Send the one that is waiting in draft.'             => $mail['sent'] === 0,
+			'Mailings went out and nobody clicked. Try a different subject line.'     => $mail['sent'] > 0 && $mail['clicks'] === 0,
+			'Nothing was published on social. Turn last week\'s article into a post.' => $social['published'] === 0,
+			'Search shows the site but nobody clicks. Rewrite the page titles.'       => $search['impressions'] > 0 && $search['clicks'] === 0,
+		];
 
-		if ($mail['sent'] > 0 && $mail['clicks'] === 0) {
-			$suggestions[] = 'Mailings went out and nobody clicked. Try a different subject line.';
-		}
-
-		if ($social['published'] === 0) {
-			$suggestions[] = 'Nothing was published on social. Turn last week\'s article into a post.';
-		}
-
-		if ($search['impressions'] > 0 && $search['clicks'] === 0) {
-			$suggestions[] = 'Search shows the site but nobody clicks. Rewrite the page titles.';
-		}
-
-		return $suggestions;
+		return array_keys(array_filter($rules));
 	}//end suggestionsFor()
 
 	/**

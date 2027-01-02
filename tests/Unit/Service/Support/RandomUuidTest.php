@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\RandomUuid;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Each call yields a fresh, well-formed version 4 UUID.
- *
- * @covers \OCA\Pipelinq\Service\Support\RandomUuid
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
 class RandomUuidTest extends TestCase {
 
 	/**

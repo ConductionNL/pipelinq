@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\SchemaMapService;
@@ -38,16 +39,21 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Which ticket updates queue an SLA re-evaluation, and the deferred pass:
  * early stops, an unknown policy, resolution, escalation and persistence.
  *
- * @covers \OCA\Pipelinq\Listener\SlaObjectUpdatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
  *
- * @spec openspec/specs/sla-management/spec.md
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SlaObjectUpdatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 
 	private const ENTRY = ['handler' => 'sla-object-updated', 'uuid' => 'ticket-1', 'schema' => 'schema-ticket', 'type' => 'request'];
@@ -96,7 +102,7 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 				methods: ['loadActivePolicies', 'policyIdentity', 'evaluateTargets', 'executeEscalations', 'markTargetMet', 'pauseTimer', 'resumeTimer']
 			)
 			->getMock();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->deferral = new RecordingDeferralService();
 		$this->objects  = new class {
 			/**
@@ -201,25 +207,29 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 	 * @return SlaObjectUpdatedListener
 	 */
 	private function listener(): SlaObjectUpdatedListener {
-		$map = $this->createMock(originalClassName: SchemaMapService::class);
+		$map = $this->createMock(type: SchemaMapService::class);
 		$map->method('resolveEntityType')->willReturnCallback(
 			static fn (string $schemaId): ?string => match ($schemaId) {
 				'schema-ticket' => 'ticket',
 				default => 'lead',
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $this->register,
 				default => $this->values[$key] ?? $default,
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				SlaEngineServiceInterface::class => $this->engine,
+				'OCA\OpenRegister\Service\ObjectService' => $this->objects,
+			}
+		);
 
 		return new SlaObjectUpdatedListener(
-			engine: $this->engine,
 			schemaMapService: $map,
 			container: $container,
 			appConfig: $config,

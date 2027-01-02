@@ -21,9 +21,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\ReadsCarriedPageState;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use OCA\Pipelinq\Service\AdministratorSetupStatus;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -39,6 +41,8 @@ use OCP\IRequest;
  * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
  */
 class DashboardController extends Controller {
+	use ReadsCarriedPageState;
+
 	/**
 	 * The semantic kind a case answers to, whichever app implements it.
 	 */
@@ -55,6 +59,11 @@ class DashboardController extends Controller {
 	public const MANIFEST_DELTA_KEY = 'manifest_delta';
 
 	/**
+	 * The app setting that, set to `false`, keeps the first-open support note ("Steun Pipelinq") from opening for anyone.
+	 */
+	public const SUPPORT_NOTE_KEY = 'show_support_note';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -65,6 +74,7 @@ class DashboardController extends Controller {
 	 * @param SemanticHandoffServiceInterface $handoffService Finds where the installed case app keeps its cases.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
 	 * @param SettingsController|null    $settings    Reads the settings answer the page carries.
+	 * @param AdministratorSetupStatus|null $setupStatus Reads the setup status an administrator's page carries.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -75,6 +85,7 @@ class DashboardController extends Controller {
 		private readonly SemanticHandoffServiceInterface $handoffService,
 		private readonly ?PreferencesController $preferences=null,
 		private readonly ?SettingsController $settings=null,
+		private readonly ?AdministratorSetupStatus $setupStatus=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -120,6 +131,27 @@ class DashboardController extends Controller {
 	 * @spec            openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
 	 */
 	public function page(): TemplateResponse {
+		$this->provideMenuStates();
+		$this->initialState->provideInitialState(
+			'version',
+			$this->appManager->getAppVersion(appId: AppIdentity::APP_ID)
+		);
+		$this->initialState->provideInitialState('case_target', $this->caseTarget());
+		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
+		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
+		$this->provideLazyStates();
+
+		return new TemplateResponse(AppIdentity::APP_ID, 'index');
+	}//end page()
+
+	/**
+	 * Provide the stored menu structure and module selection, normalised.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/simple-structure-profile/specs/navigation-ia/spec.md#REQ-NIA-101
+	 */
+	private function provideMenuStates(): void {
 		$this->initialState->provideInitialState(
 			MenuStructureInterface::KEY,
 			$this->menuStructure->normalise(
@@ -132,26 +164,56 @@ class DashboardController extends Controller {
 				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::MODULES_KEY, '')
 			)
 		);
+	}//end provideMenuStates()
 
-		$this->initialState->provideInitialState(
-			'version',
-			$this->appManager->getAppVersion(appId: AppIdentity::APP_ID)
-		);
-
-		$caseTarget = [];
+	/**
+	 * The register and schema of the app that implements cases, or an empty array when none does.
+	 *
+	 * @return array<string, mixed> The case register and schema.
+	 *
+	 * @spec openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
+	 */
+	private function caseTarget(): array {
 		$location = $this->handoffService->implementerLocation(kindUri: self::KIND_CASE);
-		if ($location !== null) {
-			$caseTarget = ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
+		if ($location === null) {
+			return [];
 		}
 
-		$this->initialState->provideInitialState('case_target', $caseTarget);
-		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
+		return ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
+	}//end caseTarget()
+
+	/**
+	 * Provide the states that are only computed when the page reads them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reverse-2026-05-26-be-dashboard-pipeline/tasks.md#task-1
+	 */
+	private function provideLazyStates(): void {
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		if ($this->setupStatus !== null) {
+			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus->forSignedInAdministrator());
+		}
+
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
 		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
+	}//end provideLazyStates()
 
-		return new TemplateResponse(AppIdentity::APP_ID, 'index');
-	}//end page()
+	/**
+	 * Whether the first-open support note may open: only the app setting `show_support_note` = `false` turns it off.
+	 *
+	 * An install (a demo, a customer that already pays) sets it with
+	 * `occ config:app:set pipelinq show_support_note --value=false`; every
+	 * other value, and no value, keeps the note.
+	 *
+	 * @return bool True when the note may open.
+	 */
+	private function showsSupportNote(): bool {
+		$stored = strtolower(trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::SUPPORT_NOTE_KEY, 'true')));
+
+		return $stored !== 'false';
+	}//end showsSupportNote()
 
 	/**
 	 * The install's own manifest delta, or an empty map when none is set or it is not a JSON object.
@@ -206,64 +268,6 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
-
-	/**
-	 * The reader's stored preferences in the shape nextcloud-vue reads from the page, or null.
-	 *
-	 * `values` is always a JSON object (an empty map too), because the library
-	 * only answers from a carried object; null means it asks the endpoint.
-	 *
-	 * @return array{values: object}|null The carried preferences, or null.
-	 *
-	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
-	 */
-	private function userPreferences(): ?array {
-		if ($this->preferences === null) {
-			return null;
-		}
-
-		try {
-			$values = $this->preferences->storedPreferences();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if ($values === null) {
-			return null;
-		}
-
-		return ['values' => (object) $values];
-	}//end userPreferences()
-
-	/**
-	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.
-	 *
-	 * The endpoint's own read, so the config map, `openRegisters` and
-	 * `isAdmin` are exactly what the settings store would have fetched.
-	 * Null means the store asks the endpoint as before.
-	 *
-	 * @return array<string, mixed>|null The settings answer, or null.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 */
-	private function settingsAnswer(): ?array {
-		if ($this->settings === null) {
-			return null;
-		}
-
-		try {
-			$response = $this->settings->index();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		$data = $response->getData();
-		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
-			return null;
-		}
-
-		return $data;
-	}//end settingsAnswer()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.

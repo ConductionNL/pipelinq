@@ -184,6 +184,31 @@
 					errors.stages
 				}}</span>
 
+				<!-- Removing a stage that holds items asks first (pipeline 19). -->
+				<div
+					v-if="pendingRemoval"
+					class="stage-removal"
+					role="alert"
+					data-testid="pipeline-stage-removal-warning">
+					<p>{{ removalWarning }}</p>
+					<div class="stage-removal__actions">
+						<NcButton
+							data-testid="pipeline-stage-removal-keep"
+							@click="pendingRemoval = null">
+							{{ t('pipelinq', 'Keep stage') }}
+						</NcButton>
+						<NcButton
+							variant="error"
+							data-testid="pipeline-stage-removal-confirm"
+							@click="confirmRemoval">
+							{{ t('pipelinq', 'Remove stage') }}
+						</NcButton>
+					</div>
+				</div>
+				<span v-if="moveError" class="error-text" role="alert">{{
+					moveError
+				}}</span>
+
 				<div v-if="form.stages.length === 0" class="stages-empty">
 					{{ t('pipelinq', 'No stages yet. Add at least one stage.') }}
 				</div>
@@ -286,7 +311,9 @@
 									class="stage-limit-field"
 									data-testid="stage-limit"
 									@update:modelValue="
-										(v) => (stage.maxItems = v === '' ? null : Number(v))
+										(v) =>
+											(stage.maxItems =
+												v === '' ? null : Number(v))
 									" />
 
 								<div class="stage-color-field">
@@ -345,7 +372,10 @@
 			<NcButton @click="$emit('cancel')">
 				{{ t('pipelinq', 'Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" :disabled="!isValid" @click="onSave">
+			<NcButton
+				variant="primary"
+				:disabled="!isValid || saving"
+				@click="onSave">
 				{{ isEdit ? t('pipelinq', 'Save') : t('pipelinq', 'Create') }}
 			</NcButton>
 		</template>
@@ -369,7 +399,9 @@ import {
 	pipelineMappingsPayload,
 	pipelineStagesPayload,
 } from '../services/pipelinePayload.js'
+import { itemsInStage, moveItems, stageToMoveTo } from '../services/stageRemoval.js'
 import { getViews } from '../services/viewService.js'
+import { useObjectStore } from '../store/modules/object.js'
 
 /**
  * @param {(string|number|null|undefined)} value A stage field.
@@ -400,9 +432,10 @@ function isOpenWon(stage) {
  * @return {boolean} Whether its probability is set and outside 0 to 100.
  */
 function hasBadProbability(stage) {
-	return isSet(stage.probability)
-		&& (Number(stage.probability) < 0
-			|| Number(stage.probability) > 100)
+	return (
+		isSet(stage.probability)
+		&& (Number(stage.probability) < 0 || Number(stage.probability) > 100)
+	)
 }
 
 /**
@@ -410,9 +443,11 @@ function hasBadProbability(stage) {
  * @return {boolean} Whether an open stage carries a limit that is not a whole number of 1 or more.
  */
 function hasBadLimit(stage) {
-	return !stage.isClosed
+	return (
+		!stage.isClosed
 		&& isSet(stage.maxItems)
 		&& (!Number.isInteger(Number(stage.maxItems)) || Number(stage.maxItems) < 1)
+	)
 }
 
 /**
@@ -421,15 +456,21 @@ function hasBadLimit(stage) {
  */
 const STAGE_CHECKS = [
 	['name', hasNoName, () => t('pipelinq', 'Stage name is required')],
-	['isWon', isOpenWon, () => t(
-		'pipelinq',
-		'A Won stage must also be marked as Closed',
-	)],
-	['probability', hasBadProbability, () => t(
-		'pipelinq',
-		'Probability must be between 0 and 100',
-	)],
-	['maxItems', hasBadLimit, () => t('pipelinq', 'A limit is a whole number of 1 or more')],
+	[
+		'isWon',
+		isOpenWon,
+		() => t('pipelinq', 'A Won stage must also be marked as Closed'),
+	],
+	[
+		'probability',
+		hasBadProbability,
+		() => t('pipelinq', 'Probability must be between 0 and 100'),
+	],
+	[
+		'maxItems',
+		hasBadLimit,
+		() => t('pipelinq', 'A limit is a whole number of 1 or more'),
+	],
 ]
 
 /**
@@ -484,12 +525,45 @@ export default {
 
 			views: [],
 			loadingViews: false,
+			/** A stage with items waiting for the user to confirm its removal. */
+			pendingRemoval: null,
+			/** Removed stages whose items move on save: `{ from, items, target }`. */
+			stageMoves: [],
+			saving: false,
+			moveError: '',
 		}
 	},
 
 	computed: {
 		isEdit() {
 			return !!this.pipeline
+		},
+
+		objectStore() {
+			return useObjectStore()
+		},
+
+		/**
+		 * @return {string} What happens to the items of the stage being removed.
+		 * @spec openspec/specs/pipeline/spec.md
+		 */
+		removalWarning() {
+			const { items, target, toNext } = this.pendingRemoval
+			return toNext
+				? n(
+						'pipelinq',
+						'This stage has %n item. It will be moved to the new first stage ({stage}).',
+						'This stage has %n items. They will be moved to the new first stage ({stage}).',
+						items.length,
+						{ stage: target.name },
+					)
+				: n(
+						'pipelinq',
+						'This stage has %n item. It will be moved to the previous stage ({stage}).',
+						'This stage has %n items. They will be moved to the previous stage ({stage}).',
+						items.length,
+						{ stage: target.name },
+					)
 		},
 
 		/**
@@ -556,7 +630,7 @@ export default {
 				),
 
 				stages: (this.pipeline.stages || [])
-					.map((s) => ({ ...s }))
+					.map((s) => ({ ...s, _storedName: s.name }))
 					.sort((a, b) => a.order - b.order),
 			}
 			// `form.stages` is now the display order (see recomputeOrders): the
@@ -626,9 +700,67 @@ export default {
 		removeStage(index) {
 			// `index` is now the position in `form.stages`, which recomputeOrders()
 			// keeps in display order — no separate sorted-copy lookup needed.
-			if (index >= 0 && index < this.form.stages.length) {
-				this.form.stages.splice(index, 1)
+			const stage = this.form.stages[index]
+			if (!stage) return undefined
+			this.moveError = ''
+			// A stage the stored pipeline does not have holds no items yet.
+			if (!this.pipeline?.id || !stage._storedName) {
+				this.dropStage(stage)
+				return undefined
 			}
+			return this.removeStoredStage(stage, index)
+		},
+
+		/**
+		 * Remove a stage the stored pipeline has: at once when it is empty,
+		 * else after the user confirms where its items go (pipeline 19). A
+		 * failed read of its items removes it as before.
+		 *
+		 * @param {object} stage The stage.
+		 * @param {number} index Its position.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/pipeline/spec.md
+		 */
+		async removeStoredStage(stage, index) {
+			const items = await itemsInStage(
+				this.objectStore,
+				this.pipeline,
+				stage._storedName,
+			).catch(() => [])
+			const target = stageToMoveTo(this.form.stages, index)
+			if (items.length > 0 && target) {
+				this.pendingRemoval = { stage, items, target, toNext: index === 0 }
+				return
+			}
+			this.dropStage(stage)
+		},
+
+		/**
+		 * The user confirmed: the stage goes, and its items move on save.
+		 *
+		 * @spec openspec/specs/pipeline/spec.md
+		 */
+		confirmRemoval() {
+			const { stage, items, target } = this.pendingRemoval
+			this.pendingRemoval = null
+			this.stageMoves.push({ from: stage, items, target })
+			this.dropStage(stage)
+		},
+
+		/**
+		 * Take a stage off the form. Items already bound for it follow it to
+		 * where its own items go.
+		 *
+		 * @param {object} stage The stage.
+		 */
+		dropStage(stage) {
+			const own = this.stageMoves.find((move) => move.from === stage)
+			for (const move of this.stageMoves) {
+				if (move.target === stage && own) {
+					move.target = own.target
+				}
+			}
+			this.form.stages.splice(this.form.stages.indexOf(stage), 1)
 			this.recomputeOrders()
 		},
 
@@ -673,8 +805,29 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-settings-ui/tasks.md#task-37
 		 * @spec openspec/specs/pipeline/spec.md
 		 */
-		onSave() {
-			if (!this.isValid) return
+		async onSave() {
+			if (!this.isValid || this.saving) return
+			this.saving = true
+			this.moveError = ''
+			try {
+				for (const move of this.stageMoves) {
+					const target = {
+						name: move.target.name,
+						order: move.target.order,
+					}
+					if (!(await moveItems(this.objectStore, move.items, target))) {
+						this.moveError = t(
+							'pipelinq',
+							'The items of stage {stage} could not be moved; the pipeline is not saved.',
+							{ stage: move.from.name },
+						)
+						return
+					}
+				}
+				this.stageMoves = []
+			} finally {
+				this.saving = false
+			}
 
 			const data = {
 				...this.form,
@@ -783,6 +936,21 @@ export default {
 
 .stages-empty {
 	@include dashed-empty-state;
+}
+
+.stage-removal {
+	margin: 8px 0;
+	padding: 12px;
+	border: 1px solid var(--color-warning);
+	border-radius: var(--border-radius-large);
+	background: var(--color-warning-element-light, var(--color-background-hover));
+}
+
+.stage-removal__actions {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 8px;
 }
 
 .stages-list {

@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ForecastOverrideDeskInterface;
 use OCP\IRequest;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -61,6 +62,7 @@ class ForecastOverrideDesk implements ForecastOverrideDeskInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
+	#[Override]
 	public function payloadOf(IRequest $request): array {
 		return [
 			'period_id' => (string)$request->getParam('period_id', ''),
@@ -81,6 +83,7 @@ class ForecastOverrideDesk implements ForecastOverrideDeskInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
+	#[Override]
 	public function invalidity(array $payload): ?string {
 		return $this->overrideService->validatePayload($payload);
 	}//end invalidity()
@@ -95,6 +98,7 @@ class ForecastOverrideDesk implements ForecastOverrideDeskInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
+	#[Override]
 	public function create(array $payload, string $managerId): ?array {
 		try {
 			return $this->overrideService->createOverride(payload: $payload, managerId: $managerId);
@@ -113,6 +117,7 @@ class ForecastOverrideDesk implements ForecastOverrideDeskInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-06
 	 */
+	#[Override]
 	public function stored(string $id): ?array {
 		return $this->overrideService->getOverride($id);
 	}//end stored()
@@ -126,6 +131,7 @@ class ForecastOverrideDesk implements ForecastOverrideDeskInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-06
 	 */
+	#[Override]
 	public function delete(string $id): bool {
 		return $this->overrideService->deleteOverride($id);
 	}//end delete()

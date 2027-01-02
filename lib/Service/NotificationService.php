@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCP\IConfig;
 use OCP\Notification\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -72,10 +73,13 @@ class NotificationService implements NotificationServiceInterface {
 	private const SUBJECT_SETTING_MAP = [
 		'lead_assigned' => 'notify_assignments',
 		'request_assigned' => 'notify_assignments',
+		'ticket_assigned' => 'notify_assignments',
+		'ticket_reassigned_away' => 'notify_assignments',
 		'task_assigned' => 'notify_assignments',
 		'task_reassigned' => 'notify_assignments',
 		'lead_stage_changed' => 'notify_stage_status',
 		'request_status_changed' => 'notify_stage_status',
+		'ticket_status_changed' => 'notify_stage_status',
 		'task_completed' => 'notify_stage_status',
 		'task_expired' => 'notify_stage_status',
 		'note_added' => 'notify_notes',
@@ -89,7 +93,7 @@ class NotificationService implements NotificationServiceInterface {
 	 * @var array<string, string>
 	 */
 	private const ASSIGNMENT_SUBJECTS = [
-		'request' => 'request_assigned',
+		'ticket' => 'ticket_assigned',
 		'task' => 'task_assigned',
 	];
 
@@ -140,6 +144,20 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyAssignment()
 
 	/**
+	 * Tell the previous handler of a request that it moved; not when they made the change themself.
+	 *
+	 * @param NoticeRecipient $recipient The previous handler and the request.
+	 * @param UserNotice $notice The `ticket_reassigned_away` notice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
+	 */
+	public function notifyReassignedAway(NoticeRecipient $recipient, UserNotice $notice): void {
+		$this->notifyUnlessAuthor(notice: $notice, recipient: $recipient);
+	}//end notifyReassignedAway()
+
+	/**
 	 * Notify a user about a task completion.
 	 *
 	 * @param string $title The task subject.
@@ -152,6 +170,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[Override]
 	public function notifyTaskCompleted(
 		string $title,
 		string $resultText,
@@ -172,6 +191,33 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyTaskCompleted()
 
 	/**
+	 * Notify a user that a task was planned for them: its subject, deadline and client.
+	 *
+	 * @param array{title: string, deadline: string, client: string} $task The task's subject, deadline and client name.
+	 * @param string $assigneeUserId The assignee user ID.
+	 * @param string $objectId The task object ID.
+	 * @param string $author The user who planned the task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+	 */
+	public function notifyTaskAssigned(array $task, string $assigneeUserId, string $objectId, string $author): void {
+		$notice = new UserNotice(
+			subject: 'task_assigned',
+			parameters: [
+				'title' => $task['title'],
+				'entityType' => 'task',
+				'author' => $author,
+				'deadline' => $task['deadline'],
+				'client' => $task['client'],
+			]
+		);
+		$about = new NoticedObject(objectType: 'task', objectId: $objectId);
+		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
+	}//end notifyTaskAssigned()
+
+	/**
 	 * Notify a user about a task reassignment.
 	 *
 	 * @param string $title The task subject.
@@ -184,6 +230,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[Override]
 	public function notifyTaskReassigned(
 		string $title,
 		string $assigneeUserId,
@@ -265,7 +312,7 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyStageChange()
 
 	/**
-	 * Notify a user about a request status change.
+	 * Notify a user about a ticket status change.
 	 *
 	 * @param string $title The entity title.
 	 * @param string $newStatus The new status name.
@@ -285,14 +332,14 @@ class NotificationService implements NotificationServiceInterface {
 		string $author,
 	): void {
 		$notice = new UserNotice(
-			subject: 'request_status_changed',
+			subject: 'ticket_status_changed',
 			parameters: [
 				'title' => $title,
 				'status' => $newStatus,
 				'author' => $author,
 			]
 		);
-		$about = new NoticedObject(objectType: 'request', objectId: $objectId);
+		$about = new NoticedObject(objectType: 'ticket', objectId: $objectId);
 		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyStatusChange()
 
@@ -329,67 +376,6 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyNoteAdded()
 
 	/**
-	 * Notify a user about a deal being won.
-	 *
-	 * @param string $title The lead title.
-	 * @param string $value The deal value.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notifications-activity/spec.md
-	 */
-	public function notifyDealWon(
-		string $title,
-		string $value,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
-		$notice = new UserNotice(
-			subject: 'lead_won',
-			parameters: [
-				'title' => $title,
-				'value' => $value,
-				'author' => $author,
-			]
-		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
-	}//end notifyDealWon()
-
-	/**
-	 * Notify a user about a deal being lost.
-	 *
-	 * @param string $title The lead title.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-activity-notify/tasks.md#task-2
-	 */
-	public function notifyDealLost(
-		string $title,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
-		$notice = new UserNotice(
-			subject: 'lead_lost',
-			parameters: [
-				'title' => $title,
-				'author' => $author,
-			]
-		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
-	}//end notifyDealLost()
-
-	/**
 	 * Send a generic notification to a user.
 	 *
 	 * Wrapper around the internal send() method for custom notification
@@ -405,6 +391,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-activity-notify/tasks.md#task-3
 	 */
+	#[Override]
 	public function sendNotification(
 		string $userId,
 		string $subject,

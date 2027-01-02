@@ -9,9 +9,19 @@
 	<CnSettingsSection
 		class="score-criteria"
 		:name="t('pipelinq', 'Score criteria')"
-		:description="t('pipelinq', 'Switch a criterion on or off and change its points. OpenRegister calculates the score on every save; the lead shows the score with the reasons.')">
+		:description="
+			t(
+				'pipelinq',
+				'Switch a criterion on or off and change its points. OpenRegister calculates the score on every save; the lead shows the score with the reasons.',
+			)
+		">
 		<p class="score-criteria__count" data-testid="score-criteria-count">
-			{{ t('pipelinq', '{on} of {all} on', { on: enabledCount, all: form.criteria.length }) }}
+			{{
+				t('pipelinq', '{on} of {all} on', {
+					on: enabledCount,
+					all: form.criteria.length,
+				})
+			}}
 		</p>
 		<table class="score-criteria__table">
 			<thead>
@@ -34,7 +44,11 @@
 							:modelValue="criterion.enabled"
 							type="switch"
 							:data-testid="`score-criteria-on-${criterion.id}`"
-							:aria-label="t('pipelinq', 'Count {criterion}', { criterion: labelOf(criterion.id) })"
+							:aria-label="
+								t('pipelinq', 'Count {criterion}', {
+									criterion: labelOf(criterion.id),
+								})
+							"
 							@update:modelValue="criterion.enabled = $event" />
 					</td>
 					<td>{{ labelOf(criterion.id) }}</td>
@@ -46,7 +60,11 @@
 							min="0"
 							max="100"
 							:data-testid="`score-criteria-points-${criterion.id}`"
-							:aria-label="t('pipelinq', 'Points for {criterion}', { criterion: labelOf(criterion.id) })"
+							:aria-label="
+								t('pipelinq', 'Points for {criterion}', {
+									criterion: labelOf(criterion.id),
+								})
+							"
 							:labelOutside="true"
 							:error="!isPoints(criterion.points)" />
 					</td>
@@ -95,7 +113,12 @@
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcTextField,
+} from '@nextcloud/vue'
 import {
 	criteriaSetFrom,
 	criteriaSetProblems,
@@ -131,7 +154,11 @@ export default {
 		const set = criteriaSetFrom(this.config?.lead_score_criteria)
 		return {
 			form: {
-				criteria: set.criteria.map((c) => ({ ...c, points: String(c.points) })),
+				criteria: set.criteria.map((c) => ({
+					...c,
+					points: String(c.points),
+				})),
+
 				valueThreshold: String(set.valueThreshold),
 				qualifiedFrom: String(set.qualifiedFrom),
 			},
@@ -173,8 +200,14 @@ export default {
 		 */
 		savedText() {
 			return this.recalculation === 'queued'
-				? t('pipelinq', 'Score criteria saved. The open leads are being recalculated.')
-				: t('pipelinq', 'Score criteria saved. A lead gets its new score when it is saved.')
+				? t(
+						'pipelinq',
+						'Score criteria saved. The open leads are being recalculated.',
+					)
+				: t(
+						'pipelinq',
+						'Score criteria saved. A lead gets its new score when it is saved.',
+					)
 		},
 	},
 
@@ -206,10 +239,25 @@ export default {
 		 */
 		problemText(problem) {
 			const texts = {
-				'Points are a whole number from 0 to 100.': t('pipelinq', 'Points are a whole number from 0 to 100.'),
-				'The criteria that are on add more than 100 points together.': t('pipelinq', 'The criteria that are on add more than 100 points together.'),
-				'The value threshold is an amount of 0 or more.': t('pipelinq', 'The value threshold is an amount of 0 or more.'),
-				'Qualified from is a whole number from 0 to 100.': t('pipelinq', 'Qualified from is a whole number from 0 to 100.'),
+				'Points are a whole number from 0 to 100.': t(
+					'pipelinq',
+					'Points are a whole number from 0 to 100.',
+				),
+
+				'The criteria that are on add more than 100 points together.': t(
+					'pipelinq',
+					'The criteria that are on add more than 100 points together.',
+				),
+
+				'The value threshold is an amount of 0 or more.': t(
+					'pipelinq',
+					'The value threshold is an amount of 0 or more.',
+				),
+
+				'Qualified from is a whole number from 0 to 100.': t(
+					'pipelinq',
+					'Qualified from is a whole number from 0 to 100.',
+				),
 			}
 			return texts[problem] || problem
 		},
@@ -234,7 +282,9 @@ export default {
 				)
 				this.recalculation = data?.recalculation || ''
 				this.saved = true
-				this.$emit('saved', { lead_score_criteria: JSON.stringify(criteriaSetFrom(data)) })
+				this.$emit('saved', {
+					lead_score_criteria: JSON.stringify(criteriaSetFrom(data)),
+				})
 				return true
 			} catch (e) {
 				const reason = e?.response?.data?.error

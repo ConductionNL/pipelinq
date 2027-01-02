@@ -10,7 +10,13 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Incoming call: choose contact')"
-		:subtitle="t('pipelinq', 'Multiple contacts match {number}. Select one to open, or create a new contact.', { number: shownNumber })"
+		:subtitle="
+			t(
+				'pipelinq',
+				'Multiple contacts match {number}. Select one to open, or create a new contact.',
+				{ number: shownNumber },
+			)
+		"
 		width="form"
 		data-testid="screen-pop-dialog"
 		@closing="$emit('close')">
@@ -58,7 +64,10 @@
 			<NcButton @click="$emit('close')">
 				{{ t('pipelinq', 'Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" data-testid="screen-pop-new" @click="$emit('intake')">
+			<NcButton
+				variant="primary"
+				data-testid="screen-pop-new"
+				@click="$emit('intake')">
 				<template #icon>
 					<AccountPlus :size="20" />
 				</template>
@@ -100,7 +109,13 @@ export default {
 		 * @return {string} The line.
 		 */
 		clientLine(match) {
-			return match.clientName || match.organisation || match.role || match.address || '—'
+			return (
+				match.clientName
+				|| match.organisation
+				|| match.role
+				|| match.address
+				|| '—'
+			)
 		},
 
 		/**
@@ -117,7 +132,9 @@ export default {
 			if (type === 'person') {
 				return t('pipelinq', 'Person')
 			}
-			return match._matchType === 'client' ? t('pipelinq', 'Client') : t('pipelinq', 'Contact person')
+			return match._matchType === 'client'
+				? t('pipelinq', 'Client')
+				: t('pipelinq', 'Contact person')
 		},
 
 		/**

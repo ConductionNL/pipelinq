@@ -96,12 +96,19 @@ class InvoiceSequenceService {
 
 		while ($attempt < self::MAX_RETRIES) {
 			$attempt++;
+			// Each attempt in a savepoint of its own: this runs inside the
+			// object save's transaction, and on PostgreSQL a failed statement
+			// (two first allocations seeding the counter at once) aborts that
+			// whole transaction unless only its savepoint is rolled back.
+			$this->db->beginTransaction();
 			try {
 				$next = $this->compareAndIncrement(year: $year);
+				$this->db->commit();
 				if ($next > 0) {
 					return $this->format(year: $year, number: $next);
 				}
 			} catch (\Throwable $e) {
+				$this->db->rollBack();
 				$this->logger->warning(
 					'Pipelinq: invoice sequence allocation retry',
 					['attempt' => $attempt, 'exception' => $e->getMessage()]

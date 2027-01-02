@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\BackfillTicketPhoneE164;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -34,18 +35,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tickets stored before phoneE164 existed get it once; a second run writes nothing.
  *
- * @covers \OCA\Pipelinq\Repair\BackfillTicketPhoneE164
- * @uses   \OCA\Pipelinq\Service\TicketPhoneNumber
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\Repair\BackfillTicketPhoneE164::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketPhoneNumber::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\IsoDateTimes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BackfillTicketPhoneE164Test extends TestCase {
 
 	/**
@@ -86,12 +92,12 @@ class BackfillTicketPhoneE164Test extends TestCase {
 	 * @return BackfillTicketPhoneE164
 	 */
 	private function step(array $config = ['register' => '5', 'ticket_schema' => '9'], ?callable $onSave = null, ?IUser $admin = null): BackfillTicketPhoneE164 {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? ($key === 'default_country' ? 'NL' : $default))
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->reads[] = [$config, $_rbac, $_multitenancy];
@@ -112,16 +118,16 @@ class BackfillTicketPhoneE164Test extends TestCase {
 
 				$this->saved[] = [$args[0], $args[4], $args[5], $args[6], ($args[10] ?? null)];
 				$this->store[$args[4]] = $args[0];
-				return $this->createMock(ObjectEntityInterface::class);
+				return $this->createStub(ObjectEntityInterface::class);
 			}
 		);
 
-		$logger  = $this->createMock(LoggerInterface::class);
-		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$logger  = $this->createStub(LoggerInterface::class);
+		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn($admin === null ? [] : [$admin]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('get')->willReturn($group);
 
 		return new BackfillTicketPhoneE164($tickets, new TicketPhoneNumber(new PhoneNormaliser($appConfig, $logger)), $groups, $logger);
@@ -135,7 +141,7 @@ class BackfillTicketPhoneE164Test extends TestCase {
 	 * @return IOutput
 	 */
 	private function collectingOutput(array &$lines): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $line) use (&$lines): void {
 			$lines[] = $line;
 		});
@@ -154,7 +160,7 @@ class BackfillTicketPhoneE164Test extends TestCase {
 			't-3' => ['id' => 't-3', 'title' => 'Geen nummer'],
 			't-4' => ['id' => 't-4', 'from_number' => '+31201234567', 'phoneE164' => '+31201234567'],
 		];
-		$admin = $this->createMock(IUser::class);
+		$admin = $this->createStub(IUser::class);
 		$lines = [];
 
 		$this->step(admin: $admin)->run($this->collectingOutput($lines));

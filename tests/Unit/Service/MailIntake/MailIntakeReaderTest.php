@@ -21,12 +21,12 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see MailIntakeReader}.
- *
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeReader::class)]
 final class MailIntakeReaderTest extends TestCase {
 
 	/** @var list<array{0: string, 1: string, 2: mixed}> */
@@ -43,7 +43,7 @@ final class MailIntakeReaderTest extends TestCase {
 		$qb->expects($this->once())->method('setMaxResults')->with(200)->willReturnSelf();
 
 		$rows = (
-			new MailIntakeReader(db: $this->db(qb: $qb), logger: $this->createMock(originalClassName: LoggerInterface::class))
+			new MailIntakeReader(db: $this->db(qb: $qb), logger: $this->createMock(type: LoggerInterface::class))
 		)->inboxSince(accountId: 3, sinceId: 10);
 
 		$this->assertSame(expected: [['id' => 11, 'uid' => '7', 'subject' => 'Vraag', 'preview' => 'Hallo', 'threadRootId' => '<a@b>']], actual: $rows);
@@ -61,7 +61,7 @@ final class MailIntakeReaderTest extends TestCase {
 		$qb = $this->builder(rows: [['email' => ' Info@Bakkerij.NL ']]);
 
 		$sender = (
-			new MailIntakeReader(db: $this->db(qb: $qb), logger: $this->createMock(originalClassName: LoggerInterface::class))
+			new MailIntakeReader(db: $this->db(qb: $qb), logger: $this->createMock(type: LoggerInterface::class))
 		)->senderOf(messageId: 11);
 
 		$this->assertSame(expected: 'info@bakkerij.nl', actual: $sender);
@@ -78,7 +78,7 @@ final class MailIntakeReaderTest extends TestCase {
 		$this->assertSame(
 			expected: '',
 			actual: (
-				new MailIntakeReader(db: $this->db(qb: $this->builder(rows: [false])), logger: $this->createMock(originalClassName: LoggerInterface::class))
+				new MailIntakeReader(db: $this->db(qb: $this->builder(rows: [false])), logger: $this->createMock(type: LoggerInterface::class))
 			)->senderOf(messageId: 11)
 		);
 	}
@@ -89,9 +89,9 @@ final class MailIntakeReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableMailTableIsLoggedAndReadsAsNothing(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no table'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('warning');
 		$reader = new MailIntakeReader(db: $db, logger: $logger);
 
@@ -107,11 +107,11 @@ final class MailIntakeReaderTest extends TestCase {
 	 * @return IQueryBuilder&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function builder(array $rows): IQueryBuilder {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturnCallback(static function () use (&$rows) {
 			return array_shift($rows) ?? false;
 		});
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(type: IExpressionBuilder::class);
 		foreach (['eq', 'gt'] as $op) {
 			$expr->method($op)->willReturnCallback(function (string $field, mixed $value) use ($op): string {
 				$this->conditions[] = [$op, $field, $value];
@@ -119,7 +119,7 @@ final class MailIntakeReaderTest extends TestCase {
 			});
 		}
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(type: IQueryBuilder::class);
 		foreach (['select', 'from', 'join', 'where', 'andWhere'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -139,7 +139,7 @@ final class MailIntakeReaderTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(IQueryBuilder $qb): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		return $db;

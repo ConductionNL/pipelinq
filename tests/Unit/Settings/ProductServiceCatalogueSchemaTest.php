@@ -25,16 +25,17 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-PSC-001 against the register as the import composes it.
  *
  * The register file with every register.d fragment merged on, read through the
  * loader OpenRegister's import uses.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class ProductServiceCatalogueSchemaTest extends TestCase {
 
 	/**
@@ -58,7 +59,7 @@ class ProductServiceCatalogueSchemaTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function product(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
@@ -128,7 +129,7 @@ class ProductServiceCatalogueSchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUplReferenceIsPickedFromTheImportedList(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 

@@ -44,6 +44,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\Contracts\ContactMomentFilingServiceInterface;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -81,17 +82,8 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-references-a-case-semantically-req-cmd-002
 	 */
 	public function caseSetOf(array $moment): array {
-		$set = ($moment['caseReferences'] ?? null);
-		if (is_array($set) === false || $set === []) {
-			$single = trim((string)($moment['caseReference'] ?? ''));
-			$set = [];
-			if ($single !== '') {
-				$set = [$single];
-			}
-		}
-
 		$ordered = [];
-		foreach ($set as $reference) {
+		foreach (self::storedCaseSet(moment: $moment) as $reference) {
 			$reference = trim((string)$reference);
 			if ($reference !== '' && in_array($reference, $ordered, true) === false) {
 				$ordered[] = $reference;
@@ -100,6 +92,27 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 
 		return $ordered;
 	}//end caseSetOf()
+
+	/**
+	 * The case references as stored: the set, or else the single legacy reference.
+	 *
+	 * @param array<string, mixed> $moment The stored contact moment.
+	 *
+	 * @return array<int|string, mixed> The references, not yet trimmed or deduplicated.
+	 */
+	private static function storedCaseSet(array $moment): array {
+		$set = ($moment['caseReferences'] ?? null);
+		if (is_array($set) === true && $set !== []) {
+			return $set;
+		}
+
+		$single = trim((string)($moment['caseReference'] ?? ''));
+		if ($single === '') {
+			return [];
+		}
+
+		return [$single];
+	}//end storedCaseSet()
 
 	/**
 	 * The case a surface shows when it can show only one.
@@ -114,6 +127,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-one-reference-is-the-primary-one-and-it-is-named-req-cms-002
 	 */
+	#[Override]
 	public function primaryOf(array $moment): string {
 		$set = $this->caseSetOf(moment: $moment);
 		$primary = trim((string)($moment['primaryCaseReference'] ?? ''));
@@ -135,6 +149,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-filing-onto-a-further-case-is-an-act-not-a-copy-req-cms-004
 	 */
+	#[Override]
 	public function fileOnAlsoCase(string $momentId, string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -174,6 +189,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-cannot-be-left-with-no-case-req-cms-006
 	 */
+	#[Override]
 	public function unfileFromCase(string $momentId, string $caseId, ?string $newPrimary = null): array {
 		$caseId = trim($caseId);
 		$moment = $this->read(momentId: $momentId);
@@ -293,6 +309,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-shared-contact-moment-says-so-before-it-is-edited-req-cms-005
 	 */
+	#[Override]
 	public function sharedMarker(array $moment, string $hostId, callable $mayRead): array {
 		$others = self::othersThan(set: $this->caseSetOf(moment: $moment), hostId: $hostId);
 

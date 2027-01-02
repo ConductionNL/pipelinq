@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,6 +39,7 @@
  * view. It is also the same navigation a manifest `handler: "navigate"`
  * performs, so it does not smuggle in an assumption about the sidebar IA.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -655,7 +656,10 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 			'Last activity',
 		]) {
 			await expect(
-				content.locator('.cn-kpi-card__title').filter({ hasText: renderedLabel(kpi, lang) }).first(),
+				content
+					.locator('.cn-kpi-card__title')
+					.filter({ hasText: renderedLabel(kpi, lang) })
+					.first(),
 				`the band must show the "${kpi}" tile`,
 			).toBeVisible({ timeout: 15000 })
 		}
@@ -687,7 +691,11 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		// CnBodySections stamps each with its manifest id. (Relationships and
 		// contact channels moved to the side column, activity to the Overview
 		// tab, as the boards draw them.)
-		for (const id of ['client-identifiers', 'bookings', 'messaging-conversation']) {
+		for (const id of [
+			'client-identifiers',
+			'bookings',
+			'messaging-conversation',
+		]) {
 			await expect(page.locator(`[data-section-id="${id}"]`)).toHaveCount(1)
 		}
 		// An unresolvable section degrades to an inline error card instead of
@@ -740,9 +748,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 	})
 
 	// @e2e openspec/specs/declarative-view-system/spec.md#contact-renders-its-fields-and-its-panels
-	test('Contact renders its fields and its panels', async ({
-		page,
-	}) => {
+	test('Contact renders its fields and its panels', async ({ page }) => {
 		await gotoPage(page, `/contacts/${contactId}`)
 		const content = page.locator('#content-vue')
 
@@ -754,7 +760,12 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		// Edit like every other field.
 		const contactLabels = content.locator('.cn-object-data-widget__label')
 		await expect(contactLabels.first()).toBeVisible({ timeout: 25000 })
-		for (const label of [/^Name$/, /^Client$/, /^Email( Address)?$/, /^Phone( Number)?$/]) {
+		for (const label of [
+			/^Name$/,
+			/^Client$/,
+			/^Email( Address)?$/,
+			/^Phone( Number)?$/,
+		]) {
 			await expect(
 				contactLabels.filter({ hasText: label }),
 				`the contact details must render the ${label} field`,
@@ -767,7 +778,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		const values = content.locator('.cn-object-data-widget__value')
 		await expect(
 			values.filter({ hasText: contactClientName }).first(),
-			'the Client field must read the client\'s name',
+			"the Client field must read the client's name",
 		).toBeVisible({ timeout: 15000 })
 		await expect(values.filter({ hasText: '"@self"' })).toHaveCount(0)
 
@@ -775,8 +786,17 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		// each reading the current contact; Relationships and Channels are also
 		// headed sections of the Overview card.
 		const offered = await detailTabLabels(content)
-		for (const label of ['Overview', 'Relationships', 'BSN and BRP', 'Channels', 'Messages', 'History']) {
-			expect(offered, `the tab strip must offer a "${label}" tab`).toContain(label)
+		for (const label of [
+			'Overview',
+			'Relationships',
+			'BSN and BRP',
+			'Channels',
+			'Messages',
+			'History',
+		]) {
+			expect(offered, `the tab strip must offer a "${label}" tab`).toContain(
+				label,
+			)
 		}
 		await expect(
 			page.locator('[data-testid^="cn-body-section-error-"]'),
@@ -941,7 +961,9 @@ test('Channel analytics: a body-hosted comparison table driven by BOTH pageFilte
 		page.locator('[data-testid^="cn-body-section-error-"]'),
 	).toHaveCount(0)
 	// The section's heading as board PqChannelAnalysis words it (#4784).
-	await expect(content.getByText('Per channel, versus the period before').first()).toBeVisible({
+	await expect(
+		content.getByText('Per channel, versus the period before').first(),
+	).toBeVisible({
 		timeout: 15000,
 	})
 
@@ -1041,14 +1063,17 @@ test('Agent performance: a body-hosted leaderboard + team summary driven by peri
 })
 
 // @e2e openspec/specs/declarative-view-system/spec.md#lead-analytics-renders-the-four-lead-widgets-from-one-fetch
-test('Lead analytics: four widgets from ONE pipeline-stats fetch, re-fetched on range change', async ({
+test('Lead analytics: four widgets from ONE engine render, re-rendered on range change', async ({
 	page,
 }) => {
-	// Every request the page makes to the lead-analytics endpoint, so "ONE
-	// fetch" is MEASURED rather than assumed.
+	// Every render of the lead-pipeline template the page asks the report
+	// engine for, so "ONE fetch" is MEASURED rather than assumed.
+	const isLeadPipelineRender = (req) =>
+		req.url().includes('/api/reports/generate')
+		&& (req.postDataJSON() || {}).templateId === 'lead-pipeline'
 	const statsCalls: string[] = []
 	page.on('request', (req) => {
-		if (req.url().includes('/api/rapportage/pipeline-stats'))
+		if (isLeadPipelineRender(req))
 			statsCalls.push(req.url())
 	})
 
@@ -1081,13 +1106,13 @@ test('Lead analytics: four widgets from ONE pipeline-stats fetch, re-fetched on 
 	// once.
 	statsCalls.length = 0
 
-	// The win/loss date-range selector re-fetches the whole section with
-	// dateFrom/dateTo (that from/to pair is exactly what a static period select
+	// The win/loss date-range selector re-renders the whole section over a
+	// from/to period (that from/to pair is exactly what a static period select
 	// cannot emit, which is why this page has no page-level period filter).
 	const refetch = page.waitForRequest(
 		(req) =>
-			req.url().includes('/api/rapportage/pipeline-stats')
-			&& req.url().includes('dateFrom='),
+			isLeadPipelineRender(req)
+			&& (req.postDataJSON() || {}).from !== '1970-01-01',
 		{ timeout: 20000 },
 	)
 	await content.locator('.win-loss-widget__filters').first().click()

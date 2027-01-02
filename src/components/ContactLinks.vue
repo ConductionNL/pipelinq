@@ -3,7 +3,8 @@
 <!-- @spec openspec/specs/mobile-experience/spec.md#requirement-numbers-addresses-and-mail-are-links-req-mob-001 -->
 <!-- @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1 -->
 <template>
-	<ul v-if="links.length"
+	<ul
+		v-if="links.length"
 		class="contact-links"
 		:class="{ 'contact-links--buttons': variant === 'buttons' }"
 		data-testid="contact-links">
@@ -14,8 +15,13 @@
 				:href="link.href"
 				:title="variant === 'buttons' ? link.value : null"
 				:data-testid="'contact-link-' + link.kind">
-				<component :is="link.icon" :size="variant === 'buttons' ? 16 : 20" class="contact-links__icon" />
-				<span v-if="variant === 'buttons'" class="contact-links__label">{{ link.buttonLabel }}</span>
+				<component
+					:is="link.icon"
+					:size="variant === 'buttons' ? 16 : 20"
+					class="contact-links__icon" />
+				<span v-if="variant === 'buttons'" class="contact-links__label">{{
+					link.buttonLabel
+				}}</span>
 				<span v-else class="contact-links__text">
 					<span class="contact-links__label">{{ link.label }}</span>
 					<span class="contact-links__value">{{ link.value }}</span>

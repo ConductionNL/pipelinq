@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * @e2e resident-view-preview::the-handlers-name-follows-the-portal-setting
  * @e2e resident-view-preview::a-complaint-ticket-has-no-preview
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -94,6 +95,8 @@ test.describe('what the resident sees', () => {
 		await expect(page.getByText(`E2E complaint ${STAMP}`).first()).toBeVisible({
 			timeout: 30000,
 		})
-		await expect(page.getByTestId('cn-body-section-component-resident-view')).toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-body-section-component-resident-view'),
+		).toHaveCount(0)
 	})
 })

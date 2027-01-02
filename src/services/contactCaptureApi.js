@@ -21,7 +21,10 @@ const base = (path) => generateUrl('/apps/pipelinq' + path)
 export async function captureStatus() {
 	try {
 		const { data } = await axios.get(base('/api/contact-capture/status'))
-		return { photo: data?.photo === true, maxPhotoBytes: Number(data?.maxPhotoBytes) || 0 }
+		return {
+			photo: data?.photo === true,
+			maxPhotoBytes: Number(data?.maxPhotoBytes) || 0,
+		}
 	} catch {
 		return { photo: false, maxPhotoBytes: 0 }
 	}

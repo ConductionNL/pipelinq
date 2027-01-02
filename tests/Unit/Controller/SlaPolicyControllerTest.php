@@ -32,15 +32,16 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A change without a justification is refused before anything is read; a
  * saved change is audited with actor, justification, before and after.
- *
- * @covers \OCA\Pipelinq\Controller\SlaPolicyController
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyChange
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SlaPolicyController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyChange::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyControllerTest extends TestCase {
 
 	/**
@@ -253,8 +254,12 @@ class SlaPolicyControllerTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($this->objects);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => $id === ObjectService::class
+				? $this->objects
+				: throw new \LogicException('Unexpected service requested: '.$id)
+		);
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {

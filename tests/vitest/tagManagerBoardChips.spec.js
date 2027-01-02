@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,12 +6,21 @@
  * remove target (pl2 PqAdmin "Verwijderen" pills 26 vs 40: Nextcloud's
  * button minimum made the bare × 40px). Read as text.
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const src = readFileSync(resolve(__dirname, '../../src/views/settings/TagManager.vue'), 'utf8')
-const rule = (sel) => src.slice(src.indexOf(`${sel} {`), src.indexOf('}', src.indexOf(`${sel} {`)))
+const src = readFileSync(
+	resolve(__dirname, '../../src/views/settings/TagManager.vue'),
+	'utf8',
+)
+function rule(sel) {
+	return src.slice(
+		src.indexOf(`${sel} {`),
+		src.indexOf('}', src.indexOf(`${sel} {`)),
+	)
+}
 
 describe('the tag manager chips', () => {
 	it('draws a tag as a 34px pill, 12px in, 14/600', () => {

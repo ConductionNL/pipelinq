@@ -1,0 +1,16 @@
+{
+    "$comment": "product-catalog-quoting, Quote deletion: deleting a quote deletes its lines with it (OpenRegister onDelete CASCADE on the line's quote reference), so no orphan line is left behind. The quote page offers Delete in its More menu, with an extra warning on an accepted quote. salesQuoteLine 1.3.0 -> 1.4.0.",
+    "components": {
+        "schemas": {
+            "salesQuoteLine": {
+                "slug": "salesQuoteLine",
+                "version": "1.4.0",
+                "properties": {
+                    "quote": {
+                        "onDelete": "CASCADE"
+                    }
+                }
+            }
+        }
+    }
+}

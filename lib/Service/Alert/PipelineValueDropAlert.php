@@ -128,45 +128,73 @@ class PipelineValueDropAlert {
 	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function check(DateTimeImmutable $today): bool {
+		$threshold = $this->threshold();
+		$date      = $today->format('Y-m-d');
+		$snapshot  = $this->snapshot();
+		if ($threshold === null || ($snapshot['date'] ?? '') === $date) {
+			return false;
+		}
+
+		$current = $this->recordToday(date: $date);
+		if ($current === null || ($snapshot['date'] ?? '') !== $today->modify('-1 day')->format('Y-m-d')) {
+			return false;
+		}
+
+		$change = ['previous' => (float) ($snapshot['value'] ?? 0), 'current' => $current, 'date' => $date];
+		return $this->notifyDrop(change: $change, threshold: $threshold);
+	}//end check()
+
+	/**
+	 * The configured threshold in percent, or null while it is empty or not a valid threshold.
+	 *
+	 * @return int|null The threshold.
+	 */
+	private function threshold(): int|null {
 		$threshold = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''));
 		if ($threshold === '' || self::isValidThreshold(value: $threshold) === false) {
-			return false;
+			return null;
 		}
 
-		$date = $today->format('Y-m-d');
-		$snapshot = $this->snapshot();
-		if (($snapshot['date'] ?? '') === $date) {
-			return false;
-		}
+		return (int) $threshold;
+	}//end threshold()
 
+	/**
+	 * Read today's open pipeline value and keep it as the snapshot.
+	 *
+	 * @param string $date Today, `Y-m-d`.
+	 *
+	 * @return float|null The value; null (logged, nothing kept) when it could not be read.
+	 */
+	private function recordToday(string $date): float|null {
 		try {
 			$current = $this->pipelineValue->total();
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq: the open pipeline value could not be read for the drop alert', ['exception' => $e->getMessage()]);
+			return null;
+		}
+
+		$snapshot = json_encode(['date' => $date, 'value' => $current], JSON_THROW_ON_ERROR);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::SNAPSHOT_KEY, $snapshot);
+		return $current;
+	}//end recordToday()
+
+	/**
+	 * Notify the administrators when the value dropped by at least the threshold.
+	 *
+	 * @param array{previous: float, current: float, date: string} $change    Yesterday's and today's value, and today.
+	 * @param int                                                 $threshold The threshold in percent.
+	 *
+	 * @return bool True when they were notified.
+	 */
+	private function notifyDrop(array $change, int $threshold): bool {
+		$drop = self::dropPercent(previous: $change['previous'], current: $change['current']);
+		if ($drop === 0 || $drop < $threshold) {
 			return false;
 		}
 
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			self::SNAPSHOT_KEY,
-			json_encode(['date' => $date, 'value' => $current], JSON_THROW_ON_ERROR)
-		);
-
-		$yesterday = $today->modify('-1 day')->format('Y-m-d');
-		if (($snapshot['date'] ?? '') !== $yesterday) {
-			return false;
-		}
-
-		$previous = (float) ($snapshot['value'] ?? 0);
-		$drop = self::dropPercent(previous: $previous, current: $current);
-		if ($drop === 0 || $drop < (int) $threshold) {
-			return false;
-		}
-
-		$this->notice->send(percent: $drop, from: $previous, to: $current, date: $date);
-
+		$this->notice->send(percent: $drop, from: $change['previous'], to: $change['current'], date: $change['date']);
 		return true;
-	}//end check()
+	}//end notifyDrop()
 
 	/**
 	 * The last stored day's value, or [] when none (or unreadable) is stored.

@@ -28,6 +28,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FullExportStateInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Remembers the last full export: queued, ready (with the archive's name and
@@ -66,6 +67,7 @@ class FullExportState implements FullExportStateInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/tasks.md#3.1
 	 */
+	#[Override]
 	public function queued(string $userId): void {
 		$this->write(record: ['state' => 'queued', 'userId' => $userId]);
 	}//end queued()
@@ -81,6 +83,7 @@ class FullExportState implements FullExportStateInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/tasks.md#3.1
 	 */
+	#[Override]
 	public function ready(string $userId, string $name, string|int $fileId): void {
 		$this->write(record: ['state' => 'ready', 'userId' => $userId, 'name' => $name, 'fileId' => (string) $fileId]);
 	}//end ready()
@@ -94,6 +97,7 @@ class FullExportState implements FullExportStateInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/tasks.md#3.1
 	 */
+	#[Override]
 	public function failed(string $userId): void {
 		$this->write(record: ['state' => 'failed', 'userId' => $userId]);
 	}//end failed()
@@ -105,6 +109,7 @@ class FullExportState implements FullExportStateInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/tasks.md#3.1
 	 */
+	#[Override]
 	public function read(): array {
 		$record = json_decode($this->config->getValueString(AppIdentity::APP_ID, self::KEY, ''), true);
 		if (is_array($record) === false || in_array(($record['state'] ?? null), ['queued', 'ready', 'failed'], true) === false) {

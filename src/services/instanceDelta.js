@@ -20,17 +20,31 @@ import { mergeManifestDelta } from '@conduction/nextcloud-vue'
  * @spec openspec/specs/navigation-ia/spec.md
  */
 export function applyInstanceDelta(manifest, delta) {
-	if (delta === null || typeof delta !== 'object' || Array.isArray(delta) || Object.keys(delta).length === 0) {
+	if (
+		delta === null
+		|| typeof delta !== 'object'
+		|| Array.isArray(delta)
+		|| Object.keys(delta).length === 0
+	) {
 		return manifest
 	}
 	try {
-		const { manifest: merged, orphanedDeltaPaths } = mergeManifestDelta(manifest, delta)
+		const { manifest: merged, orphanedDeltaPaths } = mergeManifestDelta(
+			manifest,
+			delta,
+		)
 		if (orphanedDeltaPaths.length > 0) {
-			console.warn('[pipelinq] The manifest_delta setting names entries this build does not have:', orphanedDeltaPaths)
+			console.warn(
+				'[pipelinq] The manifest_delta setting names entries this build does not have:',
+				orphanedDeltaPaths,
+			)
 		}
 		return merged
 	} catch (error) {
-		console.warn('[pipelinq] The manifest_delta setting could not be merged and is ignored:', error)
+		console.warn(
+			'[pipelinq] The manifest_delta setting could not be merged and is ignored:',
+			error,
+		)
 		return manifest
 	}
 }

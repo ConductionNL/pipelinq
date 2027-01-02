@@ -69,7 +69,7 @@ class TemplateVariableController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function emptyVariables(string $id): JSONResponse {
-		$uid = $this->gate->privilegedUserId();
+		$uid = $this->gate->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}

@@ -52,7 +52,7 @@ class ActivityService {
 	 */
 	private const CREATED_SUBJECTS = [
 		'lead' => 'lead_created',
-		'request' => 'request_created',
+		'ticket' => 'ticket_created',
 	];
 
 	/**
@@ -103,7 +103,7 @@ class ActivityService {
 	}//end publishCreated()
 
 	/**
-	 * Publish an assignment event for a lead or request.
+	 * Publish an assignment event for a lead or ticket.
 	 *
 	 * @param string $entityType The entity type.
 	 * @param string $title The entity title.
@@ -121,8 +121,8 @@ class ActivityService {
 		string $objectId,
 	): void {
 		$type = 'lead_assigned';
-		if ($entityType === 'request') {
-			$type = 'request_assigned';
+		if ($entityType === 'ticket') {
+			$type = 'ticket_assigned';
 		}
 
 		$parameters = ['title' => $title, 'entityType' => $entityType, 'assignee' => $newAssignee];
@@ -154,7 +154,7 @@ class ActivityService {
 	}//end publishStageChanged()
 
 	/**
-	 * Publish a status change event for a request.
+	 * Publish a status change event for a ticket.
 	 *
 	 * @param string $title The entity title.
 	 * @param string $newStatus The new status name.
@@ -172,8 +172,8 @@ class ActivityService {
 		?string $affectedUser = null,
 	): void {
 		$parameters = ['title' => $title, 'status' => $newStatus];
-		$subject = new ActivitySubject(subject: 'request_status_changed', type: 'pipelinq_stage_status', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'request', objectId: $objectId, affectedUser: $affectedUser));
+		$subject = new ActivitySubject(subject: 'ticket_status_changed', type: 'pipelinq_stage_status', parameters: $parameters);
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'ticket', objectId: $objectId, affectedUser: $affectedUser));
 	}//end publishStatusChanged()
 
 	/**
@@ -244,6 +244,30 @@ class ActivityService {
 			object: new ActivityObject(objectType: 'lead', objectId: $objectId, affectedUser: $affectedUser)
 		);
 	}//end publishDealLost()
+
+	/**
+	 * Publish a quote sent or accepted, in the Quotes category, in the stream
+	 * of one user (the author's own stream when none is named).
+	 *
+	 * @param string               $subject      quote_sent or quote_accepted.
+	 * @param array<string, mixed> $parameters   The quote number (title) and the lead's title (leadTitle).
+	 * @param string               $objectId     The quote id.
+	 * @param ?string              $affectedUser The user whose stream shows it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
+	 */
+	public function publishQuoteChange(string $subject, array $parameters, string $objectId, ?string $affectedUser=null): void {
+		$texts = [
+			'title'     => (string)($parameters['title'] ?? ''),
+			'leadTitle' => (string)($parameters['leadTitle'] ?? ''),
+		];
+		$this->publish(
+			subject: new ActivitySubject(subject: $subject, type: 'pipelinq_quotes', parameters: $texts),
+			object: new ActivityObject(objectType: 'quote', objectId: $objectId, affectedUser: $affectedUser)
+		);
+	}//end publishQuoteChange()
 
 	/**
 	 * Publish an activity event.

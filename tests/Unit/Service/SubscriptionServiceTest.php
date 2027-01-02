@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SubscriptionService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -149,7 +150,7 @@ class SubscriptionServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$names = $this->createMock(originalClassName: RecipientNameReader::class);
+		$names = $this->createMock(type: RecipientNameReader::class);
 		$names->method('fullName')->willReturnCallback(
 			fn (string $id): string => (['contact-1' => 'Bakkerij De Graaf'][$id] ?? '')
 		);
@@ -227,6 +228,24 @@ class SubscriptionServiceTest extends TestCase {
 	}//end testClosedListRefusesPublicSignup()
 
 	/**
+	 * A list id that does not exist answers the same not-found a closed list
+	 * does, and writes nothing, so the endpoint does not reveal which lists exist.
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#scenario-a-missing-list-answers-like-a-closed-one
+	 *
+	 * @return void
+	 */
+	public function testAMissingListAnswersLikeAClosedOne(): void {
+		$missing = $this->service->subscribe(listId: 'no-such-list', email: 's.bakker@utrecht.nl');
+		$closed  = $this->service->subscribe(listId: 'list-updates', email: 's.bakker@utrecht.nl');
+
+		$this->assertSame(['status' => 'not-found'], $missing);
+		$this->assertSame($closed, $missing);
+		$this->assertSame([], $this->store->findAll(schemaSlug: 'subscription'));
+		$this->assertSame([], $this->sent);
+	}//end testAMissingListAnswersLikeAClosedOne()
+
+	/**
 	 * Subscribing twice reuses the membership rather than making a second one.
 	 *
 	 * @return void
@@ -255,7 +274,9 @@ class SubscriptionServiceTest extends TestCase {
 		$this->assertNotSame('', (string)$row['confirmedAt']);
 		$this->assertCount(1, $this->consentWrites);
 		$this->assertSame('consent', $this->consentWrites[0]['lawfulBasis']);
+		$this->assertSame('double-opt-in', $this->consentWrites[0]['consentSource']);
 		$this->assertSame('list-news', $this->consentWrites[0]['listId']);
+		$this->assertSame(expected: 'double-opt-in', actual: $this->consentWrites[0]['consentSource']);
 	}//end testConfirmMovesToConfirmedAndWritesConsent()
 
 	/**
@@ -268,8 +289,13 @@ class SubscriptionServiceTest extends TestCase {
 		$token = $this->tokenFromLastMail();
 
 		$this->assertSame('confirmed', $this->service->confirm(token: $token)['status']);
+		$before = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news'])[0];
+
 		$this->assertSame('invalid', $this->service->confirm(token: $token)['status']);
 		$this->assertCount(1, $this->consentWrites);
+		$after = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news'])[0];
+		$this->assertSame(expected: 'confirmed', actual: $after['state']);
+		$this->assertSame(expected: $before, actual: $after);
 	}//end testConfirmationLinkCannotBeSpentTwice()
 
 	/**
@@ -438,6 +464,11 @@ class SubscriptionServiceTest extends TestCase {
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-2', email: 'b@a.nl', state: 'pending');
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-3', email: 'c@a.nl', state: 'unsubscribed');
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-4', email: 'd@a.nl', state: 'bounced');
+
+		// The ledger holds the list open for every contact, so only the membership state can keep the others out.
+		foreach (['contact-1', 'contact-2', 'contact-3', 'contact-4'] as $contact) {
+			$this->listConsent[$contact . '|list-news'] = true;
+		}
 
 		$audience = $this->queries->getBlastAudienceForList(listId: 'list-news');
 
@@ -705,6 +736,7 @@ class SubscriptionServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		) extends ListObjectStore {
 			/** @var array<string, array<string, array<string, mixed>>> */
 			public array $rows = [];

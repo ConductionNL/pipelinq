@@ -16,7 +16,9 @@
 			<thead>
 				<tr>
 					<th scope="col">{{ t('pipelinq', 'Tariff') }}</th>
-					<th scope="col" class="product-tariffs__amount">{{ t('pipelinq', 'Amount') }}</th>
+					<th scope="col" class="product-tariffs__amount">
+						{{ t('pipelinq', 'Amount') }}
+					</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -27,7 +29,10 @@
 			</tbody>
 		</table>
 		<p v-if="source" class="product-tariffs__muted">{{ source }}</p>
-		<p v-if="scheduledNote" class="product-tariffs__muted" data-testid="product-tariffs-scheduled">
+		<p
+			v-if="scheduledNote"
+			class="product-tariffs__muted"
+			data-testid="product-tariffs-scheduled">
 			{{ scheduledNote }}
 		</p>
 	</div>
@@ -60,7 +65,6 @@ export default {
 			type: Object,
 			default: null,
 		},
-
 	},
 
 	data() {
@@ -96,7 +100,11 @@ export default {
 			return t(
 				'pipelinq',
 				'Scheduled publication: the tariffs of {year} go live on {date}. Until then residents see the tariffs of {current}.',
-				{ year: next.slice(0, 4), date: longDate(next), current: this.today.slice(0, 4) },
+				{
+					year: next.slice(0, 4),
+					date: longDate(next),
+					current: this.today.slice(0, 4),
+				},
 			)
 		},
 	},

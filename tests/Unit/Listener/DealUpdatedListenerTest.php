@@ -29,33 +29,38 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Listener\DealUpdatedListener;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 require_once __DIR__.'/RecordingDeferralService.php';
 
 /**
  * Tests for DealUpdatedListener.
- *
- * @covers \OCA\Pipelinq\Listener\DealUpdatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
- * @uses   \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses   \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\DealUpdatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DealUpdatedListenerTest extends TestCase {
 
 	/**
@@ -101,6 +106,13 @@ class DealUpdatedListenerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
+	 * The ObjectService double the container hands out, once a test sets one.
+	 *
+	 * @var object|null
+	 */
+	private ?object $objectService = null;
+
+	/**
 	 * The listener under test.
 	 *
 	 * @var DealUpdatedListener
@@ -114,22 +126,27 @@ class DealUpdatedListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		DeferredWorkGuard::reset();
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
 		$this->schemaMap->method('resolveEntityType')->willReturnCallback(
 			callback: static fn (?string $schemaId): ?string => match ($schemaId) {
 				'schema-lead' => 'lead',
 				default => 'client',
 			}
 		);
-		$this->deals     = $this->createMock(originalClassName: ForecastDealService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->deals     = $this->createMock(type: ForecastDealService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->container->method('get')->willReturnCallback(
+			callback: fn (string $id): object => match ($id) {
+				ForecastDealServiceInterface::class => $this->deals,
+				'OCA\OpenRegister\Service\ObjectService' => $this->objectService,
+			}
+		);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->configure(register: 'reg-1', schema: 'lead-schema');
 		$this->deferral = new RecordingDeferralService();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new DealUpdatedListener(
 			schemaMapService: $this->schemaMap,
-			dealService: $this->deals,
 			container: $this->container,
 			appConfig: $this->appConfig,
 			deferral: $this->deferral,
@@ -256,7 +273,7 @@ class DealUpdatedListenerTest extends TestCase {
 				}
 			}//end saveObject()
 		};
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn(value: $objects);
+		$this->objectService = $objects;
 		return $objects;
 	}//end objects()
 
@@ -429,7 +446,7 @@ class DealUpdatedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeferredWorkNeedsTheSchemaConfigured(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static fn (string $app, string $key, string $default=''): string => match ($key) {
 				'register' => 'reg-1',
@@ -439,7 +456,6 @@ class DealUpdatedListenerTest extends TestCase {
 		$this->container->expects($this->never())->method('get');
 		$listener = new DealUpdatedListener(
 			schemaMapService: $this->schemaMap,
-			dealService: $this->deals,
 			container: $this->container,
 			appConfig: $appConfig,
 			deferral: $this->deferral,

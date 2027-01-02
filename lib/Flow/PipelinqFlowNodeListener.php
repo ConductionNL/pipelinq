@@ -40,6 +40,7 @@ namespace OCA\Pipelinq\Flow;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -81,7 +82,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 		// The steps of the declared hand-over actions (object-actions-declared-and-run 5.4).
 		ConvertRequestToCaseNode::class,
 		SendContractToInvoicingNode::class,
-		ConvertTicketToWooRequestNode::class,
+		ConvertTicketToRequestNode::class,
 	];
 
 	/**
@@ -107,6 +108,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterFlowNodesEvent === false) {
 			return;

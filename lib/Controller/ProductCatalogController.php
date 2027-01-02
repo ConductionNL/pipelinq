@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -86,9 +87,10 @@ class ProductCatalogController extends Controller {
 	/**
 	 * Look up a product by barcode (product or variant barcode).
 	 *
-	 * @return JSONResponse The matching product, or 404 when none matches.
+	 * @return JSONResponse The matching product, 404 when none matches, or 409 naming the products when more than one carries the barcode.
 	 *
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
 	#[NoAdminRequired]
 	public function lookupBarcode(): JSONResponse {
@@ -99,27 +101,52 @@ class ProductCatalogController extends Controller {
 
 		$barcode = (string)$this->request->getParam('barcode', '');
 
-		return $this->run(
-			action: function () use ($barcode): array {
-				$product = $this->service->lookupByBarcode(barcode: $barcode);
-				if ($product === null) {
-					throw new OCSNotFoundException(
-						$this->l10n->t('No product found for barcode %s', [$barcode])
-					);
-				}
-
-				// Surface the matched variant index (null on a top-level match)
-				// so the client can address the variant without re-searching.
-				$variantIndex = null;
-				if (isset($product['matchedVariantIndex']) === true) {
-					$variantIndex = (int)$product['matchedVariantIndex'];
-				}
-
-				return ['product' => $product, 'variantIndex' => $variantIndex];
-			},
-			label: 'lookupBarcode'
+		return $this->posResponses()->run(
+			respond: fn (): JSONResponse => $this->lookupAnswer(barcode: $barcode),
+			logLabel: 'ProductCatalogController::lookupBarcode'
 		);
 	}//end lookupBarcode()
+
+	/**
+	 * The answer for one scanned barcode: the product, 404, or 409 naming the products that share it.
+	 *
+	 * @param string $barcode The scanned barcode.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private function lookupAnswer(string $barcode): JSONResponse {
+		try {
+			$product = $this->service->lookupByBarcode(barcode: $barcode);
+		} catch (AmbiguousBarcodeException $e) {
+			$body = ['status' => 'ambiguous', 'barcode' => $e->getBarcode(), 'products' => $e->getProducts()];
+			return new JSONResponse($body, Http::STATUS_CONFLICT);
+		}
+
+		if ($product === null) {
+			throw new OCSNotFoundException($this->l10n->t('No product found for barcode %s', [$barcode]));
+		}
+
+		return new JSONResponse(['product' => $product, 'variantIndex' => self::matchedVariantIndex(product: $product)]);
+	}//end lookupAnswer()
+
+	/**
+	 * The index of the variant a scan matched, or null on a top-level match.
+	 *
+	 * @param array<string, mixed> $product The matched product.
+	 *
+	 * @return int|null The zero-based variant index, or null.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private static function matchedVariantIndex(array $product): ?int {
+		if (isset($product['matchedVariantIndex']) === true) {
+			return (int)$product['matchedVariantIndex'];
+		}
+
+		return null;
+	}//end matchedVariantIndex()
 
 	/**
 	 * Resolve the server-authoritative effective unit price for a product.
@@ -166,37 +193,57 @@ class ProductCatalogController extends Controller {
 		// leaves the service's own clamp alone, where it still guards the
 		// prices it was written for.
 		if ($quantity < 0.0) {
-			return new JSONResponse(
-				['error' => 'quantity must not be negative'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return new JSONResponse(['error' => 'quantity must not be negative'], Http::STATUS_BAD_REQUEST);
 		}
-		$variantSku = $this->optionalStringParam(name: 'variantSku');
 
+		return $this->priced(product: $product, quantity: $quantity);
+	}//end resolvePrice()
+
+	/**
+	 * The effective price of a quantity of the product, for the requested variant, client and currency.
+	 *
+	 * @param array<string, mixed> $product  The product.
+	 * @param float                $quantity The quantity, not negative.
+	 *
+	 * @return JSONResponse The price, or the refusal of a bad client parameter.
+	 */
+	private function priced(array $product, float $quantity): JSONResponse {
 		$client = $this->clientParam();
 		if ($client instanceof JSONResponse) {
 			return $client;
 		}
 
-		$currency = $this->optionalStringParam(name: 'currency');
+		$price = fn (): array => $this->effectivePrice(product: $product, terms: ['quantity' => $quantity, 'client' => $client]);
 
-		return $this->run(
-			action: fn (): array => $this->service->resolveEffectivePrice(
-				product: $product,
-				quantity: $quantity,
-				variantSku: $variantSku,
-				client: $client,
-				currency: $currency
-			),
-			label: 'resolvePrice'
+		return $this->run(action: $price, label: 'resolvePrice');
+	}//end priced()
+
+	/**
+	 * The service's effective price for the terms, with the requested variant and currency.
+	 *
+	 * @param array<string, mixed>                                     $product The product.
+	 * @param array{quantity: float, client: array<string, mixed>|null} $terms   The quantity and the client.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function effectivePrice(array $product, array $terms): array {
+		return $this->service->resolveEffectivePrice(
+			product: $product,
+			quantity: $terms['quantity'],
+			variantSku: $this->optionalStringParam(name: 'variantSku'),
+			client: $terms['client'],
+			currency: $this->optionalStringParam(name: 'currency')
 		);
-	}//end resolvePrice()
+	}//end effectivePrice()
 
 	/**
 	 * The product a price is resolved for.
 	 *
 	 * A POS operator's product object is priced as sent (the till's
-	 * catalogue). For anyone else the product is the stored one, read by id
+	 * catalogue). A POS operator who sends only a productId (the quote and
+	 * lead line tables do) gets the stored product like anyone else: pricing
+	 * the empty object answered unit price 0 for every catalogue line.
+	 * For anyone else the product is the stored one, read by id
 	 * with the caller's rights: no id is a 403 (only the till prices an
 	 * object it sends), an id the caller cannot read is a 404.
 	 *
@@ -208,25 +255,61 @@ class ProductCatalogController extends Controller {
 	 */
 	private function productToPrice(string $uid): array|JSONResponse {
 		$product = (array)$this->request->getParam('product', []);
-		if ($this->policy->isPosUser(userId: $uid) === true) {
+		$isPos   = $this->policy->isPosUser(userId: $uid);
+		if ($isPos === true && $product !== []) {
 			return $product;
 		}
 
 		$productId = $this->productIdOf(product: $product);
 		if ($productId === '') {
-			return new JSONResponse(
-				['error' => $this->l10n->t('POS access is required for the product catalogue')],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->productWithoutId(isPos: $isPos, product: $product);
 		}
 
+		return $this->storedProduct(productId: $productId);
+	}//end productToPrice()
+
+
+	/**
+	 * The product to price when no id is given: the till prices the object it
+	 * sends, anyone else is refused with a 403.
+	 *
+	 * @param bool                 $isPos   Whether the caller is a POS operator.
+	 * @param array<string, mixed> $product The product object sent, if any.
+	 *
+	 * @return array<string, mixed>|JSONResponse The product, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1
+	 */
+	private function productWithoutId(bool $isPos, array $product): array|JSONResponse {
+		if ($isPos === true) {
+			return $product;
+		}
+
+		return new JSONResponse(
+			['error' => $this->l10n->t('POS access is required for the product catalogue')],
+			Http::STATUS_FORBIDDEN
+		);
+	}//end productWithoutId()
+
+
+	/**
+	 * The stored product, read with the caller's rights, or a 404.
+	 *
+	 * @param string $productId The product's id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The product, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1
+	 */
+	private function storedProduct(string $productId): array|JSONResponse {
 		$stored = $this->reader->read(id: $productId, schemaKey: 'product_schema');
 		if ($stored === null) {
 			return new JSONResponse(['error' => $this->l10n->t('Product not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return $stored;
-	}//end productToPrice()
+	}//end storedProduct()
+
 
 	/**
 	 * The id of the product to price: the productId parameter, else the id

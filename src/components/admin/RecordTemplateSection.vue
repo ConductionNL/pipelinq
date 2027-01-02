@@ -22,12 +22,17 @@
 				<thead>
 					<tr>
 						<th v-for="column in columns" :key="column.id" scope="col">
-							<span :class="{ 'hidden-visually': column.hidden }">{{ column.label }}</span>
+							<span :class="{ 'hidden-visually': column.hidden }">{{
+								column.label
+							}}</span>
 						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="template in templates" :key="idOf(template)" class="record-templates__row">
+					<tr
+						v-for="template in templates"
+						:key="idOf(template)"
+						class="record-templates__row">
 						<th scope="row">
 							{{ template.name }}
 						</th>
@@ -38,14 +43,10 @@
 							<!-- The flex box sits inside the cell: a flex td drops out of
 							     the table layout and its border floats mid-row. -->
 							<div class="record-templates__actions">
-								<NcButton
-									v-for="action in rowActions"
-									:key="action.id"
-									variant="tertiary"
+								<RowEditDeleteButtons
 									:disabled="saving"
-									@click="action.run(template)">
-									{{ action.label }}
-								</NcButton>
+									@edit="startEdit(template)"
+									@delete="askRemove(template)" />
 							</div>
 						</td>
 					</tr>
@@ -58,7 +59,11 @@
 
 		<form
 			class="record-templates__form"
-			:aria-label="editing ? t('pipelinq', 'Edit template') : t('pipelinq', 'Add template')"
+			:aria-label="
+				editing
+					? t('pipelinq', 'Edit template')
+					: t('pipelinq', 'Add template')
+			"
 			@submit.prevent>
 			<NcTextField
 				ref="name"
@@ -88,13 +93,20 @@
 				:data-testid="`${testidPrefix}-submit`"
 				:disabled="saving || problem !== ''"
 				@click="submit">
-				{{ editing ? t('pipelinq', 'Save template') : t('pipelinq', 'Add template') }}
+				{{
+					editing
+						? t('pipelinq', 'Save template')
+						: t('pipelinq', 'Add template')
+				}}
 			</NcButton>
 			<NcButton v-if="editing" :disabled="saving" @click="startAdding">
 				{{ t('pipelinq', 'Cancel') }}
 			</NcButton>
 		</form>
-		<p v-if="problem && form.name.trim() !== ''" class="record-templates__problem" role="alert">
+		<p
+			v-if="problem && form.name.trim() !== ''"
+			class="record-templates__problem"
+			role="alert">
 			{{ problemText(problem) }}
 		</p>
 
@@ -118,6 +130,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import AdminDeleteConfirm from './AdminDeleteConfirm.vue'
+import RowEditDeleteButtons from './RowEditDeleteButtons.vue'
 import * as records from '../../services/recordTemplateAdmin.js'
 
 /**
@@ -137,6 +150,7 @@ export default {
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
+		RowEditDeleteButtons,
 	},
 
 	props: {
@@ -173,7 +187,16 @@ export default {
 
 	data() {
 		// What OpenRegister answered, the form, and its state.
-		return { templates: [], form: records.formOf(null, this.fields), editing: null, removing: null, loading: true, saving: false, message: '', error: '' }
+		return {
+			templates: [],
+			form: records.formOf(null, this.fields),
+			editing: null,
+			removing: null,
+			loading: true,
+			saving: false,
+			message: '',
+			error: '',
+		}
 	},
 
 	computed: {
@@ -183,20 +206,17 @@ export default {
 		 */
 		columns() {
 			return [
-				{ id: 'name', label: this.nameHeader || t('pipelinq', 'Template'), hidden: false },
-				...this.cells.map((cell) => ({ id: cell.id, label: cell.label, hidden: false })),
+				{
+					id: 'name',
+					label: this.nameHeader || t('pipelinq', 'Template'),
+					hidden: false,
+				},
+				...this.cells.map((cell) => ({
+					id: cell.id,
+					label: cell.label,
+					hidden: false,
+				})),
 				{ id: 'actions', label: t('pipelinq', 'Actions'), hidden: true },
-			]
-		},
-
-		/**
-		 * @return {Array<{id: string, label: string, run: Function}>} Edit and Delete on a row.
-		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
-		 */
-		rowActions() {
-			return [
-				{ id: 'edit', label: t('pipelinq', 'Edit'), run: this.startEdit },
-				{ id: 'delete', label: t('pipelinq', 'Delete'), run: this.askRemove },
 			]
 		},
 
@@ -228,7 +248,12 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const { data } = await axios.get(records.templatesUrl(), { params: { register: this.source.register, schema: this.source.schema } })
+				const { data } = await axios.get(records.templatesUrl(), {
+					params: {
+						register: this.source.register,
+						schema: this.source.schema,
+					},
+				})
 				this.templates = records.templatesOf(data, this.source)
 				/** @event loaded The templates as read, so a kind can add what it counts per template. */
 				this.$emit('loaded', this.templates)
@@ -255,8 +280,15 @@ export default {
 		 */
 		problemText(problem) {
 			const texts = {
-				'Give the template a name of at most 255 characters.': t('pipelinq', 'Give the template a name of at most 255 characters.'),
-				'A template fills in at least one field.': t('pipelinq', 'A template fills in at least one field.'),
+				'Give the template a name of at most 255 characters.': t(
+					'pipelinq',
+					'Give the template a name of at most 255 characters.',
+				),
+
+				'A template fills in at least one field.': t(
+					'pipelinq',
+					'A template fills in at least one field.',
+				),
 			}
 			return texts[problem] ?? this.translateProblem(problem)
 		},
@@ -301,13 +333,19 @@ export default {
 			this.error = ''
 			this.message = ''
 			try {
-				const body = records.templateToSave(this.form, this.source, this.fields)
+				const body = records.templateToSave(
+					this.form,
+					this.source,
+					this.fields,
+				)
 				if (this.editing) {
 					await axios.put(records.templatesUrl(this.editing), body)
 				} else {
 					await axios.post(records.templatesUrl(), body)
 				}
-				this.message = t('pipelinq', 'Template "{name}" saved.', { name: body.name })
+				this.message = t('pipelinq', 'Template "{name}" saved.', {
+					name: body.name,
+				})
 				this.startAdding()
 				await this.load()
 			} catch {
@@ -340,8 +378,12 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await axios.delete(records.templatesUrl(records.templateId(template)))
-				this.message = t('pipelinq', 'Template "{name}" deleted.', { name: template.name })
+				await axios.delete(
+					records.templatesUrl(records.templateId(template)),
+				)
+				this.message = t('pipelinq', 'Template "{name}" deleted.', {
+					name: template.name,
+				})
 				this.removing = null
 				if (this.editing === records.templateId(template)) {
 					this.startAdding()

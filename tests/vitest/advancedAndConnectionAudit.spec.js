@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  * @spec openspec/changes/advanced-hub-and-connection-audit-board/specs/board-look/spec.md#requirement-the-connection-audit-reads-as-its-board
  * @spec openspec/changes/advanced-personal-settings-card/specs/advanced-hub/spec.md#requirement-the-advanced-page-opens-personal-settings
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -16,6 +17,7 @@ import {
 	CONNECTION_AUDIT_PATH,
 	createConnectionAuditHandlers,
 } from '../../src/services/connectionAudit.js'
+import { fold } from './support/foldSource.js'
 
 function read(file) {
 	return JSON.parse(readFileSync(resolve(__dirname, '../..', file), 'utf8'))
@@ -40,7 +42,10 @@ describe('the Advanced page', () => {
 
 	it('tones the Flows status as the board does: green', () => {
 		const flows = advanced.config.cards.find((card) => card.id === 'Flows')
-		expect(flows.status).toEqual({ text: '{on} active, {off} paused', tone: 'success' })
+		expect(flows.status).toEqual({
+			text: '{on} active, {off} paused',
+			tone: 'success',
+		})
 	})
 
 	it('puts every card in a declared group, with a target', () => {
@@ -51,8 +56,13 @@ describe('the Advanced page', () => {
 	})
 
 	it('closes the Administrator group with personal settings, opened in the user settings dialog', () => {
-		const admin = advanced.config.cards.filter((card) => card.category === 'admin')
-		expect(admin.map((card) => card.id)).toEqual(['AdminSettings', 'PersonalSettings'])
+		const admin = advanced.config.cards.filter(
+			(card) => card.category === 'admin',
+		)
+		expect(admin.map((card) => card.id)).toEqual([
+			'AdminSettings',
+			'PersonalSettings',
+		])
 		const personal = admin[1]
 		expect(personal.action).toBe('user-settings')
 		expect(personal.route).toBeUndefined()
@@ -108,7 +118,7 @@ describe('the connection audit', () => {
 
 	it('is registered as a cell formatter', () => {
 		const app = readFileSync(resolve(__dirname, '../../src/App.vue'), 'utf8')
-		expect(app).toMatch(
+		expect(fold(app)).toMatch(
 			/createAppFormatters\(useObjectStore\(\)\), auditVerdict \}/,
 		)
 	})
@@ -116,7 +126,9 @@ describe('the connection audit', () => {
 	it('draws no row checkboxes and the board search placeholder (board PqConnectionCheck)', () => {
 		expect(audit.config.selectable).toBe(false)
 		expect(audit.config.searchPlaceholder).toBe('Search a client or username')
-		expect(nl['Search a client or username']).toBe('Zoek een klant of gebruikersnaam')
+		expect(nl['Search a client or username']).toBe(
+			'Zoek een klant of gebruikersnaam',
+		)
 	})
 
 	/** @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons */

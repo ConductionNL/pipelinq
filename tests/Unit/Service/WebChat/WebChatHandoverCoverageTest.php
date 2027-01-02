@@ -31,13 +31,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Handing a chat over, following up on its ticket and assigning that ticket.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatHandover
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatHandover::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatHandoverCoverageTest extends TestCase {
 
 	/**
@@ -134,7 +135,7 @@ class WebChatHandoverCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandOverMakesATicket(): void {
-		$this->messages->method('ofChat')->with('c1')->willReturn([['body' => 'hi']]);
+		$this->messages->expects($this->once())->method('ofChat')->with('c1')->willReturn([['body' => 'hi']]);
 		$this->messages->method('firstQuestion')->willReturn('Question?');
 		$this->messages->method('transcript')->willReturn('the transcript');
 		$this->messages->method('now')->willReturn('2026-12-07T10:00:00+00:00');

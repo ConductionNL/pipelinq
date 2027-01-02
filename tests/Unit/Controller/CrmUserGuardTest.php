@@ -44,13 +44,13 @@ class CrmUserGuardTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 
@@ -65,7 +65,7 @@ class CrmUserGuardTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy
 	 */
 	private function policy(array $privileged): ObjectOwnerAccessPolicy {
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $privileged, true));
 
 		return $policy;
@@ -131,15 +131,15 @@ class CrmUserGuardTest extends TestCase {
 	public function testTheCallerGate(): void {
 		$privileged = new CrmCallerGate(userSession: $this->session('anna'), policy: $this->policy(['anna']));
 		self::assertSame('anna', $privileged->userId());
-		self::assertSame('anna', $privileged->privilegedUserId());
+		self::assertSame('anna', $privileged->requirePrivilegedUserId());
 
-		$plain = (new CrmCallerGate(userSession: $this->session('bram'), policy: $this->policy(['anna'])))->privilegedUserId();
+		$plain = (new CrmCallerGate(userSession: $this->session('bram'), policy: $this->policy(['anna'])))->requirePrivilegedUserId();
 		self::assertInstanceOf(JSONResponse::class, $plain);
 		self::assertSame(Http::STATUS_FORBIDDEN, $plain->getStatus());
 
 		$anonymous = new CrmCallerGate(userSession: $this->session(null), policy: $this->policy(['anna']));
 		self::assertNull($anonymous->userId());
-		$refusal = $anonymous->privilegedUserId();
+		$refusal = $anonymous->requirePrivilegedUserId();
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $refusal->getStatus());
 		self::assertSame(['error' => 'Authentication required'], $refusal->getData());
 	}//end testTheCallerGate()

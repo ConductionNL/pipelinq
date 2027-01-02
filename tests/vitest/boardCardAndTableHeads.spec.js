@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,11 +14,13 @@
  *   ("Sluit binnenkort", "Recent gewonnen / verloren", "Passende prospects").
  * Read as text.
  *
- * @spec openspec/changes/board-card-and-table-heads/specs/board-card-and-table-heads/spec.md
+ * @spec openspec/specs/board-card-and-table-heads/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const read = (file) => readFileSync(resolve(__dirname, '../../src', file), 'utf8')
 
@@ -47,10 +49,37 @@ function ruleOf(file, opener, from = 0) {
 const GROUND = 'background: var(--cn-board-table-head-bg'
 
 describe('board card titles', () => {
-	it('PqSearchInsights card titles sit on the normal line', () => {
-		const rule = ruleOf('views/marketing/SearchQueries.vue', '.search-queries__card-title {')
+	/**
+	 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqsearchinsights-card-titles
+	 */
+	it('PqSearchInsights card titles are 17px at 700 on the normal line', () => {
+		const rule = ruleOf(
+			'views/marketing/SearchQueries.vue',
+			'.search-queries__card-title {',
+		)
+		expect(rule).toContain('font-size: 17px;')
 		expect(rule).toContain('font-weight: 700;')
 		expect(rule).toContain('line-height: normal;')
+
+		const audit = ruleOf(
+			'components/marketing/ConnectionAuditSection.vue',
+			'.connection-audit-section__card-title {',
+		)
+		expect(audit).toContain('font-size: 17px;')
+		expect(audit).toContain('font-weight: 700;')
+		expect(audit).toContain('line-height: normal;')
+
+		// The four parts the scenario names ("Zoekopdrachten", "Trefwoorden",
+		// "Concurrenten", "Verbindingscontrole") are tabs of the declared page
+		// since declarative-pages-g3-2-search-queries; the two tabs that draw a
+		// card title of their own keep the 17px rule.
+		const title = (file, cls) => [
+			...read(file).matchAll(
+				new RegExp(`class="${cls}">\\s*\\{\\{ t\\('pipelinq', '([^']+)'\\) \\}\\}`, 'g'),
+			),
+		].map((match) => match[1])
+		expect(title('views/marketing/SearchQueries.vue', 'search-queries__card-title')).toEqual(['Search queries'])
+		expect(title('components/marketing/ConnectionAuditSection.vue', 'connection-audit-section__card-title')).toEqual(['Connection audit'])
 	})
 
 	it('PqDeliveryMonitor "Recent events" is 17px at 700 on the normal line', () => {
@@ -66,25 +95,57 @@ describe('board card table heads', () => {
 	// CnDataTables now (searchInsightFramedTables.spec.js).
 	const heads = [
 		['views/marketing/KeywordIntelligence.vue', '\tth {'],
-		['components/pos/ZReportBookkeepingWidget.vue', '.z-bookkeeping__table th {'],
+		[
+			'components/pos/ZReportBookkeepingWidget.vue',
+			'.z-bookkeeping__table th {',
+		],
 	]
 	for (const [file, opener] of heads) {
+		/**
+		 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqzreport-bookkeeping-table-head
+		 */
 		it(`${file} draws the head 600 in the muted ink on the board ground, no rule`, () => {
 			const rule = ruleOf(file, opener)
-			expect(rule).toContain(GROUND)
+			expect(fold(rule)).toContain(GROUND)
 			expect(rule).toContain('font-weight: 600;')
 			expect(rule).toContain('color: var(--color-text-maxcontrast);')
 			expect(rule).not.toContain('border-bottom: 1px')
 		})
 	}
+
+	/**
+	 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqzreport-bookkeeping-table-head
+	 */
+	it('PqZReport bookkeeping table head is 14px at 600 in the muted ink on the board ground, no rule', () => {
+		const rule = ruleOf(
+			'components/pos/ZReportBookkeepingWidget.vue',
+			'.z-bookkeeping__table th {',
+		)
+		expect(rule).toContain('font-size: 14px;')
+		expect(rule).toContain('font-weight: 600;')
+		expect(rule).toContain('color: var(--color-text-maxcontrast);')
+		expect(fold(rule)).toContain(GROUND)
+		expect(rule).not.toMatch(/border-bottom:\s*\d/)
+	})
 })
 
 describe('PqSalesOverview row lists', () => {
+	/**
+	 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqsalesoverview-sluit-binnenkort
+	 */
 	it('rule above the first row of the three lists the board rules', () => {
 		const manifest = JSON.parse(read('manifest.json'))
-		const widgets = manifest.pages.flatMap((page) => (page.config && page.config.widgets) || [])
-		for (const title of ['Closing soon', 'Recent won / lost', 'Matching prospects']) {
-			const widget = widgets.find((w) => w.title === title && w.type === 'record-list')
+		const widgets = manifest.pages.flatMap(
+			(page) => (page.config && page.config.widgets) || [],
+		)
+		for (const title of [
+			'Closing soon',
+			'Recent won / lost',
+			'Matching prospects',
+		]) {
+			const widget = widgets.find(
+				(w) => w.title === title && w.type === 'record-list',
+			)
 			expect(widget, title).toBeTruthy()
 			expect(widget.content.ruleAbove, title).toBe(true)
 		}

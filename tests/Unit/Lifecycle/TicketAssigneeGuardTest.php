@@ -26,13 +26,13 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\Pipelinq\Lifecycle\TicketAssigneeGuard;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The ticket `start` and `reject` transitions admit the stored ticket's
  * assignee, a sales member and an admin, and refuse everyone else.
- *
- * @covers \OCA\Pipelinq\Lifecycle\TicketAssigneeGuard
  */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\TicketAssigneeGuard::class)]
 class TicketAssigneeGuardTest extends TestCase {
 
 	private const DENIAL = 'Alleen de behandelaar van dit ticket of een lid van de verkoopgroep mag deze stap uitvoeren.';
@@ -46,7 +46,7 @@ class TicketAssigneeGuardTest extends TestCase {
 	 * @return TicketAssigneeGuard
 	 */
 	private function guard(array $admins = [], array $groups = []): TicketAssigneeGuard {
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, $admins, true)
 		);

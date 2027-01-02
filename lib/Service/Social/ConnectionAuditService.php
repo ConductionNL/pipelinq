@@ -46,6 +46,7 @@ use OCA\Pipelinq\Service\Competitor\FediverseWatchReader;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Who follows whom, and where the question cannot be answered.
@@ -129,6 +130,7 @@ class ConnectionAuditService implements ConnectionAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons
 	 */
+	#[Override]
 	public function rows(): array {
 		return $this->store->findAll(schemaSlug: $this->schemaSlug());
 	}//end rows()
@@ -140,6 +142,7 @@ class ConnectionAuditService implements ConnectionAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-answers-only-what-an-api-will-say
 	 */
+	#[Override]
 	public function run(): array {
 		$accounts = $this->accountsByNetwork();
 		$summary = ['pairs' => 0, 'answered' => 0, 'unknown' => 0];

@@ -81,11 +81,21 @@
 				label="label"
 				:reduce="(option) => option.value"
 				:loading="articlesLoading"
-				:placeholder="t('pipelinq', 'A published PortaliQ article this post promotes')"
+				:placeholder="
+					t('pipelinq', 'A published PortaliQ article this post promotes')
+				"
 				data-testid="social-compose-article"
 				class="social-compose__article" />
-			<p v-else class="social-compose__hint" data-testid="social-compose-article-unavailable">
-				{{ t('pipelinq', 'Articles are written in PortaliQ. Install PortaliQ to link a post to an article.') }}
+			<p
+				v-else
+				class="social-compose__hint"
+				data-testid="social-compose-article-unavailable">
+				{{
+					t(
+						'pipelinq',
+						'Articles are written in PortaliQ. Install PortaliQ to link a post to an article.',
+					)
+				}}
 			</p>
 
 			<label class="social-compose__label" for="social-compose-schedule">
@@ -135,41 +145,33 @@
 			</NcNoteCard>
 		</div>
 		<template #actions>
-				<NcButton
-					variant="tertiary"
-					:disabled="saving"
-					@click="$emit('close')">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="secondary"
-					:disabled="saving"
-					data-testid="social-compose-save"
-					@click="save(false)">
-					{{ t('pipelinq', 'Save draft') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="saving || !canSubmitPost"
-					data-testid="social-compose-submit"
-					@click="save(true)">
-					<template #icon>
-						<NcLoadingIcon v-if="saving" :size="16" />
-					</template>
-					{{ t('pipelinq', 'Submit for approval') }}
-				</NcButton>
+			<NcButton variant="tertiary" :disabled="saving" @click="$emit('close')">
+				{{ t('pipelinq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="secondary"
+				:disabled="saving"
+				data-testid="social-compose-save"
+				@click="save(false)">
+				{{ t('pipelinq', 'Save draft') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="saving || !canSubmitPost"
+				data-testid="social-compose-submit"
+				@click="save(true)">
+				<template #icon>
+					<NcLoadingIcon v-if="saving" :size="16" />
+				</template>
+				{{ t('pipelinq', 'Submit for approval') }}
+			</NcButton>
 		</template>
 	</CnDialog>
 </template>
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { fetchPortaliqArticles } from '../services/portaliqArticles.js'
 import {
 	createPost,
@@ -265,7 +267,10 @@ export default {
 		 */
 		articleOptions() {
 			return this.articles
-				.map((article) => ({ value: articleId(article), label: article.title || articleId(article) }))
+				.map((article) => ({
+					value: articleId(article),
+					label: article.title || articleId(article),
+				}))
 				.filter((option) => option.value !== '')
 		},
 
@@ -352,7 +357,9 @@ export default {
 			try {
 				const answer = await fetchPortaliqArticles()
 				this.articlesAvailable = answer.available
-				this.articles = answer.data.filter((article) => article?.status === 'published')
+				this.articles = answer.data.filter(
+					(article) => article?.status === 'published',
+				)
 			} catch {
 				this.articles = []
 			} finally {
@@ -402,9 +409,7 @@ export default {
 		 */
 		storePost(payload) {
 			const existingId = postId(this.post)
-			return existingId
-				? updatePost(existingId, payload)
-				: createPost(payload)
+			return existingId ? updatePost(existingId, payload) : createPost(payload)
 		},
 
 		/**

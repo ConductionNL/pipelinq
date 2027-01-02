@@ -40,7 +40,9 @@ const SALES_USER = process.env.E2E_SALES_USER || 'e2e-sales'
 const SALES_PASS = process.env.E2E_SALES_PASS || 'e2e-Sales-pass-2026'
 
 /** OpenRegister's objects endpoint for one pipelinq schema. */
-const objects = (schema: string) => `/index.php/apps/openregister/api/objects/pipelinq/${schema}`
+function objects(schema: string) {
+	return `/index.php/apps/openregister/api/objects/pipelinq/${schema}`
+}
 
 /** What the admin seeded, for the tests and for teardown. */
 const seeded: Array<{ schema: string; id: string }> = []
@@ -58,7 +60,9 @@ let leadId = ''
  * @return The context.
  */
 async function basicContext(
-	playwright: { request: { newContext: (o: object) => Promise<APIRequestContext> } },
+	playwright: {
+		request: { newContext: (o: object) => Promise<APIRequestContext> }
+	},
 	baseURL: string,
 	user: string,
 	password: string,
@@ -82,7 +86,11 @@ async function basicContext(
  * @param data   The object.
  * @return The id.
  */
-async function create(api: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	api: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await api.post(objects(schema), { data })
 	expect(res.status(), `seed ${schema}: ${await res.text()}`).toBeLessThan(400)
 	const body = await res.json()
@@ -97,7 +105,10 @@ async function create(api: APIRequestContext, schema: string, data: Record<strin
  * @return The page.
  */
 async function salesPage(browser: Browser, baseURL: string): Promise<Page> {
-	const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await login(page, SALES_USER, SALES_PASS)
 	return page
@@ -117,18 +128,36 @@ test.describe('Price lists price a lead line on the server', () => {
 		// The salesperson and the staff group. OCS answers 102 for an account
 		// or group that already exists, which every run after the first wants.
 		await admin.post('/ocs/v2.php/cloud/users?format=json', {
-			form: { userid: SALES_USER, password: SALES_PASS, displayName: SALES_USER },
+			form: {
+				userid: SALES_USER,
+				password: SALES_PASS,
+				displayName: SALES_USER,
+			},
 		})
-		await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: 'sales' } })
-		const joined = await admin.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`, {
+		await admin.post('/ocs/v2.php/cloud/groups?format=json', {
 			form: { groupid: 'sales' },
 		})
-		expect(joined.ok(), `add ${SALES_USER} to sales: ${await joined.text()}`).toBeTruthy()
+		const joined = await admin.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`,
+			{
+				form: { groupid: 'sales' },
+			},
+		)
+		expect(
+			joined.ok(),
+			`add ${SALES_USER} to sales: ${await joined.text()}`,
+		).toBeTruthy()
 
-		productId = await create(admin, 'product', { name: `${RUN} Licentie`, type: 'product', unitPrice: 120 })
+		productId = await create(admin, 'product', {
+			name: `${RUN} Licentie`,
+			type: 'product',
+			unitPrice: 120,
+		})
 		seeded.push({ schema: 'product', id: productId })
 
-		const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
+		const yesterday = new Date(Date.now() - 86_400_000)
+			.toISOString()
+			.slice(0, 10)
 		priceListId = await create(admin, 'priceList', {
 			title: `${RUN} Overheid 2027`,
 			currency: 'EUR',
@@ -179,13 +208,30 @@ test.describe('Price lists price a lead line on the server', () => {
 	/**
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
-	test('a public sector client gets the list price, and the line names the list @spec REQ-PPL-002', async ({ playwright, baseURL }) => {
-		const sales = await basicContext(playwright, String(baseURL), SALES_USER, SALES_PASS)
-		const id = await create(sales, 'leadProduct', { lead: leadId, product: productId, quantity: 1 })
+	test('a public sector client gets the list price, and the line names the list @spec REQ-PPL-002', async ({
+		playwright,
+		baseURL,
+	}) => {
+		const sales = await basicContext(
+			playwright,
+			String(baseURL),
+			SALES_USER,
+			SALES_PASS,
+		)
+		const id = await create(sales, 'leadProduct', {
+			lead: leadId,
+			product: productId,
+			quantity: 1,
+		})
 		seeded.push({ schema: 'leadProduct', id })
 
-		const line = await (await sales.get(`${objects('leadProduct')}/${id}`)).json()
-		expect(Number(line.unitPrice), 'the unit price is the list price, not the base price').toBe(95)
+		const line = await (
+			await sales.get(`${objects('leadProduct')}/${id}`)
+		).json()
+		expect(
+			Number(line.unitPrice),
+			'the unit price is the list price, not the base price',
+		).toBe(95)
 		expect(line.priceSource).toBe('price-list')
 		expect(line.priceListTitle).toBe(`${RUN} Overheid 2027`)
 	})
@@ -193,32 +239,61 @@ test.describe('Price lists price a lead line on the server', () => {
 	/**
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-typed-price-stays-req-ppl-003
 	 */
-	test('a typed price stays when the quantity changes @spec REQ-PPL-003', async ({ playwright, baseURL }) => {
-		const sales = await basicContext(playwright, String(baseURL), SALES_USER, SALES_PASS)
-		const id = await create(sales, 'leadProduct', { lead: leadId, product: productId, quantity: 1 })
+	test('a typed price stays when the quantity changes @spec REQ-PPL-003', async ({
+		playwright,
+		baseURL,
+	}) => {
+		const sales = await basicContext(
+			playwright,
+			String(baseURL),
+			SALES_USER,
+			SALES_PASS,
+		)
+		const id = await create(sales, 'leadProduct', {
+			lead: leadId,
+			product: productId,
+			quantity: 1,
+		})
 		seeded.push({ schema: 'leadProduct', id })
 
-		const typed = await sales.patch(`${objects('leadProduct')}/${id}`, { data: { unitPrice: 88 } })
+		const typed = await sales.patch(`${objects('leadProduct')}/${id}`, {
+			data: { unitPrice: 88 },
+		})
 		expect(typed.ok(), await typed.text()).toBeTruthy()
-		const more = await sales.patch(`${objects('leadProduct')}/${id}`, { data: { quantity: 3 } })
+		const more = await sales.patch(`${objects('leadProduct')}/${id}`, {
+			data: { quantity: 3 },
+		})
 		expect(more.ok(), await more.text()).toBeTruthy()
 
-		const line = await (await sales.get(`${objects('leadProduct')}/${id}`)).json()
+		const line = await (
+			await sales.get(`${objects('leadProduct')}/${id}`)
+		).json()
 		expect(Number(line.unitPrice), 'the negotiated price is kept').toBe(88)
-		expect(line.priceSource, 'and the line says it was set by hand').toBe('manual')
+		expect(line.priceSource, 'and the line says it was set by hand').toBe(
+			'manual',
+		)
 	})
 
 	/**
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-price-list-holds-prices-for-a-segment-a-country-or-one-client-req-ppl-001
 	 */
-	test('the price list page shows the list and its prices @spec REQ-PPL-001', async ({ browser, baseURL }) => {
+	test('the price list page shows the list and its prices @spec REQ-PPL-001', async ({
+		browser,
+		baseURL,
+	}) => {
 		const page = await salesPage(browser, String(baseURL))
 		await gotoAppRoute(page, '/price-lists')
-		await expect(page.getByText(`${RUN} Overheid 2027`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(`${RUN} Overheid 2027`).first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await gotoAppRoute(page, `/price-lists/${priceListId}`)
-		const prices = page.locator('[data-testid^="cn-field-list"], .cn-field-list').first()
-		await expect(prices.getByText(`${RUN} Licentie`)).toBeVisible({ timeout: 30_000 })
+		const prices = page
+			.locator('[data-testid^="cn-field-list"], .cn-field-list')
+			.first()
+		await expect(prices.getByText(`${RUN} Licentie`)).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(prices.getByText(/95/)).toBeVisible()
 
 		await page.context().close()

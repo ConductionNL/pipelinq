@@ -184,7 +184,11 @@ export default {
 				// by side, so the widget waits for one request wave, not two.
 				await Promise.all([
 					this.billingCategoryStore.fetchCategories(),
-					initializeStores().then(({ objectStore }) => this.loadTimeEntries(billingLineType(objectStore.objectTypeRegistry))),
+					initializeStores().then(({ objectStore }) =>
+						this.loadTimeEntries(
+							billingLineType(objectStore.objectTypeRegistry),
+						),
+					),
 				])
 			} catch (err) {
 				console.error('BillingCategoryWidget load error:', err)

@@ -26,6 +26,7 @@
 		"MarketingGroup",
 		"Dashboard",
 		"Prospects",
+		"Quotes",
 		"WalkInQueue",
 		"Segments",
 		"Templates",
@@ -38,7 +39,6 @@
 		"SocialAccounts",
 		"SocialPosts",
 		"SocialPerformance",
-		"KeywordIntelligence",
 		"CompetitorWatches",
 		"ConnectionAudit",
 		"SearchQueries",
@@ -2009,6 +2009,11 @@
 									"showTitle": true
 								},
 								{
+									"widgetId": "ticket-tasks",
+									"label": "Tasks",
+									"countFrom": "widget"
+								},
+								{
 									"widgetId": "ticket-related-all",
 									"label": "Related",
 									"countFrom": "widget"
@@ -2261,6 +2266,11 @@
 									"label": "Passed to {to} by {actor}",
 									"values": "user",
 									"note": "handoverNote"
+								},
+								{
+									"action": "update",
+									"field": "team",
+									"label": "Moved to team {to} by {actor}"
 								},
 								{
 									"action": "update",

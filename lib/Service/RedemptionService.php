@@ -28,16 +28,17 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Service\Support\ConfiguredSchemaCount;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -66,6 +67,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @param PointsLedgerService $ledgerService The ledger service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -73,6 +75,7 @@ class RedemptionService implements RedemptionServiceInterface {
 		private PointsLedgerService $ledgerService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -88,6 +91,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004-01
 	 */
+	#[Override]
 	public function initiateRedemption(string $accountId, string $optionId): array {
 		$account = $this->accountService->getAccount(accountId: $accountId);
 		if ($account === null) {
@@ -100,48 +104,86 @@ class RedemptionService implements RedemptionServiceInterface {
 		}
 
 		$cost = $this->assertRedemptionEligible(account: $account, option: $option, accountId: $accountId, optionId: $optionId);
-
 		$code = $this->generateBeloningCode();
-		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
-		$redemption = [
-			'accountId' => $accountId,
-			'customerId' => $account['customerId'] ?? null,
-			'optionId' => $optionId,
-			'programmeId' => $option['programmeId'] ?? null,
-			'costInPoints' => $cost,
-			'rewardCode' => $code,
-			'status' => 'reserved',
-			'initiatedOn' => $now,
-			'validTo' => $this->codeExpiryDefault(),
-		];
 
-		$saved = $this->persist(payload: $redemption, uuid: null);
+		$redemption = $this->redemptionRecord(
+			parties: ['account' => $account, 'option' => $option, 'accountId' => $accountId, 'optionId' => $optionId],
+			reward: ['cost' => $cost, 'code' => $code]
+		);
+		$saved      = $this->persist(payload: $redemption, uuid: null);
 
 		// Debit AFTER the redemption record exists so the brondocument points at the redemption.
-		$redemptionUuid = $this->extractUuid(object: $saved);
-		try {
-			$this->ledgerService->forOperation(operationId: 'redemption:'.(string)$redemptionUuid)->debitPoints(
-				accountId: $accountId,
-				amount: $cost,
-				redemptionId: (string)$redemptionUuid,
-				sourceDocument: ['optionId' => $optionId, 'rewardCode' => $code],
-				processedBy: 'redemption-service'
-			);
-		} catch (\Throwable $e) {
-			// Roll back the Redemption record on debit failure.
-			$this->logger->warning(
-				'Pipelinq: redemption debit failed; rolling back Redemption',
-				['accountId' => $accountId, 'optionId' => $optionId, 'exception' => $e->getMessage()]
-			);
-			if ($redemptionUuid !== null) {
-				$this->deleteRedemption(redemptionId: (string)$redemptionUuid);
-			}
-
-			throw new RuntimeException('Debit failed: ' . $e->getMessage(), 0, $e);
-		}
+		$this->debitOrRollBack(saved: $saved, reservation: ['accountId' => $accountId, 'optionId' => $optionId, 'cost' => $cost, 'code' => $code]);
 
 		return $saved;
 	}//end initiateRedemption()
+
+	/**
+	 * The Redemption object of a new reservation.
+	 *
+	 * @param array<string, mixed> $parties The `account`, `option`, `accountId` and `optionId`.
+	 * @param array<string, mixed> $reward  The `cost` in points and the reward `code`.
+	 *
+	 * @return array<string, mixed> The object to store.
+	 */
+	private function redemptionRecord(array $parties, array $reward): array {
+		return [
+			'accountId' => $parties['accountId'],
+			'customerId' => ($parties['account']['customerId'] ?? null),
+			'optionId' => $parties['optionId'],
+			'programmeId' => ($parties['option']['programmeId'] ?? null),
+			'costInPoints' => $reward['cost'],
+			'rewardCode' => $reward['code'],
+			'status' => 'reserved',
+			'initiatedOn' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
+			'validTo' => $this->codeExpiryDefault(),
+		];
+	}//end redemptionRecord()
+
+	/**
+	 * Debit the points of a stored redemption; roll the Redemption back when the debit fails.
+	 *
+	 * @param array<string, mixed> $saved       The stored Redemption.
+	 * @param array<string, mixed> $reservation The `accountId`, `optionId`, `cost` and `code`.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the debit fails.
+	 */
+	private function debitOrRollBack(array $saved, array $reservation): void {
+		$redemptionUuid = $this->extractUuid(object: $saved);
+		try {
+			$this->ledgerService->forOperation(operationId: 'redemption:'.(string)$redemptionUuid)->debitPoints(
+				accountId: $reservation['accountId'],
+				amount: $reservation['cost'],
+				redemptionId: (string)$redemptionUuid,
+				sourceDocument: ['optionId' => $reservation['optionId'], 'rewardCode' => $reservation['code']],
+				processedBy: 'redemption-service'
+			);
+		} catch (\Throwable $e) {
+			$this->rollBack(redemptionUuid: $redemptionUuid, context: ($reservation + ['exception' => $e->getMessage()]));
+
+			throw new RuntimeException('Debit failed: ' . $e->getMessage(), 0, $e);
+		}
+	}//end debitOrRollBack()
+
+	/**
+	 * Roll back the Redemption record after a failed debit.
+	 *
+	 * @param mixed                $redemptionUuid The stored Redemption's uuid, if it has one.
+	 * @param array<string, mixed> $context        The reservation plus the `exception` message the warning names.
+	 *
+	 * @return void
+	 */
+	private function rollBack(mixed $redemptionUuid, array $context): void {
+		$this->logger->warning(
+			'Pipelinq: redemption debit failed; rolling back Redemption',
+			['accountId' => $context['accountId'], 'optionId' => $context['optionId'], 'exception' => $context['exception']]
+		);
+		if ($redemptionUuid !== null) {
+			$this->deleteRedemption(redemptionId: (string)$redemptionUuid);
+		}
+	}//end rollBack()
 
 	/**
 	 * Assert an account is eligible to redeem an option and return its cost.
@@ -169,16 +211,32 @@ class RedemptionService implements RedemptionServiceInterface {
 			throw new RuntimeException('Insufficient balance.');
 		}
 
-		$perCustomerLimit = $option['perCustomerLimit'] ?? null;
-		if ($perCustomerLimit !== null && (int)$perCustomerLimit > 0) {
-			$usedCount = $this->countUsedRedemptions(accountId: $accountId, optionId: $optionId);
-			if ($usedCount >= (int)$perCustomerLimit) {
-				throw new RuntimeException('Redemption limit reached for this option.');
-			}
-		}
+		$this->assertWithinCustomerLimit(option: $option, use: ['accountId' => $accountId, 'optionId' => $optionId]);
 
 		return $cost;
 	}//end assertRedemptionEligible()
+
+	/**
+	 * Refuse a redemption once the account used the option as often as its per-customer limit allows.
+	 *
+	 * @param array<string, mixed>                       $option The redemption option.
+	 * @param array{accountId: string, optionId: string} $use    The account's id and the option's id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the limit is reached.
+	 */
+	private function assertWithinCustomerLimit(array $option, array $use): void {
+		$perCustomerLimit = $option['perCustomerLimit'] ?? null;
+		if ($perCustomerLimit === null || (int)$perCustomerLimit <= 0) {
+			return;
+		}
+
+		$usedCount = $this->countUsedRedemptions(accountId: $use['accountId'], optionId: $use['optionId']);
+		if ($usedCount >= (int)$perCustomerLimit) {
+			throw new RuntimeException('Redemption limit reached for this option.');
+		}
+	}//end assertWithinCustomerLimit()
 
 	/**
 	 * Validate a redemption code (without consuming it).
@@ -188,6 +246,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @return array{valid: bool, redemption: ?array<string, mixed>, reason: ?string}
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004
 	 */
+	#[Override]
 	public function validateCode(string $code): array {
 		$redemption = $this->findByCode(code: $code);
 		if ($redemption === null) {
@@ -219,6 +278,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @return array<string, mixed> The updated redemption.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004
 	 */
+	#[Override]
 	public function markRedemptionUsed(string $redemptionId, ?string $posTransactionId = null): array {
 		$redemption = $this->getRedemption(redemptionId: $redemptionId);
 		if ($redemption === null) {
@@ -272,6 +332,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[Override]
 	public function getValidRedemptionOptions(string $accountId, string $programmeId): array {
 		$balance = $this->accountBalance(accountId: $accountId);
 
@@ -500,7 +561,7 @@ class RedemptionService implements RedemptionServiceInterface {
 
 		try {
 			$this->getObjectService()->deleteObject(
-				new ObjectDeletion(uuid: $redemptionId, target: new ObjectFindTarget(register: $register, schema: $schema))
+				(new RegisterOptions(register: $register))->deletion(uuid: $redemptionId, schema: $schema)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

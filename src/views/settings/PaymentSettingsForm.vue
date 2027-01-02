@@ -38,27 +38,41 @@
 						v-for="provider in providers"
 						:key="provider.name"
 						class="payment-settings__provider"
-						:class="{ 'payment-settings__provider--selected': provider.name === selectedName }"
+						:class="{
+							'payment-settings__provider--selected':
+								provider.name === selectedName,
+						}"
 						data-testid="payment-provider-row">
 						<button
 							type="button"
 							class="payment-settings__provider-select"
 							data-testid="payment-provider-select"
-							:aria-pressed="provider.name === selectedName ? 'true' : 'false'"
+							:aria-pressed="
+								provider.name === selectedName ? 'true' : 'false'
+							"
 							@click="selectedName = provider.name">
 							<strong>{{ provider.displayName }}</strong>
 							<span class="payment-settings__provider-meta">
-								{{ providerTypeLabel(provider.type) }} · {{ environmentLabel(provider.environment) }}
+								{{ providerTypeLabel(provider.type) }} ·
+								{{ environmentLabel(provider.environment) }}
 							</span>
 						</button>
 						<NcCheckboxRadioSwitch
 							:modelValue="provider.isActive"
 							type="switch"
-							:aria-label="t('pipelinq', 'Enable {provider}', { provider: provider.displayName })"
+							:aria-label="
+								t('pipelinq', 'Enable {provider}', {
+									provider: provider.displayName,
+								})
+							"
 							:disabled="savingProvider === provider.name"
 							@update:modelValue="(on) => onToggle(provider, on)">
 							<span class="hidden-visually">
-								{{ t('pipelinq', 'Enable {provider}', { provider: provider.displayName }) }}
+								{{
+									t('pipelinq', 'Enable {provider}', {
+										provider: provider.displayName,
+									})
+								}}
 							</span>
 						</NcCheckboxRadioSwitch>
 					</li>
@@ -194,7 +208,9 @@
 						}">
 						{{ selected.testResult.message }}
 					</p>
-					<span v-if="selected.lastTestedAt" class="payment-settings__timestamp">
+					<span
+						v-if="selected.lastTestedAt"
+						class="payment-settings__timestamp">
 						{{
 							t('pipelinq', 'Last tested at {time}', {
 								time: formatMoment(selected.lastTestedAt),
@@ -462,7 +478,9 @@ export default {
 		 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 		 */
 		environmentLabel(environment) {
-			const option = this.environmentOptions.find((o) => o.value === environment)
+			const option = this.environmentOptions.find(
+				(o) => o.value === environment,
+			)
 			return option ? option.label : environment || ''
 		},
 
@@ -488,7 +506,12 @@ export default {
 			if (Number.isNaN(date.getTime())) {
 				return String(iso)
 			}
-			return date.toLocaleString(getLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleString(getLanguage(), {
+				day: 'numeric',
+				month: 'short',
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		providerTypeLabel(type) {
@@ -511,7 +534,10 @@ export default {
 		async onSave(provider) {
 			this.savingProvider = provider.name
 			try {
-				const saved = await updateProvider(provider.name, providerPayload(provider))
+				const saved = await updateProvider(
+					provider.name,
+					providerPayload(provider),
+				)
 				if (saved) {
 					Object.assign(provider, this.normalizeProvider(saved))
 				}

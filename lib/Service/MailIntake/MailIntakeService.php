@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\MailIntake;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Service\EmailMatchService;
+use OCA\Pipelinq\Service\FetchedMailMessage;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCP\IAppConfig;
@@ -61,14 +61,14 @@ class MailIntakeService {
 	 *
 	 * @param MailIntakeAccounts   $accounts  The ticket mailboxes.
 	 * @param MailIntakeReader     $reader    Their new INBOX messages and each one's sender.
-	 * @param EmailMatchService    $matcher   Matches the sender and links the mail.
+	 * @param MailIntakeSender     $sender    Matches the sender and links the mail.
 	 * @param InboundTicketService $intake    Opens or continues the ticket.
 	 * @param IAppConfig           $appConfig Holds the cursors.
 	 */
 	public function __construct(
 		private readonly MailIntakeAccounts $accounts,
 		private readonly MailIntakeReader $reader,
-		private readonly EmailMatchService $matcher,
+		private readonly MailIntakeSender $sender,
 		private readonly InboundTicketService $intake,
 		private readonly IAppConfig $appConfig,
 	) {
@@ -152,7 +152,7 @@ class MailIntakeService {
 			return false;
 		}
 
-		$this->matcher->linkMessageTo(message: $key, uid: $row['uid'], objectId: $ticket, schemaKey: 'ticket_schema');
+		$this->sender->linkToTicket(message: new FetchedMailMessage(key: $key, uid: $row['uid']), ticket: $ticket);
 
 		return true;
 	}//end takeIn()
@@ -183,32 +183,7 @@ class MailIntakeService {
 			'mailbox' => $mailbox['address'],
 		];
 
-		return $message + $this->party(sender: $sender, domain: $domain);
+		return $message + $this->sender->partiesOf(sender: $sender, domain: $domain);
 	}//end message()
 
-	/**
-	 * The client and contact the sender's address, or else its domain, names.
-	 *
-	 * @param string $sender The sender's address.
-	 * @param string $domain The sender's domain.
-	 *
-	 * @return array<string, string> `client` and/or `contact`; empty when nothing matched.
-	 */
-	private function party(string $sender, string $domain): array {
-		$party = [];
-		foreach ($this->matcher->matchEmailToEntities(address: $sender) as $match) {
-			if (isset($party[$match['entityType']]) === false && in_array($match['entityType'], ['client', 'contact'], true) === true) {
-				$party[$match['entityType']] = (string) $match['entityId'];
-			}
-		}
-
-		if (isset($party['client']) === false && $domain !== '') {
-			$organisation = $this->matcher->matchDomainToOrganization(domain: $domain);
-			if ($organisation !== null) {
-				$party['client'] = (string) $organisation['entityId'];
-			}
-		}
-
-		return $party;
-	}//end party()
 }//end class

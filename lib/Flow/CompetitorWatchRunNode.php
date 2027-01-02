@@ -50,6 +50,7 @@ use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use Override;
 use UnexpectedValueException;
 
 /**
@@ -100,6 +101,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -111,6 +113,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Run due competitor watches');
 	}//end getDisplayName()
@@ -122,6 +125,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Read the competitor watches whose cadence has come round, and record what changed. Put it after a schedule trigger.'
@@ -135,6 +139,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('pipelinq', 'app-dark.svg');
 	}//end getIcon()
@@ -149,6 +154,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -164,6 +170,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function validateConfig(array $config): void {
 		if (array_key_exists('limit', $config) === false) {
 			return;
@@ -191,6 +198,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
 		$config = $call->config;

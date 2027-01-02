@@ -103,7 +103,7 @@ class SocialAccountControllerTest extends TestCase {
 		$this->accounts = $this->createMock(SocialAccountService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->policy = $this->createMock(ObjectOwnerAccessPolicy::class);
-		$this->connectionReports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$this->connectionReports = $this->createMock(type: ConnectionReportService::class);
 
 		$this->controller = new SocialAccountController(
 			$this->request,
@@ -122,7 +122,7 @@ class SocialAccountControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}

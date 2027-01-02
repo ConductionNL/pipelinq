@@ -73,8 +73,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testGetSlaHoursReturnsConfiguredValue(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_service', '')
-			->willReturn('48');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_service', ''], array_slice($args, 0, 3)) ?? '48'));
 
 		$result = $this->service->getSlaHoursForCategory('service');
 
@@ -89,8 +88,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testGetSlaHoursReturnsZeroWhenNotConfigured(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_billing', '')
-			->willReturn('');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_billing', ''], array_slice($args, 0, 3)) ?? ''));
 
 		$result = $this->service->getSlaHoursForCategory('billing');
 
@@ -120,8 +118,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testCalculateDeadlineReturnsDeadlineWhenConfigured(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_service', '')
-			->willReturn('24');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_service', ''], array_slice($args, 0, 3)) ?? '24'));
 
 		$from = new \DateTimeImmutable('2026-03-25T10:00:00+00:00');
 		$deadline = $this->service->calculateDeadline('service', $from);
@@ -141,8 +138,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testCalculateDeadlineReturnsNullWhenNoSla(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_other', '')
-			->willReturn('');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_other', ''], array_slice($args, 0, 3)) ?? ''));
 
 		$deadline = $this->service->calculateDeadline('other');
 
@@ -237,4 +233,58 @@ class ComplaintSlaServiceTest extends TestCase {
 		$this->assertFalse($this->service->isOpenStatus('resolved'));
 		$this->assertFalse($this->service->isOpenStatus('rejected'));
 	}//end testIsOpenStatusReturnsCorrectValues()
+	/**
+	 * Scenario "Calculate deadline from category config": 48 configured
+	 * hours for service give a deadline exactly 48 hours on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/klachtenregistratie/spec.md
+	 */
+	public function testA48HourServiceTermGivesADeadline48HoursOn(): void {
+		$this->appConfig->method('getValueString')
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_service', ''], array_slice($args, 0, 3)) ?? '48'));
+
+		$deadline = $this->service->calculateDeadline('service', new \DateTimeImmutable('2026-03-25T10:00:00+00:00'));
+
+		$this->assertInstanceOf(\DateTimeImmutable::class, $deadline);
+		$this->assertSame('2026-03-27T10:00:00+00:00', $deadline->format(\DateTimeInterface::ATOM));
+	}//end testA48HourServiceTermGivesADeadline48HoursOn()
+
+	/**
+	 * Scenario "Overdue detection": past the deadline an open complaint is
+	 * overdue, a resolved or rejected one never is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/klachtenregistratie/spec.md
+	 */
+	public function testOnlyAnOpenComplaintPastItsDeadlineIsOverdue(): void {
+		$now = new \DateTimeImmutable('2026-03-25T10:00:00+00:00');
+		$past = '2026-03-20T10:00:00+00:00';
+
+		$this->assertTrue($this->service->isOverdue(['slaDeadline' => $past, 'status' => 'new'], $now));
+		$this->assertFalse($this->service->isOverdue(['slaDeadline' => $past, 'status' => 'resolved'], $now));
+		$this->assertFalse($this->service->isOverdue(['slaDeadline' => $past, 'status' => 'rejected'], $now));
+	}//end testOnlyAnOpenComplaintPastItsDeadlineIsOverdue()
+
+	/**
+	 * Scenario "A complaint in a category without its own term": the answer
+	 * deadline is six weeks after receipt and the complaint turns overdue
+	 * once that passes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/klachtenregistratie/spec.md
+	 */
+	public function testACategoryWithoutItsOwnTermGetsSixWeeksAndThenTurnsOverdue(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+
+		$deadline = $this->service->answerDeadline('service', new \DateTimeImmutable('2026-03-02T09:00:00+01:00'));
+
+		$this->assertSame('2026-04-13T09:00:00+01:00', $deadline->format(\DateTimeInterface::ATOM));
+		$complaint = ['slaDeadline' => $deadline->format(\DateTimeInterface::ATOM), 'status' => 'new'];
+		$this->assertFalse($this->service->isOverdue($complaint, new \DateTimeImmutable('2026-04-13T08:59:00+01:00')));
+		$this->assertTrue($this->service->isOverdue($complaint, new \DateTimeImmutable('2026-04-13T09:01:00+01:00')));
+	}//end testACategoryWithoutItsOwnTermGetsSixWeeksAndThenTurnsOverdue()
 }//end class

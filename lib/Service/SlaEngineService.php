@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\SlaBreachEvent;
 use OCA\Pipelinq\Service\Sla\SlaEscalation;
@@ -53,6 +54,7 @@ use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -91,6 +93,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @param IAppConfig $appConfig App config.
 	 * @param INotificationManager $notifications Notification manager.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private HolidayCalendarService $holidays,
@@ -99,6 +102,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		private IAppConfig $appConfig,
 		private INotificationManager $notifications,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -139,6 +143,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[Override]
 	public function resolvePolicyForObject(string $objectType, string $objectId, array $metadata): ?array {
 		unset($objectId);
 		$policies = $this->activePoliciesOrNull();
@@ -298,6 +303,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function evaluateTargets(array $currentTargets, array $policy, DateTimeInterface $now): array {
 		return $this->evaluateTargetsAt(targets: $currentTargets, at: $this->slaInstant(policy: $policy, now: $now));
 	}//end evaluateTargets()
@@ -424,6 +430,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $priorTargets is part of the public signature (positional callers exist outside this class)
 	 */
+	#[Override]
 	public function executeEscalations(
 		array $policy,
 		string $objectType,
@@ -528,6 +535,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function pauseTimer(array $slaStatus, DateTimeInterface $now): array {
 		// `isset()` is already false for null — the `!== null` conjunct this
 		// replaces was unreachable.
@@ -552,6 +560,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function resumeTimer(array $slaStatus, array $policy, DateTimeInterface $now): array {
 		return $this->resumeTimerAt(slaStatus: $slaStatus, at: $this->slaInstant(policy: $policy, now: $now));
 	}//end resumeTimer()
@@ -676,6 +685,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function initialiseStatus(array $policy, DateTimeInterface $startTime): array {
 		return [
 			'policyId' => $this->policyIdentity(policy: $policy),
@@ -699,6 +709,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function markTargetMet(array $slaStatus, string $kind, DateTimeInterface $when): array {
 		$targets = $slaStatus['targets'] ?? [];
 		foreach ($targets as $idx => $target) {
@@ -729,6 +740,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function loadActivePolicies(): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_policy_schema', '');
@@ -917,16 +929,8 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['unresolved:' . $notify];
 		}
 
-		$level = $escalation->level;
 		try {
-			$notification = $this->notifications->createNotification();
-			$notification->setApp(AppIdentity::APP_ID)
-				->setUser($actor)
-				->setDateTime(new DateTime())
-				->setObject($escalation->object->type, $escalation->object->id)
-				->setSubject('sla_breach', ['level' => $level, 'policy' => (string)($escalation->policy['name'] ?? '')])
-				->setMessage('sla_breach_message', ['level' => $level]);
-			$this->notifications->notify($notification);
+			$this->notifications->notify($this->breachNotification(escalation: $escalation, actor: $actor));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'SlaEngineService: nextcloud-notification dispatch failed',
@@ -937,6 +941,26 @@ class SlaEngineService implements SlaEngineServiceInterface {
 
 		return [$actor];
 	}//end dispatchNextcloudNotification()
+
+	/**
+	 * The Nextcloud notification that tells an actor an SLA level was breached.
+	 *
+	 * @param SlaEscalation $escalation The escalation.
+	 * @param string        $actor      The user to notify.
+	 *
+	 * @return \OCP\Notification\INotification The notification.
+	 */
+	private function breachNotification(SlaEscalation $escalation, string $actor): \OCP\Notification\INotification {
+		$level = $escalation->level;
+
+		return $this->notifications->createNotification()
+			->setApp(AppIdentity::APP_ID)
+			->setUser($actor)
+			->setDateTime(new DateTime())
+			->setObject($escalation->object->type, $escalation->object->id)
+			->setSubject('sla_breach', ['level' => $level, 'policy' => (string)($escalation->policy['name'] ?? '')])
+			->setMessage('sla_breach_message', ['level' => $level]);
+	}//end breachNotification()
 
 	/**
 	 * Dispatch an sms/whatsapp escalation to the breached object's customer.
@@ -1026,23 +1050,16 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['failed:whatsapp'];
 		}
 
-		$templateId = $escalation->templateId();
-		$sendTemplateId = $templateId;
-		$body = '';
-		if ($templateId === '') {
-			if ($this->inSessionWindow(adapter: $adapter, contactId: $recipient->contactId) === false) {
-				return ['template-missing:whatsapp'];
-			}
-
-			$body = $this->renderBreachMessage(policy: $escalation->policy, level: $escalation->level);
-			$sendTemplateId = null;
+		$content = $this->whatsAppContent(escalation: $escalation, session: ['adapter' => $adapter, 'contactId' => $recipient->contactId]);
+		if ($content === null) {
+			return ['template-missing:whatsapp'];
 		}
 
 		try {
 			$outcome = $adapter->send(
 				contact: $recipient->contact,
-				body: $body,
-				templateId: $sendTemplateId,
+				body: $content['body'],
+				templateId: $content['templateId'],
 				parameters: [],
 				context: $recipient->context
 			);
@@ -1053,6 +1070,27 @@ class SlaEngineService implements SlaEngineServiceInterface {
 
 		return $recipient->marker(channel: 'whatsapp', outcome: $outcome);
 	}//end dispatchWhatsAppEscalation()
+
+	/**
+	 * The body and template of a WhatsApp escalation: the template when the policy names one, else a session message.
+	 *
+	 * @param SlaEscalation                             $escalation The escalation.
+	 * @param array{adapter: object, contactId: string} $session    The WhatsApp adapter and the recipient's contact id.
+	 *
+	 * @return array{body: string, templateId: string|null}|null Null when there is no template and no open session window.
+	 */
+	private function whatsAppContent(SlaEscalation $escalation, array $session): ?array {
+		$templateId = $escalation->templateId();
+		if ($templateId !== '') {
+			return ['body' => '', 'templateId' => $templateId];
+		}
+
+		if ($this->inSessionWindow(adapter: $session['adapter'], contactId: $session['contactId']) === false) {
+			return null;
+		}
+
+		return ['body' => $this->renderBreachMessage(policy: $escalation->policy, level: $escalation->level), 'templateId' => null];
+	}//end whatsAppContent()
 
 	/**
 	 * Whether the contact has an open WhatsApp session window.
@@ -1187,7 +1225,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @return array{service: object, register: string}|null
 	 */
 	private function pipelinqStore(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			return null;
 		}
@@ -1390,6 +1428,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function policyIdentity(array $policy): string {
 		if (isset($policy['id']) === true && $policy['id'] !== '') {
 			return (string)$policy['id'];

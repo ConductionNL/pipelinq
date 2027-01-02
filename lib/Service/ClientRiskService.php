@@ -35,9 +35,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -51,8 +53,12 @@ use Throwable;
  * the client's, not the viewer's, and the daily job has no user.
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.2
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads and stamps records through OpenRegister
+ * and now asks the register resolver too; each collaborator is a single seam.
  */
 class ClientRiskService implements ClientRiskServiceInterface {
+	use \OCA\Pipelinq\Service\Support\ClientRiskReasons;
 	use PayloadToArray;
 
 	/**
@@ -62,7 +68,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 */
 	public const DEFAULT_WEIGHTS = [
 		'contract-expiring' => 30,
-		'contract-churned' => 40,
+		'contract-churned' => 60,
 		'detractor' => 25,
 		'open-complaints' => 10,
 		'sla-breached' => 15,
@@ -132,11 +138,13 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @param IAppConfig             $appConfig     App config: schemas and weights.
 	 * @param ObjectServiceInterface $objectService OpenRegister.
 	 * @param LoggerInterface        $logger        PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -188,8 +196,9 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[Override]
 	public function recompute(string $clientId, ?DateTimeImmutable $now = null): bool {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($clientId === '' || $register === '' || $schema === '') {
 			return false;
@@ -221,9 +230,10 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[Override]
 	public function recomputeAll(?DateTimeImmutable $now = null): array {
 		$tally    = ['written' => 0, 'unchanged' => 0];
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			return $tally;
@@ -234,7 +244,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 		do {
 			$clients = $this->rows(schemaKey: 'client_schema', filters: [], offset: $offset);
 			foreach ($clients as $client) {
-				$risk    = $this->assess(clientId: $this->id(row: $client), client: $client, now: $now);
+				$risk    = $this->assess(clientId: $this->rowId(row: $client), client: $client, now: $now);
 				$written = $this->store(client: $client, risk: $risk, register: $register, schema: $schema);
 				$outcome = 'unchanged';
 				if ($written === true) {
@@ -245,7 +255,8 @@ class ClientRiskService implements ClientRiskServiceInterface {
 			}
 
 			$offset += self::BATCH_SIZE;
-		} while (count($clients) === self::BATCH_SIZE);
+			$more    = (count($clients) === self::BATCH_SIZE);
+		} while ($more === true);
 
 		return $tally;
 	}//end recomputeAll()
@@ -264,6 +275,8 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @return bool Whether the client was written.
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedRecord::isLocked() is a pure stateless helper.
 	 */
 	public function store(array $client, array $risk, string $register, string $schema): bool {
 		if ($this->riskUnchanged(stored: ($client['churnRisk'] ?? null), risk: $risk) === true) {
@@ -390,169 +403,6 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	}//end weight()
 
 	/**
-	 * An expiring contract, and a contract that churned in the last 90 days.
-	 *
-	 * @param string            $clientId The client's id.
-	 * @param DateTimeImmutable $now      The moment to judge at.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function contractReasons(string $clientId, DateTimeImmutable $now): array {
-		$since    = $now->modify('-'.self::CHURN_WINDOW_DAYS.' days');
-		$expiring = [];
-		$churned  = [];
-		foreach ($this->rows(schemaKey: 'contract_schema', filters: ['clientRef' => $clientId], default: 'salesContract') as $contract) {
-			$status = ($contract['status'] ?? '');
-			if ($status === 'expiring') {
-				$expiring[] = $this->id(row: $contract);
-			}
-
-			$ended = $this->date(value: ($contract['endDate'] ?? null));
-			if ($status === 'churned' && $ended !== null && $ended >= $since && $ended <= $now) {
-				$churned[] = $this->id(row: $contract);
-			}
-		}
-
-		return array_merge(
-			$this->once(signal: 'contract-expiring', schema: 'contract', records: $expiring),
-			$this->once(signal: 'contract-churned', schema: 'contract', records: $churned)
-		);
-	}//end contractReasons()
-
-	/**
-	 * Detractor answers of the last 180 days, per answer, capped.
-	 *
-	 * @param string            $clientId The client's id.
-	 * @param DateTimeImmutable $now      The moment to judge at.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function detractorReasons(string $clientId, DateTimeImmutable $now): array {
-		$since   = $now->modify('-'.self::DETRACTOR_WINDOW_DAYS.' days');
-		$records = [];
-		foreach ($this->rows(schemaKey: 'surveyResponse_schema', filters: ['clientRef' => $clientId, 'classification' => 'detractor']) as $response) {
-			$submitted = $this->date(value: ($response['submittedAt'] ?? null));
-			if (($response['classification'] ?? '') === 'detractor' && $submitted !== null && $submitted >= $since && $submitted <= $now) {
-				$records[] = $this->id(row: $response);
-			}
-		}
-
-		return $this->each(signal: 'detractor', schema: 'surveyResponse', records: $records);
-	}//end detractorReasons()
-
-	/**
-	 * Open complaints, per complaint, capped.
-	 *
-	 * @param array<int,array<string,mixed>> $open The client's open tickets.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function complaintReasons(array $open): array {
-		$complaints = array_filter($open, static fn (array $t): bool => ($t['ticketType'] ?? '') === TicketService::TYPE_COMPLAINT);
-
-		$records    = array_map(fn (array $t): string => $this->id(row: $t), array_values($complaints));
-
-		return $this->each(signal: 'open-complaints', schema: 'ticket', records: $records);
-	}//end complaintReasons()
-
-	/**
-	 * Open tickets past their SLA deadline.
-	 *
-	 * @param array<int,array<string,mixed>> $open The client's open tickets.
-	 * @param DateTimeImmutable              $now  The moment to judge at.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function slaReasons(array $open, DateTimeImmutable $now): array {
-		$breached = [];
-		foreach ($open as $ticket) {
-			$deadline = $this->date(value: ($ticket['slaDeadline'] ?? null));
-			if ($deadline !== null && $deadline < $now) {
-				$breached[] = $this->id(row: $ticket);
-			}
-		}
-
-		return $this->once(signal: 'sla-breached', schema: 'ticket', records: $breached);
-	}//end slaReasons()
-
-	/**
-	 * No contact for more than 90 days: the newest ticket of any kind, or the
-	 * client's own creation when it has none. A client with neither is not judged.
-	 *
-	 * @param array{0: DateTimeImmutable|null, 1: string} $latest The latest contact and its ticket ('' for none).
-	 * @param DateTimeImmutable                           $now    The moment to judge at.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function quietReasons(array $latest, DateTimeImmutable $now): array {
-		[$when, $record] = $latest;
-		if ($when === null || $when >= $now->modify('-'.self::QUIET_AFTER_DAYS.' days')) {
-			return [];
-		}
-
-		return $this->once(signal: 'no-recent-contact', schema: 'ticket', records: array_filter([$record]), always: true);
-	}//end quietReasons()
-
-	/**
-	 * The moment of the newest ticket and its id, else the client's creation and ''.
-	 *
-	 * @param array<int,array<string,mixed>> $tickets The client's tickets.
-	 * @param array<string,mixed>            $client  The client.
-	 *
-	 * @return array{0: DateTimeImmutable|null, 1: string} The latest contact and its ticket.
-	 */
-	private function latestContact(array $tickets, array $client): array {
-		$latest = $this->created(row: $client);
-		$record = '';
-		foreach ($tickets as $ticket) {
-			$when = ($this->date(value: ($ticket['occurredAt'] ?? null)) ?? $this->created(row: $ticket));
-			if ($when !== null && ($latest === null || $when > $latest)) {
-				$latest = $when;
-				$record = $this->id(row: $ticket);
-			}
-		}
-
-		return [$latest, $record];
-	}//end latestContact()
-
-	/**
-	 * One reason worth the signal's weight once, when it has records.
-	 *
-	 * @param string             $signal  The signal.
-	 * @param string             $schema  The schema of the records.
-	 * @param array<int,string>  $records The records behind it.
-	 * @param bool               $always  Whether it counts without records.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function once(string $signal, string $schema, array $records, bool $always = false): array {
-		if ($records === [] && $always === false) {
-			return [];
-		}
-
-		return [['signal' => $signal, 'points' => $this->weight(signal: $signal), 'schema' => $schema, 'records' => array_values($records)]];
-	}//end once()
-
-	/**
-	 * One reason worth the signal's weight per record, up to its cap.
-	 *
-	 * @param string            $signal  The signal.
-	 * @param string            $schema  The schema of the records.
-	 * @param array<int,string> $records The records behind it.
-	 *
-	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
-	 */
-	private function each(string $signal, string $schema, array $records): array {
-		if ($records === []) {
-			return [];
-		}
-
-		$points = min(($this->weight(signal: $signal) * count($records)), self::CAPS[$signal]);
-
-		return [['signal' => $signal, 'points' => $points, 'schema' => $schema, 'records' => array_values($records)]];
-	}//end each()
-
-	/**
 	 * Rows of a configured schema, read as the system; [] when unconfigured or unreadable.
 	 *
 	 * @param string              $schemaKey The app-config key of the schema.
@@ -563,7 +413,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function rows(string $schemaKey, array $filters, string $default = '', int $offset = 0): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, $default);
 		if ($register === '' || $schema === '') {
 			return [];
@@ -590,42 +440,8 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @return string
 	 */
-	private function id(array $row): string {
+	private function rowId(array $row): string {
 		return (string) ($row['id'] ?? ($row['uuid'] ?? ''));
-	}//end id()
+	}//end rowId()
 
-	/**
-	 * When a row was created, from its `@self` metadata.
-	 *
-	 * @param array<string,mixed> $row The row.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private function created(array $row): ?DateTimeImmutable {
-		$self = ($row['@self'] ?? null);
-		if (is_array($self) === false) {
-			return null;
-		}
-
-		return $this->date(value: ($self['created'] ?? null));
-	}//end created()
-
-	/**
-	 * A date string as a moment; null when blank or unreadable.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private function date(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end date()
 }//end class

@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
 use OCA\Pipelinq\Util\RequiredObjectService;
 use OCA\Pipelinq\Util\RowIdOf;
@@ -121,6 +122,7 @@ class AppointmentCalendarLeafProvider {
 	 * @param IUserManager $userManager For Resource.userId → email resolution.
 	 * @param IURLGenerator $urlGenerator For the deep-link back to the Booking.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -128,6 +130,7 @@ class AppointmentCalendarLeafProvider {
 		private IUserManager $userManager,
 		private IURLGenerator $urlGenerator,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -674,18 +677,12 @@ class AppointmentCalendarLeafProvider {
 			return null;
 		}
 
-		$startIso = (string)($data['dtstart'] ?? ($data['startAt'] ?? ''));
-		$endIso = (string)($data['dtend'] ?? ($data['endAt'] ?? ''));
-		if ($startIso === '' || $endIso === '') {
+		$span = $this->eventSpan(data: $data);
+		if ($span === null) {
 			return null;
 		}
 
-		$startTs = strtotime($startIso);
-		$endTs = strtotime($endIso);
-		if ($startTs === false || $endTs === false || $endTs <= $startTs) {
-			return null;
-		}
-
+		[$startTs, $endTs] = $span;
 		if ($endTs <= $dayStart || $startTs > $dayEnd) {
 			return null;
 		}
@@ -695,6 +692,23 @@ class AppointmentCalendarLeafProvider {
 			'endTime' => $this->hhmmFromTs(timestamp: min($endTs, ($dayEnd + 1))),
 		];
 	}//end eventToBlock()
+
+	/**
+	 * The start and end timestamps of a leaf event, or null when either is missing or the span is empty.
+	 *
+	 * @param array<string, mixed> $data The leaf event as an array.
+	 *
+	 * @return array{0: int, 1: int}|null Start and end unix timestamps.
+	 */
+	private function eventSpan(array $data): ?array {
+		$startTs = strtotime((string)($data['dtstart'] ?? ($data['startAt'] ?? '')));
+		$endTs = strtotime((string)($data['dtend'] ?? ($data['endAt'] ?? '')));
+		if ($startTs === false || $endTs === false || $endTs <= $startTs) {
+			return null;
+		}
+
+		return [$startTs, $endTs];
+	}//end eventSpan()
 
 	/**
 	 * Format a unix timestamp as `HH:MM` in the server timezone.
@@ -821,7 +835,7 @@ class AppointmentCalendarLeafProvider {
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		return $this->registerResolver->resolve();
 	}//end registerSlug()
 
 	/**

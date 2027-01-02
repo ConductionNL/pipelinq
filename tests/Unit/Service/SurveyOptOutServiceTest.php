@@ -24,8 +24,11 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyOptOutService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,6 +36,8 @@ use RuntimeException;
 /**
  * Tests for the standing survey opt-out.
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyOptOutService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SurveyOptOutServiceTest extends TestCase {
 	/**
 	 * Every object written through the double.
@@ -96,7 +101,7 @@ class SurveyOptOutServiceTest extends TestCase {
 			}
 		);
 
-		return new SurveyOptOutService($appConfig, $objectService, $this->createMock(LoggerInterface::class));
+		return new SurveyOptOutService($appConfig, $objectService, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -164,8 +169,6 @@ class SurveyOptOutServiceTest extends TestCase {
 	 * Entity rows are serialised before flagging, non-array rows are dropped,
 	 * and a save that throws is logged rather than propagated.
 	 *
-	 * @covers \OCA\Pipelinq\Service\SurveyOptOutService
-	 *
 	 * @return void
 	 */
 	public function testEntityRowsAreFlaggedAndASaveFailureIsLogged(): void {
@@ -187,6 +190,6 @@ class SurveyOptOutServiceTest extends TestCase {
 		$logger->expects($this->once())->method('error')
 			->with('SurveyOptOutService: the opt-out could not be saved', ['exception' => 'write refused']);
 
-		(new SurveyOptOutService($appConfig, $objectService, $logger))->record(contactRef: 'uid-9');
+		(new SurveyOptOutService($appConfig, $objectService, $logger, new RegisterResolverService($appConfig)))->record(contactRef: 'uid-9');
 	}//end testEntityRowsAreFlaggedAndASaveFailureIsLogged()
 }//end class

@@ -25,6 +25,8 @@ $view = $_;
 <?php if ($view['state'] === 'invalid') { ?>
 	<h2><?php p($l->t('This link does not work')); ?></h2>
 	<p><?php p($l->t('The booking link is not valid or has been switched off. Ask the sender for a new one.')); ?></p>
+<?php } elseif ($view['state'] === 'error') { ?>
+	<h2><?php p($l->t('Something went wrong. Please try again.')); ?></h2>
 <?php } elseif (in_array($view['state'], ['appointment', 'cancelled', 'closed'], true) === true) { ?>
 	<header class="pq-booking__head">
 		<h2><?php p($l->t('Your appointment with %s', [$view['owner']])); ?></h2>

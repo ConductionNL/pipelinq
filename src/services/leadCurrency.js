@@ -66,16 +66,28 @@ export function ratesFromRows(rows) {
 		if (currency === '' && raw === '') {
 			continue
 		}
-		if (!isCurrencyCode(currency)) {
-			return { rates: {}, error: 'code' }
+		const error = rateRowError(currency, raw)
+		if (error) {
+			return { rates: {}, error }
 		}
-		const rate = Number(raw)
-		if (!Number.isFinite(rate) || rate <= 0) {
-			return { rates: {}, error: 'rate' }
-		}
-		rates[currency] = rate
+		rates[currency] = Number(raw)
 	}
 	return { rates, error: '' }
+}
+
+/**
+ * The problem with one filled-in rate row.
+ *
+ * @param {string} currency The normalised currency code.
+ * @param {string} raw The typed rate, trimmed.
+ * @return {string} 'code', 'rate' or '' when the row is fine.
+ */
+function rateRowError(currency, raw) {
+	if (!isCurrencyCode(currency)) {
+		return 'code'
+	}
+	const rate = Number(raw)
+	return Number.isFinite(rate) && rate > 0 ? '' : 'rate'
 }
 
 /**

@@ -29,7 +29,9 @@ describe('sectionWidget forwards the header a section reports', () => {
 			},
 		}
 		const Widget = sectionWidget('ReporterWidget', Reporter, () => ({}))
-		const wrapper = mount(Widget, { props: { objectId: 'c-1', objectData: { id: 'c-1' } } })
+		const wrapper = mount(Widget, {
+			props: { objectId: 'c-1', objectData: { id: 'c-1' } },
+		})
 		expect(wrapper.emitted('header')[0][0].actions[0].label).toBe('Add')
 	})
 })

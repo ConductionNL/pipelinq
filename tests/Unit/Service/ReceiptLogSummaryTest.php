@@ -26,6 +26,7 @@ use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\InvoiceSequenceService;
 use OCA\Pipelinq\Service\ReceiptDeliveryService;
 use OCA\Pipelinq\Service\ReceiptService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -66,9 +67,9 @@ class ReceiptLogSummaryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->policy = $this->createMock(originalClassName: PosAccessPolicy::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->policy = $this->createMock(type: PosAccessPolicy::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key): string => $key);
 
 		$transaction = new ObjectEntity();
@@ -90,14 +91,15 @@ class ReceiptLogSummaryTest extends TestCase {
 		);
 
 		$this->service = new ReceiptDeliveryService(
-			receiptService: $this->createMock(originalClassName: ReceiptService::class),
-			invoiceSequence: $this->createMock(originalClassName: InvoiceSequenceService::class),
-			mailer: $this->createMock(originalClassName: IMailer::class),
+			receiptService: $this->createMock(type: ReceiptService::class),
+			invoiceSequence: $this->createMock(type: InvoiceSequenceService::class),
+			mailer: $this->createMock(type: IMailer::class),
 			appConfig: $appConfig,
 			policy: $this->policy,
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			l10n: $this->createMock(type: IL10N::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

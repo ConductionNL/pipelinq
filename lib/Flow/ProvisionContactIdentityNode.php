@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCP\IURLGenerator;
+use Override;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -93,6 +94,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -104,6 +106,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function getDisplayName(): string {
 		return 'Provision contact identity';
 	}//end getDisplayName()
@@ -115,6 +118,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function getDescription(): string {
 		return 'Find or create the addressbook contact a client or contact object must point at, '
 			. 'and put its UID on the item.';
@@ -127,6 +131,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('pipelinq', 'app.svg'));
 	}//end getIcon()
@@ -140,6 +145,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		unset($scope);
 
@@ -153,6 +159,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function configKeys(): array {
 		return ['objectType', 'nameFrom', 'emailFrom', 'phoneFrom', 'output'];
 	}//end configKeys()
@@ -168,6 +175,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function validateConfig(array $config): void {
 		$type = trim((string)($config['objectType'] ?? ''));
 		if (in_array($type, self::OBJECT_TYPES, true) === false) {
@@ -197,6 +205,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
 		$config = $call->config;
@@ -319,6 +328,8 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 * @param string               $path The dotted path, or '' for none.
 	 *
 	 * @return string The value, or '' when absent or not scalar.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
 	private function field(array $json, string $path): string {
 		$path = trim($path);
@@ -326,19 +337,34 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 			return '';
 		}
 
+		$value = $this->valueAt(json: $json, path: $path);
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end field()
+
+	/**
+	 * The value at a dotted path, or null when a segment is missing.
+	 *
+	 * @param array<string, mixed> $json The item's record.
+	 * @param string               $path The dotted path, not empty.
+	 *
+	 * @return mixed The value, or null when absent.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md
+	 */
+	private function valueAt(array $json, string $path): mixed {
 		$cursor = $json;
 		foreach (explode('.', $path) as $segment) {
 			if (is_array($cursor) === false || array_key_exists($segment, $cursor) === false) {
-				return '';
+				return null;
 			}
 
 			$cursor = $cursor[$segment];
 		}
 
-		if (is_scalar($cursor) === false) {
-			return '';
-		}
-
-		return trim((string)$cursor);
-	}//end field()
+		return $cursor;
+	}//end valueAt()
 }//end class

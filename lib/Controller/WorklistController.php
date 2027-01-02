@@ -31,7 +31,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
-use OCA\Pipelinq\Service\Worklist\WorkFilters;
+use OCA\Pipelinq\Service\Worklist\WorkRequestCheck;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -91,14 +91,9 @@ class WorklistController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$limitParam = $this->request->getParam('limit', '');
-		$limit = null;
-		if ($limitParam !== '' && $limitParam !== null) {
-			if (is_string($limitParam) === false || ctype_digit($limitParam) === false || ((int)$limitParam) < 1) {
-				return new JSONResponse(['message' => 'Invalid limit'], Http::STATUS_BAD_REQUEST);
-			}
-
-			$limit = (int)$limitParam;
+		$limit = $this->requestedLimit();
+		if ($limit === false) {
+			return new JSONResponse(['message' => 'Invalid limit'], Http::STATUS_BAD_REQUEST);
 		}
 
 		[$scope, $member] = $this->workScopeParams();
@@ -115,6 +110,26 @@ class WorklistController extends Controller {
 			return new JSONResponse(['message' => 'Worklist unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end mine()
+
+	/**
+	 * The `?limit=` cap `mine` was asked for: null when absent, false when not a positive integer.
+	 *
+	 * @return int|false|null The row cap, null for no cap, or false for an invalid value.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-my-work-widget
+	 */
+	private function requestedLimit(): int|false|null {
+		$limitParam = $this->request->getParam('limit', '');
+		if ($limitParam === '' || $limitParam === null) {
+			return null;
+		}
+
+		if (is_string($limitParam) === false || ctype_digit($limitParam) === false || ((int)$limitParam) < 1) {
+			return false;
+		}
+
+		return (int)$limitParam;
+	}//end requestedLimit()
 
 	/**
 	 * Whose work `mine` asks for: `?scope=` (default `mine`) and `?member=`.
@@ -135,7 +150,9 @@ class WorklistController extends Controller {
 	/**
 	 * GET /api/worklist/items: every open item of the session user's work
 	 * (tickets, leads, follow-up tasks) for one of My work's lists
-	 * (`?bucket=answer-today|waiting-on-me|waiting-on-customer`) and lens
+	 * (`?bucket=answer-today|waiting-on-me|waiting-on-customer`, or `?bucket=grouped`
+	 * for every item plus the three lists under `buckets`, the week figures under `week` and the header sentence
+	 * under `text`, one read for the page) and lens
 	 * (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority`
 	 * order, finished work too with `?done=1`. With `?format=csv` the items download as
 	 * a file (the page's Downloaden).
@@ -152,7 +169,7 @@ class WorklistController extends Controller {
 		}
 
 		$bucket = (string)$this->request->getParam('bucket', '');
-		if (in_array($bucket, ['', 'answer-today', 'waiting-on-me', 'waiting-on-customer'], true) === false) {
+		if ((new WorkRequestCheck())->knowsBucket(bucket: $bucket) === false) {
 			return new JSONResponse(['message' => 'Invalid bucket'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -180,26 +197,49 @@ class WorklistController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
 	private function fetchItems(IUser $user, string $bucket): array|JSONResponse {
-		$priority = (string)$this->request->getParam('priority', '');
-		$pipeline = (string)$this->request->getParam('pipeline', '');
-		try {
-			new WorkFilters(priorities: $priority, pipeline: $pipeline);
-		} catch (\InvalidArgumentException $e) {
+		$filters = [
+			'priority' => (string)$this->request->getParam('priority', ''),
+			'pipeline' => (string)$this->request->getParam('pipeline', ''),
+		];
+		if ((new WorkRequestCheck())->acceptsFilters(priorities: $filters['priority'], pipeline: $filters['pipeline']) === false) {
 			return new JSONResponse(['message' => 'Invalid priority'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->worklistItems(user: $user, view: $this->worklistView(bucket: $bucket, filters: $filters));
+	}//end fetchItems()
+
+	/**
+	 * The worklist view the request asks for: bucket, lens, sort, done, scope and filters.
+	 *
+	 * @param string                                  $bucket  The bucket.
+	 * @param array{priority: string, pipeline: string} $filters The validated filters.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function worklistView(string $bucket, array $filters): array {
 		[$scope, $member] = $this->workScopeParams();
-		$view = [
+
+		return [
 			'bucket'   => $bucket,
 			'lens'     => (string)$this->request->getParam('lens', ''),
 			'sort'     => (string)$this->request->getParam('sort', 'deadline'),
 			'done'     => $this->doneParam(),
 			'scope'    => $scope,
 			'member'   => $member,
-			'priority' => $priority,
-			'pipeline' => $pipeline,
+			'priority' => $filters['priority'],
+			'pipeline' => $filters['pipeline'],
 		];
+	}//end worklistView()
 
+	/**
+	 * The user's worklist items for the view; 400 for a bad scope, 500 when the worklist fails.
+	 *
+	 * @param IUser                $user The user.
+	 * @param array<string, mixed> $view The view.
+	 *
+	 * @return array<mixed>|JSONResponse
+	 */
+	private function worklistItems(IUser $user, array $view): array|JSONResponse {
 		try {
 			return $this->worklistService->items(userId: $user->getUID(), view: $view);
 		} catch (\InvalidArgumentException $e) {
@@ -211,7 +251,7 @@ class WorklistController extends Controller {
 			);
 			return new JSONResponse(['message' => 'Worklist unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
-	}//end fetchItems()
+	}//end worklistItems()
 
 	/**
 	 * Whether finished work is asked for too (`?done=1` or `?done=true`).

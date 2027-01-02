@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -18,6 +19,7 @@ describe('the library catalogue', () => {
 		expect(source).toMatch(
 			/import\s*\{[^}]*\bregisterTranslations\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
 		)
-		expect(source).toMatch(/^\s*registerTranslations\(\)/m)
+		// Called, with or without options, and with or without keeping its promise.
+		expect(source).toMatch(/\bregisterTranslations\((\{[^)]*\})?\)/)
 	})
 })

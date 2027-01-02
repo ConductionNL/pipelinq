@@ -17,37 +17,29 @@ behavior exactly. Toggle controls additionally MUST expose `aria-expanded`.
 
 #### Scenario: Dashboard widget header toggle is keyboard-operable
 
+@e2e exclude covered by prospectWidgetToggleKeyboard.spec.js::ProspectWidget expand toggle is a native button whose aria-expanded follows each activation (vitest): the toggle is a native button, so Enter and Space act as a click, and aria-expanded and the body follow each activation.
+
 - **GIVEN** the Prospect Discovery dashboard widget's collapsible header
   (`ProspectWidget.vue`)
 - **WHEN** a keyboard-only user Tabs to the header and presses Enter or Space
 - **THEN** the widget expands/collapses identically to a mouse click
 - **AND** `aria-expanded` reflects the current state
 
-@e2e exclude keyboard-interaction verification requires a real keyboard-driven browser session
-with no stable existing Playwright fixture for this dashboard widget; verified manually per
-tasks.md 5.1 and by `vuejs-accessibility` ESLint rules per tasks.md 5.2.
-
 #### Scenario: Dashboard widget navigation card is keyboard-operable
+@e2e exclude no test can prove this: ComplaintsOverviewWidget.vue is not in src/ any more (searched src/, tests/ and the manifest for the component name at 27 Dec 2026), so there is no control to operate by keyboard. The scenario stays until its requirement is reworded; the keyboard rule itself is proven on the surfaces that exist (ProspectWidget and FindClientWidget).
 
 - **GIVEN** the Complaints Overview dashboard widget (`ComplaintsOverviewWidget.vue`), whose
   entire body navigates to the Complaints list
 - **WHEN** a keyboard-only user Tabs to the widget and presses Enter or Space
 - **THEN** the app navigates to the Complaints list identically to a mouse click
 
-@e2e exclude keyboard-interaction verification requires a real keyboard-driven browser session
-with no stable existing Playwright fixture for this dashboard widget; verified manually per
-tasks.md 5.1 and by `vuejs-accessibility` ESLint rules per tasks.md 5.2.
-
 #### Scenario: Project WBS phase row toggle is keyboard-operable
+@e2e exclude no test can prove this: ProjectWbsTree.vue is not in src/ any more (searched src/, tests/ and the manifest for the component name at 27 Dec 2026), so there is no phase row to toggle by keyboard. The scenario stays until its requirement is reworded; the keyboard rule itself is proven on the surfaces that exist (ProspectWidget and FindClientWidget).
 
 - **GIVEN** a phase row in the Project detail WBS tree (`ProjectWbsTree.vue`)
 - **WHEN** a keyboard-only user Tabs to the row and presses Enter or Space
 - **THEN** the phase expands/collapses identically to a mouse click
 - **AND** `aria-expanded` reflects the current state
-
-@e2e exclude keyboard-interaction verification requires a real keyboard-driven browser session
-with no stable existing Playwright fixture for the project WBS tree; verified manually per
-tasks.md 5.1 and by `vuejs-accessibility` ESLint rules per tasks.md 5.2.
 
 #### Scenario: Find Client widget result row is keyboard-operable
 
@@ -55,7 +47,3 @@ tasks.md 5.1 and by `vuejs-accessibility` ESLint rules per tasks.md 5.2.
   (`FindClientWidget.vue`)
 - **WHEN** a keyboard-only user Tabs to the row and presses Enter or Space
 - **THEN** the app opens that client's detail view identically to a mouse click
-
-@e2e exclude keyboard-interaction verification requires a real keyboard-driven browser session
-with no stable existing Playwright fixture for this dashboard widget; verified manually per
-tasks.md 5.1 and by `vuejs-accessibility` ESLint rules per tasks.md 5.2.

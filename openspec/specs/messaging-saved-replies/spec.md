@@ -28,6 +28,7 @@ text, the channels they fit and an optional language. A Saved replies page
 SHALL let a user with CRM access add, edit and switch off a saved reply.
 
 #### Scenario: A team lead adds a saved reply
+@e2e exclude partly covered by tests/Unit/Settings/SavedReplySchemaTest.php::testTheOpeningHoursReplyValidates and ::testTheRegisterCarriesSavedReplies (phpunit): the "Opening hours" reply with the channels SMS and email validates against the savedReply schema, whose channels are the four known ones. Adding it on the Saved replies page and seeing it in the list are not driven.
 
 - GIVEN a team lead on the Saved replies page
 - WHEN they add "Opening hours" with a text and the channels SMS and email
@@ -43,6 +44,7 @@ filled in, and SHALL NOT send anything. A placeholder without a value SHALL
 stay in the text as written.
 
 #### Scenario: An agent answers an SMS with a saved reply
+@e2e exclude covered by tests/vitest/savedReplyPicker.spec.js 'emits the text with the host values and the agent filled in' (vitest: "Opening hours" for SMS comes out as "Dear Jan de Vries, we are open until five.") and 'fills the message from a picked reply on SMS and sends nothing' (vitest: the Send message dialog's message field holds that text and no sent event is emitted until Send is pressed). The Email and ticket composers are not driven.
 
 - GIVEN a saved reply "Opening hours" for SMS with the text "Dear {{contact.name}}, we are open until five."
 - WHEN an agent opens Send message for contact Jan de Vries, picks SMS and picks "Opening hours"
@@ -50,6 +52,7 @@ stay in the text as written.
 - AND nothing is sent until the agent presses Send
 
 #### Scenario: A reply for email only is not offered on WhatsApp
+@e2e exclude covered by tests/vitest/savedReplyPicker.spec.js 'does not offer an email-only reply on WhatsApp' (vitest): the replies offered for WhatsApp do not include the email-only one. On an open WhatsApp session the dialog showing the picker is not driven.
 
 - GIVEN a saved reply whose channels are email only
 - WHEN an agent opens Send message on WhatsApp inside the session window
@@ -75,12 +78,12 @@ save buttons.)
 - AND the ticket status is awaiting customer
 
 #### Scenario: The customer reads the answer in portaliq
+@e2e exclude covered by PortalRequestServiceTest::testHandlerMessageShownAndInternalNotesHidden (phpunit): the portal detail of a request carries the handler's customerMessage (author handler) and the earlier reply, and not the internal notes.
 
 - GIVEN a request ticket with a message to the customer
 - WHEN the customer opens that request in portaliq
 - THEN the request shows the message to the customer
 - AND the ticket's internal notes are not shown
-- @e2e exclude portaliq renders the request in its own repository; the whitelist is asserted in tests/Unit/Portal/PortalContributionProviderTest.php
 
 ### Requirement: An agent starts an email from a saved reply (REQ-MSR-005)
 
@@ -131,9 +134,9 @@ that was already sent again.
 When an agent answers a party, the saved reply picker SHALL list the replies in that party's correspondence language before the others. The language comes from the contact first and the client second. A party without a language gets the list in its usual order.
 
 #### Scenario: A client who asked for English
+@e2e exclude covered by replyStepBranches.spec.js::CustomerReplySection.language: a client who asked for English and savedRepliesLanguage.spec.js::a client who asked for English (vitest): on a ticket without a contact the reply section reads the client's correspondence language en, and with en the email replies list Opening hours (EN) before Opening hours and picking it gives the English text.
 - GIVEN client Acme with correspondence language `en`
 - AND saved replies "Opening hours" in Dutch and "Opening hours (EN)" in English, both for email
 - WHEN an agent opens Reply to the customer on an Acme ticket
 - THEN "Opening hours (EN)" is the first reply in the picker
 - AND picking it puts the English text in the composer
-- @e2e exclude unit test to add in task 30.1

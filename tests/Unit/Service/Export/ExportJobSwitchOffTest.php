@@ -26,33 +26,38 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportJobSwitchOffNotifier;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A succeeded run resets the count, a failed run adds one, a partial run
  * leaves it; an enabled job is switched off at the threshold with its reason
  * and the administrators are told once; switching it on clears it all.
  *
- * @covers \OCA\Pipelinq\Service\Export\ExportJobService
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/exports-switch-off-after-repeated-failure/specs/export-failure-switch-off/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportJobSwitchOffTest extends TestCase {
 
 	/**
@@ -106,7 +111,7 @@ class ExportJobSwitchOffTest extends TestCase {
 	 * @return ExportJobService
 	 */
 	private function service(): ExportJobService {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			fn (int|string $id): ?ObjectEntity => (isset($this->jobs[$id]) === true ? self::entity((string)$id, $this->jobs[$id]) : null)
 		);
@@ -122,25 +127,25 @@ class ExportJobSwitchOffTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		$summary = $this->createMock(ExportRunSummary::class);
+		$summary = $this->createStub(ExportRunSummary::class);
 		$summary->method('lastRunSummary')->willReturnCallback(
 			static fn (array $run): array => ['lastRunStatus' => (string)($run['status'] ?? ''), 'lastRunError' => (string)($run['errorMessage'] ?? '')]
 		);
 		$summary->method('nextRunAt')->willReturn('2026-11-14T01:00:00+00:00');
 
 		return new ExportJobService(
-			$this->createMock(ContainerInterface::class),
+			$this->createStub(ContainerInterface::class),
 			$appConfig,
 			$objects,
+			new RegisterResolverService(appConfig: $appConfig),
 			$this->destinations,
-			$this->createMock(ExportDataService::class),
-			$this->createMock(CronExpressionHelper::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(ExportDataService::class),
+			$this->createStub(CronExpressionHelper::class),
 			$summary,
 			$this->notifier,
 		);
@@ -387,7 +392,7 @@ class ExportJobSwitchOffTest extends TestCase {
 			'pausedReason' => 'Switched off after 3 failed runs in a row',
 			'pausedAt' => '2026-10-06T01:00:00+00:00',
 		];
-		$this->destinations->method('isValid')->with('d-1')->willReturn(true);
+		$this->destinations->expects($this->once())->method('isValid')->with('d-1')->willReturn(true);
 
 		$job = $this->service()->enableJob(id: 'j-1');
 

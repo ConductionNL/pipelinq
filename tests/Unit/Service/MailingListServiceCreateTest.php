@@ -22,15 +22,17 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The paged list, the create path, the public-signup gate and the public projection.
- *
- * @covers \OCA\Pipelinq\Service\MailingListService
- * @uses   \OCA\Pipelinq\Service\Support\PageCount
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses   \OCA\Pipelinq\Service\Marketing\ListPage
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailingListService::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\PageCount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListPage::class)]
 class MailingListServiceCreateTest extends TestCase {
 
 	/**

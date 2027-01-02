@@ -29,9 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -48,6 +50,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 * @param ContainerInterface   $container DI container (lazy ObjectService resolve).
 	 * @param IAppConfig           $appConfig Pipelinq app config.
 	 * @param LoggerInterface      $logger    Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param SystemServiceAccount $account   The account every call runs as.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
@@ -56,9 +59,10 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 		ContainerInterface $container,
 		IAppConfig $appConfig,
 		LoggerInterface $logger,
+		RegisterResolverServiceInterface $registerResolver,
 		private readonly SystemServiceAccount $account,
 	) {
-		parent::__construct(container: $container, appConfig: $appConfig, logger: $logger);
+		parent::__construct(container: $container, appConfig: $appConfig, logger: $logger, registerResolver: $registerResolver);
 	}//end __construct()
 
 	/**
@@ -68,6 +72,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
+	#[Override]
 	protected function rbac(): bool {
 		return true;
 	}//end rbac()
@@ -81,6 +86,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
+	#[Override]
 	protected function guarded(callable $call): mixed {
 		return $this->account->runAsSystem(operation: $call);
 	}//end guarded()

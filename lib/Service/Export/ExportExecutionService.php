@@ -34,6 +34,8 @@ namespace OCA\Pipelinq\Service\Export;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExportExecutionServiceInterface;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -60,6 +62,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 	 * @param ExportDataService $data The data extraction service.
 	 * @param ExportUploadService $uploads The upload service.
 	 * @param ExportDestinationService $destinations The destination service.
+	 * @param ExportOwnerSession       $owner        Runs the extraction as the job's owner.
 	 * @param SchemaEvolutionService $evolution The schema-evolution service.
 	 * @param ICacheFactory $cacheFactory The distributed cache factory (lock).
 	 * @param LoggerInterface $logger The logger.
@@ -71,6 +74,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		private ExportDataService $data,
 		private ExportUploadService $uploads,
 		private ExportDestinationService $destinations,
+		private ExportOwnerSession $owner,
 		private SchemaEvolutionService $evolution,
 		private ICacheFactory $cacheFactory,
 		private LoggerInterface $logger,
@@ -93,6 +97,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-02
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-03
 	 */
+	#[Override]
 	public function executeRun(array $run): array {
 		$pending = new PendingExportRun(run: $run);
 		$runId = $pending->runId();
@@ -146,33 +151,44 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		if (($destination['type'] ?? '') === ExportDestinationService::TYPE_MAIL && $this->mailRun !== null) {
 			// A mailed report is read once per recipient, as that recipient,
 			// and every send is recorded on this run (REQ-RPD-002).
-			$completed = $this->runs->completeRun(
-				runId: $pending->runId(),
+			return $this->completeOnJob(
+				pending: $pending,
 				outcome: $this->mailRun->deliver(job: $job, destination: $destination)
 			);
-			return $this->recordOnJob(jobId: $pending->jobId(), run: $completed);
 		}
-
 
 		// Thread the destination compression onto the job for extraction.
 		$extraction = new ExportExtraction(
 			pending: $pending,
 			job: array_merge($job, ['compression' => $destination['compression']])
 		);
-		$this->extractSources(extraction: $extraction);
+		// Read as the job's owner, never with the cron process's own rights (REQ-DPE-001).
+		$this->owner->runAs(job: $job, operation: fn () => $this->extractSources(extraction: $extraction));
 
 		$upload = $this->uploads->uploadFiles(
 			destination: $destination,
 			files: $extraction->files,
 			context: self::uploadContext(pending: $pending, job: $job)
 		);
-		$completed = $this->runs->completeRun(
-			runId: $pending->runId(),
+		return $this->completeOnJob(
+			pending: $pending,
 			outcome: $this->outcomeOf(extraction: $extraction, upload: $upload)
 		);
+	}//end runLocked()
+
+	/**
+	 * Complete the run with its outcome and record it on the job.
+	 *
+	 * @param PendingExportRun     $pending The pending run.
+	 * @param array<string, mixed> $outcome The run's outcome.
+	 *
+	 * @return array<string, mixed> The completed run.
+	 */
+	private function completeOnJob(PendingExportRun $pending, array $outcome): array {
+		$completed = $this->runs->completeRun(runId: $pending->runId(), outcome: $outcome);
 
 		return $this->recordOnJob(jobId: $pending->jobId(), run: $completed);
-	}//end runLocked()
+	}//end completeOnJob()
 
 	/**
 	 * The job's destination, with its compression defaulted to 'none'.
@@ -368,7 +384,16 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		}
 
 		$cache = $this->cacheFactory->createDistributed(AppIdentity::APP_ID . '-export-lock-');
-		return $cache->add($jobId, '1', self::LOCK_TTL);
+		if ($cache instanceof IMemcache) {
+			return $cache->add($jobId, '1', self::LOCK_TTL);
+		}
+
+		// A cache without add-if-absent: check then set, which is not atomic.
+		if ($cache->hasKey($jobId) === true) {
+			return false;
+		}
+
+		return $cache->set($jobId, '1', self::LOCK_TTL);
 	}//end acquireLock()
 
 	/**

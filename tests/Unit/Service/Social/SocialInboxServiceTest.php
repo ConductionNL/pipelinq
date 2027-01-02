@@ -19,6 +19,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
 use OCA\Pipelinq\Service\Social\InstagramBusinessAdapter;
@@ -29,6 +30,9 @@ use OCA\Pipelinq\Service\Social\SocialInboxService;
 use OCA\Pipelinq\Service\SocialAccountService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,17 +40,17 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see SocialInboxService}.
- *
- * @covers \OCA\Pipelinq\Service\Social\SocialInboxService
- * @covers \OCA\Pipelinq\Service\Social\ReadsMetaConversations
- * @uses   \OCA\Pipelinq\Service\SocialAccountService
- * @uses   \OCA\Pipelinq\Service\Social\FacebookPageAdapter
- * @uses   \OCA\Pipelinq\Service\Social\InstagramBusinessAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialInboxService::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SocialAccountService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class SocialInboxServiceTest extends TestCase {
 
 	/** @var InMemoryObjectStore */
@@ -85,26 +89,27 @@ final class SocialInboxServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = new InMemoryObjectStore(
-			$this->createMock(originalClassName: ContainerInterface::class),
-			$this->createMock(originalClassName: IAppConfig::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(type: ContainerInterface::class),
+			$this->createMock(type: IAppConfig::class),
+			$this->createMock(type: LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 		$accounts = new SocialAccountService(
 			store: $this->store,
-			registry: $this->createMock(originalClassName: SocialAdapterRegistry::class),
-			credentials: $this->createMock(originalClassName: BrokerCredentialReader::class),
-			policy: $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			notifications: $this->createMock(originalClassName: NotificationService::class),
+			registry: $this->createMock(type: SocialAdapterRegistry::class),
+			credentials: $this->createMock(type: BrokerCredentialReader::class),
+			policy: $this->createMock(type: ObjectOwnerAccessPolicy::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			notifications: $this->createMock(type: NotificationService::class),
 		);
 
-		$this->gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
-		$this->intake = $this->createMock(originalClassName: InboundTicketService::class);
+		$this->gateway = $this->createMock(type: SocialBrokerGateway::class);
+		$this->intake = $this->createMock(type: InboundTicketService::class);
 		$this->intake->method('tryReceive')->willReturnCallback(function (array $message): string {
 			$this->received[] = $message;
 			return 'ticket-1';
 		});
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => ($this->cursors[$key] ?? $default)
 		);
@@ -261,6 +266,24 @@ final class SocialInboxServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['And on Sunday?'], actual: array_column($this->received, 'text'));
 		$this->assertSame(expected: (string) strtotime('2026-11-17T10:02:00+0000'), actual: $this->cursors['socialInbox.cursor.acc-1']);
+	}
+
+	/**
+	 * Two new messages, newest first: both are taken in and the cursor lands on the newest.
+	 *
+	 * @return void
+	 */
+	public function testTheCursorLandsOnTheNewestOfSeveralMessages(): void {
+		$this->account(id: 'acc-1');
+		$this->answer(result: self::conversations(messages: [
+			['id' => 'm_5', 'message' => 'Second', 'created_time' => '2026-11-17T10:05:00+0000', 'from' => ['id' => 'visitor-9', 'name' => 'Fatima']],
+			['id' => 'm_4', 'message' => 'First', 'created_time' => '2026-11-17T10:04:00+0000', 'from' => ['id' => 'visitor-9', 'name' => 'Fatima']],
+		]));
+
+		$this->service->run();
+
+		$this->assertCount(expectedCount: 2, haystack: $this->received);
+		$this->assertSame(expected: (string) strtotime('2026-11-17T10:05:00+0000'), actual: $this->cursors['socialInbox.cursor.acc-1']);
 	}
 
 	/**

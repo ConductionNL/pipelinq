@@ -512,6 +512,49 @@ class PosTenderServiceTest extends TestCase {
 	}//end testListTenderTypesActiveOnlyFiltersDeactivated()
 
 	/**
+	 * Tenders that add up to less than the total refuse the settle, naming the sums and the shortfall.
+	 *
+	 * @return void
+	 */
+	public function testSettleRefusesAnUnderpaymentAndNamesTheShortfall(): void {
+		$this->seedTenderType(['id' => 't1']);
+		$this->seedTransaction(['id' => 'tx-under', 'total' => 25.00]);
+		$this->seedTender(['id' => 'a', 'transaction' => 'tx-under', 'amount' => 10.00, 'sortOrder' => 1]);
+
+		try {
+			$this->service->assertBalancedForSettle(transactionId: 'tx-under');
+			$this->fail('an underpayment was accepted');
+		} catch (\OCA\Pipelinq\Service\InvalidTenderException $e) {
+			$this->assertSame(409, $e->getStatusCode());
+			$this->assertSame('Tender sum (€10.00) does not equal transaction total (€25.00). Underpayment: €15.00', $e->getMessage());
+		}
+	}//end testSettleRefusesAnUnderpaymentAndNamesTheShortfall()
+
+	/**
+	 * Tenders that add up to more than the total, with no change given, refuse the settle; with the change given they pass.
+	 *
+	 * @return void
+	 */
+	public function testSettleRefusesAnOverpaymentWithoutChangeAndAcceptsItWithChange(): void {
+		$this->seedTenderType(['id' => 't1']);
+		$this->seedTransaction(['id' => 'tx-over', 'total' => 10.00]);
+		$this->seedTender(['id' => 'a', 'transaction' => 'tx-over', 'amount' => 15.00, 'change' => 0, 'sortOrder' => 1]);
+
+		try {
+			$this->service->assertBalancedForSettle(transactionId: 'tx-over');
+			$this->fail('an overpayment without change was accepted');
+		} catch (\OCA\Pipelinq\Service\InvalidTenderException $e) {
+			$this->assertSame(409, $e->getStatusCode());
+			$this->assertSame('Tender sum (€15.00) exceeds transaction total. Overpayment: €5.00 without change tender', $e->getMessage());
+		}
+
+		$this->seedTransaction(['id' => 'tx-change', 'total' => 10.00]);
+		$this->seedTender(['id' => 'b', 'transaction' => 'tx-change', 'amount' => 15.00, 'change' => 5.00, 'sortOrder' => 1]);
+		$this->service->assertBalancedForSettle(transactionId: 'tx-change');
+		$this->addToAssertionCount(1);
+	}//end testSettleRefusesAnOverpaymentWithoutChangeAndAcceptsItWithChange()
+
+	/**
 	 * @return void
 	 */
 	public function testGetTenderTypeByCodeThrowsOnMissing(): void {

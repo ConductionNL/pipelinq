@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Lifecycle;
 use OCA\Pipelinq\Kernel\Contracts\BillingHandoffAccessPolicyInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Authorization predicate for the billing-handoff trigger endpoint.
@@ -75,6 +76,7 @@ class BillingHandoffAccessPolicy implements BillingHandoffAccessPolicyInterface 
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[Override]
 	public function isManager(string $userId): bool {
 		return $this->groupGate()->admits(userId: $userId, group: new ConfiguredGroup(key: self::MANAGER_GROUP_KEY));
 	}//end isManager()

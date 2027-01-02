@@ -4,8 +4,8 @@
   Report export card on the operational dashboard (openspec/specs/dashboard,
   REQ-DASH-020 / REQ-DASH-021), as the PqOperations board draws it: one line
   of explanation and a CSV and a PDF button. Both export the dashboard's
-  figures for the period chosen at the top of the page: CSV as the overview
-  figures with the period before, PDF through the browser's print dialog.
+  figures for the period chosen at the top of the page, as the report engine
+  writes them (the customer-360 template, GET /api/analytics/export).
 -->
 <template>
 	<div class="report-export">
@@ -17,7 +17,7 @@
 				variant="secondary"
 				class="report-export__button"
 				:disabled="busy"
-				@click="downloadCsv">
+				@click="exportFile('csv')">
 				<template #icon>
 					<TrayArrowDown :size="16" />
 				</template>
@@ -26,7 +26,8 @@
 			<NcButton
 				variant="secondary"
 				class="report-export__button"
-				@click="printPdf">
+				:disabled="busy"
+				@click="exportFile('pdf')">
 				<template #icon>
 					<TrayArrowDown :size="16" />
 				</template>
@@ -46,30 +47,10 @@ import { NcButton } from '@nextcloud/vue'
 import { unref } from 'vue'
 import TrayArrowDown from 'vue-material-design-icons/TrayArrowDown.vue'
 import { rangeToPeriod } from '../../../services/analyticsPeriod.js'
-import { downloadCsv as saveCsv } from '../../../services/csvExport.js'
+import { downloadBlob } from '../../../services/csvExport.js'
 
 /**
- * The overview figures a CSV export holds, by their key in
- * GET /api/analytics/overview.
- */
-const FIGURES = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore']
-
-/**
- * The overview payload as CSV rows: one row per figure, this period and the
- * period before.
- *
- * @param {object} overview The /api/analytics/overview payload.
- * @param {(key: string) => string} label Maps a figure key to its readable name.
- * @return {Array<Array<(string|number)>>} The rows: figure, this period, the period before.
- * @spec openspec/specs/dashboard/spec.md
- */
-export function overviewRows(overview, label) {
-	const previous = (overview && overview.previousPeriod) || {}
-	return FIGURES.map((key) => [label(key), overview?.[key] ?? '', previous[key] ?? ''])
-}
-
-/**
- * ReportExportPanel: the dashboard's figures as a CSV or a printed PDF.
+ * ReportExportPanel: the dashboard's figures as a CSV or PDF the report engine writes.
  *
  * @spec openspec/specs/dashboard/spec.md
  */
@@ -105,25 +86,19 @@ export default {
 
 	methods: {
 		/**
-		 * Read the overview for the chosen period and save it as a CSV file.
+		 * Ask the engine for the report of the chosen period and save it.
 		 *
+		 * @param {string} format csv or pdf.
 		 * @spec openspec/specs/dashboard/spec.md
 		 */
-		async downloadCsv() {
+		async exportFile(format) {
 			this.busy = true
 			this.error = null
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/analytics/overview'), { params: { period: this.period } })
-				const names = {
-					leadConversionRate: this.t('pipelinq', 'Lead conversion'),
-					avgRequestResolutionTime: this.t('pipelinq', 'Average request turnaround'),
-					contactMomentVolume: this.t('pipelinq', 'Contacts'),
-					customerSatisfactionScore: this.t('pipelinq', 'Customer satisfaction'),
-				}
-				const columns = [this.t('pipelinq', 'Figure'), this.t('pipelinq', 'This period'), this.t('pipelinq', 'The period before')]
-				const rows = overviewRows(data, (key) => names[key] || key)
-					.map((row) => Object.fromEntries(columns.map((column, i) => [column, row[i]])))
-				saveCsv(`pipelinq-report-${this.period}.csv`, rows, columns)
+				downloadBlob(
+					`pipelinq-report-${this.period}.${format}`,
+					await this.fetchReport(format),
+				)
 			} catch {
 				this.error = this.t('pipelinq', 'The report could not be exported.')
 			} finally {
@@ -132,12 +107,18 @@ export default {
 		},
 
 		/**
-		 * Open the browser's print dialog, where the page is saved as a PDF.
+		 * Read the engine's file for the chosen period.
 		 *
+		 * @param {string} format csv or pdf.
+		 * @return {Promise<Blob>} The file.
 		 * @spec openspec/specs/dashboard/spec.md
 		 */
-		printPdf() {
-			window.print()
+		async fetchReport(format) {
+			const { data } = await axios.get(
+				generateUrl('/apps/pipelinq/api/analytics/export'),
+				{ params: { period: this.period, format }, responseType: 'blob' },
+			)
+			return data
 		},
 	},
 }

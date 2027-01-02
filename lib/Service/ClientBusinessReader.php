@@ -33,10 +33,12 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientBusinessReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,6 +47,9 @@ use Throwable;
  * The client's leads, contracts, projects and invoices as sentences.
  *
  * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads several schemas through OpenRegister
+ * and now asks the register resolver too; each collaborator is a single seam.
  */
 class ClientBusinessReader implements ClientBusinessReaderInterface {
 	use SerialisedCast;
@@ -62,6 +67,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 * @param IL10N                 $l10n         The translator.
 	 * @param IURLGenerator         $urlGenerator The URL generator.
 	 * @param LoggerInterface       $logger       The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -70,6 +76,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -82,15 +89,48 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 *
 	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
 	 */
+	#[Override]
 	public function businessOf(string $clientId): array {
 		$client = $this->client(clientId: $clientId);
 		if (isset($client['status']) === true) {
 			return $client;
 		}
 
-		$register  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$person    = (($client['type'] ?? '') === 'person');
-		$leads     = $this->rows(
+		return ['status' => 200] + $this->lines(client: $client, clientId: $clientId);
+	}//end businessOf()
+
+	/**
+	 * The five summary values of a found client.
+	 *
+	 * @param array<string, mixed> $client   The client object.
+	 * @param string               $clientId The client id.
+	 *
+	 * @return array<string, string> The lines and the Shillinq link.
+	 */
+	private function lines(array $client, string $clientId): array {
+		$pipeline = $this->pipelineLines(register: $this->registerResolver->resolve(), clientId: $clientId);
+		$projects = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
+
+		return $pipeline + [
+			'projectsLine'  => $this->projectsLine(projects: $projects),
+			'invoicesLine'  => $this->invoicesLine(
+				customerRef: (string)($client['shillinqOrganisationRef'] ?? ''),
+				person: (($client['type'] ?? '') === 'person')
+			),
+			'shillinqUrl'   => $this->shillinqUrl(),
+		];
+	}//end lines()
+
+	/**
+	 * The open-leads and contracts lines of a client, read from pipelinq's own register.
+	 *
+	 * @param string $register The pipelinq register.
+	 * @param string $clientId The client id.
+	 *
+	 * @return array{leadsLine: string, contractsLine: string} The two lines.
+	 */
+	private function pipelineLines(string $register, string $clientId): array {
+		$leads = $this->rows(
 			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'lead_schema', default: 'lead')),
 			filters: ['client' => $clientId, 'status' => 'open']
 		);
@@ -98,17 +138,12 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'contract_schema', default: 'salesContract')),
 			filters: ['clientRef' => $clientId]
 		);
-		$projects  = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
 
 		return [
-			'status'        => 200,
 			'leadsLine'     => $this->leadsLine(leads: $leads),
 			'contractsLine' => $this->contractsLine(contracts: $contracts),
-			'projectsLine'  => $this->projectsLine(projects: $projects),
-			'invoicesLine'  => $this->invoicesLine(customerRef: (string)($client['shillinqOrganisationRef'] ?? ''), person: $person),
-			'shillinqUrl'   => $this->shillinqUrl(),
 		];
-	}//end businessOf()
+	}//end pipelineLines()
 
 	/**
 	 * "1 open lead: evenementenpakket, € 12.500", the largest first.
@@ -311,7 +346,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 * @return array<string, mixed> The client, or `status` and `message`.
 	 */
 	private function client(string $clientId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($clientId === '' || $register === '' || $schema === '') {
 			return ['status' => 400, 'message' => 'Missing client'];

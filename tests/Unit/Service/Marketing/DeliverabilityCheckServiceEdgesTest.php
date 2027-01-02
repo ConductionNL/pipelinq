@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -28,13 +29,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the check does when the transport, OpenRegister or the save is not
  * there, and which id and slugs it writes back under.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DeliverabilityCheckServiceEdgesTest extends TestCase {
 
 	/**
@@ -129,7 +132,7 @@ class DeliverabilityCheckServiceEdgesTest extends TestCase {
 			}
 		);
 
-		return new class ($container, $appConfig, $this->logger) extends DeliverabilityCheckService {
+		return new class ($container, $appConfig, $this->logger, new RegisterResolverService($appConfig)) extends DeliverabilityCheckService {
 			/**
 			 * Answer every lookup with a valid record.
 			 *

@@ -30,14 +30,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every endpoint fails closed: a throwing service is logged, never leaked, and a
  * token endpoint counts the attempt against the throttler.
- *
- * @covers \OCA\Pipelinq\Controller\ListPublicController
- * @uses   \OCA\Pipelinq\Controller\ListPageText
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ListPublicController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\ListPageText::class)]
 class ListPublicControllerFailureTest extends TestCase {
 
 	/**
@@ -86,10 +87,10 @@ class ListPublicControllerFailureTest extends TestCase {
 	 * @return ListPublicController
 	 */
 	private function controller(): ListPublicController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('192.0.2.7');
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);

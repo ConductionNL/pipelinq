@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\PipelineStageCounter;
 use OCA\Pipelinq\Listener\StageLimitGuard;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
@@ -70,7 +71,7 @@ class StageLimitGuardTest extends TestCase {
 			] + $extra
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($pipeline);
 		$objects->method('count')->willReturnCallback(
 			static function (array $config) use (&$counted, $inStage): int {
@@ -79,12 +80,12 @@ class StageLimitGuardTest extends TestCase {
 			}
 		);
 
-		$schemaMap = $this->createMock(SchemaMapService::class);
+		$schemaMap = $this->createStub(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $id): ?string => ['s-lead' => 'lead', 's-ticket' => 'ticket'][$id] ?? null
 		);
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'r-1',
@@ -94,10 +95,10 @@ class StageLimitGuardTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		return new StageLimitGuard($objects, $schemaMap, $config, $l10n, $this->createMock(LoggerInterface::class));
+		return new StageLimitGuard($schemaMap, $l10n, new PipelineStageCounter($objects, $config, $this->createStub(LoggerInterface::class)));
 	}//end guard()
 
 	/**
@@ -132,6 +133,23 @@ class StageLimitGuardTest extends TestCase {
 		$this->assertSame('Stage Proposal is full (8 of 8)', $event->getErrors()['message']);
 		$this->assertSame(['schema' => 's-lead', 'register' => 'r-1', 'pipeline' => 'p-1', 'stage' => 'Proposal'], $this->counted[0]);
 	}//end testRefusesTheNinthItem()
+
+	/**
+	 * A stage already above its limit (the limit was lowered) still refuses
+	 * one more, and says how far over it is.
+	 *
+	 * @return void
+	 */
+	public function testAStageAboveItsLimitStaysFull(): void {
+		$event = new ObjectUpdatingEvent(
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Proposal']),
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'New'])
+		);
+		$this->guard(11)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('Stage Proposal is full (11 of 8)', $event->getErrors()['message']);
+	}//end testAStageAboveItsLimitStaysFull()
 
 	/**
 	 * A create straight into a full stage is refused as well.

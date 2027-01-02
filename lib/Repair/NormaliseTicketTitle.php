@@ -46,6 +46,7 @@ use OCA\Pipelinq\Repair\Support\SystemRowSaver;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -96,6 +97,7 @@ class NormaliseTicketTitle implements IRepairStep {
 	 * @return string Name.
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Normalise ticket titles stored as translation maps into plain strings';
 	}//end getName()
@@ -109,6 +111,7 @@ class NormaliseTicketTitle implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-lossless-migration-of-existing-records
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->ticketService->isConfigured() === false) {
 			$output->info('Ticket surface not configured — skipping title normalisation.');
@@ -281,18 +284,28 @@ class NormaliseTicketTitle implements IRepairStep {
 	 * @return string|null The plain title, or null when no usable value exists.
 	 */
 	private function collapse(array $map): ?string {
+		$preferred = [];
 		foreach (self::LOCALE_PREFERENCE as $locale) {
-			if (isset($map[$locale]) === true && is_string($map[$locale]) === true && $map[$locale] !== '') {
-				return $map[$locale];
-			}
+			$preferred[] = ($map[$locale] ?? null);
 		}
 
-		foreach ($map as $value) {
+		return $this->firstText(values: array_merge($preferred, array_values($map)));
+	}//end collapse()
+
+	/**
+	 * The first non-empty string among the values, or null.
+	 *
+	 * @param array<int, mixed> $values The candidate values, in order.
+	 *
+	 * @return string|null The first non-empty string, or null when there is none.
+	 */
+	private function firstText(array $values): ?string {
+		foreach ($values as $value) {
 			if (is_string($value) === true && $value !== '') {
 				return $value;
 			}
 		}
 
 		return null;
-	}//end collapse()
+	}//end firstText()
 }//end class

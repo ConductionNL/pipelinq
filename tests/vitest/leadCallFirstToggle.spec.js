@@ -1,68 +1,36 @@
-// @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Call first on the lead list is a true toggle: switching it off brings back
- * the sort it replaced instead of dropping to no sort at all.
+ * Call first on the lead list: the declared Leads page opens on the Call
+ * first sort unless the address names one (`defaultOrder`), and its Call
+ * first chip applies that same sort. Leaving the chip hands the sort back to
+ * the index page, which the library owns and tests.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-lead-list-shows-and-sorts-by-score-req-lscore-001
  */
 
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
 import { CALL_FIRST_SORT } from '../../src/services/leadScore.js'
 
-vi.mock('@conduction/nextcloud-vue', () => ({
-	CnIndexPage: {},
-	openRowTarget: vi.fn(),
-}))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {} }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/settings.js', () => ({
-	useSettingsStore: () => ({}),
-}))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
+const leads = manifest.pages.find((page) => page.id === 'Leads')
 
-let LeadList
-
-beforeAll(async () => {
-	globalThis.t = (app, text) => text
-	LeadList = (await import('../../src/views/leads/LeadList.vue')).default
-})
-
-/**
- * A list context whose index page applies every sort event it gets.
- *
- * @param {Array} keys The sort the list starts with.
- * @return {object}
- */
-function list(keys) {
-	const index = {
-		effectiveSortKeys: keys,
-		onSortEvent: vi.fn(({ keys: next }) => {
-			index.effectiveSortKeys = next
-		}),
-	}
-	return { $refs: { index }, ...LeadList.data.call({}) }
-}
-
-describe('setCallFirst', () => {
-	it('switching off restores the sort it replaced', () => {
-		const byValue = [{ key: 'value', order: 'desc' }]
-		const ctx = list(byValue)
-
-		LeadList.methods.setCallFirst.call(ctx, true)
-		expect(ctx.$refs.index.effectiveSortKeys).toEqual(CALL_FIRST_SORT)
-
-		LeadList.methods.setCallFirst.call(ctx, false)
-		expect(ctx.$refs.index.effectiveSortKeys).toEqual(byValue)
+describe('Call first on the Leads page', () => {
+	it('opens the list on the Call first sort', () => {
+		expect(leads.type).toBe('index')
+		expect(leads.config.defaultOrder).toEqual(CALL_FIRST_SORT)
 	})
 
-	it('switching off with no earlier sort drops to none', () => {
-		const ctx = list([])
-
-		LeadList.methods.setCallFirst.call(ctx, true)
-		LeadList.methods.setCallFirst.call(ctx, false)
-
-		expect(ctx.$refs.index.effectiveSortKeys).toEqual([])
+	it('has a Call first chip on the open leads with that sort', () => {
+		const chip = leads.config.quickFilters.find(
+			(filter) => filter.label === 'Call first',
+		)
+		expect(chip).toMatchObject({ filter: { status: 'open' }, showCount: true })
+		expect(chip.sort).toEqual(CALL_FIRST_SORT)
 	})
 })

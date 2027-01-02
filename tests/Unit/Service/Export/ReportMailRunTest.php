@@ -45,13 +45,13 @@ use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every recipient gets the rows they may read, once; failures are recorded and told.
- *
- * @covers \OCA\Pipelinq\Service\Export\ReportMailRun
- * @covers \OCA\Pipelinq\Service\Export\ReportMailDelivery
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ReportMailRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\ReportMailDelivery::class)]
 class ReportMailRunTest extends TestCase {
 
 	private const JOB = [
@@ -444,6 +444,7 @@ class ReportMailRunTest extends TestCase {
 
 		$this->assertSame('failed', $outcome['status']);
 		$this->assertSame('cees: The mail server refused the recipient.; ghost: The recipient does not exist.', $outcome['errorMessage']);
+		$this->assertSame(['owner', 'export_mail_delivery_failed'], array_slice($this->notified[0] ?? [], 0, 2), 'the owner is told the run failed');
 
 		$this->refused = [];
 		$this->mails = [];

@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
 use OCA\Pipelinq\Service\TouchpointService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Registrations for a campaign event: register, cancel, mark attendance.
@@ -43,6 +44,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class EventRegistrationService implements EventRegistrationServiceInterface {
+	use \OCA\Pipelinq\Service\Support\EventRegistrationGuards;
+	use \OCA\Pipelinq\Service\Support\EventCancellation;
+	use \OCA\Pipelinq\Service\Support\EventWaitlist;
 
 	/**
 	 * App-config key and default slug of the event schema.
@@ -90,6 +94,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
+	#[Override]
 	public function eventForCampaign(string $campaignId): ?array {
 		if (trim($campaignId) === '') {
 			return null;
@@ -125,6 +130,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function eventsStartingBetween(int $from, int $to): array {
 		$out = [];
 		foreach ($this->store->findAll(schemaSlug: $this->eventSlug()) as $event) {
@@ -150,6 +156,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function event(string $eventId): ?array {
 		return $this->store->find(schemaSlug: $this->eventSlug(), id: $eventId);
 	}//end event()
@@ -163,6 +170,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function registration(string $registrationId): ?array {
 		return $this->store->find(schemaSlug: $this->registrationSlug(), id: $registrationId);
 	}//end registration()
@@ -196,6 +204,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
+	#[Override]
 	public function register(array $event, array $person): EventRegistrationOutcome {
 		$eventId = $this->store->idOf(payload: $event);
 		$refusal = $this->closedOrDuplicate(event: $event, email: $this->emailOf(person: $person));
@@ -234,79 +243,6 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	}//end emailOf()
 
 	/**
-	 * The outcome for an event that takes no registrations or a person already registered, else null.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 * @param string               $email The normalised email.
-	 *
-	 * @return EventRegistrationOutcome|null
-	 */
-	private function closedOrDuplicate(array $event, string $email): EventRegistrationOutcome|null {
-		$eventId = $this->store->idOf(payload: $event);
-		if ($eventId === '' || $this->isTaking(event: $event) === false) {
-			return new EventRegistrationOutcome(status: EventRegistrationOutcome::CLOSED);
-		}
-
-		$existing = $this->activeRegistrationFor(eventId: $eventId, email: $email);
-		if ($existing !== null) {
-			return new EventRegistrationOutcome(status: EventRegistrationOutcome::DUPLICATE, registration: $existing);
-		}
-
-		return null;
-	}//end closedOrDuplicate()
-
-	/**
-	 * Whether a party of this size still fits (an event without capacity always fits).
-	 *
-	 * @param array<string, mixed> $event The event.
-	 * @param int                  $size  The party size.
-	 *
-	 * @return bool
-	 */
-	private function hasPlaceFor(array $event, int $size): bool {
-		$capacity = (int)($event['capacity'] ?? 0);
-		return $capacity <= 0 || ($this->placesTaken(eventId: $this->store->idOf(payload: $event)) + $size) <= $capacity;
-	}//end hasPlaceFor()
-
-	/**
-	 * Save a new registration; a confirmed place on a capped event updates the count.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 * @param array<string, mixed> $row   The registration; `confirmed` when it got a place.
-	 *
-	 * @return array<string, mixed>|null The saved registration, or null when the save failed.
-	 */
-	private function saveRegistration(array $event, array $row): array|null {
-		$hasPlace = ($row['status'] === 'confirmed');
-		$saved = $this->store->save(schemaSlug: $this->registrationSlug(), payload: $row);
-		if ($saved === null) {
-			return null;
-		}
-
-		$capacity = (int)($event['capacity'] ?? 0);
-		if ($hasPlace === true && $capacity > 0) {
-			$saved = $this->recount(event: $event, saved: $saved);
-		}
-
-		return $saved;
-	}//end saveRegistration()
-
-	/**
-	 * REGISTERED for a confirmed registration, WAITLISTED otherwise.
-	 *
-	 * @param array<string, mixed> $saved The saved registration.
-	 *
-	 * @return EventRegistrationOutcome
-	 */
-	private function registeredOutcome(array $saved): EventRegistrationOutcome {
-		if ((string)($saved['status'] ?? '') === 'confirmed') {
-			return new EventRegistrationOutcome(status: EventRegistrationOutcome::REGISTERED, registration: $saved);
-		}
-
-		return new EventRegistrationOutcome(status: EventRegistrationOutcome::WAITLISTED, registration: $saved);
-	}//end registeredOutcome()
-
-	/**
 	 * Cancel a registration; a freed place goes to the first person waiting who fits.
 	 *
 	 * @param string $registrationId The registration id.
@@ -315,6 +251,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function cancel(string $registrationId): EventRegistrationOutcome {
 		$registration = $this->registration(registrationId: $registrationId);
 		if ($registration === null) {
@@ -337,44 +274,6 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	}//end cancel()
 
 	/**
-	 * Save a registration as cancelled, off the waitlist.
-	 *
-	 * @param array<string, mixed> $registration   The registration.
-	 * @param string               $registrationId The registration id.
-	 *
-	 * @return array<string, mixed> The saved registration (the unsaved one when the save failed).
-	 */
-	private function saveCancelled(array $registration, string $registrationId): array {
-		$registration['status'] = 'cancelled';
-		$registration['cancelledAt'] = $this->now();
-		unset($registration['waitlistPosition']);
-		return ($this->store->save(schemaSlug: $this->registrationSlug(), payload: $registration, id: $registrationId) ?? $registration);
-	}//end saveCancelled()
-
-	/**
-	 * After a cancellation: move the first fitting person up when a confirmed place freed, renumber the waitlist.
-	 *
-	 * @param string $eventId   The event id.
-	 * @param string $wasStatus The status before the cancellation.
-	 *
-	 * @return array<string, mixed>|null Whoever moved up, or null.
-	 */
-	private function refillEvent(string $eventId, string $wasStatus): array|null {
-		$event = $this->event(eventId: $eventId);
-		$promoted = null;
-		if ($event !== null && $wasStatus === 'confirmed') {
-			$promoted = $this->promote(event: $event);
-		}
-
-		if ($event !== null) {
-			$this->renumberWaitlist(eventId: $eventId);
-			$this->syncFull(event: $event);
-		}
-
-		return $promoted;
-	}//end refillEvent()
-
-	/**
 	 * Mark whether a person came; coming adds one `attend` touchpoint to the campaign.
 	 *
 	 * @param string $registrationId The registration id.
@@ -384,6 +283,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-the-team-keeps-the-attendee-list-and-who-came-req-mev-004
 	 */
+	#[Override]
 	public function markAttendance(string $registrationId, bool $attended): ?array {
 		$registration = $this->registration(registrationId: $registrationId);
 		if ($registration === null) {
@@ -418,6 +318,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function stamp(array $registration, string $field): void {
 		$id = $this->store->idOf(payload: $registration);
 		if ($id === '') {
@@ -438,6 +339,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
+	#[Override]
 	public function registrationsWithStatus(string $eventId, string $status): array {
 		$rows = $this->store->findAll(
 			schemaSlug: $this->registrationSlug(),
@@ -446,29 +348,6 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 		usort($rows, fn (array $a, array $b): int => $this->arrivalOrder(a: $a, b: $b));
 		return $rows;
 	}//end registrationsWithStatus()
-
-	/**
-	 * The registration of this email address that still holds or waits for a place.
-	 *
-	 * @param string $eventId The event id.
-	 * @param string $email   The lower-cased address.
-	 *
-	 * @return array<string, mixed>|null The registration.
-	 */
-	private function activeRegistrationFor(string $eventId, string $email): ?array {
-		if ($email === '') {
-			return null;
-		}
-
-		foreach ($this->store->findAll(schemaSlug: $this->registrationSlug(), filters: ['event' => $eventId]) as $row) {
-			$sameAddress = strtolower(trim((string)($row['email'] ?? ''))) === $email;
-			if ($sameAddress === true && (string)($row['status'] ?? '') !== 'cancelled') {
-				return $row;
-			}
-		}
-
-		return null;
-	}//end activeRegistrationFor()
 
 	/**
 	 * The registration row to write.
@@ -501,174 +380,6 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 
 		return $row;
 	}//end newRegistration()
-
-	/**
-	 * Put a row on the end of the waiting list.
-	 *
-	 * @param array<string, mixed> $row     The registration.
-	 * @param string               $eventId The event id.
-	 *
-	 * @return array<string, mixed> The row, waitlisted.
-	 */
-	private function waitlisted(array $row, string $eventId): array {
-		$row['status'] = 'waitlist';
-		$row['waitlistPosition'] = (count($this->registrationsWithStatus(eventId: $eventId, status: 'waitlist')) + 1);
-		return $row;
-	}//end waitlisted()
-
-	/**
-	 * Count again after writing; past the capacity, the saved registration moves to the waiting list.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 * @param array<string, mixed> $saved The registration just written with a place.
-	 *
-	 * @return array<string, mixed> The registration as it stands.
-	 */
-	private function recount(array $event, array $saved): array {
-		$eventId = $this->store->idOf(payload: $event);
-		$savedId = $this->store->idOf(payload: $saved);
-		$capacity = (int)($event['capacity'] ?? 0);
-
-		$taken = 0;
-		foreach ($this->registrationsWithStatus(eventId: $eventId, status: 'confirmed') as $row) {
-			$taken += $this->sizeOf(registration: $row);
-			if ($this->store->idOf(payload: $row) !== $savedId) {
-				continue;
-			}
-
-			if ($taken <= $capacity) {
-				return $saved;
-			}
-
-			$moved = $this->waitlisted(row: $saved, eventId: $eventId);
-			return ($this->store->save(schemaSlug: $this->registrationSlug(), payload: $moved, id: $savedId) ?? $moved);
-		}
-
-		return $saved;
-	}//end recount()
-
-	/**
-	 * Give a freed place to the first person waiting whose party fits.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 *
-	 * @return array<string, mixed>|null The registration that moved up.
-	 */
-	private function promote(array $event): ?array {
-		$eventId = $this->store->idOf(payload: $event);
-		$capacity = (int)($event['capacity'] ?? 0);
-		$free = PHP_INT_MAX;
-		if ($capacity > 0) {
-			$free = ($capacity - $this->placesTaken(eventId: $eventId));
-		}
-
-		foreach ($this->registrationsWithStatus(eventId: $eventId, status: 'waitlist') as $row) {
-			if ($this->sizeOf(registration: $row) > $free) {
-				continue;
-			}
-
-			$row['status'] = 'confirmed';
-			unset($row['waitlistPosition']);
-			$id = $this->store->idOf(payload: $row);
-			return ($this->store->save(schemaSlug: $this->registrationSlug(), payload: $row, id: $id) ?? $row);
-		}
-
-		return null;
-	}//end promote()
-
-	/**
-	 * Number the waiting list 1, 2, 3 in arrival order.
-	 *
-	 * @param string $eventId The event id.
-	 *
-	 * @return void
-	 */
-	private function renumberWaitlist(string $eventId): void {
-		$position = 0;
-		foreach ($this->registrationsWithStatus(eventId: $eventId, status: 'waitlist') as $row) {
-			$position++;
-			if ((int)($row['waitlistPosition'] ?? 0) === $position) {
-				continue;
-			}
-
-			$row['waitlistPosition'] = $position;
-			$this->store->save(schemaSlug: $this->registrationSlug(), payload: $row, id: $this->store->idOf(payload: $row));
-		}
-	}//end renumberWaitlist()
-
-	/**
-	 * Keep the event's `full` status in step with its places.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 *
-	 * @return void
-	 */
-	private function syncFull(array $event): void {
-		$status = (string)($event['signupStatus'] ?? '');
-		$capacity = (int)($event['capacity'] ?? 0);
-		if ($capacity <= 0 || in_array($status, self::TAKING, true) === false) {
-			return;
-		}
-
-		$eventId = $this->store->idOf(payload: $event);
-		$wanted = 'open';
-		if ($this->placesTaken(eventId: $eventId) >= $capacity) {
-			$wanted = 'full';
-		}
-
-		if ($wanted === $status) {
-			return;
-		}
-
-		$event['signupStatus'] = $wanted;
-		$this->store->save(schemaSlug: $this->eventSlug(), payload: $event, id: $eventId);
-	}//end syncFull()
-
-	/**
-	 * Append the `attend` touchpoint, once per registration.
-	 *
-	 * @param string               $registrationId The registration id.
-	 * @param array<string, mixed> $registration   The registration.
-	 *
-	 * @return void
-	 */
-	private function appendAttendTouchpoint(string $registrationId, array $registration): void {
-		$event = $this->event(eventId: (string)($registration['event'] ?? ''));
-		$campaignId = trim((string)($event['campaign'] ?? ''));
-		$nonce = 'attend:' . $registrationId;
-		if ($campaignId === '' || $this->touchpoints->existsForNonce(nonce: $nonce) === true) {
-			return;
-		}
-
-		$this->touchpoints->append(
-			touchpoint: [
-				'campaignId' => $campaignId,
-				'contactId' => (string)($registration['contact'] ?? ''),
-				'leadId' => (string)($registration['lead'] ?? ''),
-				'kind' => 'attend',
-				'channel' => 'event',
-				'sourceRef' => (string)($registration['event'] ?? ''),
-				'occurredAt' => (string)($registration['checkedInAt'] ?? $this->now()),
-				'nonce' => $nonce,
-			]
-		);
-	}//end appendAttendTouchpoint()
-
-	/**
-	 * Places taken by confirmed registrations.
-	 *
-	 * @param string $eventId The event id.
-	 *
-	 * @return int The places taken.
-	 */
-	private function placesTaken(string $eventId): int {
-		$taken = 0;
-		foreach ($this->registrationsWithStatus(eventId: $eventId, status: 'confirmed') as $row) {
-			$taken += $this->sizeOf(registration: $row);
-		}
-
-		return $taken;
-	}//end placesTaken()
 
 	/**
 	 * How many places one registration takes, at least one.

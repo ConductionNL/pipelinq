@@ -28,6 +28,7 @@ use OCA\Pipelinq\Activity\Setting\StageStatusSetting;
 use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Identifier, names, group, priority and stream/mail defaults of each setting.
@@ -55,11 +56,10 @@ class ActivitySettingsGoldenTest extends TestCase {
 	 * @param array<string, mixed>           $expected What it reports.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider settingProvider
 	 */
+	#[DataProvider('settingProvider')]
 	public function testEveryValue(string $class, array $expected): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 		$setting = new $class($l10n);
 

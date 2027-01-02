@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\Contracts\LineRollUpInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,6 +65,7 @@ class LineTotalsListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-line-totals-roll-up/tasks.md#task-1
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$line = $this->objectOf(event: $event);
 		if ($line === null) {

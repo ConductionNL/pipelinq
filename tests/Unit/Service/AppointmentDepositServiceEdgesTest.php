@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -32,15 +33,18 @@ use RuntimeException;
 use stdClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A deposit session is asked of the payment provider with the booking's amount; a paid callback stamps the booking.
- *
- * @covers \OCA\Pipelinq\Service\AppointmentDepositService
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentDepositService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AppointmentDepositServiceEdgesTest extends TestCase {
 
 	/**
@@ -112,6 +116,7 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 			$this->urls,
 			($bookings ?? $this->createMock(BookingService::class)),
 			$this->logger,
+			new RegisterResolverService($appConfig),
 		);
 
 	}//end service()
@@ -169,7 +174,10 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 		$answer->sessionUrl = 'https://pay.test/s/1';
 		$answer->id = 'tr_1';
 		$provider = $this->provider(answer: $answer);
-		$this->urls->method('linkToOCSRouteAbsolute')->with('pipelinq.appointmentPaymentWebhook.callback')->willReturn('https://crm.test/hook');
+		$this->urls->expects($this->once())
+			->method('linkToOCSRouteAbsolute')
+			->with('pipelinq.appointmentPaymentWebhook.callback')
+			->willReturn('https://crm.test/hook');
 		$service = $this->service();
 		$service->setPaymentService(service: $provider);
 

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Lifecycle;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -58,6 +59,25 @@ class LifecycleRegistrar {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$this->registerPosAccessPolicy(context: $context);
+		$this->registerPosTransactionAccessGuard(context: $context);
+		$this->registerPosTransactionConfirmGuard(context: $context);
+		$this->registerPosTransactionRefundGuard(context: $context);
+		$this->registerPosRefundManagerGuard(context: $context);
+		$this->registerTicketAssigneeGuard(context: $context);
+		(new LifecycleContractRegistrar())->register(context: $context);
+	}//end register()
+
+	/**
+	 * Register PosAccessPolicy.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPosAccessPolicy(IRegistrationContext $context): void {
 		$context->registerService(
 			PosAccessPolicy::class,
 			static function ($c): PosAccessPolicy {
@@ -67,14 +87,36 @@ class LifecycleRegistrar {
 				);
 			}
 		);
+	}//end registerPosAccessPolicy()
 
+	/**
+	 * Register PosTransactionAccessGuard.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPosTransactionAccessGuard(IRegistrationContext $context): void {
 		$context->registerService(
 			PosTransactionAccessGuard::class,
 			static function ($c): PosTransactionAccessGuard {
 				return new PosTransactionAccessGuard(policy: $c->get(PosAccessPolicy::class));
 			}
 		);
+	}//end registerPosTransactionAccessGuard()
 
+	/**
+	 * Register PosTransactionConfirmGuard.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPosTransactionConfirmGuard(IRegistrationContext $context): void {
 		$context->registerService(
 			PosTransactionConfirmGuard::class,
 			static function ($c): PosTransactionConfirmGuard {
@@ -83,17 +125,40 @@ class LifecycleRegistrar {
 					container: $c->get(ContainerInterface::class),
 					appConfig: $c->get(IAppConfig::class),
 					logger: $c->get(LoggerInterface::class),
+					registerResolver: $c->get(RegisterResolverServiceInterface::class),
 				);
 			}
 		);
+	}//end registerPosTransactionConfirmGuard()
 
+	/**
+	 * Register PosTransactionRefundGuard.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPosTransactionRefundGuard(IRegistrationContext $context): void {
 		$context->registerService(
 			PosTransactionRefundGuard::class,
 			static function ($c): PosTransactionRefundGuard {
 				return new PosTransactionRefundGuard(policy: $c->get(PosAccessPolicy::class));
 			}
 		);
+	}//end registerPosTransactionRefundGuard()
 
+	/**
+	 * Register PosRefundManagerGuard.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPosRefundManagerGuard(IRegistrationContext $context): void {
 		$context->registerService(
 			PosRefundManagerGuard::class,
 			static function ($c): PosRefundManagerGuard {
@@ -102,17 +167,27 @@ class LifecycleRegistrar {
 					container: $c->get(ContainerInterface::class),
 					appConfig: $c->get(IAppConfig::class),
 					logger: $c->get(LoggerInterface::class),
+					registerResolver: $c->get(RegisterResolverServiceInterface::class),
 				);
 			}
 		);
+	}//end registerPosRefundManagerGuard()
 
+	/**
+	 * Register TicketAssigneeGuard.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerTicketAssigneeGuard(IRegistrationContext $context): void {
 		$context->registerService(
 			TicketAssigneeGuard::class,
 			static function ($c): TicketAssigneeGuard {
 				return new TicketAssigneeGuard(groupManager: $c->get(IGroupManager::class));
 			}
 		);
-
-		(new LifecycleContractRegistrar())->register(context: $context);
-	}//end register()
+	}//end registerTicketAssigneeGuard()
 }//end class

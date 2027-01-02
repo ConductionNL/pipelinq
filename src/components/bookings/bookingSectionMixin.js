@@ -97,10 +97,17 @@ export default {
 				this.loading = true
 			}
 			try {
-				this.booking = (await this.objectStore.fetchObject('appointmentBooking', this.resolvedId)) || {}
+				this.booking =
+					(await this.objectStore.fetchObject(
+						'appointmentBooking',
+						this.resolvedId,
+					)) || {}
 				await this.loadLinked()
 			} catch (err) {
-				showError(err?.response?.data?.error || t('pipelinq', 'Could not load booking.'))
+				showError(
+					err?.response?.data?.error
+						|| t('pipelinq', 'Could not load booking.'),
+				)
 			} finally {
 				this.loading = false
 			}

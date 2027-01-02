@@ -40,13 +40,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PosRoleController.
- *
- * @covers \OCA\Pipelinq\Controller\PosRoleController
- * @uses   \OCA\Pipelinq\Controller\PosResponses
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosRoleController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
 class PosRoleControllerTest extends TestCase {
 
 	/**
@@ -98,12 +99,12 @@ class PosRoleControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PosRoleService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->service = $this->createMock(type: PosRoleService::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosRoleController(
@@ -125,10 +126,10 @@ class PosRoleControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid, bool $admin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
-		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);
+		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $id): bool => $id === $uid && $admin);
 	}//end signIn()
 
 	/**
@@ -155,7 +156,7 @@ class PosRoleControllerTest extends TestCase {
 	public function testANonAdminReadsRoles(): void {
 		$this->signIn(uid: 'cashier', admin: false);
 		$this->service->method('listRoles')->willReturn([['id' => 'r1']]);
-		$this->service->method('getRole')->with('r1')->willReturn(['id' => 'r1', 'name' => 'Cashier']);
+		$this->service->expects($this->atLeastOnce())->method('getRole')->with('r1')->willReturn(['id' => 'r1', 'name' => 'Cashier']);
 
 		self::assertSame(expected: ['roles' => [['id' => 'r1']]], actual: $this->controller->index()->getData());
 		self::assertSame(

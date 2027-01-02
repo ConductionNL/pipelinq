@@ -14,7 +14,9 @@
 <template>
 	<CnDialog
 		width="wizard"
-		:name="t('pipelinq', 'Binding: {form} (Nextcloud Forms)', { form: formTitle })"
+		:name="
+			t('pipelinq', 'Binding: {form} (Nextcloud Forms)', { form: formTitle })
+		"
 		size="normal"
 		:loading="saving"
 		:error="error"
@@ -27,7 +29,12 @@
 		<NcLoadingIcon v-if="loading" />
 		<div v-else-if="form && formsAvailable" class="web-form-binding">
 			<p class="web-form-binding__intro">
-				{{ t('pipelinq', 'A submit only reaches pipelinq when every question below is linked to a field. Pipelinq checks the binding on save against the questions the form has now.') }}
+				{{
+					t(
+						'pipelinq',
+						'A submit only reaches pipelinq when every question below is linked to a field. Pipelinq checks the binding on save against the questions the form has now.',
+					)
+				}}
 			</p>
 			<table class="web-form-binding__table">
 				<thead>
@@ -46,15 +53,34 @@
 						:key="row.questionId"
 						:class="{ 'web-form-binding__row--unknown': row.unknown }">
 						<td>
-							<span class="web-form-binding__question">{{ row.text }}</span>
-							<span v-if="row.unknown" class="web-form-binding__line">{{ t('pipelinq', 'Unknown question: no longer on the form') }}</span>
-							<span v-else-if="row.line" class="web-form-binding__line">{{ row.line }}</span>
+							<span class="web-form-binding__question">{{
+								row.text
+							}}</span>
+							<span
+								v-if="row.unknown"
+								class="web-form-binding__line"
+								>{{
+									t(
+										'pipelinq',
+										'Unknown question: no longer on the form',
+									)
+								}}</span
+							>
+							<span
+								v-else-if="row.line"
+								class="web-form-binding__line"
+								>{{ row.line }}</span
+							>
 						</td>
 						<td>
 							<NcSelect
 								:modelValue="optionFor(row)"
 								:options="options"
-								:inputLabel="t('pipelinq', 'Field for {question}', { question: row.text })"
+								:inputLabel="
+									t('pipelinq', 'Field for {question}', {
+										question: row.text,
+									})
+								"
 								:clearable="false"
 								label="label"
 								@update:modelValue="pick(row, $event)" />
@@ -70,7 +96,12 @@
 				</tbody>
 			</table>
 			<p v-if="hasUnknown" class="web-form-binding__warning">
-				{{ t('pipelinq', 'A binding to an unknown question is refused: remove the line or put the question back in Nextcloud Forms.') }}
+				{{
+					t(
+						'pipelinq',
+						'A binding to an unknown question is refused: remove the line or put the question back in Nextcloud Forms.',
+					)
+				}}
 			</p>
 		</div>
 		<p v-else class="web-form-binding__unread">
@@ -83,43 +114,38 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon, NcSelect } from '@nextcloud/vue'
-import { bindingMapping, bindingRows, loadBindingOptions, propertyOptions, saveBinding } from '../utils/webFormBinding.js'
-import { readWebForm, refusalText } from '../utils/webFormPublish.js'
+import webFormModalMixin from '../mixins/webFormModalMixin.js'
+import {
+	bindingMapping,
+	bindingRows,
+	loadBindingOptions,
+	propertyOptions,
+	saveBinding,
+} from '../utils/webFormBinding.js'
 
 export default {
 	name: 'WebFormBindingModal',
 	components: { CnDialog, NcLoadingIcon, NcSelect },
-	props: {
-		/** The webForm whose binding is edited. */
-		formId: {
-			type: String,
-			required: true,
-		},
-	},
-
+	mixins: [webFormModalMixin],
 	emits: ['close'],
+
 	data() {
 		return {
-			loading: true,
-			form: null,
 			formsAvailable: false,
 			rows: [],
 			options: [],
 			saving: false,
-			error: '',
 		}
 	},
 
 	computed: {
 		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
-		formTitle() {
-			return String(this.form?.title || '')
-		},
-
-		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		unreadText() {
 			return this.form
-				? t('pipelinq', 'Nextcloud Forms is not installed, so this form\'s questions cannot be read.')
+				? t(
+						'pipelinq',
+						"Nextcloud Forms is not installed, so this form's questions cannot be read.",
+					)
 				: t('pipelinq', 'This form could not be read.')
 		},
 
@@ -134,32 +160,19 @@ export default {
 		},
 	},
 
-	async mounted() {
-		await this.load()
-	},
-
 	methods: {
 		/**
-		 * Read the form, its questions and its destination's fields.
+		 * Read the form's questions and its destination's fields.
 		 *
 		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @param {object} form The webForm.
 		 * @return {Promise<void>}
 		 */
-		async load() {
-			this.loading = true
-			this.form = await readWebForm(this.formId)
-			try {
-				if (this.form) {
-					const offered = await loadBindingOptions(this.form)
-					this.formsAvailable = offered.formsAvailable
-					this.rows = bindingRows(offered.questions, this.form.mapping)
-					this.options = propertyOptions(offered.properties)
-				}
-			} catch (error) {
-				this.error = refusalText(error)
-			} finally {
-				this.loading = false
-			}
+		async readFormDetails(form) {
+			const offered = await loadBindingOptions(form)
+			this.formsAvailable = offered.formsAvailable
+			this.rows = bindingRows(offered.questions, form.mapping)
+			this.options = propertyOptions(offered.properties)
 		},
 
 		/**
@@ -170,8 +183,12 @@ export default {
 		 * @return {{id: string, label: string}} The option.
 		 */
 		optionFor(row) {
-			return this.options.find((option) => option.id === row.property)
-				|| { id: row.property, label: row.property }
+			return (
+				this.options.find((option) => option.id === row.property) || {
+					id: row.property,
+					label: row.property,
+				}
+			)
 		},
 
 		/**
@@ -194,7 +211,9 @@ export default {
 		 * @return {void}
 		 */
 		remove(row) {
-			this.rows = this.rows.filter((other) => other.questionId !== row.questionId)
+			this.rows = this.rows.filter(
+				(other) => other.questionId !== row.questionId,
+			)
 		},
 
 		/**
@@ -207,17 +226,12 @@ export default {
 			if (!this.canSave) {
 				return
 			}
-			this.error = ''
-			this.saving = true
-			try {
-				await saveBinding(this.formId, bindingMapping(this.rows, this.form.mapping))
-				this.$emit('close')
-				window.location.reload()
-			} catch (error) {
-				this.error = refusalText(error)
-			} finally {
-				this.saving = false
-			}
+			await this.writeAndReload('saving', () =>
+				saveBinding(
+					this.formId,
+					bindingMapping(this.rows, this.form.mapping),
+				),
+			)
 		},
 	},
 }

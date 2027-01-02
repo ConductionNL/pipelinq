@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.5.72-unstable.20261211001345",
+        "version": "0.6.0-beta.27",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -108,8 +108,16 @@
             "description": "The written history summary of a client, generated on request."
         },
         {
+            "name": "client-vcard",
+            "description": "A client as a vCard file."
+        },
+        {
             "name": "client-case",
             "description": "Answers a client's cases."
+        },
+        {
+            "name": "client-vcard",
+            "description": "A client downloaded as a vCard file."
         },
         {
             "name": "competitor-watch",
@@ -340,6 +348,14 @@
             "description": "The client accepts their own quote in the customer portal."
         },
         {
+            "name": "portal-ticket-resolve",
+            "description": "The organisation resolves its own open request in the client portal."
+        },
+        {
+            "name": "portal-ticket-approve",
+            "description": "The organisation approves its own request that waits for it in the client portal."
+        },
+        {
             "name": "pos-bookkeeping",
             "description": "Controller for the POS bookkeeping submission action."
         },
@@ -430,6 +446,10 @@
         {
             "name": "resident-view",
             "description": "Answers the resident's view of one ticket."
+        },
+        {
+            "name": "retention-review",
+            "description": "The destruction lists that hold clients or contact persons."
         },
         {
             "name": "routing",
@@ -879,6 +899,63 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/analytics/export": {
+            "get": {
+                "operationId": "analytics-export",
+                "summary": "GET /api/analytics/export",
+                "description": "GET /api/analytics/export. The customer-360 report for the chosen period, written by the report engine as csv or pdf. Period defaults to \"month\", format to \"csv\". Invalid period or format -> 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "description": "The period.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "description": "csv or pdf.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The report file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
@@ -1363,6 +1440,54 @@
                 "description": "POST /api/blasts — create a draft Blast. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "blast"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/blasts/performance": {
+            "get": {
+                "operationId": "blast-performanceOverview",
+                "summary": "GET /api/blasts/performance: the Blast performance page in one read.",
+                "description": "GET /api/blasts/performance: the Blast performance page in one read. `overview` has one row per blast sent in the period, `abTests` one row per A/B pair with its chi-square verdict, and `attribution` the deals attributed per blast and in total. Only blasts the caller may read count. Needs a signed-in Nextcloud user with the CRM capability.",
+                "tags": [
+                    "blast"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Period start `YYYY-MM-DD`; open when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Period end `YYYY-MM-DD`, inclusive; open when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -3155,6 +3280,50 @@
                 }
             }
         },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "One client as a vCard file",
+                "description": "Downloads one client as a vCard (text/vcard), named after the client. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/clients/{id}/cases": {
             "get": {
                 "operationId": "client-case-index",
@@ -4274,6 +4443,57 @@
                 }
             }
         },
+        "/contracts/{id}/offer-signature": {
+            "post": {
+                "operationId": "contract-offer-signature",
+                "summary": "Offer a contract to its client for signing in the portal, binding each named signer to their portal account",
+                "description": "Offer a contract to its client for signing in the portal, binding each named signer who has a portal account of the client to that account. Needs a signed-in Nextcloud user who may act on the contract.",
+                "tags": [
+                    "contract"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contract UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The contract waits for the client's signature.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
         "/correspondence-languages": {
             "get": {
                 "operationId": "correspondence-language-available",
@@ -4786,7 +5006,7 @@
             "get": {
                 "operationId": "kcc-agent-panel-show",
                 "summary": "The signed-in agent's open calls for the agent panel",
-                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The answer also carries `panel`: the caller and the open items as flat rows, each with the address it opens. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "kcc-agent-panel"
                 ],
@@ -9527,6 +9747,36 @@
                 }
             }
         },
+        "/my-work/overview": {
+            "get": {
+                "operationId": "my-work-overview",
+                "summary": "The team, the upcoming meetings and the recent activity of the signed-in user in one answer",
+                "description": "The three reads of `/my-work/team`, `/my-work/meetings` and `/my-work/recent-activity` combined as `{ team, meetings, recentActivity }`. The first read that does not succeed answers in place of the combination: 401 for a signed-out user, 500 for a failed team read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "my-work"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/my-work/recent-activity": {
             "get": {
                 "operationId": "my-work-recent-activity",
@@ -10748,6 +10998,41 @@
                 }
             }
         },
+        "/portal/messages": {
+            "post": {
+                "operationId": "portal-message-send",
+                "summary": "`sendMessage`: the client starts a conversation, with files",
+                "description": "`sendMessage`: the client starts a conversation with their team, with a subject, a text and up to five files sent multipart under `files`. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The message was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/messages/reply": {
             "post": {
                 "operationId": "portal-message-reply",
@@ -10760,6 +11045,41 @@
                 "responses": {
                     "201": {
                         "description": "The reply was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/requests/reply": {
+            "post": {
+                "operationId": "portal-message-reply-to-request",
+                "summary": "`answerRequest`: the organisation answers its own request, with files",
+                "description": "`answerRequest`: a contact answers one of the organisation's own requests, with up to five files sent multipart under `files`; the request goes in `request`, the answer in `description`. The answer joins the request's conversation as an inbound portal message. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The answer was written.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
@@ -10887,6 +11207,260 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/sign": {
+            "post": {
+                "operationId": "portal-quote-sign",
+                "summary": "`sign`: the client signs their own sent quote",
+                "description": "`sign`: the client signs their own sent quote in the portal's sign dialog, with the consent ticked; the signed quote is the contract. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/decline": {
+            "post": {
+                "operationId": "portal-quote-decline",
+                "summary": "`decline`: the client declines their own sent quote",
+                "description": "`decline`: the client declines to sign their own sent quote, with a reason. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/document": {
+            "post": {
+                "operationId": "portal-quote-document",
+                "summary": "`viewDocument`: the client reads their own quote",
+                "description": "`viewDocument`: the client's own quote as its PDF (documentName, mimeType, contentBase64), to read in the sign dialog. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/contracts/refuse": {
+            "post": {
+                "operationId": "portal-contract-refuse",
+                "summary": "`refuseContract`: the client refuses their own contract",
+                "description": "`refuseContract`: a client administrator refuses their own contract that waits for signature, with a reason. Public: it needs no login; the client comes from the portal assertion, and portaliq has checked the administrator role.",
+                "tags": [
+                    "portal-contract"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/contracts/sign": {
+            "post": {
+                "operationId": "portal-contract-sign",
+                "summary": "`signContract`: the client signs their own contract",
+                "description": "`signContract`: a client administrator signs their own contract that waits for signature, with the confirmation ticked and their name. Public: it needs no login; the client comes from the portal assertion, and portaliq has checked the administrator role.",
+                "tags": [
+                    "portal-contract"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/requests/resolve": {
+            "post": {
+                "operationId": "portal-ticket-resolve-resolve",
+                "summary": "`resolveRequest`: the organisation resolves its own open request",
+                "description": "`resolveRequest`: a contact marks one of the organisation's own requests that is being handled as resolved, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-ticket-resolve"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/portal/requests/approve": {
+            "post": {
+                "operationId": "portal-ticket-approve-approve",
+                "summary": "`approveRequest`: the organisation approves its own request that waits for it",
+                "description": "`approveRequest`: a contact approves one of the organisation's own requests that waits for the customer. The approval lands in the ticket's conversation and the ticket goes back to its handler, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-ticket-approve"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
                     }
                 }
             }
@@ -13324,49 +13898,7 @@
             "get": {
                 "operationId": "programme-cycle-chart",
                 "summary": "What a cycle's chart reads, and the live figures beside it",
-                "description": "What a cycle's chart reads, and the live figures beside it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "programme"
-                ],
-                "parameters": [
-                    {
-                        "name": "cycleId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The cycle's uuid.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/programme-cycles/{cycleId}/close": {
-            "post": {
-                "operationId": "programme-close-cycle",
-                "summary": "Close a cycle, writing its versioned snapshot",
-                "description": "Close a cycle, writing its versioned snapshot. Needs a signed-in Nextcloud user.",
+                "description": "What a cycle's chart reads, and the live figures beside it. A cycle is a planninq iteration; without planninq, or without access to it, the answer is 403. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "programme"
                 ],
@@ -13621,6 +14153,145 @@
                 }
             }
         },
+        "/bulk-changes": {
+            "get": {
+                "operationId": "bulkChanges-index",
+                "summary": "The caller's bulk changes to clients and contacts, newest first",
+                "description": "The caller's bulk changes to clients and contacts, newest first. Needs a signed-in Nextcloud user with the CRM privilege.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/bulk-changes/{id}/undo-preview": {
+            "get": {
+                "operationId": "bulkChanges-undoPreview",
+                "summary": "What undoing one of the caller's bulk changes would do, without doing it",
+                "description": "What undoing one of the caller's bulk changes would do, without doing it. Needs a signed-in Nextcloud user with the CRM privilege who started the job.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bulk job id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/bulk-changes/{id}/undo": {
+            "post": {
+                "operationId": "bulkChanges-undo",
+                "summary": "Undo one of the caller's bulk changes: reverse it, then commit the reversal with the reason",
+                "description": "Undo one of the caller's bulk changes: reverse it, then commit the reversal with the reason. Needs a signed-in Nextcloud user with the CRM privilege who started the job.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bulk job id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "The change is being undone.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/prospects": {
             "get": {
                 "operationId": "prospect-index",
@@ -13729,6 +14400,64 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/prospects/{kvk}/client": {
+            "post": {
+                "operationId": "prospect-client-create",
+                "summary": "Add a prospect as a client",
+                "description": "Add the prospect with this KVK number, from the current prospect results, as a client, together with its contact. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "kvk",
+                        "in": "path",
+                        "required": true,
+                        "description": "The prospect's KVK number.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The client was created.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The client form was refused.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "description": "No prospect with this KVK number in the current results.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }
@@ -14052,37 +14781,6 @@
                 }
             }
         },
-        "/rapportage/pipeline-stats": {
-            "get": {
-                "operationId": "rapportage-get-pipeline-stats",
-                "summary": "Aggregate lead analytics for the Rapportage dashboard",
-                "description": "Aggregate lead analytics for the Rapportage dashboard. Available to any authenticated Nextcloud user (REQ-LM-009). The endpoint returns 401 for unauthenticated requests, 500 on aggregation failure with a static error string (no exception leakage). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "rapportage"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
         "/rapportage/sla": {
             "get": {
                 "operationId": "reporting-get-sla",
@@ -14326,6 +15024,39 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/retention-review": {
+            "get": {
+                "operationId": "retention-review-index",
+                "summary": "The destruction lists that hold clients or contact persons",
+                "description": "The destruction lists that hold clients or contact persons, newest first, as `{ results: [...], configured: bool }`. `configured` is false, with an empty list, when no destruction-list source is set up. Only an archivist with the CRM privilege may read it.",
+                "tags": [
+                    "retention-review"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -18796,7 +19527,7 @@
             "get": {
                 "operationId": "worklist-items",
                 "summary": "GET /api/worklist/items: every open item of the session user's work (tickets, leads, follow-up tasks) for one of My work's lists...",
-                "description": "GET /api/worklist/items: every open item of the session user's work (tickets, leads, follow-up tasks) for one of My work's lists (`?bucket=answer-today|waiting-on-me|waiting-on-customer`) and lens (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority` order, finished work too with `?done=1`. With `?format=csv` the items download as a file (the page's Downloaden). Needs a signed-in Nextcloud user.",
+                "description": "GET /api/worklist/items: every open item of the session user's work (tickets, leads, follow-up tasks) for one of My work's lists (`?bucket=answer-today|waiting-on-me|waiting-on-customer`, or `?bucket=grouped` for every item plus the three lists under `buckets`, the week figures under `week` and the header sentence under `text`, one read for the page) and lens (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority` order, finished work too with `?done=1`. With `?format=csv` the items download as a file (the page's Downloaden). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "worklist"
                 ],
@@ -19770,6 +20501,200 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/quotes/{id}/versions": {
+            "post": {
+                "operationId": "quote-version-create",
+                "summary": "POST /api/quotes/{id}/versions: make the next version of a quote",
+                "description": "POST /api/quotes/{id}/versions: make the next version of a sent, accepted, rejected or expired quote, as a new draft one version higher, with the lines copied and a number of its own. Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a draft (409: edit it instead), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new draft: `{id, number, version, lines, url}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/quotes/{id}/lead-lines": {
+            "get": {
+                "operationId": "quote-lead-lines-offer",
+                "summary": "GET /api/quotes/{id}/lead-lines: whether the lead's products are on offer for this quote",
+                "description": "GET /api/quotes/{id}/lead-lines: whether a quote made from a lead may take over the lead's product lines, and how many there are. A register that is not set up answers `available: false` with a message instead of an error. Refuses: no user (401), a quote or lead the caller may not read (404). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`{available, count}`, with `message` when the offer cannot be made.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "quote-lead-lines-copy",
+                "summary": "POST /api/quotes/{id}/lead-lines: copy the lead's products onto the quote",
+                "description": "POST /api/quotes/{id}/lead-lines: copy the lead's product lines onto the quote. Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a quote that is not a draft, has no lead products or already has lines (409), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`{lines}`: the lines copied onto the quote.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/quotes/{id}/request": {
+            "post": {
+                "operationId": "quote-request-create",
+                "summary": "POST /api/quotes/{id}/request: make a request from an accepted quote",
+                "description": "POST /api/quotes/{id}/request: make a request (a ticket of type request) from an accepted quote. A quote converted before answers 409 with the existing request and its page, unless `force` is true (the user confirmed a duplicate). Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a quote that is not accepted or ordered, or already converted without `force` (409), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "force",
+                        "in": "query",
+                        "required": false,
+                        "description": "Make another request although one exists.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new request: `{id, title, url}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
@@ -20824,6 +21749,50 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "Download one client as a vCard",
+                "description": "Download one client as a vCard (.vcf) file. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

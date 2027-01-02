@@ -1,0 +1,19 @@
+{
+  "$comment": "Board commonground/PtInvoices 'Je contract' lists Inkoopnummer: the purchase-order number the client's procurement gave for this contract, which its invoices must quote. Sorted after the processing-agreement fragment so the version it stamps is the merged one: salesContract 1.6.0 -> 1.7.0. Additive, optional.",
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.7.0",
+        "properties": {
+          "purchaseOrderNumber": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Purchase order number",
+            "description": "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices)."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,11 @@
 {
   "_note": "typed-fields-and-indicators-on-a-party. A party carries typed fields of its own and standing indicators that show on every case and every contact moment of theirs. The typed values hang on pipelinq's relationship record beside the identity mirrors unify-client-contact defines, because a Nextcloud Contact holds extension fields as untyped strings with no schema, no validation and no choice list. Identity stays on the Contact; anything only this organisation cares about is here.",
   "components": {
+    "registers": {
+      "pipelinq": {
+        "schemas": ["partyFieldSet", "partyIndicator", "partyIndicatorValue"]
+      }
+    },
     "schemas": {
       "partyFieldSet": {
         "slug": "partyFieldSet",

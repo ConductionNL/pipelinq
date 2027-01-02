@@ -156,7 +156,10 @@ test.describe('Rapportage (Reporting)', () => {
 		// line navigated straight off it.
 		await gotoAppRoute(page, '/reports')
 
-		await openReportCard(page, /Staff performance|Agent performance|Agentprestaties|Medewerkerprestaties/i)
+		await openReportCard(
+			page,
+			/Staff performance|Agent performance|Agentprestaties|Medewerkerprestaties/i,
+		)
 
 		await expect(page).toHaveURL(/rapportage\/agents/, { timeout: 10000 })
 		await expect(

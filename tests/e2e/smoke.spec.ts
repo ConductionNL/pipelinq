@@ -1,7 +1,8 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { expect, test } from '@playwright/test'
 import { assertAppShellServed, nextcloudErrorPage } from './helpers/pipelinq.ts'
 

@@ -26,13 +26,16 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Every credit, debit, expiry, adjustment and refund: what is written to the
@@ -40,22 +43,24 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * back. Compared with PointsLedgerGolden.json; set POINTS_LEDGER_GOLDEN_RECORD=1
  * to rewrite it, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\PointsLedgerService
- * @uses   \OCA\Pipelinq\Service\Loyalty\LedgerMovement
- * @uses   \OCA\Pipelinq\Service\Loyalty\LedgerOrigin
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\PointsLedgerService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Loyalty\LedgerMovement::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Loyalty\LedgerOrigin::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class PointsLedgerGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/PointsLedgerGolden.json';
 

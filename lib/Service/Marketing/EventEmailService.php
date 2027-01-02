@@ -43,6 +43,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -82,6 +83,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @param IURLGenerator   $urls      Builds the cancel link.
 	 * @param ITimeFactory    $time      The clock.
 	 * @param LoggerInterface $logger    The logger.
+	 * @param EventCalendarFile $calendar Builds the calendar file.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
@@ -92,6 +94,7 @@ class EventEmailService implements EventEmailServiceInterface {
 		private IURLGenerator $urls,
 		private ITimeFactory $time,
 		private LoggerInterface $logger,
+		private EventCalendarFile $calendar = new EventCalendarFile(),
 	) {
 	}//end __construct()
 
@@ -105,34 +108,56 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function sendConfirmation(array $event, array $registration): bool {
-		$title = $this->title(event: $event);
 		if ((string)($registration['status'] ?? '') === 'waitlist') {
-			$body = $this->l10n->t(
-				'Thank you for registering for %1$s on %2$s. The event is full, so you are on the waiting list at place %3$s. '
-				. 'We will mail you as soon as a place comes free.',
-				[$title, $this->when(event: $event), (string)($registration['waitlistPosition'] ?? '')]
-			);
-			return $this->dispatch(
-				registration: $registration,
-				mail: [
-					'subject' => $this->l10n->t('You are on the waiting list for %s', [$title]),
-					'body' => $this->withCancelLink(body: $body, event: $event, registration: $registration),
-					'ics' => null,
-				]
-			);
+			return $this->dispatch(registration: $registration, mail: $this->waitlistMail(event: $event, registration: $registration));
 		}
 
-		$body = $this->l10n->t('You are registered for %1$s on %2$s.', [$title, $this->when(event: $event)]);
-		return $this->dispatch(
-			registration: $registration,
-			mail: [
-				'subject' => $this->l10n->t('Your registration for %s', [$title]),
-				'body' => $this->withCancelLink(body: $this->withPlace(body: $body, event: $event), event: $event, registration: $registration),
-				'ics' => $this->ics(event: $event, registration: $registration),
-			]
-		);
+		return $this->dispatch(registration: $registration, mail: $this->placeMail(event: $event, registration: $registration));
 	}//end sendConfirmation()
+
+	/**
+	 * The confirmation mail for someone on the waiting list: no calendar file.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return array<string, mixed> The mail parts.
+	 */
+	private function waitlistMail(array $event, array $registration): array {
+		$title = $this->title(event: $event);
+		$body = $this->l10n->t(
+			'Thank you for registering for %1$s on %2$s. The event is full, so you are on the waiting list at place %3$s. '
+			. 'We will mail you as soon as a place comes free.',
+			[$title, $this->when(event: $event), (string)($registration['waitlistPosition'] ?? '')]
+		);
+
+		return [
+			'subject' => $this->l10n->t('You are on the waiting list for %s', [$title]),
+			'body' => $this->withCancelLink(body: $body, event: $event, registration: $registration),
+			'ics' => null,
+		];
+	}//end waitlistMail()
+
+	/**
+	 * The confirmation mail for someone with a place: with a calendar file.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return array<string, mixed> The mail parts.
+	 */
+	private function placeMail(array $event, array $registration): array {
+		$title = $this->title(event: $event);
+		$body = $this->l10n->t('You are registered for %1$s on %2$s.', [$title, $this->when(event: $event)]);
+
+		return [
+			'subject' => $this->l10n->t('Your registration for %s', [$title]),
+			'body' => $this->withCancelLink(body: $this->withPlace(body: $body, event: $event), event: $event, registration: $registration),
+			'ics' => $this->ics(event: $event, registration: $registration),
+		];
+	}//end placeMail()
 
 	/**
 	 * Tell someone who was waiting that they have a place now.
@@ -144,6 +169,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function sendPlaceFreed(array $event, array $registration): bool {
 		$title = $this->title(event: $event);
 		$body = $this->l10n->t(
@@ -170,6 +196,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
+	#[Override]
 	public function sendClosed(array $event, array $person): bool {
 		$title = $this->title(event: $event);
 		return $this->dispatch(
@@ -194,6 +221,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/tasks.md#3.1
 	 */
+	#[Override]
 	public function sendEventCancelled(array $event, array $registration): bool {
 		$title = $this->title(event: $event);
 		return $this->dispatch(
@@ -219,6 +247,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function sendReminder(array $event, array $registration): bool {
 		$title = $this->title(event: $event);
 		$body = $this->l10n->t('A reminder: %1$s is on %2$s.', [$title, $this->when(event: $event)]);
@@ -256,28 +285,42 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[Override]
 	public function verifyCancelToken(string $token): ?string {
-		$parts = explode('.', trim($token));
-		if (count($parts) !== 4) {
+		$parts = $this->cancelTokenParts(token: $token);
+		if ($parts === null) {
 			return null;
 		}
 
 		[$id, $action, $expiresAt, $signature] = $parts;
-		if ($id === '' || $action !== self::CANCEL_ACTION || ctype_digit($expiresAt) === false) {
-			return null;
-		}
-
 		$expected = hash_hmac('sha256', $id . '.' . $action . '.' . $expiresAt, $this->secret());
-		if (hash_equals($expected, $signature) === false) {
-			return null;
-		}
-
-		if ((int)$expiresAt <= $this->time->getTime()) {
+		if (hash_equals($expected, $signature) === false || (int)$expiresAt <= $this->time->getTime()) {
 			return null;
 		}
 
 		return $id;
 	}//end verifyCancelToken()
+
+	/**
+	 * The four fields of a well-formed cancel token.
+	 *
+	 * @param string $token The token.
+	 *
+	 * @return array<int, string>|null Id, action, expiry and signature, or null when malformed.
+	 */
+	private function cancelTokenParts(string $token): ?array {
+		$parts = explode('.', trim($token));
+		if (count($parts) !== 4) {
+			return null;
+		}
+
+		[$id, $action, $expiresAt] = $parts;
+		if ($id === '' || $action !== self::CANCEL_ACTION || ctype_digit($expiresAt) === false) {
+			return null;
+		}
+
+		return $parts;
+	}//end cancelTokenParts()
 
 	/**
 	 * The absolute cancel link of a registration, valid until the event starts.
@@ -314,43 +357,9 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function ics(array $event, array $registration): string {
-		$eventId = (string)($event['uuid'] ?? $event['id'] ?? '');
-		$start = (string)($event['startAt'] ?? '');
-		$end = (string)($event['endAt'] ?? '');
-		if ($end === '') {
-			$end = $start;
-		}
-
-		$lines = [
-			'BEGIN:VCALENDAR',
-			'VERSION:2.0',
-			'PRODID:-//Conduction//Pipelinq//EN',
-			'CALSCALE:GREGORIAN',
-			'METHOD:REQUEST',
-			'BEGIN:VEVENT',
-			'UID:event-' . $eventId . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '') . '@pipelinq',
-			'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->time->getTime()),
-			'DTSTART:' . $this->icsTime(iso: $start),
-			'DTEND:' . $this->icsTime(iso: $end),
-			'SUMMARY:' . $this->icsEscape(value: $this->title(event: $event)),
-		];
-
-		$location = $this->location(event: $event);
-		if ($location !== '') {
-			$lines[] = 'LOCATION:' . $this->icsEscape(value: $location);
-		}
-
-		$email = trim((string)($registration['email'] ?? ''));
-		if ($email !== '') {
-			$lines[] = 'ATTENDEE;CN=' . $this->icsEscape(value: (string)($registration['name'] ?? '')) . ';RSVP=FALSE:mailto:' . $email;
-		}
-
-		$lines[] = 'STATUS:CONFIRMED';
-		$lines[] = 'END:VEVENT';
-		$lines[] = 'END:VCALENDAR';
-
-		return implode("\r\n", $lines) . "\r\n";
+		return $this->calendar->stampedAt(stamp: $this->time->getTime())->render(event: $event, registration: $registration);
 	}//end ics()
+
 
 	/**
 	 * Add where the event is (or its join link) to a body.
@@ -366,7 +375,7 @@ class EventEmailService implements EventEmailServiceInterface {
 			return $body . "\n\n" . $this->l10n->t('Join online: %s', [$joinUrl]);
 		}
 
-		$location = $this->location(event: $event);
+		$location = $this->calendar->location(event: $event);
 		if ($location !== '') {
 			return $body . "\n\n" . $this->l10n->t('Location: %s', [$location]);
 		}
@@ -473,21 +482,6 @@ class EventEmailService implements EventEmailServiceInterface {
 	}//end title()
 
 	/**
-	 * The venue and room.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 *
-	 * @return string The location, or ''.
-	 */
-	private function location(array $event): string {
-		$parts = array_filter(
-			[trim((string)($event['venue'] ?? '')), trim((string)($event['room'] ?? ''))],
-			static fn (string $part): bool => $part !== ''
-		);
-		return implode(', ', $parts);
-	}//end location()
-
-	/**
 	 * When the event starts, in Dutch local time.
 	 *
 	 * @param array<string, mixed> $event The event.
@@ -507,29 +501,4 @@ class EventEmailService implements EventEmailServiceInterface {
 		}
 	}//end when()
 
-	/**
-	 * An ISO time as iCalendar UTC.
-	 *
-	 * @param string $iso The time.
-	 *
-	 * @return string `YYYYMMDDTHHMMSSZ`, or '' when unreadable.
-	 */
-	private function icsTime(string $iso): string {
-		try {
-			return (new DateTimeImmutable($iso))->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z');
-		} catch (Throwable $e) {
-			return '';
-		}
-	}//end icsTime()
-
-	/**
-	 * Escape an iCalendar text value (RFC 5545 3.3.11).
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string The escaped value.
-	 */
-	private function icsEscape(string $value): string {
-		return str_replace(['\\', ',', ';', "\r\n", "\n", "\r"], ['\\\\', '\\,', '\\;', '\\n', '\\n', '\\n'], $value);
-	}//end icsEscape()
 }//end class

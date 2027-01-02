@@ -26,12 +26,12 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @covers \OCA\Pipelinq\Lifecycle\BillingHandoffAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\BillingHandoffAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
 class ConfiguredGroupGateTest extends TestCase {
 
 	/**
@@ -134,7 +134,7 @@ class ConfiguredGroupGateTest extends TestCase {
 	public function testMembershipIgnoresTheAdminFlag(): void {
 		$this->groups->expects($this->never())->method('isAdmin');
 		$this->appConfig->method('getValueString')->willReturn('winkel');
-		$this->groups->method('isInGroup')->with('root', 'winkel')->willReturn(false);
+		$this->groups->expects($this->once())->method('isInGroup')->with('root', 'winkel')->willReturn(false);
 
 		$this->assertFalse($this->gate()->isMemberOf(userId: 'root', group: new ConfiguredGroup(key: 'pos_group')));
 	}//end testMembershipIgnoresTheAdminFlag()
@@ -146,7 +146,7 @@ class ConfiguredGroupGateTest extends TestCase {
 	 */
 	public function testTheBillingHandoffManagerUsesItsOwnKey(): void {
 		$this->groups->method('isAdmin')->willReturnMap([['root', true], ['ann', false], ['bob', false], ['', false]]);
-		$this->appConfig->method('getValueString')
+		$this->appConfig->expects($this->atLeastOnce())->method('getValueString')
 			->with('pipelinq', BillingHandoffAccessPolicy::MANAGER_GROUP_KEY, '')
 			->willReturn('facturatie');
 		$this->groups->method('isInGroup')->willReturnMap([['ann', 'facturatie', true], ['bob', 'facturatie', false]]);

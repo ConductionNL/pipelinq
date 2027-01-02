@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Command;
 
 use OCA\Pipelinq\Command\EnquiryDrainCommand;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,13 +50,13 @@ class EnquiryDrainCommandTest extends TestCase {
 	 * @return CommandTester The tester.
 	 */
 	private function tester(array $config = ['register' => '20', 'enquiry_schema' => '26']): CommandTester {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$this->drain = $this->createMock(HeldObjectDrain::class);
 
-		return new CommandTester(new EnquiryDrainCommand($this->drain, $appConfig));
+		return new CommandTester(new EnquiryDrainCommand($this->drain, $appConfig, new RegisterResolverService($appConfig)));
 	}//end tester()
 
 	/**

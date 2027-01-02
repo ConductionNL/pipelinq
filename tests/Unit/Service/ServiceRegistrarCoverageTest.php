@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\External\Berichtenbox\BerichtenboxAdapterInterface;
 use OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter;
 use OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider;
+use OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider;
 use OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
@@ -37,20 +38,24 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The Service component's register-time bindings and boot-time seams, and
  * that one unavailable collaborator never stops the others being wired.
  *
- * @covers \OCA\Pipelinq\Service\ServiceRegistrar
- * @uses   \OCA\Pipelinq\Service\ContractBindings
- * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider
- * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
- * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
- * @uses   \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
  *
  * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ServiceRegistrar::class)]
+#[CoversClass(\OCA\Pipelinq\Service\GdprSeamProviders::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContractBindings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentServiceFactories::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider::class)]
 class ServiceRegistrarCoverageTest extends TestCase {
 
 	private const IDENTITY_REGISTRY = 'OCA\\OpenRegister\\Service\\Gdpr\\Identity\\IdentityVerifyRegistry';
@@ -67,9 +72,12 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $services): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$this->asked = [];
+		$asked       = &$this->asked;
+		$container   = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($services): object {
+			static function (string $id) use ($services, &$asked): object {
+				$asked[] = $id;
 				if (isset($services[$id]) === false) {
 					throw new RuntimeException('cannot build '.$id);
 				}
@@ -79,6 +87,13 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		);
 		return $container;
 	}//end container()
+
+	/**
+	 * The ids the last built container was asked for.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $asked = [];
 
 	/**
 	 * An OpenRegister provider registry that records what is added.
@@ -155,8 +170,8 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		// The DSAR evidence provider is built without its ticket resolver (nothing of OpenRegister's object service).
 		$evidenceContainer = $this->container(
 			services: [
-				\OCP\IAppConfig::class => $this->createMock(originalClassName: \OCP\IAppConfig::class),
-				LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
+				\OCP\IAppConfig::class => $this->createMock(type: \OCP\IAppConfig::class),
+				LoggerInterface::class => $this->createMock(type: LoggerInterface::class),
 			]
 		);
 		$this->assertInstanceOf(
@@ -199,6 +214,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 					PipelinqBsnIdentityVerifyProvider::class => $identity,
 					PipelinqApRegulatorEscalateProvider::class => $escalate,
 					PipelinqEvidenceSourceProvider::class => $evidence,
+					LoggerInterface::class => $this->createMock(LoggerInterface::class),
 					self::IDENTITY_REGISTRY => $identityRegistry,
 					self::REGULATOR_REGISTRY => $regulatorRegistry,
 					self::EVIDENCE_REGISTRY => $evidenceRegistry,
@@ -206,7 +222,11 @@ class ServiceRegistrarCoverageTest extends TestCase {
 			)
 		);
 
-		$this->assertSame([$identity], $identityRegistry->added);
+		// The identity registry gets the deferred stand-in; the real provider is not built at boot.
+		$this->assertCount(1, $identityRegistry->added);
+		$this->assertInstanceOf(DeferredBsnIdentityVerifyProvider::class, $identityRegistry->added[0]);
+		$this->assertSame(PipelinqBsnIdentityVerifyProvider::PROVIDER_ID, $identityRegistry->added[0]->getProviderId());
+		$this->assertNotContains(PipelinqBsnIdentityVerifyProvider::class, $this->asked);
 		$this->assertSame([$escalate], $regulatorRegistry->added);
 	}//end testBootWiresEverySeam()
 

@@ -23,16 +23,17 @@ use OCA\Pipelinq\Service\Competitor\SitemapWatchReader;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A served set of documents, the URLs asked for and the outcome.
- *
- * @covers \OCA\Pipelinq\Service\Competitor\SitemapWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\QuietXmlParser
- * @uses \OCA\Pipelinq\Service\Competitor\SitemapHop
- * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
  */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\SitemapWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\QuietXmlParser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\SitemapHop::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
 class SitemapCollectGoldenTest extends TestCase {
 
 	/**

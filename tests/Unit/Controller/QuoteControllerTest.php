@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -92,9 +93,9 @@ class QuoteControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sender  = $this->createMock(originalClassName: QuoteSender::class);
-		$this->letters = $this->createMock(originalClassName: FilinqLetterAdapter::class);
-		$this->signing = $this->createMock(originalClassName: QuoteSigningRequester::class);
+		$this->sender  = $this->createMock(type: QuoteSender::class);
+		$this->letters = $this->createMock(type: FilinqLetterAdapter::class);
+		$this->signing = $this->createMock(type: QuoteSigningRequester::class);
 		$this->leads   = [self::LEAD => ['title' => 'Nieuw kantoor', 'assignee' => 'sanne', 'client' => 'c-1']];
 	}//end setUp()
 
@@ -107,21 +108,21 @@ class QuoteControllerTest extends TestCase {
 	 * @return QuoteController
 	 */
 	private function controller(array $params = [], ?string $uid = 'sanne'): QuoteController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createStub(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
@@ -132,7 +133,7 @@ class QuoteControllerTest extends TestCase {
 		);
 
 		$leads         = $this->leads;
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createStub(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id) use ($leads): ?ObjectEntity {
 				if (isset($leads[$id]) === false) {
@@ -145,10 +146,10 @@ class QuoteControllerTest extends TestCase {
 				return $entity;
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createStub(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn($this->privileged);
 
 		return new QuoteController(
@@ -156,7 +157,7 @@ class QuoteControllerTest extends TestCase {
 			sender: $this->sender,
 			letters: $this->letters,
 			userSession: $session,
-			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $this->createMock(type: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $config)),
 			accessPolicy: new ObjectOwnerAccessPolicy(groupManager: $groups, appConfig: $config),
 			signing: $this->signing
 		);

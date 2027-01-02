@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,13 +9,17 @@
  *
  * @spec openspec/changes/segment-estimate-note-title/specs/segment-estimate-note-title/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 describe('the segment estimate note title', () => {
 	it('is 14px bold on a 1.5 line, 12px after the icon', () => {
-		const src = readFileSync(resolve(__dirname, '../../src/components/SegmentEstimate.vue'), 'utf8')
+		const src = readFileSync(
+			resolve(__dirname, '../../src/components/SegmentEstimate.vue'),
+			'utf8',
+		)
 		const style = src.slice(src.indexOf('<style'))
 		const start = style.indexOf('.segment-estimate__count {')
 		const rule = style.slice(start, style.indexOf('}', start))

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,12 +8,22 @@
  *
  * @spec openspec/changes/2026-03-20-pipeline/tasks.md#task-2.2
  */
+
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcSelect: {}, NcTextField: {}, NcTextArea: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcSelect: {},
+	NcTextField: {},
+	NcTextArea: {},
+}))
 vi.mock('vuedraggable', () => ({ default: {} }))
 vi.mock('../../src/services/viewService.js', () => ({ getViews: vi.fn() }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }),
+}))
 
 let dialog
 
@@ -60,7 +70,12 @@ describe('PipelineFormDialog.stageErrors', () => {
 			null,
 			null,
 			null,
-			{ name: 'Stage name is required', isWon: 'A Won stage must also be marked as Closed', probability: 'Probability must be between 0 and 100', maxItems: 'A limit is a whole number of 1 or more' },
+			{
+				name: 'Stage name is required',
+				isWon: 'A Won stage must also be marked as Closed',
+				probability: 'Probability must be between 0 and 100',
+				maxItems: 'A limit is a whole number of 1 or more',
+			},
 		])
 	})
 })

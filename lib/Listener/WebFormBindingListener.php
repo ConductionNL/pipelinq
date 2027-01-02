@@ -30,10 +30,14 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
-use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
+use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
+use Override;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,19 +49,33 @@ use Throwable;
  * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
  */
 class WebFormBindingListener implements IEventListener {
+	/**
+	 * The finding when the check itself failed: the form cannot be published until it can be checked.
+	 */
+	private const CHECK_FAILED = [
+		'property' => '',
+		'code' => 'check-failed',
+		'message' => 'The form could not be checked against its destination, so it cannot be published now.',
+	];
+
 
 	/**
 	 * Constructor.
 	 *
-	 * @param WebFormFinderInterface       $finder Knows the webForm schema id.
-	 * @param WebFormBindingCheckInterface $check  Judges the form against its destination.
-	 * @param LoggerInterface     $logger Logger.
+	 * The binding check (with the form finder, OpenRegister's object service
+	 * and the Forms reader behind it) is resolved from the container only for
+	 * a webForm: this listener runs on every object create and update of every
+	 * app, and building that graph for the rest is work nobody asked for.
+	 *
+	 * @param IAppConfig         $appConfig The webForm schema id.
+	 * @param ContainerInterface $container Resolves the binding check on first use.
+	 * @param LoggerInterface    $logger    Logger.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly WebFormFinderInterface $finder,
-		private readonly WebFormBindingCheckInterface $check,
+		private readonly IAppConfig $appConfig,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -76,6 +94,7 @@ class WebFormBindingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->judge(entity: $event->getObject(), event: $event);
@@ -97,7 +116,7 @@ class WebFormBindingListener implements IEventListener {
 	 * @return void
 	 */
 	private function judge(ObjectEntity $entity, ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
-		$schema = $this->finder->schemaId();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, WebFormFinder::SCHEMA_KEY, '');
 		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
 			return;
 		}
@@ -105,23 +124,39 @@ class WebFormBindingListener implements IEventListener {
 		$form = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
 		$form['id'] = (string)$entity->getUuid();
 
-		try {
-			$findings = $this->check->findings(form: $form);
-		} catch (Throwable $e) {
-			$this->logger->error('Pipelinq: a website form could not be checked against its destination.', ['exception' => $e]);
-			$findings = [
-				[
-					'property' => '',
-					'code' => 'check-failed',
-					'message' => 'The form could not be checked against its destination, so it cannot be published now.',
-				],
-			];
-		}
-
+		$findings = $this->findingsFor(form: $form);
 		if ($findings === []) {
 			return;
 		}
 
+		$this->refuse(event: $event, findings: $findings);
+	}//end judge()
+
+	/**
+	 * What would stop a submit of this form from creating a valid object; one finding when the check itself fails.
+	 *
+	 * @param array<string, mixed> $form The form as it will be saved.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function findingsFor(array $form): array {
+		try {
+			return $this->container->get(WebFormBindingCheckInterface::class)->findings(form: $form);
+		} catch (Throwable $e) {
+			$this->logger->error('Pipelinq: a website form could not be checked against its destination.', ['exception' => $e]);
+			return [self::CHECK_FAILED];
+		}
+	}//end findingsFor()
+
+	/**
+	 * Refuse the save with the findings, and stop the other listeners.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The save.
+	 * @param array<int, array<string, mixed>>        $findings The findings, at least one.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $findings): void {
 		$event->setErrors(
 			[
 				'message' => 'This form cannot be published: a submit could never create a valid object. ' . (string)($findings[0]['message'] ?? ''),
@@ -129,6 +164,5 @@ class WebFormBindingListener implements IEventListener {
 			]
 		);
 		$event->stopPropagation();
-
-	}//end judge()
+	}//end refuse()
 }//end class

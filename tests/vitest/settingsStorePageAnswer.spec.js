@@ -12,7 +12,11 @@ vi.mock('@nextcloud/initial-state', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
 
-const fetched = { config: { register: 'from-endpoint' }, openRegisters: true, isAdmin: true }
+const fetched = {
+	config: { register: 'from-endpoint' },
+	openRegisters: true,
+	isAdmin: true,
+}
 
 beforeEach(() => {
 	vi.resetModules()
@@ -23,8 +27,14 @@ beforeEach(() => {
 
 describe('settings store page answer', () => {
 	it('reads the page answer first, without a request, then asks the endpoint', async () => {
-		state.settings = { success: true, config: { register: 'from-page' }, openRegisters: true, isAdmin: false }
-		const { useSettingsStore } = await import('../../src/store/modules/settings.js')
+		state.settings = {
+			success: true,
+			config: { register: 'from-page' },
+			openRegisters: true,
+			isAdmin: false,
+		}
+		const { useSettingsStore } =
+			await import('../../src/store/modules/settings.js')
 		const store = useSettingsStore()
 
 		await store.fetchSettings()
@@ -40,7 +50,8 @@ describe('settings store page answer', () => {
 
 	it('asks the endpoint when the page carries no answer', async () => {
 		state.settings = null
-		const { useSettingsStore } = await import('../../src/store/modules/settings.js')
+		const { useSettingsStore } =
+			await import('../../src/store/modules/settings.js')
 		const store = useSettingsStore()
 
 		await store.fetchSettings()

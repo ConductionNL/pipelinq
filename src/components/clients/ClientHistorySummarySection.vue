@@ -18,7 +18,12 @@ button, and says summarising is not available.
 			v-else-if="!available"
 			class="client-history-summary__muted"
 			data-testid="client-history-summary-unavailable">
-			{{ t('pipelinq', 'Summarising is not available: it needs the hermiq app.') }}
+			{{
+				t(
+					'pipelinq',
+					'Summarising is not available: it needs the hermiq app.',
+				)
+			}}
 		</p>
 		<template v-else>
 			<NcButton
@@ -28,7 +33,11 @@ button, and says summarising is not available.
 				<template #icon>
 					<NcLoadingIcon v-if="loading" :size="20" />
 				</template>
-				{{ result ? t('pipelinq', 'Summarise again') : t('pipelinq', 'Summarise') }}
+				{{
+					result
+						? t('pipelinq', 'Summarise again')
+						: t('pipelinq', 'Summarise')
+				}}
 			</NcButton>
 			<p v-if="error" class="client-history-summary__error" role="alert">
 				{{ error }}
@@ -40,13 +49,27 @@ button, and says summarising is not available.
 					data-testid="client-history-summary-text">
 					{{ result.summary }}
 				</p>
-				<p v-else-if="result.recordsRead === 0" class="client-history-summary__muted">
-					{{ t('pipelinq', 'Nothing you may read happened with this client in the last 90 days.') }}
+				<p
+					v-else-if="result.recordsRead === 0"
+					class="client-history-summary__muted">
+					{{
+						t(
+							'pipelinq',
+							'Nothing you may read happened with this client in the last 90 days.',
+						)
+					}}
 				</p>
 				<p v-else class="client-history-summary__muted">
-					{{ t('pipelinq', 'No summary could be written. Try again later.') }}
+					{{
+						t(
+							'pipelinq',
+							'No summary could be written. Try again later.',
+						)
+					}}
 				</p>
-				<p class="client-history-summary__muted" data-testid="client-history-summary-meta">
+				<p
+					class="client-history-summary__muted"
+					data-testid="client-history-summary-meta">
 					{{ metaLine }}
 				</p>
 			</template>
@@ -56,7 +79,10 @@ button, and says summarising is not available.
 
 <script>
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import { fetchSummary, fetchSummaryAvailable } from '../../services/clientHistorySummaryApi.js'
+import {
+	fetchSummary,
+	fetchSummaryAvailable,
+} from '../../services/clientHistorySummaryApi.js'
 import { sectionObjectId } from '../../utils/sectionContext.js'
 
 export default {

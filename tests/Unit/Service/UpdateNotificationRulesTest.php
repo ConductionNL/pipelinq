@@ -138,10 +138,39 @@ class UpdateNotificationRulesTest extends TestCase {
 					continue;
 				}
 
+				// A rule that mails an outside address (kind email, e.g. the citizen of a callback
+				// request) is not one of the in-app update notifications this test is about.
+				if (in_array('email', array_column(($rule['recipients'] ?? []), 'kind'), true) === true) {
+					continue;
+				}
+
 				$this->assertSame(['nc-notification'], $rule['channels'], "$slug.$name channels");
 				$this->assertNotEmpty($rule['subject']['en'] ?? null, "$slug.$name English subject");
 				$this->assertNotEmpty($rule['subject']['nl'] ?? null, "$slug.$name Dutch subject");
 			}
 		}
 	}//end testUpdateRulesUseTheCanonicalDialect()
+
+	/**
+	 * Scenarios "A colleague changes a client" and "A lead is reassigned": the
+	 * client rule tells the account owner "Client changed: <name>", the lead
+	 * rule tells the assignee "Lead changed: <title>".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notifications/spec.md
+	 */
+	public function testTheClientAndLeadUpdateSubjectsNameTheRecord(): void {
+		$schemas = $this->schemas();
+		$subjects = [];
+		foreach (['client', 'lead'] as $slug) {
+			foreach ($schemas[$slug]['x-openregister-notifications'] as $rule) {
+				if (($rule['trigger']['type'] ?? null) === 'updated') {
+					$subjects[$slug] = $rule['subject']['en'];
+				}
+			}
+		}
+
+		$this->assertSame(['client' => 'Client changed: {{name}}', 'lead' => 'Lead changed: {{title}}'], $subjects);
+	}//end testTheClientAndLeadUpdateSubjectsNameTheRecord()
 }//end class

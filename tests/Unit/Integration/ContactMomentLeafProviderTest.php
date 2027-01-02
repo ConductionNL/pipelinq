@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -42,14 +43,14 @@ class ContactMomentLeafProviderTest extends TestCase {
 	/**
 	 * The ticket service double.
 	 *
-	 * @var TicketService&MockObject
+	 * @var TicketService&Stub
 	 */
 	private $ticketService;
 
 	/**
 	 * The object service double, standing in for OpenRegister.
 	 *
-	 * @var ObjectServiceInterface&MockObject
+	 * @var ObjectServiceInterface&Stub
 	 */
 	private $objectService;
 
@@ -64,14 +65,27 @@ class ContactMomentLeafProviderTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->objectService = $this->createStub(ObjectServiceInterface::class);
 
-		$this->ticketService = $this->getMockBuilder(TicketService::class)
+		$this->ticketService = self::getStubBuilder(className: TicketService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['getObjectService', 'findByType', 'save'])
+			->getStub();
+		$this->ticketService->method('getObjectService')->willReturn($this->objectService);
+	}//end setUp()
+
+	/**
+	 * Replace the ticket service stub with a mock, for a test that expects calls on it.
+	 *
+	 * @return void
+	 */
+	private function mockTicketService(): void {
+		$this->ticketService = $this->getMockBuilder(className: TicketService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getObjectService', 'findByType', 'save'])
 			->getMock();
 		$this->ticketService->method('getObjectService')->willReturn($this->objectService);
-	}//end setUp()
+	}//end mockTicketService()
 
 	/**
 	 * Build the provider over the shared doubles.
@@ -81,12 +95,12 @@ class ContactMomentLeafProviderTest extends TestCase {
 	 * @return ContactMomentLeafProvider The provider.
 	 */
 	private function provider(string $userId = 'maria'): ContactMomentLeafProvider {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 
 		if ($userId === '') {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$session->method('getUser')->willReturn($user);
 		}
@@ -97,13 +111,13 @@ class ContactMomentLeafProviderTest extends TestCase {
 		$filingService = new ContactMomentFilingService(
 			$this->ticketService,
 			$session,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
-		$indicatorService = $this->getMockBuilder(PartyIndicatorService::class)
+		$indicatorService = self::getStubBuilder(PartyIndicatorService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['resolve', 'isBlocked'])
-			->getMock();
+			->getStub();
 		$indicatorService->method('resolve')->willReturn([]);
 		$indicatorService->method('isBlocked')->willReturn(
 			['blocked' => false, 'act' => 'send', 'indicators' => []]
@@ -114,7 +128,7 @@ class ContactMomentLeafProviderTest extends TestCase {
 			$filingService,
 			$indicatorService,
 			$session,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}//end provider()
 
@@ -127,7 +141,7 @@ class ContactMomentLeafProviderTest extends TestCase {
 	 */
 	private function hostIsReadable(bool $readable): void {
 		$this->objectService->method('find')->willReturn(
-			$readable === true ? $this->createMock(ObjectEntityInterface::class) : null
+			$readable === true ? $this->createStub(ObjectEntityInterface::class) : null
 		);
 	}//end hostIsReadable()
 
@@ -173,6 +187,7 @@ class ContactMomentLeafProviderTest extends TestCase {
 		$this->assertSame('maria', $written['assignee'], 'The caller is stamped as the agent.');
 		$this->assertSame('inbound', $written['direction']);
 		$this->assertSame(TicketService::TYPE_CONTACTMOMENT, $written['ticketType']);
+		$this->assertSame(['cm-1', 'Gebeld over de aanvraag', 'inbound'], [$result['contactMoment']['id'], $result['contactMoment']['subject'], $result['contactMoment']['direction']], 'The saved entity is answered through its serialised payload.');
 	}//end testAHandlerLogsACallOnACase()
 
 	/**
@@ -185,6 +200,7 @@ class ContactMomentLeafProviderTest extends TestCase {
 	 */
 	public function testACallerWithoutReadOnTheCaseIsRefused(): void {
 		$this->hostIsReadable(false);
+		$this->mockTicketService();
 		$this->ticketService->expects($this->never())->method('save');
 
 		$result = $this->provider(userId: 'nobody')->create(
@@ -203,6 +219,7 @@ class ContactMomentLeafProviderTest extends TestCase {
 	 */
 	public function testAListForAnUnreadableHostIsRefused(): void {
 		$this->hostIsReadable(false);
+		$this->mockTicketService();
 		$this->ticketService->expects($this->never())->method('findByType');
 
 		$result = $this->provider(userId: 'nobody')->list(hostId: 'case-42');
@@ -350,12 +367,13 @@ class ContactMomentLeafProviderTest extends TestCase {
 	 */
 	public function testAnOutboundAppendAgainstABlockingIndicatorIsRefused(): void {
 		$this->hostIsReadable(true);
+		$this->mockTicketService();
 		$this->ticketService->expects($this->never())->method('save');
 
-		$indicatorService = $this->getMockBuilder(PartyIndicatorService::class)
+		$indicatorService = self::getStubBuilder(PartyIndicatorService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['resolve', 'isBlocked'])
-			->getMock();
+			->getStub();
 		$indicatorService->method('resolve')->willReturn([]);
 		$indicatorService->method('isBlocked')->willReturn(
 			[
@@ -365,8 +383,8 @@ class ContactMomentLeafProviderTest extends TestCase {
 			]
 		);
 
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('maria');
 		$session->method('getUser')->willReturn($user);
 
@@ -375,11 +393,11 @@ class ContactMomentLeafProviderTest extends TestCase {
 			new ContactMomentFilingService(
 				$this->ticketService,
 				$session,
-				$this->createMock(LoggerInterface::class),
+				$this->createStub(LoggerInterface::class),
 			),
 			$indicatorService,
 			$session,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$result = $provider->create(
@@ -452,9 +470,10 @@ class ContactMomentLeafProviderTest extends TestCase {
 					throw new \RuntimeException('or down');
 				}
 
-				return $id === 'case-1' ? $this->createMock(ObjectEntityInterface::class) : null;
+				return $id === 'case-1' ? $this->createStub(ObjectEntityInterface::class) : null;
 			}
 		);
+		$this->mockTicketService();
 		$this->ticketService->expects($this->never())->method('findByType');
 		$saves = [];
 		$this->ticketService->method('save')->willReturnCallback(

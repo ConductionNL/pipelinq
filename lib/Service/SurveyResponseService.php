@@ -36,14 +36,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -55,6 +53,9 @@ use Throwable;
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
  */
 class SurveyResponseService implements SurveyResponseServiceInterface {
+	use \OCA\Pipelinq\Service\Support\SurveyResponseWrite;
+	use \OCA\Pipelinq\Util\ConfiguredSchemaSlug;
+
 	/**
 	 * App-config key of the satisfaction survey schema.
 	 *
@@ -85,6 +86,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 * @param DetractorFollowUpService $followUp Classifies and closes the loop.
 	 * @param SurveyOptOutService $optOut Writes the contact's standing opt-out.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -93,6 +95,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		private readonly DetractorFollowUpService $followUp,
 		private readonly SurveyOptOutService $optOut,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -245,6 +248,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[Override]
 	public function show(string $token): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -352,7 +356,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		// Null, not 0: nobody rated is not the same as everybody rated zero.
 		$averageRating = null;
 		if ($ratings !== []) {
-			$averageRating = round((array_sum($ratings) / count($ratings)), 2);
+			$averageRating = round(((float)array_sum($ratings) / (float)count($ratings)), 2);
 		}
 
 		return $averageRating;
@@ -387,6 +391,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[Override]
 	public function submit(string $token, array $answers, ?bool $optOut = null): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -441,7 +446,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 				'linkedEntityType' => (string)($invitation['linkedEntityType'] ?? ''),
 				'linkedEntityId' => (string)($invitation['linkedEntityId'] ?? ''),
 				'answers' => $answers,
-				'submittedAt' => $now->format(DateTimeInterface::ATOM),
+				'submittedAt' => $now->format(DATE_ATOM),
 			],
 			$scored
 		);
@@ -478,8 +483,8 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 * @return array<string, mixed> The object, or [].
 	 */
 	private function readPublic(string $uuid, string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		$register = $this->registerResolver->resolve();
+		$schema = $this->resolveSchemaSlug(key: $schemaKey, default: '');
 		if (trim($uuid) === '' || $register === '' || $schema === '') {
 			return [];
 		}
@@ -547,36 +552,4 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		return (string)($row['id'] ?? $row['uuid'] ?? '');
 	}//end uuidOf()
 
-	/**
-	 * Write the response.
-	 *
-	 * @param array<string, mixed> $response The response.
-	 *
-	 * @return string The response's uuid, or '' when it could not be written.
-	 */
-	private function writeResponse(array $response): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
-		if ($register === '' || $schema === '') {
-			return '';
-		}
-
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $response,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return (string)($saved->getUuid() ?? '');
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'SurveyResponseService: the response could not be saved',
-				['exception' => $e->getMessage()]
-			);
-
-			return '';
-		}
-	}//end writeResponse()
 }//end class

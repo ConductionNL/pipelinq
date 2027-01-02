@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -170,6 +170,10 @@ describe('the full profile', () => {
 		// (website-forms-submit-into-tickets 3.5) sits in the settings next to
 		// Website submissions, as PqIntakeForm draws it. The mobile timer
 		// (time-entry-mobile-offline 2.1, board PqMobile) is a main entry of its own.
+		// Quotes (product-catalog-quoting, Quote list view) sits under the Dashboard
+		// group after Leads; the simple menu reaches it from the Sales module card.
+		// Keywords left the Marketing group: it is a section of Search insight
+		// (declarative-pages-g1).
 		expect(flat(menu)).toHaveLength(58)
 		expect(count('main')).toBe(45)
 		expect(count('footer')).toBe(3)
@@ -197,7 +201,10 @@ describe('the full profile', () => {
 		expect(simpleIndex.length).toBeGreaterThan(0)
 		for (const page of simpleIndex) {
 			// A list without column heads has no heads to filter in.
-			expect(page.config?.headerFilters || page.config?.hideTableHeader === true, page.id).toBe(true)
+			expect(
+				page.config?.headerFilters || page.config?.hideTableHeader === true,
+				page.id,
+			).toBe(true)
 			expect(page.config?.showTitle, page.id).toBe(true)
 		}
 		const unchanged = { pages: [{ id: 'x', type: 'detail', config: {} }] }
@@ -244,10 +251,16 @@ describe('the full profile', () => {
 	})
 
 	it('draws the website submissions header as its board: Download and Filter, no Add', () => {
-		const page = buildSimple().pages.find((item) => item.id === 'WebsiteSubmissions')
+		const page = buildSimple().pages.find(
+			(item) => item.id === 'WebsiteSubmissions',
+		)
 
-		expect(page.config.headerButtons.map((button) => button.action)).not.toContain('add')
-		expect(page.config.headerButtons.map((button) => button.action)).toContain('export')
+		expect(
+			page.config.headerButtons.map((button) => button.action),
+		).not.toContain('add')
+		expect(page.config.headerButtons.map((button) => button.action)).toContain(
+			'export',
+		)
 		expect(page.config.filterMenu).toBe(true)
 	})
 
@@ -496,11 +509,11 @@ describe('the simple profile', () => {
 		expect(routes).toHaveLength(fullReports.config.cards.length + 1)
 	})
 
-	it('builds the same 116 pages as the full profile, so every route stays', () => {
+	it('builds the same 112 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		const full = build(fullFile)
 		expect(ids(built)).toEqual(ids(full))
-		expect(built.pages).toHaveLength(116)
+		expect(built.pages).toHaveLength(112)
 		expect(built.pages.map((page) => page.route)).toEqual(
 			full.pages.map((page) => page.route),
 		)
@@ -650,12 +663,33 @@ describe('the modules', () => {
 
 	it('marketing shows Campaigns and Newsletters only, as the boards draw it; its other pages open from the Modules page', () => {
 		const shown = flat(buildSimple(['marketing']).menu).map((entry) => entry.id)
-		expect(shown).toEqual(expect.arrayContaining(['MarketingCaption', 'CampaignsMenu', 'BlastsMenu']))
-		for (const id of ['MarketingGroup', 'Segments', 'Templates', 'Journeys', 'SocialPosts', 'KeywordIntelligence', 'SearchQueries']) {
+		expect(shown).toEqual(
+			expect.arrayContaining([
+				'MarketingCaption',
+				'CampaignsMenu',
+				'BlastsMenu',
+			]),
+		)
+		for (const id of [
+			'MarketingGroup',
+			'Segments',
+			'Templates',
+			'Journeys',
+			'SocialPosts',
+			'SearchQueries',
+		]) {
 			expect(shown, id).not.toContain(id)
 		}
-		const routes = new Set(buildSimple(['marketing']).pages.map((page) => page.id))
-		for (const id of ['Segments', 'Templates', 'Journeys', 'SocialPosts', 'KeywordIntelligence', 'SearchQueries']) {
+		const routes = new Set(
+			buildSimple(['marketing']).pages.map((page) => page.id),
+		)
+		for (const id of [
+			'Segments',
+			'Templates',
+			'Journeys',
+			'SocialPosts',
+			'SearchQueries',
+		]) {
 			expect(routes.has(id), id).toBe(true)
 		}
 	})
@@ -723,10 +757,17 @@ describe('the modules', () => {
 			expect(module.label, key).toBe(simpleFile.modules[key].label)
 			for (const id of simpleFile.modules[key].ids) {
 				const route = entries.find((entry) => entry.id === id).route
-				expect(module.pages.some((item) => item.route === route), `${key}: no page opens ${route}`).toBe(true)
+				expect(
+					module.pages.some((item) => item.route === route),
+					`${key}: no page opens ${route}`,
+				).toBe(true)
 			}
 			expect(iconsSource, key).toContain(`\n\t${module.icon},\n`)
-			for (const text of [module.label, module.description, ...module.pages.map((item) => item.label)]) {
+			for (const text of [
+				module.label,
+				module.description,
+				...module.pages.map((item) => item.label),
+			]) {
 				expect(en[text], `en "${text}"`).toBeTruthy()
 				expect(nl[text], `nl "${text}"`).toBeTruthy()
 			}
@@ -999,16 +1040,32 @@ describe('a page overlay', () => {
 
 	it('replaces the title only with a non-empty string', () => {
 		const page = { id: 'P', title: 'Old' }
-		expect(applyPageOverlay(page, { id: 'P', title: 'New' })).toEqual({ id: 'P', title: 'New', config: {} })
-		expect(applyPageOverlay(page, { id: 'P', title: '' })).toEqual({ id: 'P', title: 'Old', config: {} })
-		expect(applyPageOverlay(page, { id: 'P', title: 7 })).toEqual({ id: 'P', title: 'Old', config: {} })
+		expect(applyPageOverlay(page, { id: 'P', title: 'New' })).toEqual({
+			id: 'P',
+			title: 'New',
+			config: {},
+		})
+		expect(applyPageOverlay(page, { id: 'P', title: '' })).toEqual({
+			id: 'P',
+			title: 'Old',
+			config: {},
+		})
+		expect(applyPageOverlay(page, { id: 'P', title: 7 })).toEqual({
+			id: 'P',
+			title: 'Old',
+			config: {},
+		})
 	})
 
 	it('reads lists that are not arrays as empty, and keeps bare items it cannot merge into', () => {
 		const page = { id: 'P', config: { text: 'x', list: ['a', { id: 'b' }] } }
 		const out = applyPageOverlay(page, {
 			id: 'P',
-			configPatch: { text: { x: { n: 1 } }, list: { a: { n: 1 }, b: { n: 2 } }, none: null },
+			configPatch: {
+				text: { x: { n: 1 } },
+				list: { a: { n: 1 }, b: { n: 2 } },
+				none: null,
+			},
 			configAppend: { more: 'nope', list: null },
 			configOrder: { list: 'b', other: ['ghost'] },
 		})
@@ -1031,8 +1088,17 @@ describe('a page overlay', () => {
 
 	it('ignores slots that are not an object, and adds slots to a page without any', () => {
 		const page = { id: 'P', config: {}, slots: { keep: 'K' } }
-		expect(applyPageOverlay(page, { id: 'P', slots: 'nope' })).toEqual({ id: 'P', config: {}, slots: { keep: 'K' } })
-		expect(applyPageOverlay({ id: 'P' }, { id: 'P', slots: { s: 'S', gone: null } })).toEqual({ id: 'P', config: {}, slots: { s: 'S' } })
+		expect(applyPageOverlay(page, { id: 'P', slots: 'nope' })).toEqual({
+			id: 'P',
+			config: {},
+			slots: { keep: 'K' },
+		})
+		expect(
+			applyPageOverlay(
+				{ id: 'P' },
+				{ id: 'P', slots: { s: 'S', gone: null } },
+			),
+		).toEqual({ id: 'P', config: {}, slots: { s: 'S' } })
 	})
 
 	it('is skipped and reported when it names a page the manifest does not have', () => {
@@ -1149,5 +1215,26 @@ describe('the structure setting', () => {
 				},
 			),
 		).rejects.toThrow('did not store')
+	})
+})
+
+describe('the profile nav merge', () => {
+	const stubBuild = (nav) => () => ({ pages: [], nav })
+
+	it('keeps the built nav entries next to the profile ones', () => {
+		const built = buildProfiledManifest(
+			stubBuild({ keep: 'yes', brand: 'old' }),
+			{},
+			[],
+			{ nav: { brand: 'new' } },
+		)
+		expect(built.nav).toEqual({ keep: 'yes', brand: 'new' })
+	})
+
+	it('ignores a nav that is not an object', () => {
+		const built = buildProfiledManifest(stubBuild({ keep: 'yes' }), {}, [], {
+			nav: 'brand',
+		})
+		expect(built.nav).toEqual({ keep: 'yes' })
 	})
 })

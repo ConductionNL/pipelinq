@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -32,18 +33,21 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Listing, reading, creating and patching campaign templates through
  * OpenRegister, with the compliance check on every write.
- *
- * @covers \OCA\Pipelinq\Service\ComplianceService
- * @uses \OCA\Pipelinq\Service\Marketing\MailBlockRenderer
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  */
+#[CoversClass(\OCA\Pipelinq\Service\ComplianceService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\MailBlockRenderer::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ComplianceTemplatesTest extends TestCase {
 
 	/**
@@ -195,7 +199,7 @@ class ComplianceTemplatesTest extends TestCase {
 			$this->logger,
 			$this->createMock(SegmentSignalService::class),
 			$this->createMock(IntegriqMarketingConsent::class),
-		);
+			new RegisterResolverService($appConfig),);
 
 	}//end service()
 
@@ -338,6 +342,9 @@ class ComplianceTemplatesTest extends TestCase {
 		$this->assertSame('Welcome', $object['name']);
 		$this->assertSame('email', $object['channel']);
 		$this->assertSame('', $object['bodyText']);
+		$this->assertSame('Hi', $object['subject']);
+		$this->assertSame('Street 1, Town', $object['footerOverride']);
+		$this->assertSame(['senderName' => '', 'senderEmail' => '', 'replyTo' => ''], array_intersect_key($object, array_flip(['senderName', 'senderEmail', 'replyTo'])));
 		$this->assertSame(['a-1', 'a-2', '7'], $object['articleIds']);
 		$this->assertSame('blocks', $object['editorMode']);
 		$this->assertSame([['type' => 'text']], $object['blocks']);

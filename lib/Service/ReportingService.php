@@ -32,7 +32,9 @@ namespace OCA\Pipelinq\Service;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
+use OCA\Pipelinq\Service\Support\ReportingSlaMath;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -49,17 +51,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
  */
 class ReportingService implements ReportingServiceInterface {
-	/**
-	 * Default SLA targets.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const DEFAULT_SLA_TARGETS = [
-		'telefoon' => ['wait_seconds' => 30, 'target_percent' => 90, 'handle_minutes' => 5],
-		'email' => ['response_hours' => 8, 'target_percent' => 90, 'resolution_hours' => 24],
-		'balie' => ['wait_minutes' => 5, 'target_percent' => 90, 'handle_minutes' => 10],
-		'chat' => ['response_seconds' => 30, 'target_percent' => 90, 'handle_minutes' => 10],
-	];
+	use ReportingSlaMath;
 
 	/**
 	 * Channel spellings that mean one of the SLA channels, so a report counts
@@ -106,6 +98,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[Override]
 	public function getKpis(string $from, string $to): array {
 		try {
 			return $this->kpisOf(contactmomenten: $this->fetchContactmomenten(from: $from, to: $to));
@@ -157,7 +150,7 @@ class ReportingService implements ReportingServiceInterface {
 			$totalWithin += $this->countWithinSla(channel: $channel, moments: $items);
 		}
 
-		return round(($totalWithin / $total) * 100, 1);
+		return round(((float)$totalWithin / (float)$total) * 100.0, 1);
 	}//end overallSlaCompliance()
 
 	/**
@@ -203,6 +196,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[Override]
 	public function getChannelDistribution(string $from, string $to): array {
 		try {
 			$contactmomenten = $this->fetchContactmomenten(from: $from, to: $to);
@@ -229,6 +223,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
 	 */
+	#[Override]
 	public function getChannelComparison(string $from, string $to): array {
 		try {
 			$rows = $this->channelComparison(moments: $this->fetchContactmomenten(from: $from, to: $to));
@@ -261,28 +256,56 @@ class ReportingService implements ReportingServiceInterface {
 		$all = count($moments);
 		$rows = [];
 		foreach (self::groupedBy(moments: $moments, field: 'channel') as $channel => $items) {
-			$channel = (string)$channel;
-			$sla = $this->calculateSlaCompliance(
-				channel: $channel,
-				totalContacts: count($items),
-				withinSla: $this->countWithinSla(channel: $channel, moments: $items),
-			);
-			$handling = $this->calculateAverageHandlingTime(durations: self::durationsOf(moments: $items));
-			$rows[$channel] = [
-				'total' => count($items),
-				'share' => self::percentOf(part: count($items), total: $all),
-				'fcrRate' => $this->calculateFcr(contactmomenten: $items),
-				'avgHandlingTime' => $handling,
-				'avgHandlingSeconds' => self::secondsOf(clock: $handling),
-				'slaCompliance' => $sla['compliance'],
-				'slaTarget' => $sla['target'],
-				'slaStatus' => $sla['status'],
-			];
+			$row = $this->channelRow(channel: (string)$channel, items: $items);
+			$rows[(string)$channel] = ['total' => $row['total'], 'share' => self::percentOf(part: $row['total'], total: $all)] + $row;
 		}
 
 		uasort($rows, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
 		return $rows;
 	}//end channelComparison()
+
+	/**
+	 * The comparison row of one channel.
+	 *
+	 * The caller adds the channel's share of all contact moments.
+	 *
+	 * @param string                           $channel The channel.
+	 * @param array<int, array<string, mixed>> $items   The contact moments of the channel.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function channelRow(string $channel, array $items): array {
+		$handling = $this->calculateAverageHandlingTime(durations: self::durationsOf(moments: $items));
+
+		return [
+			'total' => count($items),
+			'fcrRate' => $this->calculateFcr(contactmomenten: $items),
+			'avgHandlingTime' => $handling,
+			'avgHandlingSeconds' => self::secondsOf(clock: $handling),
+		] + $this->slaFields(channel: $channel, items: $items);
+	}//end channelRow()
+
+	/**
+	 * The SLA compliance, target and status of one channel.
+	 *
+	 * @param string                           $channel The channel.
+	 * @param array<int, array<string, mixed>> $items   The contact moments of the channel.
+	 *
+	 * @return array{slaCompliance: mixed, slaTarget: mixed, slaStatus: mixed} The SLA fields.
+	 */
+	private function slaFields(string $channel, array $items): array {
+		$sla = $this->calculateSlaCompliance(
+			channel: $channel,
+			totalContacts: count($items),
+			withinSla: $this->countWithinSla(channel: $channel, moments: $items),
+		);
+
+		return [
+			'slaCompliance' => $sla['compliance'],
+			'slaTarget' => $sla['target'],
+			'slaStatus' => $sla['status'],
+		];
+	}//end slaFields()
 
 	/**
 	 * The window of equal length that ends the day before `from`; null when
@@ -337,6 +360,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[Override]
 	public function getChannelTrend(string $from, string $to, string $granularity = 'daily'): array {
 		try {
 			$contactmomenten = $this->fetchContactmomenten(from: $from, to: $to);
@@ -413,6 +437,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[Override]
 	public function getAgentPerformance(string $from, string $to): array {
 		try {
 			$result = array_map(
@@ -490,7 +515,7 @@ class ReportingService implements ReportingServiceInterface {
 		}
 
 		$within = $this->countWithinSla(channel: $channel, moments: $channelItems);
-		return round(($within / $total) * 100, 1);
+		return round(((float)$within / (float)$total) * 100.0, 1);
 	}//end complianceOf()
 
 	/**
@@ -519,7 +544,7 @@ class ReportingService implements ReportingServiceInterface {
 			)
 		);
 
-		return round(($resolved / $total) * 100, 1);
+		return round(((float)$resolved / (float)$total) * 100.0, 1);
 	}//end calculateFcr()
 
 	/**
@@ -560,42 +585,6 @@ class ReportingService implements ReportingServiceInterface {
 	}//end calculateSlaCompliance()
 
 	/**
-	 * A part of a total as a percentage with one decimal; 0.0 for no total.
-	 *
-	 * @param int $part  The part.
-	 * @param int $total The total.
-	 *
-	 * @return float The percentage.
-	 */
-	private static function percentOf(int $part, int $total): float {
-		if ($total > 0) {
-			return round(($part / $total) * 100, 1);
-		}
-
-		return 0.0;
-	}//end percentOf()
-
-	/**
-	 * The traffic-light status of a compliance against its target.
-	 *
-	 * @param float $compliance The compliance percentage.
-	 * @param float $target The target percentage.
-	 *
-	 * @return string green, orange (below target) or red (more than 5 below).
-	 */
-	private static function slaStatus(float $compliance, float $target): string {
-		if ($compliance < $target - 5) {
-			return 'red';
-		}
-
-		if ($compliance < $target) {
-			return 'orange';
-		}
-
-		return 'green';
-	}//end slaStatus()
-
-	/**
 	 * Get SLA target percentage for a channel.
 	 *
 	 * @param string $channel The channel type.
@@ -622,6 +611,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
+	#[Override]
 	public function getAllSlaTargets(): array {
 		$targets = [];
 
@@ -655,6 +645,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
+	#[Override]
 	public function setSlaTarget(string $channel, string $metric, string $value): bool {
 		if (self::isKnownTarget(channel: $channel, metric: $metric) === false) {
 			return false;
@@ -664,24 +655,6 @@ class ReportingService implements ReportingServiceInterface {
 		$this->appConfig->setValueString('pipelinq', $key, $value);
 		return true;
 	}//end setSlaTarget()
-
-	/**
-	 * Whether a channel and metric are in the DEFAULT_SLA_TARGETS allowlist.
-	 *
-	 * @param string $channel The channel type.
-	 * @param string $metric The metric name.
-	 *
-	 * @return bool
-	 */
-	private static function isKnownTarget(string $channel, string $metric): bool {
-		// Validate channel against the allowlist.
-		if (isset(self::DEFAULT_SLA_TARGETS[$channel]) === false) {
-			return false;
-		}
-
-		// Validate metric against the allowed metrics for this channel.
-		return array_key_exists($metric, self::DEFAULT_SLA_TARGETS[$channel]);
-	}//end isKnownTarget()
 
 	/**
 	 * Generate CSV content from data.
@@ -695,6 +668,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-export-and-bi-integration
 	 */
+	#[Override]
 	public function generateCsv(array $headers, array $rows): string {
 		$bom = "\xEF\xBB\xBF";
 		$output = $bom . implode(';', array_map($this->neutralizeCsvCell(...), $headers)) . "\n";
@@ -922,24 +896,6 @@ class ReportingService implements ReportingServiceInterface {
 
 		return $this->countMeasuredWithin(channel: $channel, moments: $moments);
 	}//end countWithinSla()
-
-	/**
-	 * The channel's SLA threshold in seconds; 0 for a channel without a target.
-	 *
-	 * @param string $channel The channel.
-	 *
-	 * @return int
-	 */
-	private function slaThreshold(string $channel): int {
-		$targets = self::DEFAULT_SLA_TARGETS[$channel] ?? [];
-		return match ($channel) {
-			'telefoon' => (int)($targets['wait_seconds'] ?? 30),
-			'balie' => (int)($targets['wait_minutes'] ?? 5) * 60,
-			'chat' => (int)($targets['response_seconds'] ?? 30),
-			'email' => (int)($targets['response_hours'] ?? 8) * 3600,
-			default => 0,
-		};
-	}//end slaThreshold()
 
 	/**
 	 * Count the contact moments whose measured wait or response time is within the threshold.

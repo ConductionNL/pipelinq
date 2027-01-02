@@ -32,10 +32,10 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\EmailSyncController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\EmailSyncController::class)]
 class EmailSyncControllerFailureTest extends TestCase {
 
 	/**
@@ -59,18 +59,17 @@ class EmailSyncControllerFailureTest extends TestCase {
 	 * @param string $label   The log message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAFailingServiceAnswers500AndIsLogged(string $action, string $service, string $label): void {
 		$failure = new RuntimeException('imap unreachable');
 		$matcher = $this->createMock(EmailMatchServiceInterface::class);
 		$matcher->expects($this->once())->method($service)->with(userId: 'agent')->willThrowException($failure);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($label, ['exception' => $failure]);

@@ -17,7 +17,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
  */
 
 declare(strict_types=1);
@@ -27,13 +27,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\Iban;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Valid IBANs pass however they are spaced or cased; a wrong check digit,
  * a wrong shape or an empty value does not.
- *
- * @covers \OCA\Pipelinq\Service\Iban
  */
+#[CoversClass(\OCA\Pipelinq\Service\Iban::class)]
 class IbanTest extends TestCase {
 
 	/**

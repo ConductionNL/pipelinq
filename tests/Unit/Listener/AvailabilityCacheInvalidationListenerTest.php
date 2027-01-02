@@ -35,7 +35,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Listener\AvailabilityCacheInvalidationListener;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -69,22 +71,31 @@ class AvailabilityCacheInvalidationListenerTest extends TestCase {
 	private AvailabilityCacheInvalidationListener $listener;
 
 	/**
+	 * The container the listener resolves the availability engine from.
+	 *
+	 * @var ContainerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private ContainerInterface $container;
+
+	/**
 	 * Build the listener over the resource and service schema ids.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$this->availability = $this->createMock(type: AvailabilityService::class);
 		$this->deferral = new RecordingDeferralService();
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
 				'resource_schema' => '11',
 				'service_schema' => '12',
 			][$key] ?? $default)
 		);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->container->method('get')->willReturnMap([[AvailabilityServiceInterface::class, $this->availability]]);
 		$this->listener = new AvailabilityCacheInvalidationListener(
-			availability: $this->availability,
+			container: $this->container,
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 		);
@@ -140,6 +151,20 @@ class AvailabilityCacheInvalidationListenerTest extends TestCase {
 		$this->assertSame(expected: ['res-1', 'res-2'], actual: array_column($this->deferral->entries, 'uuid'));
 		$this->assertSame(expected: ['resource', 'resource'], actual: array_column($this->deferral->entries, 'kind'));
 	}//end testACreatedOrDeletedResourceExpiresItsCache()
+
+	/**
+	 * Queueing builds no availability engine: it is resolved in the deferred run only.
+	 *
+	 * @return void
+	 */
+	public function testQueueingBuildsNoAvailabilityEngine(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$this->listener->handle(new ObjectCreatedEvent($this->entity(schema: '11', uuid: 'res-1')));
+		$this->listener->handle(new ObjectCreatedEvent($this->entity(schema: '99', uuid: 'client-1')));
+
+		$this->assertSame(expected: ['res-1'], actual: array_column($this->deferral->entries, 'uuid'));
+	}//end testQueueingBuildsNoAvailabilityEngine()
 
 	/**
 	 * A service change expires the resources of its types before and after.

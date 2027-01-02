@@ -22,6 +22,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\ContractSystemStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,9 +32,10 @@ use RuntimeException;
 
 /**
  * The store against a scripted object service.
- *
- * @covers \OCA\Pipelinq\Service\ContractSystemStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContractSystemStoreTest extends TestCase {
 
 	/**
@@ -64,6 +68,13 @@ class ContractSystemStoreTest extends TestCase {
 			public bool $fail = false;
 
 			/**
+			 * The access flags of every save.
+			 *
+			 * @var array<int, array{rbac: bool, multitenancy: bool}>
+			 */
+			public array $flags = [];
+
+			/**
 			 * Rows findAll returns.
 			 *
 			 * @var list<mixed>
@@ -86,6 +97,7 @@ class ContractSystemStoreTest extends TestCase {
 				}
 
 				$this->saved[] = $data;
+				$this->flags[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				return new class ($data) {
 					/**
 					 * Constructor.
@@ -149,7 +161,7 @@ class ContractSystemStoreTest extends TestCase {
 	}//end testWithoutARegisterNothingIsSaved()
 
 	/**
-	 * A saved entity comes back serialised, with the interval value mirrored.
+	 * A saved entity comes back serialised, with the interval value mirrored, written as the system.
 	 *
 	 * @return void
 	 */
@@ -157,6 +169,7 @@ class ContractSystemStoreTest extends TestCase {
 		$saved = $this->store()->save(data: ['valuePerInterval' => 25]);
 
 		$this->assertSame(['valuePerInterval' => 25, 'value' => 25, 'uuid' => 'saved-1'], $saved);
+		$this->assertSame([['rbac' => false, 'multitenancy' => false]], $this->objects->flags);
 	}//end testASavedEntityIsSerialised()
 
 	/**

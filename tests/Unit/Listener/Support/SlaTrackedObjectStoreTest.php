@@ -24,15 +24,19 @@ namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * SLA type from the ticket label; read/save failures log with the host name.
- *
- * @covers \OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore
  */
+#[CoversTrait(\OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaTrackedObjectStoreTest extends TestCase {
 
 	/**
@@ -62,9 +66,9 @@ class SlaTrackedObjectStoreTest extends TestCase {
 		$store = ConfiguredSchemaObjectReadTest::store();
 		$host = $this->host($store, $quiet);
 
-		$this->assertSame('complaint', $host->call('resolveSlaType', 'ticket', ['ticketType' => 'klacht']));
+		$this->assertSame('complaint', $host->call('resolveSlaType', 'ticket', ['ticketType' => 'complaint']));
 		$this->assertNull($host->call('resolveSlaType', 'ticket', ['ticketType' => 'other']));
-		$this->assertNull($host->call('resolveSlaType', 'lead', ['ticketType' => 'klacht']));
+		$this->assertNull($host->call('resolveSlaType', 'lead', ['ticketType' => 'complaint']));
 
 		$this->assertSame(['at' => ['r', 'schema-1']], $host->call('fetch', 'known', 'schema-1'));
 		$host->call('persist', 'u1', 'schema-1', ['a' => 1]);
@@ -99,8 +103,7 @@ class SlaTrackedObjectStoreTest extends TestCase {
  */
 final class SlaTrackedObjectStoreHost {
 	use SlaTrackedObjectStore;
-
-	private const TICKET_TYPE_LABELS = ['klacht' => 'complaint'];
+	use \OCA\Pipelinq\Util\ResolvesRegister;
 
 	/**
 	 * @param IAppConfig         $appConfig The app config.

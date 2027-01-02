@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,12 +14,19 @@
  *
  * @spec openspec/specs/contactmomenten-rapportage/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { channelLabel } from '../../src/components/rapportage/reportSection.js'
 
-const source = readFileSync(resolve(__dirname, '../../src/components/rapportage/ChannelComparisonSection.vue'), 'utf8')
+const source = readFileSync(
+	resolve(
+		__dirname,
+		'../../src/components/rapportage/ChannelComparisonSection.vue',
+	),
+	'utf8',
+)
 
 describe('channel comparison readability', () => {
 	beforeAll(() => {
@@ -30,7 +37,11 @@ describe('channel comparison readability', () => {
 	it('colours the SLA figures with the text variants', () => {
 		const slaRules = source.match(/\.channel-comparison__sla--[a-z]+ \{[^}]*\}/g)
 		expect(slaRules).toHaveLength(3)
-		slaRules.forEach((rule) => expect(rule).toMatch(/color: var\(--color-(success|warning|error)-text\)/))
+		slaRules.forEach((rule) =>
+			expect(rule).toMatch(
+				/color: var\(--color-(success|warning|error)-text\)/,
+			),
+		)
 	})
 
 	it.each([

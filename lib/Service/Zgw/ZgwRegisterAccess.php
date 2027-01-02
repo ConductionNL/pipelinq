@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\ZgwRegisterAccessInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -97,6 +98,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
+	#[Override]
 	public function find(string $schema, string $id): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -123,6 +125,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
+	#[Override]
 	public function findAll(string $schema, array $filters = []): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -196,6 +199,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
+	#[Override]
 	public function save(string $schema, array $data, ?string $uuid = null): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -292,23 +296,29 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 		}
 
 		if (is_object($candidate) === true) {
-			if (method_exists($candidate, 'jsonSerialize') === true) {
-				$serialised = $candidate->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($candidate, 'toArray') === true) {
-				$arr = $candidate->toArray();
-				if (is_array($arr) === true) {
-					return $arr;
-				}
-			}
-
-			return (array)$candidate;
+			return $this->objectToArray(candidate: $candidate);
 		}
 
 		return null;
 	}//end toArray()
+
+	/**
+	 * Convert an object via jsonSerialize(), then toArray(), else a plain cast.
+	 *
+	 * @param object $candidate The OR-returned object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectToArray(object $candidate): array {
+		foreach (['jsonSerialize', 'toArray'] as $method) {
+			if (method_exists($candidate, $method) === true) {
+				$converted = $candidate->$method();
+				if (is_array($converted) === true) {
+					return $converted;
+				}
+			}
+		}
+
+		return (array)$candidate;
+	}//end objectToArray()
 }//end class

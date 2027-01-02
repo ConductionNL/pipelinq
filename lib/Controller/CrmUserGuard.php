@@ -34,7 +34,7 @@ use OCP\IUserSession;
  * An unauthenticated and an unprivileged caller get the same refusal, so they
  * cannot tell each other apart.
  *
- * @spec openspec/specs/marketing-articles/spec.md#requirement-an-article-holds-its-body-as-markdown-and-its-own-identity
+ * @spec openspec/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
  */
 final class CrmUserGuard {
 	/**
@@ -56,7 +56,7 @@ final class CrmUserGuard {
 	 *
 	 * @return JSONResponse The action's response, or the 403.
 	 *
-	 * @spec openspec/specs/marketing-articles/spec.md#requirement-an-article-holds-its-body-as-markdown-and-its-own-identity
+	 * @spec openspec/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function respond(callable $action): JSONResponse {
 		$uid = $this->signedInUid();

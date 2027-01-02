@@ -30,40 +30,35 @@ const OBJECT_TYPE_GROUPS = [
 	{
 		key: 'pos',
 		name: () => t(APP, 'Point of Sale'),
-		description: () => t(
-			APP,
-			'POS transactions, receipts, refunds, cash drawer and staff',
-		),
+		description: () =>
+			t(APP, 'POS transactions, receipts, refunds, cash drawer and staff'),
 		registerConfigKey: 'register',
 		registerSlug: 'pipelinq',
 	},
 	{
 		key: 'appointments',
 		name: () => t(APP, 'Appointment Booking'),
-		description: () => t(
-			APP,
-			'Bookable services, resources, bookings and walk-in tickets',
-		),
+		description: () =>
+			t(APP, 'Bookable services, resources, bookings and walk-in tickets'),
 		registerConfigKey: 'register',
 		registerSlug: 'pipelinq',
 	},
 	{
 		key: 'projects',
 		name: () => t(APP, 'Projects'),
-		description: () => t(
-			APP,
-			'Project / WBS hierarchy: projects, phases, tasks and activities',
-		),
+		description: () =>
+			t(
+				APP,
+				'Project / WBS hierarchy: projects, phases, tasks and activities',
+			),
 		registerConfigKey: 'register',
 		registerSlug: 'pipelinq',
 	},
 	{
 		key: 'export',
 		name: () => t(APP, 'BI Export'),
-		description: () => t(
-			APP,
-			'Data-warehouse export jobs, destinations and run history',
-		),
+		description: () =>
+			t(APP, 'Data-warehouse export jobs, destinations and run history'),
 		registerConfigKey: 'register',
 		registerSlug: 'pipelinq',
 	},
@@ -138,7 +133,8 @@ const OBJECT_TYPES = [
 		slug: 'relationship',
 		group: 'core',
 		label: () => t(APP, 'Relationship'),
-		description: () => t(APP, 'Typed relationships between contacts and clients'),
+		description: () =>
+			t(APP, 'Typed relationships between contacts and clients'),
 	},
 	{
 		slug: 'skill',
@@ -187,7 +183,8 @@ const OBJECT_TYPES = [
 		slug: 'posRefund',
 		group: 'pos',
 		label: () => t(APP, 'POS Refund'),
-		description: () => t(APP, 'Refund and return documents for POS transactions'),
+		description: () =>
+			t(APP, 'Refund and return documents for POS transactions'),
 	},
 	{
 		slug: 'posRefundLine',
@@ -291,7 +288,8 @@ const OBJECT_TYPES = [
 		slug: 'exportDestination',
 		group: 'export',
 		label: () => t(APP, 'Export Destination'),
-		description: () => t(APP, 'BI export destinations (data warehouse / BI tool)'),
+		description: () =>
+			t(APP, 'BI export destinations (data warehouse / BI tool)'),
 	},
 	{
 		slug: 'exportRun',
@@ -313,10 +311,8 @@ const OBJECT_TYPES = [
 		slug: 'campaign',
 		group: 'marketing',
 		label: () => t(APP, 'Campaign'),
-		description: () => t(
-			APP,
-			'Campaigns that group mailings, posts and a landing page',
-		),
+		description: () =>
+			t(APP, 'Campaigns that group mailings, posts and a landing page'),
 	},
 	{
 		slug: 'touchpoint',
@@ -375,7 +371,8 @@ const OBJECT_TYPES = [
 		slug: 'channelMessage',
 		group: 'marketing',
 		label: () => t(APP, 'Message'),
-		description: () => t(APP, 'Outbound / inbound messages within a conversation'),
+		description: () =>
+			t(APP, 'Outbound / inbound messages within a conversation'),
 	},
 	// Saved replies (messaging-saved-replies-and-resend): read by the saved
 	// reply picker in the Send message dialog, the ticket answer and the
@@ -384,10 +381,11 @@ const OBJECT_TYPES = [
 		slug: 'savedReply',
 		group: 'core',
 		label: () => t(APP, 'Saved reply'),
-		description: () => t(
-			APP,
-			'Replies the team writes once and agents insert when they answer',
-		),
+		description: () =>
+			t(
+				APP,
+				'Replies the team writes once and agents insert when they answer',
+			),
 	},
 	// The shared label list (shared-label-list): articles, leads and
 	// clients pick from it; admins keep it on Beheer, Marketing.
@@ -395,28 +393,25 @@ const OBJECT_TYPES = [
 		slug: 'itemLabel',
 		group: 'marketing',
 		label: () => t(APP, 'Label'),
-		description: () => t(
-			APP,
-			'The labels people can pick for articles, leads and clients.',
-		),
+		description: () =>
+			t(APP, 'The labels people can pick for articles, leads and clients.'),
 	},
 	{
 		slug: 'channelProvider',
 		group: 'marketing',
 		label: () => t(APP, 'Channel Provider'),
-		description: () => t(
-			APP,
-			'Messaging channel providers (WhatsApp / SMS gateways)',
-		),
+		description: () =>
+			t(APP, 'Messaging channel providers (WhatsApp / SMS gateways)'),
 	},
 	{
 		slug: 'mailTransport',
 		group: 'marketing',
 		label: () => t(APP, 'Mail Transport'),
-		description: () => t(
-			APP,
-			'How a mailing leaves the instance: the mail server, a Mail account or a bulk provider',
-		),
+		description: () =>
+			t(
+				APP,
+				'How a mailing leaves the instance: the mail server, a Mail account or a bulk provider',
+			),
 	},
 	{
 		slug: 'messageSendBudget',

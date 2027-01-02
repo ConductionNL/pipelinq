@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\BookkeepingSignals;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
@@ -265,9 +266,8 @@ class StandardAudiencesTest extends TestCase {
 
 		return new SegmentService(
 			$container,
-			$appConfig,
+			new SegmentSettings($appConfig, $this->createMock(ICacheFactory::class), $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$this->createMock(ICacheFactory::class),
 			$this->createMock(LoggerInterface::class),
 			$signals,
 		);

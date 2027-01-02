@@ -34,6 +34,8 @@ use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -50,13 +52,18 @@ class PosTransactionCompletedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoyaltyEngineServiceInterface $loyaltyEngineService The loyalty engine.
+	 * The loyalty engine is resolved from the container only for a completed
+	 * POS transaction with a customer: this listener runs on every object
+	 * create and update of every app, and building the engine for the rest is
+	 * work nobody asked for.
+	 *
+	 * @param ContainerInterface $container Resolves the loyalty engine when points are due.
 	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private LoyaltyEngineServiceInterface $loyaltyEngineService,
+		private ContainerInterface $container,
 		private SchemaMapServiceInterface $schemaMapService,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
@@ -72,6 +79,7 @@ class PosTransactionCompletedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002-01
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -113,7 +121,7 @@ class PosTransactionCompletedListener implements IEventListener {
 			return;
 		}
 
-		$this->loyaltyEngineService->processPosTransaction(
+		$this->container->get(LoyaltyEngineServiceInterface::class)->processPosTransaction(
 			customerId: $customerId,
 			transaction: $this->transactionContext(entity: $entity, data: $data)
 		);

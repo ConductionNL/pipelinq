@@ -36,18 +36,6 @@ namespace OCA\Pipelinq\Kernel\Contracts;
 interface LoyaltyReportingServiceInterface {
 
 	/**
-	 * Expiry forecast: how many points are scheduled to expire in the next $days days.
-	 *
-	 * @param string $programmeId The programme UUID.
-	 * @param int $days Window size in days (default 30).
-	 *
-	 * @return array{points: int, accounts: int, until: string}
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	public function getExpiryForecast(string $programmeId, int $days = 30): array;
-
-	/**
 	 * Compute the headline KPIs for a programme over a date window.
 	 *
 	 * @param string $programmeId The programme UUID.
@@ -87,18 +75,6 @@ interface LoyaltyReportingServiceInterface {
 	public function getTierReport(string $programmeId): array;
 
 	/**
-	 * The KPIs as CSV: one metric and value line per scalar KPI.
-	 *
-	 * @param array<string, mixed> $kpis The KPIs from {@see getKpis()}.
-	 *
-	 * @return string The CSV text.
-	 *
-	 * @spec exclude This app has no canonical loyalty spec; see
-	 *  LoyaltyReportingController::tierDistribution().
-	 */
-	public function kpisToCsv(array $kpis): string;
-
-	/**
 	 * The window of the last `$days` days, ending today (UTC), as ISO dates.
 	 *
 	 * @param int $days The number of days, at least one.
@@ -111,14 +87,15 @@ interface LoyaltyReportingServiceInterface {
 	public function lastDaysWindow(int $days): array;
 
 	/**
-	 * The tier report as CSV: one tier and account count line per tier.
+	 * The programme's loyalty report as a file from the report engine's own writer.
 	 *
-	 * @param array<int, array<string, mixed>> $tiers The rows from {@see getTierReport()}.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme UUID and the ISO date window
+	 *                                                                               (null `from`: all time, null `to`: today).
+	 * @param string $format One of LoyaltyKpiReader::EXPORT_FORMATS.
 	 *
-	 * @return string The CSV text.
+	 * @return array{mime: string, filename: string, bytes: string}
 	 *
-	 * @spec exclude This app has no canonical loyalty spec; see
-	 *  LoyaltyReportingController::tierDistribution().
+	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
-	public function tiersToCsv(array $tiers): string;
+	public function export(array $query, string $format): array;
 }//end interface

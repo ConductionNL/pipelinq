@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\Contracts\RoadmapFeatureCatalogInterface;
 use OCP\App\IAppManager;
 use OCP\ICacheFactory;
+use Override;
 
 /**
  * The Features & Roadmap list, read from the app's own specs.
@@ -61,6 +62,7 @@ class RoadmapFeatureCatalog implements RoadmapFeatureCatalogInterface {
 	 *
 	 * @spec openspec/specs/features-roadmap/spec.md
 	 */
+	#[Override]
 	public function load(): array {
 		$cacheKey = $this->cacheKey();
 		$cache = $this->cacheFactory->createLocal('pipelinq_features');
@@ -205,6 +207,7 @@ class RoadmapFeatureCatalog implements RoadmapFeatureCatalogInterface {
 	 *
 	 * @spec openspec/specs/roadmap-curated-list/spec.md#requirement-the-page-reads-the-curated-feature-list
 	 */
+	#[Override]
 	public function categories(string $path=self::CURATED_PATH): array {
 		$document = $this->readCurated(path: $path);
 		if ($document === null || is_array($document['categories'] ?? null) === false) {

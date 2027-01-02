@@ -21,6 +21,7 @@
                     "transcriptStatus": {
                         "type": "string",
                         "title": "Transcript status",
+                        "description": "How far the transcription of the call recording got: pending, done, failed, unavailable or expired.",
                         "enum": ["pending", "done", "failed", "unavailable", "expired"],
                         "readOnly": true,
                         "facetable": true

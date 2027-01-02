@@ -30,17 +30,18 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Show, preview and the result mapping of the template routes.
  *
  * The services behind the controller are mocked; the block renderer is the
  * real one, so the theming colour is checked in the HTML it produces.
- *
- * @covers \OCA\Pipelinq\Controller\TemplateController
- * @uses \OCA\Pipelinq\Controller\CrmCallerGate
- * @uses \OCA\Pipelinq\Service\Marketing\MailBlockRenderer
  */
+#[CoversClass(\OCA\Pipelinq\Controller\TemplateController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmCallerGate::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\MailBlockRenderer::class)]
 class TemplateControllerPreviewTest extends TestCase {
 
 	/**
@@ -74,17 +75,17 @@ class TemplateControllerPreviewTest extends TestCase {
 	 * @return TemplateController
 	 */
 	private function controller(array $params = [], bool $privileged = true, ?Defaults $defaults = null): TemplateController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $params) === true ? $params[$key] : $default)
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketer');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		$this->compliance = $this->createMock(ComplianceServiceInterface::class);
@@ -102,7 +103,7 @@ class TemplateControllerPreviewTest extends TestCase {
 			static fn (string $body, array $articles, string $format): string => $body.'|'.$format.'+'.count($articles)
 		);
 
-		$address = $this->createMock(PhysicalAddressRendererInterface::class);
+		$address = $this->createStub(PhysicalAddressRendererInterface::class);
 		$address->method('render')->willReturnCallback(
 			static fn (string $body, string $footerOverride, string $format): string => $body.'#'.$footerOverride
 		);
@@ -121,7 +122,7 @@ class TemplateControllerPreviewTest extends TestCase {
 	 */
 	public function testShowReturnsTheTemplate(): void {
 		$controller = $this->controller();
-		$this->compliance->method('getTemplateById')->with('welcome')->willReturn(['id' => 'welcome', 'subject' => 'Hi']);
+		$this->compliance->expects($this->once())->method('getTemplateById')->with('welcome')->willReturn(['id' => 'welcome', 'subject' => 'Hi']);
 
 		$response = $controller->show('welcome');
 
@@ -251,7 +252,7 @@ class TemplateControllerPreviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlocksSaveUsesTheThemingColour(): void {
-		$defaults = $this->createMock(Defaults::class);
+		$defaults = $this->createStub(Defaults::class);
 		$defaults->method('getColorPrimary')->willReturn('#123abc');
 		$controller = $this->controller(['editorMode' => 'blocks', 'blocks' => 'not-a-list'], defaults: $defaults);
 

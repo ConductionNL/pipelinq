@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
  */
+
 import { describe, expect, it } from 'vitest'
 import mixin from '../../src/mixins/linkedPartyCascadeMixin.js'
 
@@ -16,18 +17,25 @@ import mixin from '../../src/mixins/linkedPartyCascadeMixin.js'
  * @param {object} form The host's form.
  * @return {object} The host.
  */
-function host (form = { client: null, contact: null }) {
+function host(form = { client: null, contact: null }) {
 	const vm = { ...mixin.data(), form }
 	for (const [name, fn] of Object.entries(mixin.methods)) {
 		vm[name] = fn.bind(vm)
 	}
-	Object.defineProperty(vm, 'contactFilters', { get: () => mixin.computed.contactFilters.call(vm) })
+	Object.defineProperty(vm, 'contactFilters', {
+		get: () => mixin.computed.contactFilters.call(vm),
+	})
 	return vm
 }
 
 describe('linkedPartyCascadeMixin', () => {
 	it('starts with both dialogs closed and nothing pending', () => {
-		expect(mixin.data()).toEqual({ clientDialogOpen: false, contactDialogOpen: false, pendingName: '', resolveCreate: null })
+		expect(mixin.data()).toEqual({
+			clientDialogOpen: false,
+			contactDialogOpen: false,
+			pendingName: '',
+			resolveCreate: null,
+		})
 	})
 
 	it('scopes the contact picker to the chosen client', () => {

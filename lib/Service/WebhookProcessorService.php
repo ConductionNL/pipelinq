@@ -47,6 +47,7 @@ use Closure;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
 use OCA\Pipelinq\Service\Support\BlastDeliveryLookup;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
@@ -55,6 +56,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -93,10 +95,6 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default BlastDelivery schema slug.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * App-config key holding the soft-bounce threshold (default 5).
@@ -125,6 +123,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 * @param AttributionService $attributionService Click attribution sink.
 	 * @param BlastService $blastService Totals re-computation sink.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
@@ -135,6 +134,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 		private AttributionService $attributionService,
 		private BlastService $blastService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -154,6 +154,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[Override]
 	public function processEvent(array $event, string $provider): bool {
 		$eventType = strtolower((string)($event['eventType'] ?? $event['event'] ?? ''));
 		if ($eventType === '') {
@@ -173,18 +174,30 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 			return true;
 		}
 
+		return $this->runHandler(run: static fn () => $handler($event), context: ['provider' => $provider, 'eventType' => $eventType]);
+	}//end processEvent()
+
+	/**
+	 * Run an event handler; false (after a warning) when it throws.
+	 *
+	 * @param Closure              $run     The handler, bound to its event.
+	 * @param array<string, mixed> $context The `provider` and `eventType`, for the log.
+	 *
+	 * @return bool Whether the handler ran without throwing.
+	 */
+	private function runHandler(Closure $run, array $context): bool {
 		try {
-			$handler($event);
+			$run();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'WebhookProcessorService.processEvent: handler failed',
-				['provider' => $provider, 'eventType' => $eventType, 'exception' => $e->getMessage()]
+				$context + ['exception' => $e->getMessage()]
 			);
 			return false;
 		}
 
 		return true;
-	}//end processEvent()
+	}//end runHandler()
 
 	/**
 	 * Resolve the process* handler closure for a normalised event type.
@@ -543,6 +556,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[Override]
 	public function normaliseSendGrid(array $event): array {
 		$type = strtolower((string)($event['event'] ?? ''));
 		if ($type === 'spamreport') {
@@ -690,23 +704,47 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 * @return string ISO timestamp.
 	 */
 	private function coerceTimestamp(mixed $raw): string {
-		if ($raw === null || $raw === '') {
-			return gmdate('Y-m-d\TH:i:s\Z');
-		}
-
-		if (is_int($raw) === true || (is_string($raw) === true && ctype_digit($raw) === true)) {
-			return gmdate('Y-m-d\TH:i:s\Z', (int)$raw);
-		}
-
-		if (is_string($raw) === true) {
-			$parsed = strtotime($raw);
-			if ($parsed !== false) {
-				return gmdate('Y-m-d\TH:i:s\Z', $parsed);
-			}
-		}
-
-		return gmdate('Y-m-d\TH:i:s\Z');
+		return gmdate('Y-m-d\TH:i:s\Z', ($this->timestampSeconds(raw: $raw) ?? time()));
 	}//end coerceTimestamp()
+
+	/**
+	 * Read a unix timestamp from an integer, a digit string or a date string.
+	 *
+	 * @param mixed $raw Raw timestamp.
+	 *
+	 * @return int|null Unix seconds, or null when the value holds no time.
+	 */
+	private function timestampSeconds(mixed $raw): ?int {
+		if (is_int($raw) === true) {
+			return $raw;
+		}
+
+		if (is_string($raw) === false) {
+			return null;
+		}
+
+		return $this->timestampFromString(value: $raw);
+	}//end timestampSeconds()
+
+	/**
+	 * Read a unix timestamp from a digit string or a date string.
+	 *
+	 * @param string $value Raw timestamp text.
+	 *
+	 * @return int|null Unix seconds, or null when the text holds no time.
+	 */
+	private function timestampFromString(string $value): ?int {
+		if (ctype_digit($value) === true) {
+			return (int)$value;
+		}
+
+		$parsed = strtotime($value);
+		if ($parsed === false) {
+			return null;
+		}
+
+		return $parsed;
+	}//end timestampFromString()
 
 	/**
 	 * Extract the `utm_campaign` query parameter from a URL.

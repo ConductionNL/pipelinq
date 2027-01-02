@@ -27,7 +27,7 @@ namespace OCA\Pipelinq\Listener\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use Throwable;
 
 /**
@@ -35,11 +35,25 @@ use Throwable;
  * container's ObjectService against the configured register, logging failures
  * prefixed with the host class's short name. The host class provides
  * IAppConfig `$appConfig`, ContainerInterface `$container` and LoggerInterface
- * `$logger` properties and a TICKET_TYPE_LABELS constant.
+ * `$logger` properties.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait SlaTrackedObjectStore {
+
+	/**
+	 * Ticket subtypes that carry SLA tracking, mapped to the SLA type a policy's
+	 * `appliesTo` names. Both subtypes live on the single `ticket` schema and are
+	 * told apart by the `ticketType` discriminator, so the schema's entity type
+	 * (`ticket`) is never itself an SLA type. Mirrors SlaSweepSource::TICKET_TYPE_LABELS.
+	 * No register declares a callback schema, so `callback` is not tracked.
+	 *
+	 * @var array<string, string>
+	 */
+	private const TICKET_TYPE_LABELS = [
+		TicketServiceInterface::TYPE_REQUEST => 'request',
+		TicketServiceInterface::TYPE_COMPLAINT => 'complaint',
+	];
 
 	/**
 	 * Resolve the SLA type of an object, or null when it is not SLA-tracked.
@@ -70,7 +84,7 @@ trait SlaTrackedObjectStore {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function fetch(string $uuid, string $schemaId): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			return null;
 		}
@@ -107,7 +121,7 @@ trait SlaTrackedObjectStore {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function persist(string $uuid, string $schemaId, array $data): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '' || $schemaId === '' || $uuid === '') {
 			return;
 		}

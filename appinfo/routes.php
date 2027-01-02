@@ -83,8 +83,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'mailAddIn#contact', 'url' => '/api/mail-add-in/contact', 'verb' => 'POST'],
         ['name' => 'mailAddIn#log', 'url' => '/api/mail-add-in/log', 'verb' => 'POST'],
         // The Outlook add-in itself: its manifest and the pane Outlook frames.
-        ['name' => 'mailAddIn#manifest', 'url' => '/mail-add-in/manifest.xml', 'verb' => 'GET'],
-        ['name' => 'mailAddIn#taskpane', 'url' => '/mail-add-in/taskpane', 'verb' => 'GET'],
+        ['name' => 'mailAddInPage#manifest', 'url' => '/mail-add-in/manifest.xml', 'verb' => 'GET'],
+        ['name' => 'mailAddInPage#taskpane', 'url' => '/mail-add-in/taskpane', 'verb' => 'GET'],
 
         // Email matching (leaf-first email-calendar-sync) — per-user settings + trigger + status.
         // The matching job links Nextcloud Mail messages to CRM entities via the OR `email` leaf.
@@ -113,8 +113,17 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'requestChannel#update', 'url' => '/api/settings/request-channels/{id}', 'verb' => 'PUT'],
         ['name' => 'requestChannel#destroy', 'url' => '/api/settings/request-channels/{id}', 'verb' => 'DELETE'],
 
+        // Bulk changes page: the caller's own bulk jobs on clients and contacts
+        ['name' => 'bulkChanges#index', 'url' => '/api/bulk-changes', 'verb' => 'GET'],
+        ['name' => 'bulkChanges#undoPreview', 'url' => '/api/bulk-changes/{id}/undo-preview', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
+        ['name' => 'bulkChanges#undo', 'url' => '/api/bulk-changes/{id}/undo', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
+
+        // Retention review page: destruction lists holding clients and contacts
+        ['name' => 'retentionReview#index', 'url' => '/api/retention-review', 'verb' => 'GET'],
+
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],
+        ['name' => 'prospectClient#create', 'url' => '/api/prospects/{kvk}/client', 'verb' => 'POST'],
         // Look up a company abroad, board PqProspects (specify-capability-rows 7.1).
         ['name' => 'prospectAbroad#search', 'url' => '/api/prospects/abroad', 'verb' => 'GET'],
 
@@ -131,6 +140,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'analytics#overview', 'url' => '/api/analytics/overview', 'verb' => 'GET'],
         ['name' => 'analytics#trends',   'url' => '/api/analytics/trends',   'verb' => 'GET'],
         ['name' => 'analytics#funnels',  'url' => '/api/analytics/funnels',  'verb' => 'GET'],
+        ['name' => 'analytics#export',   'url' => '/api/analytics/export',   'verb' => 'GET'],
         // Commercial dashboard KPI overview (openspec/changes/commercial-dashboard).
         ['name' => 'analytics#commercial', 'url' => '/api/analytics/commercial', 'verb' => 'GET'],
         // Open deals of one contact or client, for its KPI (detail-pages-read-at-a-glance).
@@ -169,6 +179,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
             'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
         ],
         ['name' => 'myWorkActivity#index', 'url' => '/api/my-work/recent-activity', 'verb' => 'GET'],
+        ['name' => 'myWorkOverview#show', 'url' => '/api/my-work/overview', 'verb' => 'GET'],
         ['name' => 'firstTicket#show', 'url' => '/api/worklist/first', 'verb' => 'GET'],
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],
         // SLA engine — attainment dashboard endpoint (sla-engine-and-escalation / REQ-006).
@@ -187,8 +198,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contactReport#topSubjects', 'url' => '/api/rapportage/top-subjects', 'verb' => 'GET'],
         ['name' => 'contactReport#occupancy',   'url' => '/api/rapportage/occupancy',    'verb' => 'GET'],
         ['name' => 'contactReport#forecast',    'url' => '/api/rapportage/forecast',     'verb' => 'GET'],
-        // Lead-management analytics endpoint (REQ-LM-006). Non-admin accessible.
-        ['name' => 'rapportage#getPipelineStats', 'url' => '/api/rapportage/pipeline-stats', 'verb' => 'GET'],
         // Customer 360 consolidated summary (klantbeeld-360-activation) — cross-ticketType/status
         // aggregation the declarative layer can't express; per-object read guard on the client in the body.
         ['name' => 'customer360#summary', 'url' => '/api/customer-360/summary', 'verb' => 'GET'],
@@ -196,6 +205,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (PqCustomer / PqOrganisation Zaken).
         ['name' => 'clientCase#index', 'url' => '/api/clients/{id}/cases', 'verb' => 'GET'],
         ['name' => 'clientBusiness#index', 'url' => '/api/clients/{id}/business', 'verb' => 'GET'],
+        // One client as an RFC 6350 vCard download (client-management: Client Export).
+        ['name' => 'clientVcard#export', 'url' => '/api/clients/{id}/vcard', 'verb' => 'GET'],
         // Check one of a client's official numbers against its register (clients-registry-numbers-and-enrichment REQ-CRN-002).
         ['name' => 'clientIdentifier#check', 'url' => '/api/clients/{id}/identifiers/check', 'verb' => 'POST'],
         ['name' => 'clientHistorySummary#show', 'url' => '/api/clients/{id}/history-summary', 'verb' => 'GET'],
@@ -208,8 +219,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'eventCancel#show', 'url' => '/events/cancel', 'verb' => 'GET'],
         ['name' => 'eventCancel#cancel', 'url' => '/events/cancel', 'verb' => 'POST'],
         ['name' => 'letter#templates', 'url' => '/api/letters/templates', 'verb' => 'GET'],
-        ['name' => 'record_document#template', 'url' => '/api/records/{schema}/document-template', 'verb' => 'GET'],
-        ['name' => 'record_document#document', 'url' => '/api/records/{schema}/{id}/document', 'verb' => 'GET'],
+        ['name' => 'recordDocument#template', 'url' => '/api/records/{schema}/document-template', 'verb' => 'GET'],
+        ['name' => 'recordDocument#document', 'url' => '/api/records/{schema}/{id}/document', 'verb' => 'GET'],
         ['name' => 'letter#create', 'url' => '/api/clients/{id}/letters', 'verb' => 'POST'],
         ['name' => 'letter#preview', 'url' => '/api/clients/{id}/letters/preview', 'verb' => 'POST'],
         // Send a quote from a lead's lines (filinq renders, pipelinq mails and logs).
@@ -217,6 +228,13 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'quote#recipient', 'url' => '/api/leads/{id}/quotes/recipient', 'verb' => 'GET'],
         ['name' => 'quote#remind', 'url' => '/api/leads/{id}/quotes/reminder', 'verb' => 'POST'],
         ['name' => 'quote#requestSignature', 'url' => '/api/leads/{id}/quotes/signing', 'verb' => 'POST'],
+        // The next version of a sent, accepted, rejected or expired quote (product-catalog-quoting, Duplicate quote as new version).
+        ['name' => 'quoteVersion#create', 'url' => '/api/quotes/{id}/versions', 'verb' => 'POST'],
+        // An accepted quote becomes a request; a second conversion asks first (product-catalog-quoting, Quote-to-order conversion).
+        ['name' => 'quoteRequest#create', 'url' => '/api/quotes/{id}/request', 'verb' => 'POST'],
+        // A quote made from a lead offers to take over the lead's product lines (product-catalog-quoting, Quote inherits lead products).
+        ['name' => 'quoteLeadLines#offer', 'url' => '/api/quotes/{id}/lead-lines', 'verb' => 'GET'],
+        ['name' => 'quoteLeadLines#copy', 'url' => '/api/quotes/{id}/lead-lines', 'verb' => 'POST'],
         // Surveys migrated to the OpenRegister forms leaf (NC Forms app) —
         // see openspec/changes/migrate-forms-to-forms-leaf.
 
@@ -278,7 +296,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'programme#linkWork',   'url' => '/api/programmes/{programmeId}/work-items', 'verb' => 'POST'],
         ['name' => 'programme#progress',   'url' => '/api/programmes/{programmeId}/progress',   'verb' => 'GET'],
         ['name' => 'programme#cycleChart', 'url' => '/api/programme-cycles/{cycleId}/chart',    'verb' => 'GET'],
-        ['name' => 'programme#closeCycle', 'url' => '/api/programme-cycles/{cycleId}/close',    'verb' => 'POST'],
 
         // CTI screen-pop / click-to-dial adapter endpoints (cti-screenpop-adapter).
         // Routes are listed BEFORE the SPA / wildcard catch-alls (ADR-016).
@@ -507,22 +524,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Public (pre-login) tenant branding.
         ['name' => 'portalTenant#config', 'url' => '/portal/api/tenant-config', 'verb' => 'GET'],
 
-        // Auth (unauthenticated entry / token-authenticated session actions).
-        ['name' => 'portalAuth#login',                'url' => '/portal/api/auth/login',                  'verb' => 'POST'],
-        ['name' => 'portalAuth#logout',               'url' => '/portal/api/auth/logout',                 'verb' => 'POST'],
-        ['name' => 'portalAuth#extendSession',         'url' => '/portal/api/auth/extend-session',         'verb' => 'POST'],
-        ['name' => 'portalAuth#passwordResetRequest',  'url' => '/portal/api/auth/password-reset-request', 'verb' => 'POST'],
-        ['name' => 'portalAuth#passwordReset',         'url' => '/portal/api/auth/password-reset',         'verb' => 'POST'],
-        ['name' => 'portalAuth#mfaEnroll',             'url' => '/portal/api/auth/mfa-enroll',             'verb' => 'POST'],
-        ['name' => 'portalAuth#mfaVerify',             'url' => '/portal/api/auth/mfa-verify',             'verb' => 'POST'],
 
         // Profile + account lifecycle.
-        ['name' => 'portalAccount#profile',        'url' => '/portal/api/accounts/profile',       'verb' => 'GET'],
-        ['name' => 'portalAccount#updateProfile',  'url' => '/portal/api/accounts/profile',       'verb' => 'PUT'],
-        ['name' => 'portalAccount#verifyEmail',    'url' => '/portal/api/accounts/verify-email',  'verb' => 'POST'],
-        ['name' => 'portalAccount#requestExport',  'url' => '/portal/api/exports',                'verb' => 'POST'],
-        ['name' => 'portalAccount#requestClose',   'url' => '/portal/api/accounts/close',         'verb' => 'POST'],
-        ['name' => 'portalAccount#confirmClose',   'url' => '/portal/api/accounts/close/confirm', 'verb' => 'POST'],
 
         // Own audit trail.
         ['name' => 'portalAudit#index', 'url' => '/portal/api/audit-events', 'verb' => 'GET'],
@@ -532,25 +535,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalDelegation#create',  'url' => '/portal/api/delegations',      'verb' => 'POST'],
         ['name' => 'portalDelegation#destroy', 'url' => '/portal/api/delegations/{id}', 'verb' => 'DELETE'],
 
-        // Documents (signed-URL proxy). Static sign route before the token route.
-        ['name' => 'portalDocument#sign',     'url' => '/portal/api/documents/sign',              'verb' => 'POST'],
+        // The signed download link, as in the data export mail.
         ['name' => 'portalDocument#download', 'url' => '/portal/api/documents/{token}/download',  'verb' => 'GET'],
-
-        // Requests. Static create/list before {id} detail/reply.
-        ['name' => 'portalRequest#categories', 'url' => '/portal/api/request-categories', 'verb' => 'GET'],
-        ['name' => 'portalRequest#index',  'url' => '/portal/api/requests',           'verb' => 'GET'],
-        ['name' => 'portalRequest#create', 'url' => '/portal/api/requests',           'verb' => 'POST'],
-        ['name' => 'portalRequest#show',   'url' => '/portal/api/requests/{id}',       'verb' => 'GET'],
-        ['name' => 'portalRequest#reply',  'url' => '/portal/api/requests/{id}/reply', 'verb' => 'POST'],
-        ['name' => 'portalRequestAttachment#attach', 'url' => '/portal/api/requests/{id}/attachments', 'verb' => 'POST'],
-
-        // Invoices / contracts / orders. Static list before {id} detail.
-        ['name' => 'portalData#invoices',  'url' => '/portal/api/invoices',       'verb' => 'GET'],
-        ['name' => 'portalData#invoice',   'url' => '/portal/api/invoices/{id}',  'verb' => 'GET'],
-        ['name' => 'portalData#contracts', 'url' => '/portal/api/contracts',      'verb' => 'GET'],
-        ['name' => 'portalData#contract',  'url' => '/portal/api/contracts/{id}', 'verb' => 'GET'],
-        ['name' => 'portalData#orders',    'url' => '/portal/api/orders',         'verb' => 'GET'],
-        ['name' => 'portalData#order',     'url' => '/portal/api/orders/{id}',    'verb' => 'GET'],
 
         // Forecast roll-up API (snapshot export + manager overrides). Static
         // paths precede the {id} wildcard (ADR-016); all are #[NoAdminRequired]
@@ -747,10 +733,19 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // portal endpoint actions portaliq forwards with a signed
         // X-Portal-Subject assertion (the only credential), and the employee's
         // conversion of a question into a dossiq Woo request.
-        ['name' => 'portalQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
-        ['name' => 'portalQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
-        ['name' => 'portalQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
-        ['name' => 'portalMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
+        ['name' => 'endpointQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
+        ['name' => 'endpointQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
+        ['name' => 'endpointQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'portalContract#sign',             'url' => '/api/portal/contracts/sign',                'verb' => 'POST'],
+        ['name' => 'portalContract#refuse',           'url' => '/api/portal/contracts/refuse',              'verb' => 'POST'],
+        ['name' => 'endpointQuoteSigning#sign',         'url' => '/api/portal/quotes/sign',                   'verb' => 'POST'],
+        ['name' => 'endpointQuoteSigning#decline',      'url' => '/api/portal/quotes/decline',                'verb' => 'POST'],
+        ['name' => 'endpointQuoteSigning#document',     'url' => '/api/portal/quotes/document',               'verb' => 'POST'],
+        ['name' => 'endpointOwnTicket#resolve',         'url' => '/api/portal/requests/resolve',              'verb' => 'POST'],
+        ['name' => 'endpointOwnTicket#approve',         'url' => '/api/portal/requests/approve',              'verb' => 'POST'],
+        ['name' => 'endpointMessage#replyToRequest',    'url' => '/api/portal/requests/reply',                'verb' => 'POST'],
+        ['name' => 'endpointMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
+        ['name' => 'endpointMessage#send',              'url' => '/api/portal/messages',                      'verb' => 'POST'],
         ['name' => 'ticketWooRequest#availability',   'url' => '/api/tickets/{id}/woo-request/availability', 'verb' => 'GET'],
         ['name' => 'ticketWooRequest#convert',        'url' => '/api/tickets/{id}/woo-request',              'verb' => 'POST'],
         // "Assign to me" on TicketDetail and the Queue (detail-pages-read-at-a-glance).
@@ -899,6 +894,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Marketing — Blasts (marketing-segmentation-and-blast chain member 06).
         // Specific routes precede any wildcard {slug} routes (ADR-016).
+        // One read for the Blast performance page (pipelinq#7113); before /api/blasts/{id}.
+        ['name' => 'blastPerformance#overview', 'url' => '/api/blasts/performance', 'verb' => 'GET'],
         ['name' => 'blast#index',      'url' => '/api/blasts',                     'verb' => 'GET'],
         ['name' => 'blast#create',     'url' => '/api/blasts',                     'verb' => 'POST'],
         ['name' => 'blast#send',       'url' => '/api/blasts/{id}/send',           'verb' => 'POST'],
@@ -955,6 +952,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // reads go through OpenRegister directly via useObjectStore (ADR-022).
         ['name' => 'contract#create',         'url' => '/api/contracts', 'verb' => 'POST'],
         ['name' => 'contract#figures',        'url' => '/api/contracts/{id}/figures', 'verb' => 'GET'],
+        ['name' => 'contractSigning#offerSignature', 'url' => '/api/contracts/{id}/offer-signature', 'verb' => 'POST'],
         ['name' => 'contract#summary',        'url' => '/api/contracts/metrics/summary', 'verb' => 'GET'],
         ['name' => 'contract#renewalMetrics', 'url' => '/api/contracts/metrics/renewal', 'verb' => 'GET'],
 

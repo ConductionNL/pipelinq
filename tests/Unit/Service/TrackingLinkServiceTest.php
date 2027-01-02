@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TrackingLinkService;
 use OCA\Pipelinq\Service\TrafficEventEmitter;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -90,6 +91,7 @@ class TrackingLinkServiceTest extends TestCase {
 		?AttributionService $attributionService = null,
 		?BlastService $blastService = null,
 		?TrafficEventEmitter $trafficEventEmitter = null,
+		?LoggerInterface $logger = null,
 	): TrackingLinkService {
 		$this->appConfigStore = [
 			'register' => 'pipelinq',
@@ -155,7 +157,7 @@ class TrackingLinkServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger ??= $this->createMock(LoggerInterface::class);
 
 		return new TrackingLinkService($container,
 			$appConfig,
@@ -165,7 +167,7 @@ class TrackingLinkServiceTest extends TestCase {
 			($blastService ?? $this->createMock(BlastService::class)),
 			$logger,
 			($trafficEventEmitter ?? $this->createMock(TrafficEventEmitter::class)),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end build()
 
 	/**
@@ -406,7 +408,7 @@ class TrackingLinkServiceTest extends TestCase {
 				$totalsDone = true;
 			}
 		);
-		$blastService->method('getBlastById')->with('blast-1')->willReturn(['name' => 'Spring launch']);
+		$blastService->expects($this->atLeastOnce())->method('getBlastById')->with('blast-1')->willReturn(['name' => 'Spring launch']);
 
 		$emitter = $this->createMock(TrafficEventEmitter::class);
 		$emitter->expects($this->once())
@@ -486,7 +488,12 @@ class TrackingLinkServiceTest extends TestCase {
 		$emitter = $this->createMock(TrafficEventEmitter::class);
 		$emitter->method('emitEmailEvent')->willThrowException(new \RuntimeException('portaliq is on fire'));
 
-		$service = $this->build(blastService: $blastService, trafficEventEmitter: $emitter);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('traffic dual-write failed'), $this->arrayHasKey('exception'));
+
+		$service = $this->build(blastService: $blastService, trafficEventEmitter: $emitter, logger: $logger);
 		$this->objectService->store[self::DELIVERY_ID] = [
 			'uuid' => self::DELIVERY_ID,
 			'blastId' => 'blast-1',

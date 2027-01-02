@@ -20,6 +20,8 @@
 
 namespace OCA\Pipelinq\Dashboard;
 
+use Override;
+
 use OCP\IL10N;
 
 /**
@@ -45,6 +47,7 @@ class MyLeadsWidget extends AbstractPipelinqWidget {
 	 * @return string The widget ID
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
+	#[Override]
 	public function getId(): string {
 		return 'pipelinq_my_leads_widget';
 	}//end getId()
@@ -55,6 +58,7 @@ class MyLeadsWidget extends AbstractPipelinqWidget {
 	 * @return string The widget title
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('My Leads');
 	}//end getTitle()
@@ -65,6 +69,7 @@ class MyLeadsWidget extends AbstractPipelinqWidget {
 	 * @return int The sort order
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
+	#[Override]
 	public function getOrder(): int {
 		return 11;
 	}//end getOrder()
@@ -74,6 +79,7 @@ class MyLeadsWidget extends AbstractPipelinqWidget {
 	 *
 	 * @return string The entry name
 	 */
+	#[Override]
 	protected function scriptEntry(): string {
 		return 'myLeadsWidget';
 	}//end scriptEntry()

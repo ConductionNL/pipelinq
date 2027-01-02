@@ -293,7 +293,9 @@
 					</NcButton>
 				</div>
 				<NcButton
-					@click="overrideRows.push({ currency: '', rate: '', reason: '' })">
+					@click="
+						overrideRows.push({ currency: '', rate: '', reason: '' })
+					">
 					{{ t('pipelinq', 'Add a fixed rate') }}
 				</NcButton>
 			</fieldset>
@@ -413,11 +415,18 @@ export default {
 		 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-an-administrator-can-override-a-rate-on-purpose-req-dxr-003
 		 */
 		sourceLine(currency) {
-			const resolved = this.form.rate_sources?.[String(currency || '').trim().toUpperCase()]
+			const resolved =
+				this.form.rate_sources?.[
+					String(currency || '')
+						.trim()
+						.toUpperCase()
+				]
 			if (!resolved) {
 				return ''
 			}
-			const parts = [rateSourceLabel(resolved), rateLine(resolved)].filter(Boolean)
+			const parts = [rateSourceLabel(resolved), rateLine(resolved)].filter(
+				Boolean,
+			)
 			if (resolved.stale) {
 				parts.push(t('pipelinq', 'out of date'))
 			}
@@ -469,9 +478,15 @@ export default {
 			this.message = ''
 			try {
 				await this.putSettings(rates, fixed.overrides)
-				this.showMessage(t('pipelinq', 'Forecast configuration saved.'), 'success')
+				this.showMessage(
+					t('pipelinq', 'Forecast configuration saved.'),
+					'success',
+				)
 			} catch {
-				this.showMessage(t('pipelinq', 'Could not save the forecast configuration.'), 'error')
+				this.showMessage(
+					t('pipelinq', 'Could not save the forecast configuration.'),
+					'error',
+				)
 			} finally {
 				this.saving = false
 			}
@@ -488,10 +503,11 @@ export default {
 		 */
 		putSettings(rates, overrides) {
 			const { rate_sources: _sources, ...form } = this.form
-			return axios.put(
-				generateUrl('/apps/pipelinq/api/settings/forecast'),
-				{ ...form, exchange_rates: rates, rate_overrides: overrides },
-			)
+			return axios.put(generateUrl('/apps/pipelinq/api/settings/forecast'), {
+				...form,
+				exchange_rates: rates,
+				rate_overrides: overrides,
+			})
 		},
 
 		/**

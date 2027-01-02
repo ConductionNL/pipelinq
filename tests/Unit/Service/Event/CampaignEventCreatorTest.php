@@ -76,29 +76,29 @@ class CampaignEventCreatorTest extends TestCase
      */
     private function creator(?array $campaign=['id' => 'camp-1']): CampaignEventCreator
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->method('saveObject')->willReturnCallback(
             function (array $object, ObjectSaveOptions $options, bool $_rbac=true, bool $_multitenancy=true): ObjectEntityInterface {
                 $this->saved[] = ['object' => $object, 'options' => $options, 'rbac' => $_rbac];
-                $entity        = $this->createMock(originalClassName: ObjectEntityInterface::class);
+                $entity        = $this->createMock(type: ObjectEntityInterface::class);
                 $entity->method('getUuid')->willReturn('ev-new');
                 $entity->method('getObject')->willReturn($object);
                 return $entity;
             }
         );
 
-        $reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+        $reader = $this->createMock(type: CallerObjectReaderInterface::class);
         $reader->method('register')->willReturn('pipelinq');
         $reader->method('read')->willReturnCallback(
             static fn (string $id, string $schemaKey): ?array => ($schemaKey === 'campaign_schema' && $id === 'camp-1') ? $campaign : null
         );
 
-        $config = $this->createMock(originalClassName: IAppConfig::class);
+        $config = $this->createMock(type: IAppConfig::class);
         $config->method('getValueString')->willReturnCallback(
             static fn (string $app, string $key, string $default=''): string => ($key === 'campaignEvent_schema') ? 'campaignEvent' : $default
         );
 
-        $zone = $this->createMock(originalClassName: IDateTimeZone::class);
+        $zone = $this->createMock(type: IDateTimeZone::class);
         $zone->method('getTimeZone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
 
         return new CampaignEventCreator(objectService: $objects, reader: $reader, appConfig: $config, timeZone: $zone);
@@ -224,6 +224,19 @@ class CampaignEventCreatorTest extends TestCase
     }//end testInvalidInputIsRefusedAndNothingIsWritten()
 
     /**
+     * An event that ends the moment it starts is refused, as one that ends before.
+     *
+     * @return void
+     */
+    public function testAnEventThatEndsWhenItStartsIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The event must end after it starts.');
+        $this->creator()->payload(campaignId: 'camp-1', input: ['title' => 'Webinar', 'startAt' => '2026-11-12T14:00', 'endAt' => '2026-11-12T14:00']);
+
+    }//end testAnEventThatEndsWhenItStartsIsRefused()
+
+    /**
      * A seat count with decimals or text is refused too.
      *
      * @return void
@@ -297,12 +310,12 @@ class CampaignEventCreatorTest extends TestCase
      */
     public function testALocalTimeFallsBackToUtcWithoutAZone(): void
     {
-        $zone = $this->createMock(originalClassName: IDateTimeZone::class);
+        $zone = $this->createMock(type: IDateTimeZone::class);
         $zone->method('getTimeZone')->willThrowException(new \RuntimeException('no zone'));
         $creator = new CampaignEventCreator(
-            objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-            reader: $this->createMock(originalClassName: CallerObjectReaderInterface::class),
-            appConfig: $this->createMock(originalClassName: IAppConfig::class),
+            objectService: $this->createMock(type: ObjectServiceInterface::class),
+            reader: $this->createMock(type: CallerObjectReaderInterface::class),
+            appConfig: $this->createMock(type: IAppConfig::class),
             timeZone: $zone
         );
 

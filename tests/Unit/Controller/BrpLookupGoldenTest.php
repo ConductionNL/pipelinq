@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\HaalCentraalException;
 use OCA\Pipelinq\Service\OptOutService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -47,6 +48,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What a BRP lookup and an address reveal answer, which collaborators they
@@ -55,20 +58,21 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * arguments at their default. Compared with BrpLookupGolden.json; set
  * BRP_LOOKUP_GOLDEN_RECORD=1 to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Controller\BrpController
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupLinks
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupQuery
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupRun
- * @uses   \OCA\Pipelinq\Service\PersonLookup\PersonFetch
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupAudit
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupReason
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Service\HaalCentraalException
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005-01
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BrpController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupLinks::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\PersonFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupAudit::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupSubject::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\HaalCentraalException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BrpLookupGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BrpLookupGolden.json';
 
@@ -286,18 +290,18 @@ class BrpLookupGoldenTest extends TestCase {
 			$params = [...self::FORGED, ...$params];
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn(self::ACTOR);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(($this->world['user'] === true ? $user : null));
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$config = [
@@ -308,7 +312,7 @@ class BrpLookupGoldenTest extends TestCase {
 			'client_schema' => 'schema-client',
 			...$this->world['config'],
 		];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -325,9 +329,10 @@ class BrpLookupGoldenTest extends TestCase {
 			$this->double(class: HaalCentraalClient::class, methods: ['lookupPersoon']),
 			$this->double(class: BsnAuditService::class, methods: ['recordLookup']),
 			$this->double(class: OptOutService::class, methods: ['recordFromBrpResponse']),
-			$this->createMock(BrpMutationWebhookListener::class),
+			$this->createStub(BrpMutationWebhookListener::class),
 			$this->double(class: LoggerInterface::class, methods: ['error', 'warning', 'info']),
 			objectService: $this->double(class: ObjectServiceInterface::class, methods: ['saveObject', 'find', 'findAll']),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 
@@ -340,7 +345,7 @@ class BrpLookupGoldenTest extends TestCase {
 	 * @return mixed
 	 */
 	private function double(string $class, array $methods): mixed {
-		$mock = $this->createMock($class);
+		$mock = $this->createStub($class);
 		foreach ($methods as $method) {
 			$mock->method($method)->willReturnCallback(function (...$args) use ($class, $method) {
 				$this->record(name: $class . '::' . $method, args: $args);
@@ -477,7 +482,7 @@ class BrpLookupGoldenTest extends TestCase {
 		}
 
 		$member = in_array($groupId, $this->world['groups'], true);
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('inGroup')->willReturnCallback(function (IUser $user) use ($groupId, $member): bool {
 			$this->calls[] = ['IGroup::inGroup' => ['group' => $groupId, 'user' => 'user:' . $user->getUID()]];
 			return ($member === true && $user->getUID() === self::ACTOR);
@@ -547,7 +552,7 @@ class BrpLookupGoldenTest extends TestCase {
 			$data = [...$object, '@self' => ['id' => 'saved-' . $schema]];
 		}
 
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end saved()
@@ -567,7 +572,7 @@ class BrpLookupGoldenTest extends TestCase {
 			return null;
 		}
 
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(($mode === 'empty' ? [] : ['uuid' => 'existing', 'name' => 'Bestaand']));
 		return $entity;
 	}//end found()

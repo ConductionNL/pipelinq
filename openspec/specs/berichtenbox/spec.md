@@ -23,6 +23,8 @@ The system SHALL push a status message to the resident's Berichtenbox when a con
 
 #### Scenario: Outbound Message Delivery Success
 
+@e2e exclude covered by BerichtenboxServiceTest::testDispatchOneToBerichtenbox (phpunit): a queued message with an available mailbox is sent through Logius once and saved as sent with logiusMessageId and sentToBerichtenboxAt, the audit logs sent once and the email fallback is never used.
+
 **GIVEN** a zaak transitions to `afgehandeld` with a linked Contactmoment and burger with BSN 123456789
 
 **WHEN** the dispatch job runs
@@ -39,6 +41,8 @@ The system SHALL push a status message to the resident's Berichtenbox when a con
 The system SHALL resolve whether a BSN has a Berichtenbox mailbox through Logius, cache the answer for at most 24 hours keyed by a BSN hash, and never query by plaintext BSN.
 
 #### Scenario: BSN → Mailbox Resolution with TTL Cache
+
+@e2e exclude covered by MailboxResolverTest::testCacheMissCallsLogius, MailboxResolverTest::testCacheHitSkipsLogius, MailboxResolverTest::testExpiredCacheFallsThrough and MailboxResolverCacheRowTest::testTheStoredAnswerExpiresAfterTwentyFourHours (phpunit): a fresh cache row is used without a Logius call, an expired one is not, a miss calls Logius and stores the answer for 24 hours, and the cache is searched by the keyed hash only (MailboxResolverCacheRowTest::testTheCacheIsSearchedByHashNotByPlaintextBsn). The opted-out handling of step 5 is not covered here.
 
 **GIVEN** a BerichtenboxMessage queued for BSN 123456789
 
@@ -70,6 +74,8 @@ The system SHALL send the message by email instead when the resident has no mail
 
 #### Scenario: No Mailbox, Fallback to Email
 
+@e2e exclude covered by BerichtenboxServiceTest::testDispatchOneFallbackEmailWhenNoMailbox (phpunit): with no mailbox Logius is never called, the email fallback is sent once to burger@example.nl, and the message is saved as fallback-emailed with fallbackEmail, fallbackTriggeredAt and fallbackSentAt; one fallback audit entry.
+
 **GIVEN** a zaak transition with a burger whose mailbox lookup returns `mailboxAvailable: false`, email `burger@example.nl`
 
 **WHEN** dispatch runs
@@ -100,6 +106,8 @@ The system SHALL send an email fallback when a delivered Berichtenbox message is
 
 #### Scenario: 5-Day Fallback
 
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testProcessFallbackQueueSendsOnlyEligibleRows (phpunit): an unread message sent long enough ago gets the fallback email with the notice, is saved as fallback-emailed, and the audit logs the 5-day-unread fallback; read, recent and no-email messages are skipped.
+
 **GIVEN** a BerichtenboxMessage sent 5 working days ago (Mon-Fri, no holidays), still unread
 
 **WHEN** the daily fallback job runs
@@ -126,6 +134,8 @@ The system SHALL update a message's delivery status from Logius read-receipt web
 6. If a fallback-scan job was scheduled for this message, it is skipped (recipient has already seen the message in MijnOverheid)
 
 #### Scenario: Read Receipt
+
+@e2e exclude covered by BerichtenboxServiceTest::testHandleReadReceipt (phpunit): a read receipt for logius-77 saves the message as read with readAt set and logs one read audit entry.
 
 **GIVEN** a delivered message with `logiusMessageId: "bbk-123"`
 
@@ -161,6 +171,7 @@ The system SHALL turn a resident's reply from the Berichtenbox into a contact mo
 7. A DeliveryAuditLog entry is appended with `event: "reply-received"`
 
 #### Scenario: Inbound Reply
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testHandleInboundReplyRoutesContactmoment (phpunit): handleInboundReply saves the reply with parentMessageId and bodyText, creates a contactmoment with channel berichtenbox on the parent's caseId, hands it to the QueueRoutingService router and calls logReplyReceived
 
 **GIVEN** a burger replies to a delivered message
 
@@ -206,6 +217,7 @@ The system SHALL include Berichtenbox messages and their audit records in AVG re
 The system SHALL store the resident's BSN encrypted at rest and use only a keyed hash for lookups.
 
 #### Scenario: BSN Encryption at Rest
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testTheStoredBsnHidesTheNumberAndDiffersPerMessage, EncryptionServiceTest::testEncryptDecryptRoundTrip, EncryptionServiceTest::testHashIsDeterministic and EncryptionServiceTest::testHashTenantIsolation (phpunit): a stored BSN is AES-256-GCM output that does not contain the number and differs for every message, the keyed HMAC-SHA256 hash is the same for the same tenant and differs per tenant. Not covered: that the vault is openregister's key-vault service, that logs never carry the plain BSN, and the decrypt-only moments (dispatch, audit export, erasure)
 
 **GIVEN** any BerichtenboxMessage, BerichtenboxReply, or MailboxResolution row containing a BSN
 
@@ -220,6 +232,8 @@ The system SHALL store the resident's BSN encrypted at rest and use only a keyed
    - Burger erasure (to implement crypto-shredding)
 4. For index lookups (e.g., "find all messages for BSN X"), a separate `bsnHash` column (HMAC-SHA256 of BSN with a per-tenant key) is used; queries never use plaintext BSN in WHERE clauses
 5. The encryption key rotation is handled via openregister key-vault; old encrypted values remain valid until manual re-encryption or expiration per retention policy
+
+@e2e exclude covered by EncryptionAtRestScenarioTest::testTheStoredValueIsIvCiphertextAndTagWithoutThePlainBsn (phpunit): the stored BSN is a 12-byte IV, ciphertext and 16-byte tag with no plain BSN, a tampered value is refused without the BSN in the log, and the lookup hash is a keyed 64-character HMAC-SHA256.
 
 ### Requirement: Append-Only Audit Log Retained per Archiefwet (REQ-AUDIT-009)
 
@@ -242,6 +256,8 @@ The system SHALL keep an append-only delivery audit log retained for the Archief
    - `retentionUntil`: calculated from the zaak's archiefwet selectielijst retention class (typically 5, 10, or 20 years from zaak closure)
 3. At the end of retention, the row is eligible for export/archival; application code MUST NOT delete audit logs before `retentionUntil`
 
+@e2e exclude covered by DeliveryAuditLoggerTest::testEveryStateChangeAppendsARowWithTheAuditFields and DeliveryAuditLoggerTest::testRetentionUsesSelectielijstConfig (phpunit): each of queued, sent, read, failed, fallback, opted-out, reply-received and processing-error saves a new row without an id, with messageId, event, a UTC eventAt, actor system, its payloadHash and a retentionUntil in the future; for case type paspoort with a 20-year selectielijst period the retention ends 20 years after the event.
+
 ### Requirement: Logius Berichtenbox-Koppelvlak BBK 1.7 Conformance (REQ-BBK-010)
 
 **GIVEN** the bridge constructs an outbound message for delivery to MijnOverheid
@@ -260,6 +276,7 @@ The system SHALL keep an append-only delivery audit log retained for the Archief
 9. **Conformance test**: A dedicated integration test (BerichtenboxIntegrationTest) MUST validate the outbound payload against the BBK 1.7 specification document; test failure blocks PR merge
 
 #### Scenario: BBK 1.7 Conformance
+@e2e exclude covered in part by LogiusConnectorTest::testUuidV4Format, LogiusConnectorTest::testTheBbkLimitsAreInclusive, LogiusConnectorTest::testValidateRejectsBrokenXhtml, LogiusConnectorTest::testValidateRejectsNonWhitelistedMime, LogiusConnectorTest::testValidateRejectsOversizedAttachments and LogiusConnectorTest::testSignatureVerifiesOverTheCanonicalBody (phpunit): the message id is a UUIDv4, a subject of 200 characters passes and 201 is refused, a body that is not strict XHTML is refused, only PDF, PNG and JPG attachments up to 25 MB in total pass, and the request is signed with the tenant's key; mutation: loosening either limit to a strict comparison fails the boundary test. Not covered: validating the payload against the BBK 1.7 specification document itself.
 
 **GIVEN** an outbound message payload is constructed
 
@@ -287,8 +304,10 @@ The system SHALL route a message for a resident who opted out of the Berichtenbo
 1. The bridge treats the burger as having no mailbox (`mailboxAvailable: true` internally, but `optedOut: true` flag set)
 2. No message is sent to Berichtenbox
 3. If an email address is known, the message is immediately sent as email (same as REQ-MAILBOX-003)
-4. If no email is known, the message remains in `"queued"` state; operator intervention is required to handle (flag in admin UI or log alert)
+4. If no email is known, the message is saved in `"opted-out"` state and a warning is logged with reason "opted-out", so an operator can handle it
 5. A DeliveryAuditLog entry records the opted-out status with reason "opted-out"
+
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testDispatchOneOptedOutWithoutEmailMarksOptedOut and BerichtenboxServiceCoverageTest::testDispatchOneOptedOutWithEmailSendsFallback (phpunit): an opted-out burger is never sent to Logius; with an email the fallback goes to that address, the message is saved as fallback-emailed and the audit logs a fallback with reason opted-out; without an email the message is saved once as opted-out, a warning names reason opted-out and the audit logs the opt-out.
 
 ### Requirement: Failed Message Retry Strategy (REQ-RETRY-012)
 
@@ -301,12 +320,13 @@ The system SHALL retry a failed delivery with backoff up to a configured maximum
 **WHEN** LogiusConnector.sendMessage() throws an exception
 
 **THEN**
-1. `deliveryStatus` is set to `"failed"`
-2. `failureReason` is set to a human-readable error message
-3. The message is re-queued for retry with exponential backoff: 1 min, 5 min, 15 min, 60 min, 4 hrs (total 5 retries over ~24 hrs)
-4. After the 5th retry, the message remains in `"failed"` state; no further automatic retry occurs
-5. An operator must review the `failureReason` and manually retry or escalate
-6. The audit log records each attempt and failure reason; total attempts are counted for SLA monitoring
+1. `failureReason` is set to a human-readable error message
+2. Below the retry limit the message stays `"queued"` and is re-queued for retry with exponential backoff: 1 min, 5 min, 15 min, 60 min, 4 hrs (total 5 retries over ~24 hrs), by setting `retryCount` and `nextRetryAt`
+3. After the 5th retry, `deliveryStatus` is set to `"failed"`; no further automatic retry occurs
+4. An operator must review the `failureReason` and manually retry or escalate
+5. The audit log records each attempt and failure reason; total attempts are counted for SLA monitoring
+
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testDispatchOneRequeuesWithBackoff and BerichtenboxServiceCoverageTest::testDispatchOneHardFailsAfterMaxRetries (phpunit): a Logius failure on the third attempt saves the message as queued with failureReason timeout, retryCount 3 and nextRetryAt 15 minutes out, and audits "timeout (retry 3/5)"; at the limit of 5 it saves the message as failed with failureReason logius 503 and audits the failure once.
 
 ### Requirement: Template Management and Rendering (REQ-TEMPLATE-013)
 
@@ -333,11 +353,14 @@ The system SHALL let an administrator manage message templates per zaaktype and 
 5. The rendered subject is truncated to 200 characters if needed
 6. The rendered body is validated as XHTML strict before storing; invalid markup triggers a fallback message
 
+@e2e exclude covered by tests/Unit/Service/BerichtenboxServiceCoverageTest.php::testQueueOutboundMessageFallsBackWhenTheTemplateFailsToRender and ::testQueueOutboundMessageWarnsWhenNoTemplateMatches (phpunit)
+
 ### Requirement: Deep-Link to Burgerportaal (REQ-DEEPLINK-014)
 
 The system SHALL include a deep link to the resident's case in the burgerportaal in each message.
 
 #### Scenario: Deep-Link to Burgerportaal
+@e2e exclude covered by tests/Unit/Service/TemplateRendererTest.php::testBuildDeepLink (phpunit)
 
 **GIVEN** a template has `requiresDeepLink: true`
 
@@ -354,6 +377,7 @@ The system SHALL include a deep link to the resident's case in the burgerportaal
 The system SHALL keep the encryption keys outside the database and support key rotation.
 
 #### Scenario: Encryption Key Management
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testAValueSealedWithTheOldKeyOpensAfterARotation, EncryptionServiceAtRestTest::testAValueNoKeyOpensIsLoggedAsAnErrorAndRefused, EncryptionServiceTest::testVaultProviderPrecedence and EncryptionServiceTest::testTenantIsolation (phpunit): the key comes from the vault per tenant, a value sealed with the old key still opens after a rotation and not once the old key is gone, every message has its own IV, and a failed decryption is logged as an error and refused. Not covered: crypto-shredding on erasure and flagging the message for manual review
 
 **GIVEN** a tenant needs to encrypt/decrypt BSNs
 

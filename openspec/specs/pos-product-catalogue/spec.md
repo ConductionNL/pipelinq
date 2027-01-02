@@ -19,8 +19,6 @@ status: done
 
 These additions make the product catalog usable as a POS-grade product master for Shillinq and retail/salon POS integrations, while preserving backward compatibility with the existing flat CRM product fields (CRM deal-lines continue to work unchanged).
 
-@e2e exclude server-authoritative catalog logic + data-dependent editor sub-panels: ProductCatalogService/Controller compute (BTW class→taxRate, effective price for qty/variant/tier, SKU-uniqueness validation, scoped barcode lookup) is covered by PHPUnit and Newman; the variant matrix / modifier-group / price-tier editors (ProductVariantPanel, ModifierGroupPanel, PriceTierTable, ProductVariantDialog) and BTW-class selector are sub-panels of the product detail/edit view that only render with a seeded product open for editing (no stable fixture); POS-checkout tier/modifier enforcement is exercised by the pos-transaction flow against seeded catalog data. Verified by Vitest component tests + PHPUnit/Newman, not Playwright.
-
 ---
 
 ## Purpose
@@ -41,6 +39,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND each variant MUST inherit the parent product's `unitPrice` as a default that can be overridden per variant
 
 #### Scenario: Override variant price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceUsesVariantOverride (phpunit): the overridden variant resolves at 21.95 from source 'variant' while the sibling variant still resolves at its own 19.95.
 
 - GIVEN a product with three variants (S Wit, M Wit, L Wit) all at €19.95
 - WHEN the user sets the "L Zwart" variant price to €21.95
@@ -48,6 +47,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND all other variants retain their existing prices
 
 #### Scenario: Deactivate a variant
+@e2e exclude covered in part by ProductCatalogServiceTest::testResolveEffectivePriceRejectsInactiveVariant and testMatchProductByBarcodeExcludesInactiveVariant (phpunit): an inactive variant is refused when its price is resolved and is skipped by the barcode lookup, while its product and the other variants still resolve; turning the check off fails both. Not covered: the product search list itself and the parent product's stored `status`.
 
 - GIVEN a product with six variants
 - WHEN the user sets one variant's `status` to `inactive`
@@ -55,6 +55,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND the parent product MUST remain `active`
 
 #### Scenario: Variant SKU uniqueness
+@e2e exclude covered in part by ProductCatalogServiceTest::testVariantSkusUnique (phpunit): two variants with the same SKU, or an empty one, make variantSkusUnique answer false, so the save can be blocked; dropping the duplicate check fails it. Not covered: the form's message "SKU TSH-S-WIT is already used by another variant".
 
 - GIVEN an existing variant with `sku` "TSH-S-WIT"
 - WHEN the user tries to save a new variant with the same `sku` on the same product
@@ -100,6 +101,7 @@ The system MUST allow attaching named modifier groups to a product so that POS s
 The system MUST allow defining price tiers so that the unit price automatically decreases when the ordered quantity reaches a threshold.
 
 #### Scenario: Price tier selection at checkout
+@e2e exclude covered by PosTierPricedLineTest::testQuantitySixTakesTheFiveTierAndTotalsTwentyEightFifty (phpunit)
 
 - GIVEN a product "A4 Papier 500 vel" with tiers: qty≥1 → €5.49, qty≥5 → €4.75, qty≥10 → €4.25
 - WHEN the POS operator sets quantity to 6
@@ -107,12 +109,14 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - AND the line total MUST be 6 × €4.75 = €28.50
 
 #### Scenario: Tier falls back to base price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceFallsBackToBase (phpunit): with tiers from 1 and 5, quantity 2 resolves unitPrice 5.49 from the qty>=1 tier; testResolveTierSelectsCorrectTier picks the qty>=1 tier for quantity 2 among three tiers.
 
 - GIVEN the same product with three tiers
 - WHEN the quantity is 2
 - THEN the applied `unitPrice` MUST be €5.49 (tier: qty≥1)
 
 #### Scenario: Tiers stored in ascending order
+@e2e exclude covered in part by ProductCatalogServiceTest::testSortPriceTiersSortsAndCleans (phpunit): tiers saved as 10, 1, 5 come back as 1, 5, 10 and a tier below 1 is dropped; reversing the comparison fails it and four more tests. Not covered: the detail view's display order.
 
 - GIVEN a user saves tiers in the order qty≥10, qty≥1, qty≥5
 - WHEN the object is saved
@@ -120,6 +124,7 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - AND the detail view MUST display them in ascending order
 
 #### Scenario: Delete a tier
+@e2e exclude covered in part by ProductCatalogServiceTest::testRemovingTheMiddleTierLeavesTwoTiersThatStillPrice (phpunit): with the middle tier gone, two tiers remain in order and a quantity of 6 now prices at the lower tier. Not covered: the remove button and the save without error.
 
 - GIVEN a product with three tiers
 - WHEN the user removes the middle tier (qty≥5)
@@ -140,6 +145,7 @@ The system MUST allow assigning an explicit Dutch BTW class to each product and 
 - AND the taxRate field MUST be read-only when a btwClass is selected
 
 #### Scenario: BTW class enum values
+@e2e exclude covered by ProductCatalogServiceTest::testBtwClassToRateMapsAllClasses, testBtwClassToRateFailsClosedToHigh and testIsValidBtwClass (phpunit): exactly four classes map to 21, 9, 0 and 0, and an empty or unknown class fails closed to 21; the classes are named high, low, zero and exempt in the app, not hoog, laag, nul and vrijgesteld
 
 - The `btwClass` field MUST accept exactly four values:
   - `hoog` → taxRate 21 (standaard BTW-tarief)
@@ -175,6 +181,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND the product detail MUST display the barcode value
 
 #### Scenario: Scanner lookup — product found
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN a product "Cappuccino" with barcode "8714100838623"
 - WHEN a barcode scanner sends "8714100838623" via USB HID to the product search input
@@ -182,6 +189,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND if there is exactly one match, the view MUST navigate directly to the product detail
 
 #### Scenario: Scanner lookup — no match
+@e2e exclude covered in part by ProductCatalogControllerTest::testLookupBarcodeMaps404WhenNothingMatches (phpunit): a barcode nothing matches answers 404, with no product and an error that names the scanned code; answering 200 for a miss fails it. Not covered: the empty state wording in the view and clearing the scan.
 
 - GIVEN no product with barcode "9999999999999" exists
 - WHEN the scanner sends "9999999999999"
@@ -189,6 +197,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND the user MUST be able to clear the scan and search by name instead
 
 #### Scenario: Variant barcode lookup
+@e2e exclude covered in part by ProductCatalogServiceTest::testMatchProductByBarcodeVariantResolvesParentAndIndex and ProductCatalogControllerTest::testLookupBarcodeSurfacesMatchedVariantIndex (phpunit): a variant's barcode returns its parent product with the variant's SKU and its index in the variants list; returning another index fails the service test. Not covered: opening the product detail and highlighting the variant row.
 
 - GIVEN a product "T-shirt Conduction" where variant "M Zwart" has barcode "8712345600008"
 - WHEN the scanner sends "8712345600008"

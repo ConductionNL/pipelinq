@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,8 +7,9 @@
  * records the four detail pages open seeded through OpenRegister and removed
  * afterwards.
  *
- * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+ * @spec openspec/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request } from '@playwright/test'
@@ -98,9 +99,14 @@ export class BackofficeSample {
 			priority: 'normal',
 		})
 		// A lead sits on a pipeline; take the instance's first one.
-		const pipelines = await (await this.api.get(`${OBJECTS}/pipeline`, { params: { _limit: '1' } })).json()
+		const pipelines = await (
+			await this.api.get(`${OBJECTS}/pipeline`, { params: { _limit: '1' } })
+		).json()
 		const pipeline = (pipelines.results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the sample lead on').toBeTruthy()
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the sample lead on',
+		).toBeTruthy()
 		const lead = await this.create('lead', {
 			title: `E2E-A11Y-${run} lead`,
 			client,

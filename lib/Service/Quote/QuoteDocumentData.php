@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IAppConfig;
 /**
  * Helpers that shape a quote's template data; no state, no reads of their own.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 final class QuoteDocumentData {
 
@@ -68,21 +68,11 @@ final class QuoteDocumentData {
 	 *
 	 * @return array<string, mixed>|null The open quote.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function openQuote(array $quotes): ?array {
 		foreach (self::OPEN_STATES as $state) {
-			$found = null;
-			foreach ($quotes as $quote) {
-				if (($quote['status'] ?? 'draft') !== $state) {
-					continue;
-				}
-
-				if ($found === null || self::version(quote: $quote) >= self::version(quote: $found)) {
-					$found = $quote;
-				}
-			}
-
+			$found = self::newestInState(quotes: $quotes, state: $state);
 			if ($found !== null) {
 				return $found;
 			}
@@ -92,6 +82,29 @@ final class QuoteDocumentData {
 	}//end openQuote()
 
 	/**
+	 * The highest-version quote in a status; the later one wins a tie.
+	 *
+	 * @param list<array<string, mixed>> $quotes The lead's salesQuotes.
+	 * @param string                     $state  The status asked for.
+	 *
+	 * @return array<string, mixed>|null The quote, or null.
+	 */
+	private static function newestInState(array $quotes, string $state): ?array {
+		$found = null;
+		foreach ($quotes as $quote) {
+			if (($quote['status'] ?? 'draft') !== $state) {
+				continue;
+			}
+
+			if ($found === null || self::version(quote: $quote) >= self::version(quote: $found)) {
+				$found = $quote;
+			}
+		}
+
+		return $found;
+	}//end newestInState()
+
+	/**
 	 * Title, version, adviser (user id) and payment term: from the open salesQuote, else from the lead.
 	 *
 	 * @param array<string, mixed>      $lead  The lead.
@@ -99,7 +112,7 @@ final class QuoteDocumentData {
 	 *
 	 * @return array{title: string, version: int, adviser: string, paymentTerm: string} The metadata.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function metadata(array $lead, ?array $quote): array {
 		$title   = self::text(value: ($quote['title'] ?? ''));
@@ -133,7 +146,7 @@ final class QuoteDocumentData {
 	 *
 	 * @return string The salutation name, '' when neither has a name.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function salutationName(?array $contact, ?array $client): string {
 		$personal = self::firstName(party: $contact);
@@ -145,15 +158,28 @@ final class QuoteDocumentData {
 			return '';
 		}
 
+		return self::clientSalutation(client: $client);
+	}//end salutationName()
+
+	/**
+	 * A client's salutation name: a person's first name, else the client's name.
+	 *
+	 * @param array<string, mixed> $client The lead's client.
+	 *
+	 * @return string The salutation name, '' when the client has none.
+	 */
+	private static function clientSalutation(array $client): string {
+		$personal = '';
 		if (($client['type'] ?? '') === 'person') {
 			$personal = self::firstName(party: $client);
-			if ($personal !== '') {
-				return $personal;
-			}
+		}
+
+		if ($personal !== '') {
+			return $personal;
 		}
 
 		return self::text(value: ($client['name'] ?? ''));
-	}//end salutationName()
+	}//end clientSalutation()
 
 	/**
 	 * The recipient's postal address as lines: the client's, else the contact's.
@@ -165,7 +191,7 @@ final class QuoteDocumentData {
 	 *
 	 * @return list<string> The address lines, empty when none is readable.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function address(?array $contact, ?array $client): array {
 		foreach ([$client, $contact] as $party) {
@@ -185,7 +211,7 @@ final class QuoteDocumentData {
 	 *
 	 * @return list<array<string, mixed>> The lines.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function describedLines(array $lines): array {
 		foreach ($lines as $index => $line) {
@@ -211,7 +237,7 @@ final class QuoteDocumentData {
 	 *
 	 * @return array<string, mixed> The totals.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function labelledTotals(array $totals): array {
 		foreach (($totals['rates'] ?? []) as $index => $rate) {
@@ -232,7 +258,7 @@ final class QuoteDocumentData {
 	 *
 	 * @return array<string, string> The sender.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
 	 */
 	public function sender(IAppConfig $appConfig): array {
 		$read = static fn (string $key): string => trim($appConfig->getValueString(AppIdentity::APP_ID, $key, ''));
@@ -314,7 +340,12 @@ final class QuoteDocumentData {
 	private static function addressLines(mixed $value): array {
 		if (is_string($value) === true) {
 			$parts = preg_split('/\s*(?:,|\R)\s*/u', trim($value));
-			return array_values(array_filter((array) $parts, static fn (string $part): bool => $part !== ''));
+			if ($parts === false) {
+				// Not valid UTF-8: preg_split fails rather than splitting.
+				return [];
+			}
+
+			return array_values(array_filter($parts, static fn (string $part): bool => $part !== ''));
 		}
 
 		if (is_array($value) === false) {

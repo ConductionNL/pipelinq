@@ -22,32 +22,17 @@ namespace OCA\Pipelinq\Tests\Unit\Flow;
 use OCA\Pipelinq\Flow\JourneyActionNode;
 use OCA\Pipelinq\Service\Marketing\JourneyStepRunner;
 use OCP\IURLGenerator;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The node runs the configured journey once per item, or once for its
  * audience when no item is attached, and refuses a flow without a journey.
- *
- * @covers \OCA\Pipelinq\Flow\JourneyActionNode
  */
+#[CoversClass(\OCA\Pipelinq\Flow\JourneyActionNode::class)]
 class JourneyActionNodeTest extends TestCase {
-
-	/**
-	 * The journey runner.
-	 *
-	 * @var JourneyStepRunner&MockObject
-	 */
-	private JourneyStepRunner&MockObject $runner;
-
-	/**
-	 * The URL generator.
-	 *
-	 * @var IURLGenerator&MockObject
-	 */
-	private IURLGenerator&MockObject $urls;
 
 	/**
 	 * The node under test.
@@ -62,10 +47,20 @@ class JourneyActionNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->runner = $this->createMock(JourneyStepRunner::class);
-		$this->urls = $this->createMock(IURLGenerator::class);
-		$this->node = new JourneyActionNode($this->runner, $this->urls);
+		$this->node = $this->nodeWith($this->createStub(JourneyStepRunner::class), $this->createStub(IURLGenerator::class));
 	}//end setUp()
+
+	/**
+	 * The node over the given collaborators.
+	 *
+	 * @param JourneyStepRunner $runner The journey runner.
+	 * @param IURLGenerator     $urls   The URL generator.
+	 *
+	 * @return JourneyActionNode
+	 */
+	private function nodeWith(JourneyStepRunner $runner, IURLGenerator $urls): JourneyActionNode {
+		return new JourneyActionNode($runner, $urls);
+	}//end nodeWith()
 
 	/**
 	 * The node's id, name, description, scope and config keys.
@@ -88,10 +83,11 @@ class JourneyActionNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testIcon(): void {
-		$this->urls->expects($this->once())->method('imagePath')->with('pipelinq', 'app.svg')->willReturn('/apps/pipelinq/img/app.svg');
-		$this->urls->expects($this->once())->method('getAbsoluteURL')->with('/apps/pipelinq/img/app.svg')->willReturn('https://cloud/apps/pipelinq/img/app.svg');
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->once())->method('imagePath')->with('pipelinq', 'app.svg')->willReturn('/apps/pipelinq/img/app.svg');
+		$urls->expects($this->once())->method('getAbsoluteURL')->with('/apps/pipelinq/img/app.svg')->willReturn('https://cloud/apps/pipelinq/img/app.svg');
 
-		$this->assertSame('https://cloud/apps/pipelinq/img/app.svg', $this->node->getIcon());
+		$this->assertSame('https://cloud/apps/pipelinq/img/app.svg', $this->nodeWith($this->createStub(JourneyStepRunner::class), $urls)->getIcon());
 	}//end testIcon()
 
 	/**
@@ -119,10 +115,12 @@ class JourneyActionNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testExecuteRefusesAMissingJourney(): void {
-		$this->runner->expects($this->never())->method('run');
+		$runner = $this->createMock(JourneyStepRunner::class);
+		$node = $this->nodeWith($runner, $this->createStub(IURLGenerator::class));
+		$runner->expects($this->never())->method('run');
 
 		$this->expectException(UnexpectedValueException::class);
-		$this->node->execute(new FlowNodeCall(items: [['json' => ['id' => 1]]], config: [], context: []));
+		$node->execute(new FlowNodeCall(items: [['json' => ['id' => 1]]], config: [], context: []));
 	}//end testExecuteRefusesAMissingJourney()
 
 	/**
@@ -131,9 +129,11 @@ class JourneyActionNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testExecuteWithoutItemsRunsTheAudience(): void {
-		$this->runner->expects($this->once())->method('run')->with('j-1', [], 'run-9')->willReturn([]);
+		$runner = $this->createMock(JourneyStepRunner::class);
+		$node = $this->nodeWith($runner, $this->createStub(IURLGenerator::class));
+		$runner->expects($this->once())->method('run')->with('j-1', [], 'run-9')->willReturn([]);
 
-		$this->assertSame([], $this->node->execute(new FlowNodeCall(items: [], config: ['journey' => ' j-1 '], context: ['runUuid' => 'run-9', 'uuid' => 'other'])));
+		$this->assertSame([], $node->execute(new FlowNodeCall(items: [], config: ['journey' => ' j-1 '], context: ['runUuid' => 'run-9', 'uuid' => 'other'])));
 	}//end testExecuteWithoutItemsRunsTheAudience()
 
 	/**
@@ -143,7 +143,9 @@ class JourneyActionNodeTest extends TestCase {
 	 */
 	public function testExecuteRunsEachItem(): void {
 		$calls = [];
-		$this->runner->expects($this->exactly(3))->method('run')->willReturnCallback(
+		$runner = $this->createMock(JourneyStepRunner::class);
+		$node = $this->nodeWith($runner, $this->createStub(IURLGenerator::class));
+		$runner->expects($this->exactly(3))->method('run')->willReturnCallback(
 			static function (string $journeyId, array $subject = [], string $flowRunUuid = '') use (&$calls): array {
 				$calls[] = [$journeyId, $subject, $flowRunUuid];
 				return [];
@@ -151,7 +153,7 @@ class JourneyActionNodeTest extends TestCase {
 		);
 		$items = [['json' => ['id' => 1]], ['json' => 'text'], ['binary' => 'x']];
 
-		$this->assertSame($items, $this->node->execute(new FlowNodeCall(items: $items, config: ['journey' => 'j-1'], context: ['uuid' => 'flow-uuid'])));
+		$this->assertSame($items, $node->execute(new FlowNodeCall(items: $items, config: ['journey' => 'j-1'], context: ['uuid' => 'flow-uuid'])));
 		$this->assertSame([['j-1', ['id' => 1], 'flow-uuid'], ['j-1', [], 'flow-uuid'], ['j-1', [], 'flow-uuid']], $calls);
 	}//end testExecuteRunsEachItem()
 
@@ -161,8 +163,10 @@ class JourneyActionNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testExecuteWithoutRunUuid(): void {
-		$this->runner->expects($this->once())->method('run')->with('j-1', ['id' => 2], '')->willReturn([]);
+		$runner = $this->createMock(JourneyStepRunner::class);
+		$node = $this->nodeWith($runner, $this->createStub(IURLGenerator::class));
+		$runner->expects($this->once())->method('run')->with('j-1', ['id' => 2], '')->willReturn([]);
 
-		$this->node->execute(new FlowNodeCall(items: [['json' => ['id' => 2]]], config: ['journey' => 'j-1'], context: []));
+		$node->execute(new FlowNodeCall(items: [['json' => ['id' => 2]]], config: ['journey' => 'j-1'], context: []));
 	}//end testExecuteWithoutRunUuid()
 }//end class

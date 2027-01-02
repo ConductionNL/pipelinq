@@ -38,7 +38,10 @@
 						type="button"
 						role="radio"
 						class="send-message__switch-option"
-						:class="{ 'send-message__switch-option--on': channel === option.value }"
+						:class="{
+							'send-message__switch-option--on':
+								channel === option.value,
+						}"
 						:aria-checked="channel === option.value ? 'true' : 'false'"
 						:disabled="!option.available"
 						@click="channel = option.value">
@@ -67,7 +70,9 @@
 							: 'send-message__consent-state--warn'
 					"
 					data-testid="send-message-consent-state">
-					<CheckCircleOutline v-if="effectiveConsentState === 'opted-in'" :size="16" />
+					<CheckCircleOutline
+						v-if="effectiveConsentState === 'opted-in'"
+						:size="16" />
 					<AlertCircleOutline v-else :size="16" />
 					{{ consentText }}
 				</p>
@@ -152,7 +157,9 @@
 							v-for="(param, index) in templateParams"
 							:key="index"
 							v-model="templateParams[index]"
-							:label="t('pipelinq', 'Parameter {n}', { n: index + 1 })" />
+							:label="
+								t('pipelinq', 'Parameter {n}', { n: index + 1 })
+							" />
 					</div>
 				</template>
 				<template v-if="!whatsappNeedsTemplate">
@@ -345,8 +352,18 @@ export default {
 		channelChoices() {
 			const channels = this.preflight.channels || {}
 			return [
-				{ value: 'sms', label: t('pipelinq', 'SMS'), icon: MessageTextOutline, available: !!channels.sms },
-				{ value: 'whatsapp', label: t('pipelinq', 'WhatsApp'), icon: Whatsapp, available: !!channels.whatsapp },
+				{
+					value: 'sms',
+					label: t('pipelinq', 'SMS'),
+					icon: MessageTextOutline,
+					available: !!channels.sms,
+				},
+				{
+					value: 'whatsapp',
+					label: t('pipelinq', 'WhatsApp'),
+					icon: Whatsapp,
+					available: !!channels.whatsapp,
+				},
 			]
 		},
 
@@ -369,7 +386,9 @@ export default {
 		 */
 		subtitle() {
 			const parts = [this.recipientName, this.recipientPhone].filter(Boolean)
-			return parts.length ? t('pipelinq', 'To {recipient}', { recipient: parts.join(', ') }) : ''
+			return parts.length
+				? t('pipelinq', 'To {recipient}', { recipient: parts.join(', ') })
+				: ''
 		},
 
 		/**
@@ -382,8 +401,12 @@ export default {
 			// One sentence per channel: Dutch writes "sms" in a sentence and
 			// "SMS" on the switch (board PqSendMessageConsent, send-message spec).
 			return this.channel === 'sms'
-				? t('pipelinq', 'Consent for SMS: {state}', { state: this.consentLabel })
-				: t('pipelinq', 'Consent for WhatsApp: {state}', { state: this.consentLabel })
+				? t('pipelinq', 'Consent for SMS: {state}', {
+						state: this.consentLabel,
+					})
+				: t('pipelinq', 'Consent for WhatsApp: {state}', {
+						state: this.consentLabel,
+					})
 		},
 
 		/**
@@ -394,8 +417,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-07-06-outbound-messaging-provider-wiring/tasks.md#task-4.2
 		 */
 		showTemplates() {
-			return this.channel === 'whatsapp'
+			return (
+				this.channel === 'whatsapp'
 				&& (this.whatsappNeedsTemplate || this.templateOptions.length > 0)
+			)
 		},
 
 		whatsappNeedsTemplate() {
@@ -496,8 +521,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-07-06-outbound-messaging-provider-wiring/tasks.md#task-4.2
 		 */
 		useTemplate() {
-			return this.channel === 'whatsapp'
+			return (
+				this.channel === 'whatsapp'
 				&& (this.whatsappNeedsTemplate || !!this.templateId)
+			)
 		},
 
 		resultMessage() {
@@ -701,7 +728,11 @@ export default {
 	cursor: pointer;
 }
 
-.send-message__switch .send-message__switch-option:not(.send-message__switch-option--on, :disabled):is(:hover, :focus) {
+.send-message__switch
+	.send-message__switch-option:not(.send-message__switch-option--on, :disabled):is(
+		:hover,
+		:focus
+	) {
 	background: var(--color-background-hover);
 }
 

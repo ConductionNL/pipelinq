@@ -60,8 +60,11 @@ const schemas = mergedRegister().components.schemas
 
 describe('project task and cycle status', () => {
 	const expected = {
-		programmeTask: { open: 'Niet gestart', inProgress: 'In behandeling', closed: 'Klaar' },
-		programmeCycle: { open: 'Open', closed: 'Gesloten' },
+		programmeTask: {
+			open: 'Niet gestart',
+			inProgress: 'In behandeling',
+			closed: 'Klaar',
+		},
 	}
 	for (const [schema, words] of Object.entries(expected)) {
 		it(`labels every ${schema} status as PqProject draws it, in English and Dutch`, () => {

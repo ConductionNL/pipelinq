@@ -25,12 +25,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
 use OCA\Pipelinq\Listener\ContactErasedListener;
 use OCA\Pipelinq\Service\ClientManagementIntegration;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryObjectService;
 use OCP\IAppConfig;
@@ -55,12 +58,12 @@ class ClientManagementIntegrationTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $a, string $k, string $d = '') => $d);
 		$logger = new NullLogger();
 		$client = FakeIntegriq::client($appConfig, $integriq);
-		$consent = new ConsentService($container, $appConfig, $logger, $client, new ContactAddressLookup($container, $appConfig, $logger));
+		$consent = new ConsentService($container, $appConfig, $logger, $client, new ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 		$integration = new ClientManagementIntegration($consent, $logger, $client);
 
 		$schemaMap = $this->createMock(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(static fn (?string $id) => ($id === '17' ? 'contact' : 'lead'));
-		$listener = new ContactErasedListener($integration, $schemaMap);
+		$listener = new ContactErasedListener(new FakeContainer(services: [ClientManagementIntegrationInterface::class => $integration]), $schemaMap);
 
 		$lead = new ObjectEntity();
 		$lead->setUuid('l-1');

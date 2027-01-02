@@ -58,7 +58,8 @@ export default {
 		 * @return {Array} The options.
 		 */
 		templateOptions() {
-			const templates = this.templates.length > 0 ? this.templates : this.loadedTemplates
+			const templates =
+				this.templates.length > 0 ? this.templates : this.loadedTemplates
 			return templates.map((tpl) => ({
 				id: tpl.id,
 				label: tpl.name || tpl.id,
@@ -129,12 +130,9 @@ export default {
 			const params = this.selectedTemplate
 				? `?template=${encodeURIComponent(this.selectedTemplate.id)}`
 				: ''
-			const response = await fetch(
-				this.receiptUrl(`preview${params}`),
-				{
-					headers: receiptHeaders(),
-				},
-			)
+			const response = await fetch(this.receiptUrl(`preview${params}`), {
+				headers: receiptHeaders(),
+			})
 			const data = await response.json().catch(() => ({}))
 			return response.ok && data.receipt ? data.receipt : null
 		},
@@ -147,17 +145,14 @@ export default {
 		 */
 		async postReceipt(action) {
 			const body = this.templateBody()
-			const response = await fetch(
-				this.receiptUrl(action),
-				{
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						...receiptHeaders(),
-					},
-					body: JSON.stringify(body),
+			const response = await fetch(this.receiptUrl(action), {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					...receiptHeaders(),
 				},
-			)
+				body: JSON.stringify(body),
+			})
 			const data = await response.json().catch(() => ({}))
 			return { ok: response.ok, data }
 		},

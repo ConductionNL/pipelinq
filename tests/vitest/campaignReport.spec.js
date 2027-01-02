@@ -105,7 +105,9 @@ describe('channelRows', () => {
 	})
 
 	it('counts the attend touchpoints as attended, zero when none', () => {
-		const [email, social] = channelRows({ channels: [{ channel: 'email', attend: 32 }, { channel: 'social' }] })
+		const [email, social] = channelRows({
+			channels: [{ channel: 'email', attend: 32 }, { channel: 'social' }],
+		})
 
 		expect(email.attended).toBe(32)
 		expect(social.attended).toBe(0)

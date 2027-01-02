@@ -44,6 +44,7 @@ use OCA\Pipelinq\Service\Demo\DemoSocialSeeder;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\Marketing\JourneyService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -192,8 +193,7 @@ class DemoSeedServiceTest extends TestCase {
 			->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
 
 		$this->container->method('get')
-			->with('OCA\OpenRegister\Service\ObjectService')
-			->willReturn($this->objectService);
+			->willReturnCallback(fn (string $id): mixed => $id === 'OCA\OpenRegister\Service\ObjectService' ? $this->objectService : null);
 
 		// Contact-first provisioning succeeds by default with a stable NC uid.
 		$this->contactVcardService->method('provisionContactFromForm')
@@ -223,7 +223,7 @@ class DemoSeedServiceTest extends TestCase {
 		$values = new DemoSeedValues();
 
 		return new DemoSeedService(
-			context: new DemoSeedContext(appConfig: $this->appConfig, container: $container, ticketService: $this->ticketService, logger: $logger),
+			context: new DemoSeedContext(appConfig: $this->appConfig, registerResolver: new RegisterResolverService(appConfig: $this->appConfig), container: $container, ticketService: $this->ticketService, logger: $logger),
 			writer: new DemoSeedWriter(ticketService: $this->ticketService, contactVcardService: $contactVcardService),
 			marketingSeeder: new DemoMarketingSeeder(
 				journeySeeder: new DemoJourneySeeder(
@@ -555,12 +555,13 @@ class DemoSeedServiceTest extends TestCase {
 		self::assertCount(2, $contracts);
 
 		// Every booking points at a seeded client, service and resource, with
-		// the seed-file keys gone, and falls in the week the seed runs.
+		// the seed-file keys gone, and falls in the week the seed fills: the
+		// current week on a weekday, the coming one on a Saturday or Sunday.
 		$uuidsOf = static fn (string $schema): array => array_column(
 			array_filter($savedPayloads, static fn (array $p): bool => $p['schema'] === $schema),
 			'uuid'
 		);
-		$monday = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
+		$monday = (new DemoSeedValues())->weekMonday(today: new \DateTimeImmutable());
 		$bookings = array_filter($savedPayloads, static fn (array $p): bool => $p['schema'] === '32');
 		self::assertCount(24, $bookings);
 		foreach ($bookings as $booking) {

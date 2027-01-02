@@ -1,0 +1,32 @@
+{
+  "$comment": "client-request-followers (board conduction/PtTicket Details 'Volgers'): the client's contacts who follow a ticket. `followers` lists contact UUIDs that staff add in the back office; `followerNames` holds the full names of the reporting contact and those followers, only contacts of the ticket's own client, written by TicketFollowerNamesListener on every save. Contact UUIDs never reach the portal. Additive; followerNames is hidden from forms like handlerName. Named to merge after every earlier ticket fragment so its version wins: ticket -> 1.24.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.24.0",
+        "properties": {
+          "followers": {
+            "type": "array",
+            "title": "Followers",
+            "description": "Contacts of the client who follow this ticket, besides the reporting contact.",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "$ref": "contact"
+            }
+          },
+          "followerNames": {
+            "type": "array",
+            "title": "Follower names",
+            "description": "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.",
+            "visible": false,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

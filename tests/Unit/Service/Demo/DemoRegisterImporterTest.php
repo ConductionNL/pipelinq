@@ -19,31 +19,34 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
-use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
-use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
-use OCP\App\IAppManager;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
+use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
+use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
+use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Demo\DemoUserFields;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\Demo\DemoUserFields
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\Demo\ExampleUserAccounts
- */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoUserFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\ExampleUserAccounts::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoRegisterImporterTest extends TestCase {
 	/**
 	 * Calls the fake OpenRegister services received, in order.
@@ -105,6 +108,10 @@ class DemoRegisterImporterTest extends TestCase {
 				return ['objects' => array_fill(0, 3, 'x'), 'skipped' => ['objects' => 1]];
 			}
 
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp($import->appId, $import->data, $import->version, $import->force);
+			}
+
 			public function softDeleteAppImports(string $appId): array {
 				$this->test->record(['softDeleteAppImports', $appId]);
 				return ['softDeleted' => 2];
@@ -160,7 +167,7 @@ class DemoRegisterImporterTest extends TestCase {
 			}
 		);
 
-		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger     = $this->createMock(type: LoggerInterface::class);
 		$userFields = new DemoUserFields(
 			userSession: $this->userSession(uid: $actingUid),
 			userManager: $this->userManager(),
@@ -170,7 +177,7 @@ class DemoRegisterImporterTest extends TestCase {
 		return new DemoRegisterImporter(
 			descriptor: new DemoRecordsDescriptor(appManager: $appManager, userFields: $userFields, logger: $logger),
 			configurationService: $configuration,
-			sweeper: new DemoRecordSweeper(appConfig: $appConfig, schemaMapper: $schemaMapper, objectService: $objectService),
+			sweeper: new DemoRecordSweeper(registerResolver: new RegisterResolverService(appConfig: $appConfig), schemaMapper: $schemaMapper, objectService: $objectService),
 			logger: $logger,
 		);
 	}//end importer()

@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
@@ -30,6 +31,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Signal double with a fixed catalogue and no real collaborators.
@@ -83,18 +87,22 @@ class CoverageSignalService extends SegmentSignalService {
 /**
  * CRUD, pagination, caching and failure paths of SegmentService that the
  * rule and golden tests leave untouched.
- *
- * @covers \OCA\Pipelinq\Service\SegmentService
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentSignalService
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
- * @uses   \OCA\Pipelinq\Service\SegmentRulePosition
- * @uses   \OCA\Pipelinq\Service\SegmentRuleLeaf
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  */
+#[CoversClass(\OCA\Pipelinq\Service\SegmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSignalService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SegmentRuleLeaf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentPlainNumber::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentValueCoercion::class)]
 class SegmentServiceCoverageTest extends TestCase {
 
 	private ContainerInterface $container;
@@ -301,9 +309,8 @@ class SegmentServiceCoverageTest extends TestCase {
 
 		$this->service = new SegmentService(
 			$this->container,
-			$this->appConfig,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$this->createMock(SchemaMapService::class),
-			$this->cacheFactory,
 			$this->logger,
 			new CoverageSignalService(),
 		);
@@ -571,6 +578,33 @@ class SegmentServiceCoverageTest extends TestCase {
 	}//end testUpdateSegmentPersistsAndWritesThroughCache()
 
 	/**
+	 * Another privileged user edits a segment: the change is stored and
+	 * `createdBy` stays the creator's, even when the body names the editor.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#scenario-another-privileged-user-edits-a-segment
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersEditStoresTheChangeAndKeepsTheCreator(): void {
+		$this->objectService->store['segment']['s1'] = [
+			'name' => 'Retail',
+			'entityType' => 'contact',
+			'createdBy' => 'user-a',
+			'rules' => $this->retail(),
+		];
+
+		$result = $this->service->updateSegment(
+			segmentId: 's1',
+			payload: ['rules' => ['field' => 'employees', 'operator' => 'gte', 'value' => 10], 'createdBy' => 'user-b']
+		);
+
+		$this->assertArrayNotHasKey(key: 'error', array: $result);
+		$saved = $this->objectService->saved[0]['object'];
+		$this->assertSame(expected: 'user-a', actual: $saved['createdBy']);
+		$this->assertSame(expected: ['field' => 'employees', 'operator' => 'gte', 'value' => 10], actual: $saved['rules']['children'][0]);
+	}//end testAnotherUsersEditStoresTheChangeAndKeepsTheCreator()
+
+	/**
 	 * A failed update save is reported and nothing is cached.
 	 *
 	 * @return void
@@ -641,9 +675,8 @@ class SegmentServiceCoverageTest extends TestCase {
 		);
 		$service = new SegmentService(
 			$this->container,
-			$this->appConfig,
+			new SegmentSettings($this->appConfig, $factory, $this->logger),
 			$this->createMock(SchemaMapService::class),
-			$factory,
 			$this->logger,
 			new CoverageSignalService(),
 		);
@@ -746,9 +779,8 @@ class SegmentServiceCoverageTest extends TestCase {
 		$schemaMap = $this->createMock(SchemaMapService::class);
 		$service = new SegmentService(
 			$this->container,
-			$this->appConfig,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$schemaMap,
-			$this->cacheFactory,
 			$this->logger,
 			new CoverageSignalService(),
 		);

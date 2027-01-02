@@ -44,6 +44,7 @@ use OCA\Pipelinq\Util\ContainerWebhookService;
 use OCP\EventDispatcher\Event;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -98,6 +99,7 @@ class DrainMdmSyncQueue implements IRepairStep {
 	 * @return string The name.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Drain in-flight Pipelinq MDM sync-queue rows through OpenRegister WebhookService (retire-mdm-sync-queue)';
 	}//end getName()
@@ -116,6 +118,7 @@ class DrainMdmSyncQueue implements IRepairStep {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-014-one-time-drain-of-in-flight-queue-rows
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$items = $this->queueItems(output: $output);
 		if ($items === null) {

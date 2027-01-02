@@ -25,17 +25,18 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -51,6 +52,9 @@ use Throwable;
  * tijdstip) remains traceable.
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It writes audit records through OpenRegister
+ * and now asks the register resolver too; each collaborator is a single seam.
  */
 class BsnAuditService implements BsnAuditServiceInterface {
 	use EntityAccessorTrait;
@@ -62,18 +66,27 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	private const RETENTION_YEARS = 5;
 
 	/**
+	 * Audit records read per pass when a BSN's records are pseudonymised.
+	 *
+	 * @var int
+	 */
+	private const RECORDS_PAGE = 500;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig App config for register/schema resolution.
 	 * @param IRequest $request Request scope for IP / UA enrichment.
 	 * @param LoggerInterface $logger Logger (raw BSN MUST never appear here).
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private IRequest $request,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -93,6 +106,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask is a pure stateless helper.
 	 */
+	#[Override]
 	public function recordLookup(string $actor, LookupAudit $lookup): string {
 		$record = $this->auditRecord(actor: $actor, lookup: $lookup);
 
@@ -125,7 +139,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 * @return array<string, mixed> The row.
 	 */
 	private function auditRecord(string $actor, LookupAudit $lookup): array {
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$now = new DateTimeImmutable('@'.time());
 		$retainUntil = $now->modify('+' . self::RETENTION_YEARS . ' years');
 
 		$record = [
@@ -226,8 +240,11 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @return int Number of records pseudonymised.
 	 *
+	 * @throws Throwable When no pseudonym secret is configured, the audit register is not configured or a save fails.
+	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
+	#[Override]
 	public function pseudonymise(
 		#[SensitiveParameter]
 		string $rawBsn,
@@ -235,11 +252,12 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		try {
 			return $this->pseudonymiseRecords(rawBsn: $rawBsn);
 		} catch (Throwable $e) {
+			// An erasure must not report success while the audit trail still names the BSN.
 			$this->logger->error(
 				'BSN audit pseudonymise failed',
 				['error' => $e->getMessage()]
 			);
-			return 0;
+			throw $e;
 		}//end try
 	}//end pseudonymise()
 
@@ -248,9 +266,9 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @param string $rawBsn Raw BSN of the citizen exercising RTBF.
 	 *
-	 * @return int Number of records pseudonymised; 0 when no pseudonym secret is configured.
+	 * @return int Number of records pseudonymised.
 	 *
-	 * @throws RuntimeException When the audit register or schema is not configured.
+	 * @throws RuntimeException When the audit register or schema or the pseudonym secret is not configured.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 *
@@ -263,17 +281,81 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		[$register, $schema] = $this->config();
 		$oldHash = BsnValidationService::hash($rawBsn);
 		// Pseudonym = HMAC(bsn, secret) — caller-side; we just bump it once.
-		$secret = $this->pseudonymSecret();
-		if ($secret === '') {
-			return 0;
-		}
+		$secret = $this->requiredPseudonymSecret();
 
 		$newHash = hash_hmac('sha256', $rawBsn, $secret);
 
 		$scope = ['register' => $register, 'schema' => $schema];
-		$records = $this->recordsWithHash(hash: $oldHash, scope: $scope);
-		return $this->rewriteRecords(records: $records, target: ['bsnHash' => $newHash] + $scope);
+
+		return $this->rewritePages(hash: $oldHash, target: ['bsnHash' => $newHash] + $scope);
 	}//end pseudonymiseRecords()
+
+	/**
+	 * Rewrite a BSN's records page by page, reading again while a pass filled the page and rewrote something.
+	 *
+	 * @param string                $hash   The bsnHash the records carry now.
+	 * @param array<string, string> $target The pseudonym hash (`bsnHash`), the register id and the schema id.
+	 *
+	 * @return int Number of records saved.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function rewritePages(string $hash, array $target): int {
+		$scope = ['register' => $target['register'], 'schema' => $target['schema']];
+		$count = 0;
+		do {
+			$records = $this->recordsWithHash(hash: $hash, scope: $scope);
+			$pass = $this->rewriteRecords(records: $records, target: $target);
+			$count += $pass;
+		} while ($pass > 0 && $this->pageWasFull(records: $records) === true);
+
+		return $count;
+	}//end rewritePages()
+
+	/**
+	 * Whether a read filled its page, so more records may follow.
+	 *
+	 * @param mixed $records The records a read returned.
+	 *
+	 * @return bool True when the page was full.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function pageWasFull(mixed $records): bool {
+		return is_countable($records) === true && count($records) >= self::RECORDS_PAGE;
+	}//end pageWasFull()
+
+	/**
+	 * Refuse an erasure that could not pseudonymise the audit trail, before anything is deleted.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When no pseudonym secret is configured.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	#[Override]
+	public function assertPseudonymisable(): void {
+		$this->requiredPseudonymSecret();
+	}//end assertPseudonymisable()
+
+	/**
+	 * The configured pseudonym secret.
+	 *
+	 * @return string The secret, never empty.
+	 *
+	 * @throws RuntimeException When no secret is configured, naming the setting.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function requiredPseudonymSecret(): string {
+		$secret = $this->pseudonymSecret();
+		if ($secret === '') {
+			throw new RuntimeException('No pseudonym secret is configured: set brp.pseudonym_secret before erasing a BSN.');
+		}
+
+		return $secret;
+	}//end requiredPseudonymSecret()
 
 	/**
 	 * Read the configured pseudonym secret, warning when none is set.
@@ -290,7 +372,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		);
 		if ($secret === '') {
 			$this->logger->warning(
-				'No pseudonym secret configured; RTBF pseudonymise skipped',
+				'No pseudonym secret configured; RTBF pseudonymise refused',
 				['actor' => 'system']
 			);
 		}
@@ -312,6 +394,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		return $this->getObjectService()->findAll(
 			config: [
 				'filters' => ['bsnHash' => $hash] + $scope,
+				'limit' => self::RECORDS_PAGE,
 			]
 		);
 	}//end recordsWithHash()
@@ -433,7 +516,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 * @throws RuntimeException If configuration is missing.
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'bsnAuditRecord_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('bsnAuditRecord register/schema not configured.');

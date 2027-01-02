@@ -21,12 +21,12 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The read over a fake addressbooks table.
- *
- * @covers \OCA\Pipelinq\Service\AccountAddressBook
  */
+#[CoversClass(\OCA\Pipelinq\Service\AccountAddressBook::class)]
 class AccountAddressBookTest extends TestCase {
 	/**
 	 * The principal the last query asked for.
@@ -52,10 +52,10 @@ class AccountAddressBookTest extends TestCase {
 	 * @return AccountAddressBook The reader.
 	 */
 	private function reader(array $principals, bool $fails = false, ?LoggerInterface $logger = null): AccountAddressBook {
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(type: IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('principaluri = :principal');
 
-		$query = $this->createMock(originalClassName: IQueryBuilder::class);
+		$query = $this->createMock(type: IQueryBuilder::class);
 		$query->method('expr')->willReturn($expr);
 		$query->method('createNamedParameter')->willReturnCallback(
 			function (mixed $value): string {
@@ -83,16 +83,16 @@ class AccountAddressBookTest extends TestCase {
 					$row = ['id' => 7];
 				}
 
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$result->method('fetch')->willReturn($row);
 				return $result;
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($query);
 
-		return new AccountAddressBook(db: $db, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new AccountAddressBook(db: $db, logger: ($logger ?? $this->createMock(type: LoggerInterface::class)));
 	}//end reader()
 
 	/**
@@ -117,9 +117,9 @@ class AccountAddressBookTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUidOwnsNone(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
-		$reader = new AccountAddressBook(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$reader = new AccountAddressBook(db: $db, logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertFalse(condition: $reader->owns(userId: ''));
 	}//end testAnEmptyUidOwnsNone()
@@ -130,7 +130,7 @@ class AccountAddressBookTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsUnknown(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$this->assertNull(actual: $this->reader(principals: [], fails: true, logger: $logger)->owns(userId: 'anna'));

@@ -25,15 +25,16 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Request URIs without the path info, subdirectory installs, success bodies,
  * the detail precedence and the title of every error status.
- *
- * @covers \OCA\Pipelinq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 
 	/**
@@ -53,11 +54,11 @@ class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(mixed $path, string $uri, Response $response): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn($uri);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
-		$appManager->method('getAppVersion')->with('pipelinq')->willReturn('4.5.6');
+		$appManager = $this->createStub(type: IAppManager::class);
+		$appManager->method('getAppVersion')->willReturnMap([['pipelinq', '4.5.6']]);
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
 			->afterController(controller: null, methodName: 'any', response: $response);

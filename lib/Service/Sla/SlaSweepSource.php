@@ -27,9 +27,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Sla;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaSweepSourceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -72,6 +74,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 * @param IAppConfig         $appConfig     App config.
 	 * @param ContainerInterface $container     DI container (OR ObjectService).
 	 * @param LoggerInterface    $logger        PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @return void
 	 */
@@ -80,6 +83,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -90,8 +94,9 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function register(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		return $this->registerResolver->resolve();
 	}//end register()
 
 	/**
@@ -101,6 +106,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function interval(): int {
 		$configured = (int) $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
@@ -118,6 +124,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function objectService(): ?object {
 		try {
 			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -136,6 +143,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function surfaces(SlaSweepRun $run): array {
 		$surfaces = $this->ticketSurfaces(run: $run);
 		foreach (self::SCHEMA_TYPES as $schemaConfigKey => $type) {

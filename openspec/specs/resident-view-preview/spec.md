@@ -16,6 +16,7 @@ SHALL NOT appear on complaint or interaction tickets.
 
 #### Scenario: A KCC employee checks the answer before setting awaiting customer
 
+@e2e exclude covered by ResidentViewControllerTest::testARequestTicketAnswersTheResidentsView (phpunit) and tests/vitest/residentViewSection.spec.js 'shows the resident portal view and no internal note' (vitest): the answer carries the subject, status, description and the message to the customer, nothing of the internal note or the handler, and the section says everything else on the ticket stays internal; the page's scroll position is not asserted.
 - GIVEN a KCC employee on the TicketDetail page of a request ticket with an internal note and a message to the customer
 - WHEN they scroll to What the resident sees
 - THEN they read the subject, status, description and the message to the customer as the resident will
@@ -24,12 +25,14 @@ SHALL NOT appear on complaint or interaction tickets.
 
 #### Scenario: The handler's name follows the portal setting
 
+@e2e exclude covered by ResidentViewControllerTest::testARequestTicketAnswersTheResidentsView and ::testTheHandlersNameFollowsThePortalSetting (phpunit): without the portal setting the resident view has no assignee, with it the view carries the handler's name and the field leaves the internal list.
 - GIVEN a portal whose settings do not show the handler's name
 - WHEN a KCC employee opens What the resident sees on a request ticket assigned to them
 - THEN the section does not show their name
 
 #### Scenario: A complaint ticket has no preview
 
+@e2e exclude covered by ResidentViewControllerTest::testAComplaintHasNoBespokePanel (phpunit) and tests/vitest/residentViewSection.spec.js 'draws nothing and reads nothing on a complaint' (vitest): a complaint gets no resident panel from the server, and the section draws nothing and makes no request.
 - GIVEN a KCC employee on the TicketDetail page of a complaint ticket
 - WHEN the page loads
 - THEN no What the resident sees section is shown
@@ -43,7 +46,7 @@ show the message to the customer on a request.
 
 #### Scenario: An account manager sees both portals
 
-@e2e exclude needs portaliq installed next to pipelinq, which the e2e instance does not have; covered by ResidentViewControllerTest::testPortaliqShowsTheOrganisationsView
+@e2e exclude covered by ResidentViewControllerTest::testPortaliqShowsTheOrganisationsView (phpunit) and tests/vitest/residentViewSection.spec.js 'shows the organisation portal panel when there is one' (vitest): with portaliq and a client the answer carries a second, organisation panel with the message to the customer and the title, keeping notes back, and the section draws it beside the resident view. That both panels show the same message is asserted per panel, not side by side.
 
 - GIVEN portaliq is installed and a request ticket belongs to the client Acme
 - WHEN an account manager opens What the resident sees on that ticket
@@ -57,8 +60,8 @@ read, and SHALL answer not found otherwise.
 
 #### Scenario: A colleague without access asks for the preview
 
-@e2e exclude pure-backend API contract (404 for an unreadable ticket); covered by ResidentViewControllerTest::testAnUnreadableTicketIsNotFound
 
 - GIVEN a ticket the calling user may not read
 - WHEN they request `GET /apps/pipelinq/api/tickets/{id}/resident-view`
 - THEN the response is 404 and carries no ticket data
+@e2e exclude covered by ResidentViewControllerTest::testAnUnreadableTicketIsNotFound (phpunit): a ticket the caller cannot read (the register read throws) answers 404 with only the error 'Ticket not found' and no ticket data (mutation-checked on the status)

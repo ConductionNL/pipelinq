@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -124,6 +125,7 @@ class XWikiService implements XWikiServiceInterface {
 	 *
 	 * @spec openspec/specs/xwiki-proxy/spec.md
 	 */
+	#[Override]
 	public function search(string $query, array $filter = []): array {
 		$request = $this->searchRequest(query: $query, filter: $filter);
 		$cached = $this->fromCache(key: $request['cacheKey']);
@@ -341,6 +343,7 @@ class XWikiService implements XWikiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
+	#[Override]
 	public function getPages(string $space, int $limit = 10, int $offset = 0): array {
 		$limit = max(1, min(100, $limit));
 		$offset = max(0, $offset);
@@ -395,6 +398,7 @@ class XWikiService implements XWikiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
+	#[Override]
 	public function getPageContent(string $wiki, string $page): array {
 		$wiki = $this->wikiIdOf(wiki: $wiki);
 		$page = trim($page);
@@ -460,6 +464,7 @@ class XWikiService implements XWikiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
+	#[Override]
 	public function getStatus(): array {
 		$base = $this->getBaseUrl();
 		if ($base === '') {
@@ -827,6 +832,7 @@ class XWikiService implements XWikiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
+	#[Override]
 	public function sanitiseHtml(string $html): string {
 		if ($html === '') {
 			return '';

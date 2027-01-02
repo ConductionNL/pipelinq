@@ -15,7 +15,9 @@ import { generateUrl } from '@nextcloud/router'
  * @return {string} The endpoint.
  */
 function endpoint(clientId) {
-	return generateUrl('/apps/pipelinq/api/clients/{id}/history-summary', { id: clientId })
+	return generateUrl('/apps/pipelinq/api/clients/{id}/history-summary', {
+		id: clientId,
+	})
 }
 
 /**
@@ -42,7 +44,10 @@ export async function fetchSummary(clientId) {
 	const body = data && typeof data === 'object' ? data : {}
 	return {
 		available: body.available === true,
-		summary: typeof body.summary === 'string' && body.summary !== '' ? body.summary : null,
+		summary:
+			typeof body.summary === 'string' && body.summary !== ''
+				? body.summary
+				: null,
 		recordsRead: Number.isFinite(body.recordsRead) ? body.recordsRead : 0,
 		generatedAt: typeof body.generatedAt === 'string' ? body.generatedAt : null,
 	}

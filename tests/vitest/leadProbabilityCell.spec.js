@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,7 +16,9 @@ let LeadProbabilityCell
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	LeadProbabilityCell = (await import('../../src/views/leads/cells/LeadProbabilityCell.vue')).default
+	LeadProbabilityCell = (
+		await import('../../src/views/leads/cells/LeadProbabilityCell.vue')
+	).default
 })
 
 /**

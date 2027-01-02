@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SnapshotGenerationServiceInterface;
 use OCA\Pipelinq\Service\Forecast\SnapshotLevel;
 use OCA\Pipelinq\Service\Forecast\SnapshotNode;
@@ -38,6 +39,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -88,6 +90,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 * @param NotificationService $notifier The notification service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -99,6 +102,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 		private NotificationService $notifier,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -111,6 +115,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-01
 	 */
+	#[Override]
 	public function generate(?DateTimeImmutable $asOf = null): array {
 		$asOf = $asOf ?? new DateTimeImmutable();
 		$periodId = $this->period->currentPeriodId($asOf);
@@ -504,7 +509,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 * @return array<string, array<int, array<string, mixed>>> Deals keyed by rep id.
 	 */
 	private function fetchDealsByRep(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];
@@ -564,7 +569,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 * @return void
 	 */
 	private function persistSnapshot(array $snapshot): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'forecastSnapshot_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('Forecast snapshot schema is not configured.');
@@ -586,21 +591,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 */
 	private function notifyAdmin(string $periodId, array $errors): void {
 		try {
-			$adminGroup = $this->groupManager->get('admin');
-			if ($adminGroup === null) {
-				return;
-			}
-
-			foreach ($adminGroup->getUsers() as $admin) {
-				$this->notifier->sendNotification(
-					userId: $admin->getUID(),
-					subject: 'forecast_snapshot_partial_failure',
-					parameters: [
-						'period' => $periodId,
-						'errors' => implode('; ', $errors),
-					]
-				);
-			}
+			$this->notifyAdminGroup(periodId: $periodId, errors: $errors);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: failed to notify admin of snapshot failures',
@@ -610,4 +601,28 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 			);
 		}//end try
 	}//end notifyAdmin()
+
+	/**
+	 * Send the partial-failure notification to every member of the admin group.
+	 *
+	 * @param string             $periodId The snapshot period.
+	 * @param array<int, string> $errors   The failures.
+	 *
+	 * @return void
+	 */
+	private function notifyAdminGroup(string $periodId, array $errors): void {
+		$adminGroup = $this->groupManager->get('admin');
+		if ($adminGroup === null) {
+			return;
+		}
+
+		$parameters = ['period' => $periodId, 'errors' => implode('; ', $errors)];
+		foreach ($adminGroup->getUsers() as $admin) {
+			$this->notifier->sendNotification(
+				userId: $admin->getUID(),
+				subject: 'forecast_snapshot_partial_failure',
+				parameters: $parameters
+			);
+		}
+	}//end notifyAdminGroup()
 }//end class

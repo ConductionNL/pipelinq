@@ -22,15 +22,17 @@ use OCA\Pipelinq\Service\Product\VariantCombinations;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A product save that repeats a combination or a code is refused, naming it; nothing else is.
  *
- * @covers \OCA\Pipelinq\Listener\ProductVariantGuard
- * @uses   \OCA\Pipelinq\Service\Product\VariantCombinations
  *
  * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ProductVariantGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Product\VariantCombinations::class)]
 class ProductVariantGuardTest extends TestCase {
 	/**
 	 * The guard, with `s-product` as the product schema.
@@ -38,11 +40,11 @@ class ProductVariantGuardTest extends TestCase {
 	 * @return ProductVariantGuard The guard.
 	 */
 	private function guard(): ProductVariantGuard {
-		$schemaMap = $this->createMock(originalClassName: SchemaMapServiceInterface::class);
+		$schemaMap = $this->createStub(type: SchemaMapServiceInterface::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $schemaId): ?string => ['s-product' => 'product', 's-lead' => 'lead'][(string)$schemaId] ?? null
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => vsprintf($text, $args));
 
 		return new ProductVariantGuard(schemaMap: $schemaMap, combinations: new VariantCombinations(), l10n: $l10n);

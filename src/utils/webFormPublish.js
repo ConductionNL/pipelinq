@@ -29,7 +29,11 @@ export function publishFields(form) {
 		const name = String(field?.label || field?.field || '').trim()
 		if (name !== '' && !seen.has(name)) {
 			seen.add(name)
-			names.push(field.required === true ? t('pipelinq', '{field} (required)', { field: name }) : name)
+			names.push(
+				field.required === true
+					? t('pipelinq', '{field} (required)', { field: name })
+					: name,
+			)
 		}
 	}
 	return names.join(', ')
@@ -42,10 +46,13 @@ export function publishFields(form) {
  * @return {Array<object>} The field mappings.
  */
 function mappedFields(form) {
-	const mappings = Array.isArray(form?.writes) && form.writes.length > 0
-		? form.writes.map((write) => write?.mapping)
-		: [form?.mapping]
-	return mappings.flatMap((mapping) => (Array.isArray(mapping?.fields) ? mapping.fields : []))
+	const mappings =
+		Array.isArray(form?.writes) && form.writes.length > 0
+			? form.writes.map((write) => write?.mapping)
+			: [form?.mapping]
+	return mappings.flatMap((mapping) =>
+		Array.isArray(mapping?.fields) ? mapping.fields : [],
+	)
 }
 
 /**
@@ -58,7 +65,10 @@ function mappedFields(form) {
 export function publishFacts(form) {
 	return [
 		{ label: t('pipelinq', 'Source'), value: webFormSource(form?.formsFormId) },
-		{ label: t('pipelinq', 'Destination'), value: webFormDestination(form?.destination, form) },
+		{
+			label: t('pipelinq', 'Destination'),
+			value: webFormDestination(form?.destination, form),
+		},
 		{ label: t('pipelinq', 'Fields'), value: publishFields(form) },
 		{ label: t('pipelinq', 'Key'), value: String(form?.key ?? '') },
 	].filter((fact) => fact.value !== '')
@@ -74,7 +84,11 @@ export function publishFacts(form) {
 export function findingLines(findings) {
 	return (Array.isArray(findings) ? findings : []).map((finding, index) => ({
 		key: `${index}-${finding?.code ?? ''}-${finding?.property ?? ''}`,
-		text: String(finding?.message || finding?.code || t('pipelinq', 'This form cannot be published yet.')),
+		text: String(
+			finding?.message
+				|| finding?.code
+				|| t('pipelinq', 'This form cannot be published yet.'),
+		),
 	}))
 }
 
@@ -88,7 +102,9 @@ export function findingLines(findings) {
  * @return {Promise<{publishable: boolean, findings: Array<object>}>} The answer.
  */
 export async function checkForm(form, http = axios, url = generateUrl) {
-	const { data } = await http.post(url('/apps/pipelinq/api/web-forms/check'), { form: withoutMeta(form) })
+	const { data } = await http.post(url('/apps/pipelinq/api/web-forms/check'), {
+		form: withoutMeta(form),
+	})
 	return {
 		publishable: data?.publishable === true,
 		findings: Array.isArray(data?.findings) ? data.findings : [],
@@ -106,7 +122,9 @@ export async function checkForm(form, http = axios, url = generateUrl) {
  */
 export async function publishForm(formId, http = axios, url = generateUrl) {
 	const { data } = await http.patch(
-		url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`),
+		url(
+			`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`,
+		),
 		{ status: 'published' },
 	)
 	return data
@@ -123,7 +141,11 @@ export async function publishForm(formId, http = axios, url = generateUrl) {
  */
 export async function readWebForm(formId, http = axios, url = generateUrl) {
 	try {
-		const { data } = await http.get(url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`))
+		const { data } = await http.get(
+			url(
+				`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`,
+			),
+		)
 		return data || null
 	} catch {
 		return null
@@ -139,7 +161,14 @@ export async function readWebForm(formId, http = axios, url = generateUrl) {
  */
 export function refusalText(error) {
 	const data = error?.response?.data
-	return String(data?.message || data?.error || t('pipelinq', 'The form was not published. Check it again and try once more.'))
+	return String(
+		data?.message
+			|| data?.error
+			|| t(
+				'pipelinq',
+				'The form was not published. Check it again and try once more.',
+			),
+	)
 }
 
 /**

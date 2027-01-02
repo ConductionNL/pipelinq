@@ -37,16 +37,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge paths of the dispatch leg, driven through CmComSmsClient::send().
- *
- * @covers \OCA\Pipelinq\Service\Provider\MessageDispatchTrait
- * @covers \OCA\Pipelinq\Service\Provider\LeafSmsClient
- * @covers \OCA\Pipelinq\Service\Provider\CmComSmsClient
- * @uses   \OCA\Pipelinq\Service\Provider\PermanentSmsProviderException
- * @uses   \OCA\Pipelinq\Service\Provider\TransientSmsProviderException
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Provider\MessageDispatchTrait::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\LeafSmsClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\CmComSmsClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\PermanentSmsProviderException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\TransientSmsProviderException::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class MessageDispatchTraitEdgeCasesTest extends TestCase {
 
 	/**
@@ -202,7 +205,6 @@ class MessageDispatchTraitEdgeCasesTest extends TestCase {
 		$client = new CmComSmsClient(
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'cm-sms',
@@ -224,7 +226,6 @@ class MessageDispatchTraitEdgeCasesTest extends TestCase {
 		$client = new CmComSmsClient(
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'cm-sms',
@@ -292,7 +293,6 @@ class MessageDispatchTraitEdgeCasesTest extends TestCase {
 		return new CmComSmsClient(
 			container: $container,
 			logger: $logger ?? $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'cm-sms',

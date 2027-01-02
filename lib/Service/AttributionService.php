@@ -32,12 +32,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AttributionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -61,10 +63,6 @@ class AttributionService implements AttributionServiceInterface {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default BlastDelivery schema slug.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Default AttributionLink schema slug.
@@ -83,6 +81,7 @@ class AttributionService implements AttributionServiceInterface {
 	 * @param ContainerInterface $container DI container.
 	 * @param IAppConfig $appConfig App config.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.4
 	 */
@@ -90,6 +89,7 @@ class AttributionService implements AttributionServiceInterface {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -213,26 +213,34 @@ class AttributionService implements AttributionServiceInterface {
 			return;
 		}
 
-		$deal = $this->loadDeal(id: $dealId);
-		$closedWonAt = $this->extractClosedWonAt(deal: $deal);
-		$value = $this->extractDealValue(deal: $deal);
-
-		$payload = [
-			'blastId' => $blastId,
-			'contactId' => $contactId,
-			'dealId' => $dealId,
-			'firstClickAt' => (string)($delivery['firstClickAt'] ?? ''),
-			'closedWonAt' => $closedWonAt,
-			'attributedValue' => $value,
-			'currency' => $this->currencyOf(deal: $deal),
-			'createdAt' => $this->nowIso(),
-		];
-
 		$this->saveObject(
-			payload: $payload,
+			payload: $this->attributionLink(delivery: $delivery, dealId: $dealId),
 			schemaSlug: $this->getAttributionLinkSchemaSlug(),
 		);
 	}//end linkBlastToDeal()
+
+	/**
+	 * The AttributionLink row of a delivery's blast, contact and the closed-won deal.
+	 *
+	 * @param array<string, mixed> $delivery The BlastDelivery (carries blastId, contactId, firstClickAt).
+	 * @param string               $dealId   Lead UUID or slug (closed-won).
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function attributionLink(array $delivery, string $dealId): array {
+		$deal = $this->loadDeal(id: $dealId);
+
+		return [
+			'blastId' => (string)($delivery['blastId'] ?? ''),
+			'contactId' => (string)($delivery['contactId'] ?? ''),
+			'dealId' => $dealId,
+			'firstClickAt' => (string)($delivery['firstClickAt'] ?? ''),
+			'closedWonAt' => $this->extractClosedWonAt(deal: $deal),
+			'attributedValue' => $this->extractDealValue(deal: $deal),
+			'currency' => $this->currencyOf(deal: $deal),
+			'createdAt' => $this->nowIso(),
+		];
+	}//end attributionLink()
 
 	/**
 	 * Return the sum of `attributedValue` across every AttributionLink
@@ -270,6 +278,7 @@ class AttributionService implements AttributionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-08-performance-dashboard/tasks.md#performancedashboard-vue-task-3-4-of-giant
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
+	#[Override]
 	public function getBlastAttributionSummary(string $blastId): array {
 		$rows = $this->loadAttributionLinks(filters: ['blastId' => $blastId]);
 		$total = 0.0;
@@ -582,24 +591,34 @@ class AttributionService implements AttributionServiceInterface {
 			return null;
 		}
 
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schemaSlug), uuid: $id);
+		return $this->writeObject(
+			objectService: $objectService,
+			write: ['payload' => $payload, 'options' => $options, 'schema' => $schemaSlug]
+		);
+	}//end saveObject()
+
+	/**
+	 * Hand a payload to the object service; a failed save is logged and answers null.
+	 *
+	 * @param object                                                                           $objectService OpenRegister ObjectService.
+	 * @param array{payload: array<string, mixed>, options: ObjectSaveOptions, schema: string} $write         Payload, options, schema slug.
+	 *
+	 * @return array<string, mixed>|null Saved row or null on failure.
+	 */
+	private function writeObject(object $objectService, array $write): ?array {
 		try {
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schemaSlug),
-					uuid: $id
-				)
-			);
+			$saved = $objectService->saveObject(object: $write['payload'], options: $write['options']);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'AttributionService.saveObject: save failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
+				['schema' => $write['schema'], 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
 
 		return $this->toArray(value: $saved);
-	}//end saveObject()
+	}//end writeObject()
 
 	/**
 	 * Resolve the AttributionLink schema slug from app config.

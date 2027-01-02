@@ -25,11 +25,16 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 use OCA\Pipelinq\BackgroundJob\TierDowngradeJob;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,10 +43,11 @@ use RuntimeException;
 
 /**
  * Expired tiers are re-evaluated once per account; everything else is left alone.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\TierDowngradeJob
- * @uses   \OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\TierDowngradeJob::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class TierDowngradeJobTest extends TestCase {
 
 	/**
@@ -154,7 +160,7 @@ class TierDowngradeJobTest extends TestCase {
 		$job = new TierDowngradeJob(
 			$this->createMock(ITimeFactory::class),
 			$appConfig,
-			$container,
+			new ActiveLoyaltyProgrammes(appConfig: $appConfig, container: $container, registerResolver: new RegisterResolverService($appConfig)),
 			$loyalty,
 			$tiers,
 			$logger

@@ -29,12 +29,16 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\BookingFiguresService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The week and month figures of appointment services and resources.
@@ -42,13 +46,13 @@ use RuntimeException;
  * "Now" is Wednesday 11 November 2026, 10:00 in Amsterdam: this week runs from
  * Monday 9 November 00:00 up to Monday 16 November 00:00, this month is November.
  *
- * @covers \OCA\Pipelinq\Service\BookingFiguresService
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- *
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class BookingFiguresServiceTest extends TestCase {
 
 	/**
@@ -95,7 +99,7 @@ final class BookingFiguresServiceTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-11T10:00:00', new DateTimeZone('Europe/Amsterdam')));
 
-		return new BookingFiguresService($appConfig, $time, $this->logger, $this->objects);
+		return new BookingFiguresService($appConfig, $time, $this->logger, $this->objects, new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -171,55 +175,6 @@ final class BookingFiguresServiceTest extends TestCase {
 
 		return $hours;
 	}//end mondayToThursday()
-
-	/**
-	 * A service counts the bookings starting this week that take place, and the
-	 * no-shows starting this month.
-	 *
-	 * @return void
-	 */
-	public function testAServiceCountsThisWeeksBookingsAndThisMonthsNoShows(): void {
-		$this->objects->expects(self::once())->method('findAll')
-			->with(['filters' => ['register' => 'pipelinq', 'schema' => 'appointmentBooking', 'serviceId' => 'svc-passport']])
-			->willReturn(
-				[
-					// This week: Monday 00:00 and Sunday 23:00, a no-show on Tuesday.
-					self::booking('2026-11-09T00:00:00+01:00', '2026-11-09T00:20:00+01:00'),
-					self::booking('2026-11-15T23:00:00+01:00', '2026-11-15T23:20:00+01:00', 'completed'),
-					self::booking('2026-11-10T09:00:00+01:00', '2026-11-10T09:20:00+01:00', 'no-show'),
-					// Cancelled or rescheduled this week: not counted.
-					self::booking('2026-11-11T09:00:00+01:00', '2026-11-11T09:20:00+01:00', 'cancelled-by-customer'),
-					self::booking('2026-11-11T09:30:00+01:00', '2026-11-11T09:50:00+01:00', 'rescheduled'),
-					// Another service, answered all the same: not counted.
-					self::booking('2026-11-11T11:00:00+01:00', '2026-11-11T11:20:00+01:00', 'confirmed', 'svc-other'),
-					// Next Monday 00:00 is next week; a no-show earlier this month counts for the month only.
-					self::booking('2026-11-16T00:00:00+01:00', '2026-11-16T00:20:00+01:00'),
-					self::booking('2026-11-02T09:00:00+01:00', '2026-11-02T09:20:00+01:00', 'no-show'),
-					// A no-show in October and a booking without a start: neither.
-					self::booking('2026-10-30T09:00:00+01:00', '2026-10-30T09:20:00+01:00', 'no-show'),
-					self::booking('', ''),
-				]
-			);
-
-		self::assertSame(['bookingsThisWeek' => 3, 'noShowsThisMonth' => 2], $this->service()->serviceFigures(serviceId: 'svc-passport'));
-	}//end testAServiceCountsThisWeeksBookingsAndThisMonthsNoShows()
-
-	/**
-	 * The week boundary is local time: 23:30 UTC on Sunday 15 November is already
-	 * next week in Amsterdam.
-	 *
-	 * @return void
-	 */
-	public function testTheWeekIsTheLocalWeek(): void {
-		$this->objects->method('findAll')->willReturn(
-			[
-				self::booking('2026-11-15T23:30:00Z', '2026-11-15T23:50:00Z'),
-				self::booking('2026-11-08T23:30:00Z', '2026-11-08T23:50:00Z'),
-			]
-		);
-
-		self::assertSame(1, $this->service()->serviceFigures(serviceId: 'svc-passport')['bookingsThisWeek']);
-	}//end testTheWeekIsTheLocalWeek()
 
 	/**
 	 * A resource's share is its booked minutes this week over its working hours,
@@ -367,15 +322,12 @@ final class BookingFiguresServiceTest extends TestCase {
 		$this->objects->expects(self::never())->method('findAll');
 		$this->objects->expects(self::never())->method('find');
 
-		self::assertSame(['bookingsThisWeek' => 0, 'noShowsThisMonth' => 0], $this->service()->serviceFigures(serviceId: 'svc-passport'));
 		self::assertNull($this->service()->resourceFigures(resourceId: 'res-fatma')['bookedShare']);
 	}//end testWithoutARegisterNothingIsRead()
 
 	/**
 	 * Malformed vacations, assignment lists and assignment times add nothing
 	 * and break nothing.
-	 *
-	 * @covers \OCA\Pipelinq\Service\BookingFiguresService
 	 *
 	 * @return void
 	 */

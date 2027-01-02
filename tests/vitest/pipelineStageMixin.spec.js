@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-leads-ui/tasks.md#task-49
  */
+
 import { describe, expect, it } from 'vitest'
 import mixin from '../../src/mixins/pipelineStageMixin.js'
 
@@ -23,7 +24,7 @@ const sales = {
  * @param {Array} pipelines The stored pipelines.
  * @return {object} A host with the mixin bound.
  */
-function host (form, pipelines = [sales]) {
+function host(form, pipelines = [sales]) {
 	const vm = { form, pipelines }
 	for (const [name, fn] of Object.entries(mixin.methods)) {
 		vm[name] = fn.bind(vm)
@@ -42,7 +43,11 @@ describe('pipelineStageMixin', () => {
 	})
 
 	it('lists the stage names in stage order without reordering the pipeline', () => {
-		expect(host({ pipeline: 'p-1' }).stageOptions).toEqual(['New', 'Qualified', 'Won'])
+		expect(host({ pipeline: 'p-1' }).stageOptions).toEqual([
+			'New',
+			'Qualified',
+			'Won',
+		])
 		expect(sales.stages.map((s) => s.name)).toEqual(['Won', 'Qualified', 'New'])
 	})
 
@@ -64,7 +69,10 @@ describe('pipelineStageMixin', () => {
 	})
 
 	it('leaves the stage empty when every stage is closed', () => {
-		const closed = { id: 'p-3', stages: [{ name: 'Done', order: 1, isClosed: true }] }
+		const closed = {
+			id: 'p-3',
+			stages: [{ name: 'Done', order: 1, isClosed: true }],
+		}
 		const vm = host({ pipeline: 'p-3', stage: 'Old' }, [closed])
 		vm.onPipelineChange()
 		expect(vm.form.stage).toBeNull()

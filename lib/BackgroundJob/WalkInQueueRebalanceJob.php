@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\WalkInQueueServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,6 +77,7 @@ class WalkInQueueRebalanceJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$touched = $this->service->rebalance();

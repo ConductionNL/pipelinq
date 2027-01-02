@@ -31,6 +31,7 @@ use OCA\Pipelinq\Controller\SlaAttainmentController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaAttainmentService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
@@ -77,8 +78,8 @@ class SlaAttainmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->objects = $this->buildObjectStore();
 	}//end setUp()
 
@@ -203,7 +204,7 @@ class SlaAttainmentControllerTest extends TestCase {
 	 * @return SlaAttainmentController
 	 */
 	private function buildController(): SlaAttainmentController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -214,7 +215,7 @@ class SlaAttainmentControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -229,7 +230,7 @@ class SlaAttainmentControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new SlaAttainmentController(
 			request: $this->request,
@@ -240,6 +241,7 @@ class SlaAttainmentControllerTest extends TestCase {
 					logger: $logger,
 					objectService: $this->objects,
 					mcp: new McpAnswer(new NullLogger()),
+					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				logger: $logger,
 				container: $container,
@@ -255,7 +257,7 @@ class SlaAttainmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

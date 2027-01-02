@@ -28,12 +28,20 @@ the marketer cannot type away. The HTML is rendered on the server
 				<NcTextField
 					:modelValue="block.props.text || ''"
 					:label="t('pipelinq', 'Heading text')"
-					@update:modelValue="update(withProps(block, { text: $event }))" />
+					@update:modelValue="
+						update(withProps(block, { text: $event }))
+					" />
 				<label class="mail-block-editor__field">
 					<span>{{ t('pipelinq', 'Size') }}</span>
 					<select
 						:value="String(block.props.level || 2)"
-						@change="update(withProps(block, { level: Number($event.target.value) }))">
+						@change="
+							update(
+								withProps(block, {
+									level: Number($event.target.value),
+								}),
+							)
+						">
 						<option value="1">{{ t('pipelinq', 'Large') }}</option>
 						<option value="2">{{ t('pipelinq', 'Medium') }}</option>
 					</select>
@@ -44,9 +52,16 @@ the marketer cannot type away. The HTML is rendered on the server
 					:modelValue="block.props.markdown || ''"
 					:aria-label="t('pipelinq', 'Text')"
 					:rows="8"
-					@update:modelValue="update(withProps(block, { markdown: $event }))" />
+					@update:modelValue="
+						update(withProps(block, { markdown: $event }))
+					" />
 				<p class="mail-block-editor__hint">
-					{{ t('pipelinq', 'Bold, italic, links and lists are kept. Anything else is sent as plain text.') }}
+					{{
+						t(
+							'pipelinq',
+							'Bold, italic, links and lists are kept. Anything else is sent as plain text.',
+						)
+					}}
 				</p>
 			</template>
 			<template #block-image="{ block, update }">
@@ -58,28 +73,43 @@ the marketer cannot type away. The HTML is rendered on the server
 					:modelValue="block.props.alt || ''"
 					:label="t('pipelinq', 'Alternative text')"
 					:error="!block.props.alt"
-					:helperText="block.props.alt ? '' : t('pipelinq', 'Describe the image for people who cannot see it.')"
+					:helperText="
+						block.props.alt
+							? ''
+							: t(
+									'pipelinq',
+									'Describe the image for people who cannot see it.',
+								)
+					"
 					@update:modelValue="update(withProps(block, { alt: $event }))" />
 				<NcTextField
 					:modelValue="block.props.href || ''"
 					:label="t('pipelinq', 'Link (optional)')"
-					@update:modelValue="update(withProps(block, { href: $event }))" />
+					@update:modelValue="
+						update(withProps(block, { href: $event }))
+					" />
 			</template>
 			<template #block-button="{ block, update }">
 				<NcTextField
 					:modelValue="block.props.label || ''"
 					:label="t('pipelinq', 'Button text')"
-					@update:modelValue="update(withProps(block, { label: $event }))" />
+					@update:modelValue="
+						update(withProps(block, { label: $event }))
+					" />
 				<NcTextField
 					:modelValue="block.props.href || ''"
 					:label="t('pipelinq', 'Link (https://)')"
-					@update:modelValue="update(withProps(block, { href: $event }))" />
+					@update:modelValue="
+						update(withProps(block, { href: $event }))
+					" />
 				<label class="mail-block-editor__field">
 					<span>{{ t('pipelinq', 'Colour') }}</span>
 					<input
 						type="color"
 						:value="block.props.color || defaultColor"
-						@input="update(withProps(block, { color: $event.target.value }))">
+						@input="
+							update(withProps(block, { color: $event.target.value }))
+						" />
 				</label>
 			</template>
 			<template #block-spacer="{ block, update }">
@@ -90,14 +120,22 @@ the marketer cannot type away. The HTML is rendered on the server
 						min="8"
 						max="96"
 						:value="block.props.height || 24"
-						@input="update(withProps(block, { height: Number($event.target.value) }))">
+						@input="
+							update(
+								withProps(block, {
+									height: Number($event.target.value),
+								}),
+							)
+						" />
 				</label>
 			</template>
 			<template #block="{ block }">
 				<p class="mail-block-editor__hint">
-					{{ block.type === 'articles'
-						? t('pipelinq', 'The articles picked below appear here.')
-						: t('pipelinq', 'This block has nothing to set.') }}
+					{{
+						block.type === 'articles'
+							? t('pipelinq', 'The articles picked below appear here.')
+							: t('pipelinq', 'This block has nothing to set.')
+					}}
 				</p>
 			</template>
 		</CnBlockListEditor>
@@ -113,7 +151,12 @@ the marketer cannot type away. The HTML is rendered on the server
 				rows="3"
 				@update:modelValue="setFooterText" />
 			<p class="mail-block-editor__hint">
-				{{ t('pipelinq', 'The footer always ends with these two, so the mail can be sent:') }}
+				{{
+					t(
+						'pipelinq',
+						'The footer always ends with these two, so the mail can be sent:',
+					)
+				}}
 			</p>
 			<ul class="mail-block-editor__chips">
 				<li>{{ t('pipelinq', 'Your physical address') }}</li>
@@ -141,7 +184,10 @@ import {
  * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
  */
 function withoutTokens(text) {
-	return FOOTER_TOKENS.reduce((acc, token) => acc.split(token).join(''), text || '').trim()
+	return FOOTER_TOKENS.reduce(
+		(acc, token) => acc.split(token).join(''),
+		text || '',
+	).trim()
 }
 
 export default {
@@ -211,7 +257,10 @@ export default {
 		 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
 		 */
 		labels() {
-			return { add: this.t('pipelinq', 'Add a block'), list: this.t('pipelinq', 'Blocks') }
+			return {
+				add: this.t('pipelinq', 'Add a block'),
+				list: this.t('pipelinq', 'Blocks'),
+			}
 		},
 
 		/**
@@ -256,8 +305,13 @@ export default {
 		 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
 		 */
 		setFooterText(text) {
-			const joined = [withoutTokens(text), ...FOOTER_TOKENS].filter(Boolean).join('\n')
-			this.emitBlocks(this.body, { ...this.footer, ...this.withProps(this.footer, { text: joined }) })
+			const joined = [withoutTokens(text), ...FOOTER_TOKENS]
+				.filter(Boolean)
+				.join('\n')
+			this.emitBlocks(this.body, {
+				...this.footer,
+				...this.withProps(this.footer, { text: joined }),
+			})
 		},
 
 		/**
@@ -268,15 +322,17 @@ export default {
 		 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
 		 */
 		typeLabel(type) {
-			return {
-				heading: this.t('pipelinq', 'Heading'),
-				text: this.t('pipelinq', 'Text'),
-				image: this.t('pipelinq', 'Image'),
-				button: this.t('pipelinq', 'Button'),
-				divider: this.t('pipelinq', 'Divider'),
-				spacer: this.t('pipelinq', 'Spacer'),
-				articles: this.t('pipelinq', 'Articles'),
-			}[type] || type
+			return (
+				{
+					heading: this.t('pipelinq', 'Heading'),
+					text: this.t('pipelinq', 'Text'),
+					image: this.t('pipelinq', 'Image'),
+					button: this.t('pipelinq', 'Button'),
+					divider: this.t('pipelinq', 'Divider'),
+					spacer: this.t('pipelinq', 'Spacer'),
+					articles: this.t('pipelinq', 'Articles'),
+				}[type] || type
+			)
 		},
 
 		/**
@@ -287,7 +343,10 @@ export default {
 		 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
 		 */
 		summary(block) {
-			const text = ['text', 'markdown', 'label', 'alt'].map((key) => block.props?.[key]).find(Boolean) || ''
+			const text =
+				['text', 'markdown', 'label', 'alt']
+					.map((key) => block.props?.[key])
+					.find(Boolean) || ''
 			return String(text).split('{{')[0].slice(0, 60)
 		},
 	},

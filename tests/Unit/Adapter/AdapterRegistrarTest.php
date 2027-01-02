@@ -31,14 +31,15 @@ use OCA\Pipelinq\Adapter\SnowflakeExportAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The registrar binds ExportSinkRegistry to a factory that fetches every export
  * adapter from the container and registers each under its own type.
- *
- * @covers \OCA\Pipelinq\Adapter\AdapterRegistrar
- * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
  */
+#[CoversClass(\OCA\Pipelinq\Adapter\AdapterRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
 class AdapterRegistrarTest extends TestCase {
 
 	/**
@@ -87,13 +88,13 @@ class AdapterRegistrarTest extends TestCase {
 	public function testTheFactoryRegistersEveryAdapterUnderItsType(): void {
 		$doubles = [];
 		foreach (self::ADAPTERS as $class => $type) {
-			$double = $this->createMock($class);
+			$double = $this->createStub($class);
 			$double->method('getType')->willReturn($type);
 			$doubles[$class] = $double;
 		}
 
 		$asked = [];
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($doubles, &$asked): object {
 				$asked[] = $id;

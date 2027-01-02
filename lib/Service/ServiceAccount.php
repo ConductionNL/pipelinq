@@ -43,6 +43,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -87,6 +88,7 @@ abstract class ServiceAccount implements ServiceAccountInterface {
 	 * @return string The group id.
 	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[Override]
 	abstract public function group(): string;
 
 	/**
@@ -106,6 +108,7 @@ abstract class ServiceAccount implements ServiceAccountInterface {
 	 * @return string The uid.
 	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[Override]
 	public function configuredUserId(): string {
 		return trim($this->appConfig->getValueString(AppIdentity::APP_ID, $this->configKey(), ''));
 	}//end configuredUserId()
@@ -116,6 +119,7 @@ abstract class ServiceAccount implements ServiceAccountInterface {
 	 * @return array{userId: string, usable: bool, reason: string|null} The status.
 	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[Override]
 	public function status(): array {
 		$userId = $this->configuredUserId();
 		$reason = $this->problemWith(userId: $userId);
@@ -174,6 +178,7 @@ abstract class ServiceAccount implements ServiceAccountInterface {
 	 * @throws InvalidArgumentException When the uid names no enabled account or the group cannot be made.
 	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[Override]
 	public function assign(string $userId): array {
 		$userId = trim($userId);
 		$account = null;
@@ -209,6 +214,7 @@ abstract class ServiceAccount implements ServiceAccountInterface {
 	 * @return IGroup|null The group, or null when it could not be created.
 	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[Override]
 	public function ensureGroup(): ?IGroup {
 		$group = $this->groupManager->get($this->group());
 		if ($group !== null) {

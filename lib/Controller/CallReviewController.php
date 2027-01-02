@@ -28,11 +28,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CoachingPointAgreementInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,7 +41,6 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The agent's Agree on a coaching point (task 2.4). The write goes through
@@ -53,6 +50,7 @@ use Throwable;
  * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
  */
 class CallReviewController extends Controller {
+	use \OCA\Pipelinq\Service\Support\CallReviewStore;
 
 	/**
 	 * Constructor.
@@ -65,6 +63,7 @@ class CallReviewController extends Controller {
 	 * @param ITimeFactory                    $timeFactory   The clock.
 	 * @param IL10N                           $l10n          Translations.
 	 * @param LoggerInterface                 $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
@@ -77,6 +76,7 @@ class CallReviewController extends Controller {
 		private ITimeFactory $timeFactory,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -98,7 +98,7 @@ class CallReviewController extends Controller {
 			return new JSONResponse(['message' => $this->l10n->t('Log in to agree a coaching point.')], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'callReview_schema', '');
 		$review = $this->loadReview(id: $id, where: ['register' => $register, 'schema' => $schema]);
 		if ($review === null) {
@@ -110,20 +110,10 @@ class CallReviewController extends Controller {
 			return $this->refused(code: $refusal);
 		}
 
-		$review['coachingPoints'] = $this->agreement->agree(
-			points: (array)$review['coachingPoints'],
-			index: $index,
-			now: $this->timeFactory->now()->format(DATE_ATOM)
-		);
-		unset($review['@self']);
+		$review = $this->withAgreedPoint(review: $review, index: $index);
 
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $review,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: a coaching point could not be agreed', ['reviewId' => $id, 'exception' => $e->getMessage()]);
+		$saved = $this->saveReview(review: $review, id: $id, where: ['register' => $register, 'schema' => $schema]);
+		if ($saved === null) {
 			return new JSONResponse(['message' => $this->l10n->t('The coaching point could not be agreed.')], Http::STATUS_FORBIDDEN);
 		}
 
@@ -131,30 +121,23 @@ class CallReviewController extends Controller {
 	}//end agree()
 
 	/**
-	 * The review's data, or null when it cannot be read by the caller.
+	 * The review with the coaching point agreed now, ready to be saved.
 	 *
-	 * @param string                                  $id    The review's id.
-	 * @param array{register: string, schema: string} $where The register id and the call review schema id.
+	 * @param array<string, mixed> $review The stored review.
+	 * @param int                  $index  The coaching point's position, from 0.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array<string, mixed> The review without its metadata block.
 	 */
-	private function loadReview(string $id, array $where): ?array {
-		if ($where['register'] === '' || $where['schema'] === '') {
-			return null;
-		}
+	private function withAgreedPoint(array $review, int $index): array {
+		$review['coachingPoints'] = $this->agreement->agree(
+			points: (array)$review['coachingPoints'],
+			index: $index,
+			now: $this->timeFactory->now()->format(DATE_ATOM)
+		);
+		unset($review['@self']);
 
-		try {
-			$found = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: $where['register'], schema: $where['schema']));
-		} catch (Throwable $e) {
-			$found = null;
-		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		return (array)$found->getObject();
-	}//end loadReview()
+		return $review;
+	}//end withAgreedPoint()
 
 	/**
 	 * The response for a refused agreement.

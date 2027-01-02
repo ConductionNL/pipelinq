@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\PortalCleanupServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -73,6 +74,7 @@ class PortalCleanupJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is part of the
 	 *  TimedJob::run() contract.
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$count = $this->cleanup->run();

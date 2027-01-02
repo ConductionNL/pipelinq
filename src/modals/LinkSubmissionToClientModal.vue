@@ -38,7 +38,11 @@
 						type="radio"
 						value="new"
 						name="link-client">
-						{{ t('pipelinq', 'New client "{name}"', { name: plannedClientName }) }}
+						{{
+							t('pipelinq', 'New client "{name}"', {
+								name: plannedClientName,
+							})
+						}}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="clientMode"
@@ -48,13 +52,23 @@
 						{{ t('pipelinq', 'Link an existing client') }}
 					</NcCheckboxRadioSwitch>
 					<p v-if="suggestedClient" class="link-submission__hint">
-						{{ t('pipelinq', 'A client with this name already exists: {name}', { name: suggestedClient.name }) }}
+						{{
+							t(
+								'pipelinq',
+								'A client with this name already exists: {name}',
+								{ name: suggestedClient.name },
+							)
+						}}
 					</p>
 					<CnPartyPicker
 						v-if="clientMode === 'existing'"
 						v-model="clientId"
 						:inputLabel="t('pipelinq', 'Search an existing client')"
-						:selectedLabel="suggestedClient && clientId === suggestedClient.id ? suggestedClient.name : ''"
+						:selectedLabel="
+							suggestedClient && clientId === suggestedClient.id
+								? suggestedClient.name
+								: ''
+						"
 						:sources="clientSources" />
 				</section>
 
@@ -65,7 +79,11 @@
 						type="radio"
 						value="new"
 						name="link-contact">
-						{{ t('pipelinq', 'New contact person "{name}"', { name: plannedContactName }) }}
+						{{
+							t('pipelinq', 'New contact person "{name}"', {
+								name: plannedContactName,
+							})
+						}}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="contactMode"
@@ -75,13 +93,25 @@
 						{{ t('pipelinq', 'Link an existing contact person') }}
 					</NcCheckboxRadioSwitch>
 					<p v-if="suggestedContact" class="link-submission__hint">
-						{{ t('pipelinq', 'A contact person with this e-mail address already exists: {name}', { name: suggestedContact.name }) }}
+						{{
+							t(
+								'pipelinq',
+								'A contact person with this e-mail address already exists: {name}',
+								{ name: suggestedContact.name },
+							)
+						}}
 					</p>
 					<CnPartyPicker
 						v-if="contactMode === 'existing'"
 						v-model="contactId"
-						:inputLabel="t('pipelinq', 'Search an existing contact person')"
-						:selectedLabel="suggestedContact && contactId === suggestedContact.id ? suggestedContact.name : ''"
+						:inputLabel="
+							t('pipelinq', 'Search an existing contact person')
+						"
+						:selectedLabel="
+							suggestedContact && contactId === suggestedContact.id
+								? suggestedContact.name
+								: ''
+						"
 						:sources="contactSources" />
 				</section>
 
@@ -137,7 +167,9 @@ import { linkPlan, runLinkPlan, submittedParty } from '../utils/submissionLink.j
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step
  */
 export function readablePage(page) {
-	return String(page || '').replace(/^https?:\/\//, '').replace(/(.)\/$/, '$1')
+	return String(page || '')
+		.replace(/^https?:\/\//, '')
+		.replace(/(.)\/$/, '$1')
 }
 
 /**
@@ -159,7 +191,9 @@ function collectionUrl(schema) {
  */
 async function firstMatch(schema, params) {
 	try {
-		const { data } = await axios.get(collectionUrl(schema), { params: { ...params, _limit: 1 } })
+		const { data } = await axios.get(collectionUrl(schema), {
+			params: { ...params, _limit: 1 },
+		})
 		return (data?.results || [])[0] || null
 	} catch {
 		return null
@@ -172,7 +206,9 @@ async function firstMatch(schema, params) {
  */
 async function readTicket(ticketId) {
 	try {
-		const { data } = await axios.get(`${collectionUrl('ticket')}/${encodeURIComponent(ticketId)}`)
+		const { data } = await axios.get(
+			`${collectionUrl('ticket')}/${encodeURIComponent(ticketId)}`,
+		)
 		return data
 	} catch {
 		return null
@@ -190,7 +226,14 @@ function partyRef(match) {
 export default {
 	name: 'LinkSubmissionToClientModal',
 
-	components: { CnPartyPicker, NcButton, NcCheckboxRadioSwitch, CnDialog, NcLoadingIcon, NcNoteCard },
+	components: {
+		CnPartyPicker,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		CnDialog,
+		NcLoadingIcon,
+		NcNoteCard,
+	},
 
 	props: {
 		/** The ticket to link. */
@@ -234,7 +277,9 @@ export default {
 				[t('pipelinq', 'Page'), readablePage(this.party.page)],
 				[t('pipelinq', 'Message'), this.ticket?.description || '', true],
 			]
-			return rows.filter(([, value]) => value).map(([label, value, wide = false]) => ({ label, value, wide }))
+			return rows
+				.filter(([, value]) => value)
+				.map(([label, value, wide = false]) => ({ label, value, wide }))
 		},
 
 		/** @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step */
@@ -249,12 +294,30 @@ export default {
 
 		/** @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step */
 		clientSources() {
-			return [{ id: 'client', register: 'pipelinq', schema: 'client', label: t('pipelinq', 'Client'), title: '{name}', secondary: '{email}' }]
+			return [
+				{
+					id: 'client',
+					register: 'pipelinq',
+					schema: 'client',
+					label: t('pipelinq', 'Client'),
+					title: '{name}',
+					secondary: '{email}',
+				},
+			]
 		},
 
 		/** @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step */
 		contactSources() {
-			return [{ id: 'contact', register: 'pipelinq', schema: 'contact', label: t('pipelinq', 'Contact person'), title: '{name}', secondary: '{email}' }]
+			return [
+				{
+					id: 'contact',
+					register: 'pipelinq',
+					schema: 'contact',
+					label: t('pipelinq', 'Contact person'),
+					title: '{name}',
+					secondary: '{email}',
+				},
+			]
 		},
 
 		/** @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step */
@@ -262,10 +325,16 @@ export default {
 			if (!this.ticket) {
 				return false
 			}
-			if (this.clientMode === 'existing' ? !this.clientId : !this.plannedClientName) {
+			if (
+				this.clientMode === 'existing'
+					? !this.clientId
+					: !this.plannedClientName
+			) {
 				return false
 			}
-			return this.contactMode === 'existing' ? Boolean(this.contactId) : Boolean(this.plannedContactName)
+			return this.contactMode === 'existing'
+				? Boolean(this.contactId)
+				: Boolean(this.plannedContactName)
 		},
 	},
 
@@ -294,8 +363,12 @@ export default {
 		 */
 		partyMatches() {
 			return Promise.all([
-				this.party.organisation ? firstMatch('client', { name: this.party.organisation }) : null,
-				this.party.email ? firstMatch('contact', { email: this.party.email }) : null,
+				this.party.organisation
+					? firstMatch('client', { name: this.party.organisation })
+					: null,
+				this.party.email
+					? firstMatch('contact', { email: this.party.email })
+					: null,
 			])
 		},
 
@@ -337,22 +410,40 @@ export default {
 				})
 				const result = await runLinkPlan(plan, this.ticketId, {
 					createParty: (type, data) => createWithContact(type, data),
-					patchTicket: (id, data) => axios.patch(`${collectionUrl('ticket')}/${encodeURIComponent(id)}`, data),
+					patchTicket: (id, data) =>
+						axios.patch(
+							`${collectionUrl('ticket')}/${encodeURIComponent(id)}`,
+							data,
+						),
 					defaultPipeline: async () => {
 						const row = await firstMatch('pipeline', { isDefault: true })
 						return row ? String(row.id ?? row['@self']?.id ?? '') : ''
 					},
-					createLead: async (data) => (await axios.post(collectionUrl('lead'), data)).data,
+					createLead: async (data) =>
+						(await axios.post(collectionUrl('lead'), data)).data,
 				})
 				if (result.leadSkipped) {
-					showWarning(t('pipelinq', 'Linked. No lead was made: there is no default pipeline.'))
+					showWarning(
+						t(
+							'pipelinq',
+							'Linked. No lead was made: there is no default pipeline.',
+						),
+					)
 				} else {
-					showSuccess(t('pipelinq', 'The submission is linked to the client.'))
+					showSuccess(
+						t('pipelinq', 'The submission is linked to the client.'),
+					)
 				}
 				this.$emit('close')
 				window.location.reload()
 			} catch (error) {
-				this.error = error?.response?.data?.message || error?.message || t('pipelinq', 'Linking failed; nothing was changed on the ticket.')
+				this.error =
+					error?.response?.data?.message
+					|| error?.message
+					|| t(
+						'pipelinq',
+						'Linking failed; nothing was changed on the ticket.',
+					)
 			} finally {
 				this.linking = false
 			}

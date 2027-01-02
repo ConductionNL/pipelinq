@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LetterLogInterface;
 use OCA\Pipelinq\Service\TicketService;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,6 +79,7 @@ class LetterLog implements LetterLogInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-letter-is-logged-on-the-client-req-wlt-002
      */
+    #[Override]
     public function log(string $clientId, ?string $contactId, ?string $ticketId, string $templateName, ?string $path): ?string
     {
         $letter = new LoggedLetter(clientId: $clientId, contactId: $contactId, ticketId: $ticketId, templateName: $templateName, path: $path);

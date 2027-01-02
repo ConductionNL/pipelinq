@@ -23,14 +23,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A call summary comes from hermiq, or is empty.
  *
- * @covers \OCA\Pipelinq\Service\CallReview\CallSummaryWriter
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.4
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CallSummaryWriter::class)]
 class CallSummaryWriterTest extends TestCase {
 
 	/**
@@ -45,7 +46,7 @@ class CallSummaryWriterTest extends TestCase {
 		if ($provider === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no hermiq'));
 		} else {
-			$container->method('get')->with(CallSummaryWriter::PROVIDER_CLASS)->willReturn($provider);
+			$container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([CallSummaryWriter::PROVIDER_CLASS], array_slice($args, 0, count([CallSummaryWriter::PROVIDER_CLASS]))) ?? $provider));
 		}
 
 		return new CallSummaryWriter($container, $this->createMock(LoggerInterface::class));

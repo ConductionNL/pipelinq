@@ -75,7 +75,12 @@ import ClientAutocomplete from '../../components/widgets/ClientAutocomplete.vue'
 import { initializeStores } from '../../store/store.js'
 import { toText } from '../../utils/widgetText.js'
 import createWidgetMixin from './createWidgetMixin.js'
-import { createWidgetObject, optionValue, readWidgetObjects, widgetObjectsUrl } from './widgetObjects.js'
+import {
+	createWidgetObject,
+	optionValue,
+	readWidgetObjects,
+	widgetObjectsUrl,
+} from './widgetObjects.js'
 
 /**
  * The request ticket to post: now, with the priority (normal when none),
@@ -240,7 +245,9 @@ export default {
 					_limit: '3',
 					_order: 'desc',
 				})
-				const requests = await readWidgetObjects(widgetObjectsUrl(this.config.ticket, '?' + params.toString()))
+				const requests = await readWidgetObjects(
+					widgetObjectsUrl(this.config.ticket, '?' + params.toString()),
+				)
 				if (requests === null) return
 				this.recentRequests = requests.slice(0, 3)
 			} catch (err) {

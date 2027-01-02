@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,6 +39,7 @@
  * matches Nextcloud's own app menu first, so the Campaigns entry is reached
  * through `revealNavEntry()`, never a raw `getByRole('link')`.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -226,7 +227,7 @@ test.describe('Campaign detail page', () => {
 		await assertNoHardError(page)
 	})
 
-	// @e2e openspec/changes/marketing-campaigns/specs/marketing-campaigns/spec.md#portaliq-absent-is-its-own-answer
+	// @e2e marketing-campaigns::portaliq-absent-is-its-own-answer
 	test('a landing page that cannot be made is refused with a typed reason and writes nothing', async ({
 		page,
 	}) => {

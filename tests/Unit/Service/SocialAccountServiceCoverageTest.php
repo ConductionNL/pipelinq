@@ -31,13 +31,14 @@ use OCA\Pipelinq\Service\SocialAccountService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Branch coverage for SocialAccountService.
- *
- * @covers \OCA\Pipelinq\Service\SocialAccountService
- * @covers \OCA\Pipelinq\Service\Support\ClientWritableFields
  */
+#[CoversClass(\OCA\Pipelinq\Service\SocialAccountService::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ClientWritableFields::class)]
 class SocialAccountServiceCoverageTest extends TestCase {
 
 	/** @var ListObjectStore&MockObject */
@@ -198,9 +199,9 @@ class SocialAccountServiceCoverageTest extends TestCase {
 
 	public function testAttachReportsAFailedSaveAndCopiesScopes(): void {
 		$this->seed('acc', []);
-		$this->credentials->method('read')->with('cred-1')->willReturn(
+		$this->credentials->method('read')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['cred-1'], array_slice($args, 0, count(['cred-1']))) ?? 
 			['id' => 'cred-1', 'owner' => 'ruben', 'scopes' => ['read', 7]]
-		);
+		));
 		$this->saveFails = true;
 
 		$this->assertSame(
@@ -275,7 +276,7 @@ class SocialAccountServiceCoverageTest extends TestCase {
 
 	public function testSyncStatusStampsAChangedBrokerStatus(): void {
 		$this->seed('acc', ['credentialRef' => 'cred-1', 'status' => 'active', 'statusReason' => 'old']);
-		$this->credentials->method('status')->with('cred-1')->willReturn('relink_needed');
+		$this->credentials->method('status')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['cred-1'], array_slice($args, 0, count(['cred-1']))) ?? 'relink_needed'));
 
 		$result = $this->service->syncStatus('acc');
 

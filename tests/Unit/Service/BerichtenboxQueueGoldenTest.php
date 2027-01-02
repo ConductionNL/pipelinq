@@ -47,6 +47,9 @@ use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Every row queueOutboundMessage() saves, every collaborator call it makes
@@ -54,24 +57,26 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * BerichtenboxQueueGolden.json. Set BERICHTENBOX_QUEUE_GOLDEN_RECORD=1 to
  * rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\BerichtenboxService
- * @uses   \OCA\Pipelinq\Service\TemplateRenderer
- * @uses   \OCA\Pipelinq\Service\DutchHolidayCalendar
- * @covers \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @covers \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TemplateRenderer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DutchHolidayCalendar::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BerichtenboxQueueGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BerichtenboxQueueGolden.json';
 

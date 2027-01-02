@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md
  */
+
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
@@ -23,10 +24,25 @@ afterEach(() => {
 })
 
 function answer(ok, body) {
-	vi.stubGlobal('fetch', vi.fn(async () => ({ ok, json: body instanceof Error ? async () => { throw body } : async () => body })))
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => ({
+			ok,
+			json:
+				body instanceof Error
+					? async () => {
+							throw body
+						}
+					: async () => body,
+		})),
+	)
 }
 
-const headers = { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' }
+const headers = {
+	'Content-Type': 'application/json',
+	requesttoken: 'tok',
+	'OCS-APIREQUEST': 'true',
+}
 
 describe('exportApi', () => {
 	it('asks each endpoint with its method and no body', async () => {
@@ -41,7 +57,10 @@ describe('exportApi', () => {
 		]
 		for (const [call, method, path] of calls) {
 			await call()
-			expect(fetch).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/api/export' + path, { method, headers })
+			expect(fetch).toHaveBeenLastCalledWith(
+				'/index.php/apps/pipelinq/api/export' + path,
+				{ method, headers },
+			)
 		}
 	})
 

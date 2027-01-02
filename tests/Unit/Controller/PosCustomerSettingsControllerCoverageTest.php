@@ -30,10 +30,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\PosCustomerSettingsController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\PosCustomerSettingsController::class)]
 class PosCustomerSettingsControllerCoverageTest extends TestCase {
 
 	/**
@@ -68,11 +67,11 @@ class PosCustomerSettingsControllerCoverageTest extends TestCase {
 	 * @return PosCustomerSettingsController
 	 */
 	private function controller(array $params = [], bool $broken = false): PosCustomerSettingsController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $params) === true ? $params[$key] : $default)
 		);
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
 		);

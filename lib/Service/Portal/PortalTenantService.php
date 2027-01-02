@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Util\ContrastRatioCalculator;
 use OCP\AppFramework\Http;
+use Override;
 
 /**
  * Resolves and persists portal tenant configuration.
@@ -106,21 +107,9 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   audit are all unspecified
 	 */
 	public function resolveTenantId(?string $host, ?string $widgetTenant): string {
-		$host = strtolower(trim((string)$host));
-
-		if ($host !== '') {
-			$byDomain = $this->repository->findOneBy(self::SCHEMA, ['customDomain' => $host]);
-			if ($byDomain !== null) {
-				return (string)($byDomain['tenantId'] ?? self::DEFAULT_TENANT);
-			}
-
-			$subdomain = explode('.', $host)[0];
-			if ($subdomain !== '' && $subdomain !== $host) {
-				$bySubdomain = $this->repository->findOneBy(self::SCHEMA, ['subdomain' => $subdomain]);
-				if ($bySubdomain !== null) {
-					return (string)($bySubdomain['tenantId'] ?? self::DEFAULT_TENANT);
-				}
-			}
+		$byHost = $this->tenantByHost(host: strtolower(trim((string)$host)));
+		if ($byHost !== null) {
+			return $byHost;
 		}
 
 		if ($widgetTenant !== null && trim($widgetTenant) !== '') {
@@ -129,6 +118,32 @@ class PortalTenantService implements PortalTenantServiceInterface {
 
 		return self::DEFAULT_TENANT;
 	}//end resolveTenantId()
+
+	/**
+	 * The tenant id a hostname resolves to, by custom domain first and subdomain second, or null.
+	 *
+	 * @param string $host The lower-cased, trimmed request hostname.
+	 *
+	 * @return string|null The tenant id, or null when the host matches no tenant.
+	 * @spec exclude the portal backend has no owning requirement (see resolveTenantId)
+	 */
+	private function tenantByHost(string $host): ?string {
+		if ($host === '') {
+			return null;
+		}
+
+		$tenant = $this->repository->findOneBy(self::SCHEMA, ['customDomain' => $host]);
+		$subdomain = explode('.', $host)[0];
+		if ($tenant === null && $subdomain !== '' && $subdomain !== $host) {
+			$tenant = $this->repository->findOneBy(self::SCHEMA, ['subdomain' => $subdomain]);
+		}
+
+		if ($tenant === null) {
+			return null;
+		}
+
+		return (string)($tenant['tenantId'] ?? self::DEFAULT_TENANT);
+	}//end tenantByHost()
 
 	/**
 	 * Load a tenant's full config record, or null when it does not exist.
@@ -141,6 +156,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function getConfig(string $tenantId): ?array {
 		return $this->repository->findOneBy(self::SCHEMA, ['tenantId' => $tenantId]);
 	}//end getConfig()
@@ -161,6 +177,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function getAdminConfig(string $tenantId): array {
 		$stored = $this->getConfig(tenantId: $tenantId);
 		if ($stored === null) {
@@ -181,6 +198,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function getPublicConfig(string $tenantId): array {
 		$config = ($this->getConfig(tenantId: $tenantId) ?? $this->defaults(tenantId: $tenantId));
 		$public = [];
@@ -208,6 +226,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function saveConfig(string $tenantId, array $config): array {
 		$config['tenantId'] = $tenantId;
 		$this->assertContrast(config: $config);
@@ -228,6 +247,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 * @return array<int, array<string, mixed>> The configs.
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
+	#[Override]
 	public function listConfigs(): array {
 		$configs = [];
 		foreach ($this->repository->findAll(self::SCHEMA) as $config) {
@@ -277,6 +297,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function requireFeature(string $tenantId, string $feature): void {
 		if ($this->isFeatureEnabled(tenantId: $tenantId, feature: $feature) === false) {
 			throw new PortalException(
@@ -411,15 +432,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			return;
 		}
 
-		try {
-			$ratio = $this->contrast->calculate(color1: (string)$primary, color2: (string)$background);
-		} catch (\InvalidArgumentException $e) {
-			throw new PortalException(
-				Http::STATUS_UNPROCESSABLE_ENTITY,
-				'invalidColor',
-				'Ongeldige kleurwaarde. Gebruik een hex-kleur zoals #21468B.'
-			);
-		}
+		$ratio = $this->contrastRatio(primary: (string)$primary, background: (string)$background);
 
 		if ($this->contrast->meetsAaStandard(ratio: $ratio) === false) {
 			throw new PortalException(
@@ -433,6 +446,28 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			);
 		}
 	}//end assertContrast()
+
+	/**
+	 * The contrast ratio between two brand colours.
+	 *
+	 * @param string $primary    The primary colour.
+	 * @param string $background The background colour.
+	 *
+	 * @return float The ratio.
+	 *
+	 * @throws PortalException When either colour is not a valid hex colour.
+	 */
+	private function contrastRatio(string $primary, string $background): float {
+		try {
+			return $this->contrast->calculate(color1: $primary, color2: $background);
+		} catch (\InvalidArgumentException $e) {
+			throw new PortalException(
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				'invalidColor',
+				'Ongeldige kleurwaarde. Gebruik een hex-kleur zoals #21468B.'
+			);
+		}
+	}//end contrastRatio()
 
 	/**
 	 * Default config for an unconfigured tenant.

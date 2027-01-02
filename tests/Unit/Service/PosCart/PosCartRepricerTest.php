@@ -25,20 +25,21 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Repricing a sale checks access first, rewrites only the lines whose stored
  * figures differ from the server's, and answers with the recalculated totals
  * and the lines as they now stand.
- *
- * @covers \OCA\Pipelinq\Service\PosCart\PosCartRepricer
- * @uses   \OCA\Pipelinq\Service\PosCart\PosLinePricer
- * @uses   \OCA\Pipelinq\Service\PosCart\PosCartAccess
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Service\PosTransactionService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosCart\PosCartRepricer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosCart\PosLinePricer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosCart\PosCartAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosTransactionService::class)]
 class PosCartRepricerTest extends TestCase {
 	/**
 	 * A line whose stored figures are already the server's (excl: 2 x 10 at 21%).
@@ -147,8 +148,8 @@ class PosCartRepricerTest extends TestCase {
 			$sale['priceMode'] = $priceMode;
 		}
 
-		$this->objects->method('transaction')->with('tx-1')->willReturn($sale);
-		$this->objects->method('lines')->with('tx-1')->willReturn($lines);
+		$this->objects->method('transaction')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx-1'], $args) ?? $sale));
+		$this->objects->method('lines')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx-1'], $args) ?? $lines));
 	}//end sale()
 
 	private function repricer(string $uid): PosCartRepricer {

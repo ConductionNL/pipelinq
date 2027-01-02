@@ -27,10 +27,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\LeadRelatedSummaryController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
  */
+#[CoversClass(\OCA\Pipelinq\Controller\LeadRelatedSummaryController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadRelatedSummaryControllerTest extends TestCase {
 	/**
 	 * The controller for a caller who may or may not read the lead.
@@ -47,14 +52,14 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 	 * @return LeadRelatedSummaryController The controller.
 	 */
 	private function controller(bool $mayAccess): LeadRelatedSummaryController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$entity = new ObjectEntity();
 		$entity->setUuid('l1');
 		$entity->setObject(['client' => 'c1', 'assignee' => 'someone']);
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 		$summary = $this->createMock(LeadRelatedSummary::class);
 		$summary->method('forLead')->willReturn(['earlier' => '2 earlier deals, both won', 'hours' => '14.5']);
@@ -63,9 +68,10 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => $mayAccess]),
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 			objectService: $objects,
 			summary: $summary,
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 		);
 	}//end controller()
 
@@ -85,29 +91,28 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 	 * Signed out is 401; a lead that cannot be read, or does not exist, is 404
 	 * and no summary is built.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\LeadRelatedSummaryController
-	 *
 	 * @return void
 	 */
 	public function testSignedOutAndUnreadableLeads(): void {
 		$summary = $this->createMock(LeadRelatedSummary::class);
 		$summary->expects($this->never())->method('forLead');
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnOnConsecutiveCalls(
 			$this->throwException(new \RuntimeException('db down')),
 			null
 		);
 		$build = function (?IUser $user) use ($summary, $objects): LeadRelatedSummaryController {
-			$session = $this->createMock(IUserSession::class);
+			$session = $this->createStub(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 
 			return new LeadRelatedSummaryController(
 				request: $this->createMock(IRequest::class),
 				userSession: $session,
 				policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => true]),
-				appConfig: $this->createMock(IAppConfig::class),
+				appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 				objectService: $objects,
 				summary: $summary,
+				registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 			);
 		};
 

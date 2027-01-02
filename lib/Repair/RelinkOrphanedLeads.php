@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Kernel\Contracts\OrphanedLeadRepairServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Repair step: move leads off deleted pipelines.
@@ -51,6 +52,7 @@ class RelinkOrphanedLeads implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-a-repair-step-moves-leads-off-a-deleted-pipeline-req-raf-011
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move leads off deleted pipelines onto the default pipeline';
 	}//end getName()
@@ -64,6 +66,7 @@ class RelinkOrphanedLeads implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-a-repair-step-moves-leads-off-a-deleted-pipeline-req-raf-011
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$counts = $this->service->repair();
 		$output->info(

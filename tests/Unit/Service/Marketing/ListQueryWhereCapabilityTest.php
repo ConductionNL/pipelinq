@@ -28,10 +28,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability
- */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability::class)]
 class ListQueryWhereCapabilityTest extends TestCase {
 
 	/**
@@ -66,14 +65,15 @@ class ListQueryWhereCapabilityTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($capabilities instanceof \Throwable) {
 			$container->method('get')->willThrowException($capabilities);
 		} else {
-			$container->method('get')->with('OCA\\OpenRegister\\Service\\ApiVersion\\ApiCapabilitiesServiceInterface')->willReturn($service);
+			// A stub answers only for the capabilities service, so asking for another id fails the test.
+			$container->method('get')->willReturnMap([['OCA\\OpenRegister\\Service\\ApiVersion\\ApiCapabilitiesServiceInterface', $service]]);
 		}
 
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => ($this->cached[$key] ?? null));
 		$cache->method('set')->willReturnCallback(
 			function (string $key, mixed $value, int $ttl): bool {
@@ -82,9 +82,9 @@ class ListQueryWhereCapabilityTest extends TestCase {
 			}
 		);
 		$factory = $this->createMock(ICacheFactory::class);
-		$factory->method('createLocal')->with('pipelinq_segments')->willReturn($cache);
+		$factory->expects($this->atLeastOnce())->method('createLocal')->with('pipelinq_segments')->willReturn($cache);
 
-		return new ListQueryWhereCapability($container, $factory, $this->createMock(LoggerInterface::class));
+		return new ListQueryWhereCapability($container, $factory, $this->createStub(LoggerInterface::class));
 	}//end capability()
 
 	/**

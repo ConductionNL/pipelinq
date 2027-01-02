@@ -28,9 +28,12 @@ use OCA\Pipelinq\Controller\SetupController;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -38,9 +41,9 @@ use Psr\Log\NullLogger;
  * A manifest step the status omits stays unmet forever and reopens the
  * wizard over every page. A step the status reports but the manifest
  * dropped is dead weight that hides the first mistake.
- *
- * @covers \OCA\Pipelinq\Controller\SetupController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerStatusContractTest extends TestCase {
 	/**
 	 * The status step ids equal the manifest's setup step ids.
@@ -51,18 +54,17 @@ class SetupControllerStatusContractTest extends TestCase {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
 		$declared = array_column($manifest['setup']['steps'], 'id');
 
-		$demoSeed = $this->createMock(DemoSeedService::class);
+		$demoSeed = $this->createStub(DemoSeedService::class);
 		$demoSeed->method('listChoices')->willReturn([]);
 
 		$controller = new SetupController(
 			'pipelinq',
-			$this->createMock(IRequest::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(SettingsService::class),
-			$demoSeed,
-			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			$this->createStub(IRequest::class),
+			$this->createStub(IAppConfig::class),
+			$this->createStub(SettingsService::class),
+			new DemoDataSetup($this->createStub(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
+			$this->createStub(IAppManager::class),
+			new NullLogger()
 		);
 
 		$reported = array_keys($controller->status()->getData()['steps']);

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ConfiguredSchemaCount;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Matching rows are counted; unconfigured or failing reads count 0.
- *
- * @covers \OCA\Pipelinq\Service\Support\ConfiguredSchemaCount
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredSchemaCount::class)]
 class ConfiguredSchemaCountTest extends TestCase {
 
 	/**

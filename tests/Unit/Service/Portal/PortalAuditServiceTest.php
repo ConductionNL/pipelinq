@@ -30,12 +30,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Audit-event records, their failure handling and the sorted reads.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalAuditService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalAuditService::class)]
 class PortalAuditServiceTest extends TestCase {
 	/**
 	 * Repository mock.
@@ -181,7 +181,7 @@ class PortalAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRecentLimitsAndCounts(): void {
-		$this->repository->method('findAll')->with('portalAuditEvent')->willReturn(
+		$this->repository->expects($this->atLeastOnce())->method('findAll')->with('portalAuditEvent')->willReturn(
 			[
 				['occurredAt' => '2026-01-01', 'n' => 1],
 				['occurredAt' => '2026-03-01', 'n' => 3],

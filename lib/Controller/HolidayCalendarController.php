@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Controller;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\HolidayListing;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -59,7 +60,7 @@ class HolidayCalendarController extends Controller {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-closing-days-on-the-admin-page
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: $this->listing->upcoming(from: new DateTimeImmutable('today')));
 	}//end index()

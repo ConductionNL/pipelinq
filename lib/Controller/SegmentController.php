@@ -73,12 +73,15 @@ class SegmentController extends Controller {
 	 * @return JSONResponse `{data[], pagination}`.
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
+	 *
+	 * @no-admin-idor-exempt guarded in the body by crmGate()->requirePrivilegedUserId(), which answers 401/403 to
+	 *   a caller without the CRM privilege.
 	 */
 	#[NoAdminRequired]
 	public function index(int $page = 1, int $limit = 20): JSONResponse {
 		// Authentication is not authorization. A segment is a saved query over
 		// the customer base; listing or evaluating one exposes who is in it.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -101,7 +104,7 @@ class SegmentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function signals(): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -121,7 +124,7 @@ class SegmentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		$user = $this->crmGate()->privilegedUserId();
+		$user = $this->crmGate()->requirePrivilegedUserId();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
@@ -144,7 +147,7 @@ class SegmentController extends Controller {
 	public function show(string $id): JSONResponse {
 		// Authentication is not authorization. A segment is a saved query over
 		// the customer base; listing or evaluating one exposes who is in it.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -172,7 +175,7 @@ class SegmentController extends Controller {
 	public function members(string $id, int $limit = 50): JSONResponse {
 		// Authentication is not authorization. A segment is a saved query over
 		// the customer base; listing or evaluating one exposes who is in it.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -194,27 +197,13 @@ class SegmentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function compliance(string $id, string $channel = 'email'): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
 
 		$result = $this->complianceService->checkSegmentCompliance(segmentId: $id, channel: $channel);
-		$byId   = [];
-		foreach ($this->segmentService->getMembersForBlast(segmentId: $id) as $member) {
-			$byId[(string)($member['contactId'] ?? '')] = $member;
-		}
-
-		$missing = [];
-		foreach ((array)($result['missingConsent'] ?? []) as $contactId) {
-			$member    = ($byId[(string)$contactId] ?? []);
-			$name      = trim(((string)($member['firstName'] ?? '')).' '.((string)($member['lastName'] ?? '')));
-			$missing[] = [
-				'id' => (string)$contactId,
-				'name' => $name,
-				'email' => (string)($member['email'] ?? ''),
-			];
-		}
+		$missing = $this->missingConsent(result: $result, byId: $this->membersById(segmentId: $id));
 
 		return new JSONResponse(
 			[
@@ -224,6 +213,44 @@ class SegmentController extends Controller {
 			]
 		);
 	}//end compliance()
+
+	/**
+	 * The segment's members keyed by contact id.
+	 *
+	 * @param string $segmentId The segment.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function membersById(string $segmentId): array {
+		$byId = [];
+		foreach ($this->segmentService->getMembersForBlast(segmentId: $segmentId) as $member) {
+			$byId[(string)($member['contactId'] ?? '')] = $member;
+		}
+
+		return $byId;
+	}//end membersById()
+
+	/**
+	 * The members the compliance check found without consent, with their name and email.
+	 *
+	 * @param array<string, mixed>                $result The compliance result.
+	 * @param array<string, array<string, mixed>> $byId   The members keyed by contact id.
+	 *
+	 * @return list<array{id: string, name: string, email: string}>
+	 */
+	private function missingConsent(array $result, array $byId): array {
+		$missing = [];
+		foreach ((array)($result['missingConsent'] ?? []) as $contactId) {
+			$member    = ($byId[(string)$contactId] ?? []);
+			$missing[] = [
+				'id' => (string)$contactId,
+				'name' => trim(((string)($member['firstName'] ?? '')).' '.((string)($member['lastName'] ?? ''))),
+				'email' => (string)($member['email'] ?? ''),
+			];
+		}
+
+		return $missing;
+	}//end missingConsent()
 
 	/**
 	 * POST /api/segments/preview — validate + estimate an unsaved rule tree.
@@ -243,7 +270,7 @@ class SegmentController extends Controller {
 	public function preview(): JSONResponse {
 		// Authentication is not authorization. A rule-tree preview reveals a
 		// count over the customer base; only privileged CRM users may run it.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -269,7 +296,7 @@ class SegmentController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -292,7 +319,7 @@ class SegmentController extends Controller {
 	public function refreshSize(string $id): JSONResponse {
 		// Authentication is not authorization. A segment is a saved query over
 		// the customer base; listing or evaluating one exposes who is in it.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}

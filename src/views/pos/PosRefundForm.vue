@@ -53,7 +53,9 @@
 							@update:modelValue="onReasonSelect" />
 					</div>
 					<!-- The label above the field, as the selects beside it draw theirs (board PqPointOfSaleReturn). -->
-					<label for="pos-refund-notes" class="pos-refund-form__label">{{ t('pipelinq', 'Notes (optional)') }}</label>
+					<label for="pos-refund-notes" class="pos-refund-form__label">{{
+						t('pipelinq', 'Notes (optional)')
+					}}</label>
 					<NcTextArea
 						id="pos-refund-notes"
 						v-model="refund.notes"
@@ -81,8 +83,14 @@
 							<template #column-selected="{ row }">
 								<NcCheckboxRadioSwitch
 									:modelValue="row.selected"
-									:aria-label="t('pipelinq', 'Take back {item}', { item: row.description })"
-									@update:modelValue="setSelected(row.index, $event)" />
+									:aria-label="
+										t('pipelinq', 'Take back {item}', {
+											item: row.description,
+										})
+									"
+									@update:modelValue="
+										setSelected(row.index, $event)
+									" />
 							</template>
 							<template #column-unitPrice="{ row }">
 								{{ formatEur(row.unitPrice) }}
@@ -99,43 +107,68 @@
 									min="0.001"
 									:max="String(row.quantity)"
 									step="0.001"
-									@update:modelValue="setQuantity(row.index, $event)" />
-								<template v-else>
-									0
-								</template>
+									@update:modelValue="
+										setQuantity(row.index, $event)
+									" />
+								<template v-else> 0 </template>
 							</template>
 							<template #column-returnReason="{ row }">
 								<NcSelect
 									v-if="row.selected"
-									:ariaLabelCombobox="t('pipelinq', 'Return reason')"
-									:modelValue="reasonOptions.find((o) => o.id === row.returnReason) || null"
+									:ariaLabelCombobox="
+										t('pipelinq', 'Return reason')
+									"
+									:modelValue="
+										reasonOptions.find(
+											(o) => o.id === row.returnReason,
+										) || null
+									"
 									:options="reasonOptions"
 									:labelOutside="true"
 									label="label"
 									:clearable="false"
-									@update:modelValue="setLine(row.index, { returnReason: $event ? $event.id : null })" />
+									@update:modelValue="
+										setLine(row.index, {
+											returnReason: $event ? $event.id : null,
+										})
+									" />
 							</template>
 							<template #column-restock="{ row }">
 								<NcCheckboxRadioSwitch
 									:modelValue="row.restock"
 									:disabled="!row.selected"
 									:aria-label="t('pipelinq', 'Back in stock')"
-									@update:modelValue="setLine(row.index, { restock: $event })" />
+									@update:modelValue="
+										setLine(row.index, { restock: $event })
+									" />
 							</template>
 						</CnDataTable>
 						<p class="pos-refund-form__hint">
-							{{ t('pipelinq', 'The returned quantity may not exceed the original quantity. Choose at least one item to take back.') }}
+							{{
+								t(
+									'pipelinq',
+									'The returned quantity may not exceed the original quantity. Choose at least one item to take back.',
+								)
+							}}
 						</p>
 					</template>
 					<p v-else class="pos-refund-form__empty">
-						{{ t('pipelinq', 'Select an original transaction to choose items to refund.') }}
+						{{
+							t(
+								'pipelinq',
+								'Select an original transaction to choose items to refund.',
+							)
+						}}
 					</p>
 				</CnDetailCard>
 			</div>
 
 			<div class="pos-refund-form__side">
 				<CnDetailCard :title="t('pipelinq', 'Total refund')">
-					<CnDetailGrid layout="horizontal" :accent="false" :items="totalItems" />
+					<CnDetailGrid
+						layout="horizontal"
+						:accent="false"
+						:items="totalItems" />
 				</CnDetailCard>
 
 				<CnDetailCard :title="t('pipelinq', 'After saving')">
@@ -153,14 +186,28 @@
 						</span>
 					</div>
 					<p class="pos-refund-form__note">
-						{{ t('pipelinq', 'Confirming pays the refund back, puts the restocked items back in stock and writes a signed audit entry.') }}
+						{{
+							t(
+								'pipelinq',
+								'Confirming pays the refund back, puts the restocked items back in stock and writes a signed audit entry.',
+							)
+						}}
 					</p>
 				</CnDetailCard>
 
-				<CnDetailCard v-if="transaction" :title="t('pipelinq', 'Original receipt')">
-					<CnDetailGrid layout="horizontal" :accent="false" :items="receiptItems">
+				<CnDetailCard
+					v-if="transaction"
+					:title="t('pipelinq', 'Original receipt')">
+					<CnDetailGrid
+						layout="horizontal"
+						:accent="false"
+						:items="receiptItems">
 						<template #item-0="{ item }">
-							<router-link :to="{ name: 'PosTransactionDetail', params: { id: transaction.id } }">
+							<router-link
+								:to="{
+									name: 'PosTransactionDetail',
+									params: { id: transaction.id },
+								}">
 								{{ item.value }}
 							</router-link>
 						</template>
@@ -172,7 +219,12 @@
 </template>
 
 <script>
-import { CnDataTable, CnDetailCard, CnDetailGrid, CnDetailPage } from '@conduction/nextcloud-vue'
+import {
+	CnDataTable,
+	CnDetailCard,
+	CnDetailGrid,
+	CnDetailPage,
+} from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcButton,
@@ -186,7 +238,11 @@ import Close from 'vue-material-design-icons/Close.vue'
 import { collectionRows } from '../../services/collectionRows.js'
 import { formatDate } from '../../services/localeUtils.js'
 import { refundApprover, refundLimitFrom } from '../../services/posRefundLimit.js'
-import { computeRefundTotals, formatEur, refundLineAmounts } from '../../services/posTotals.js'
+import {
+	computeRefundTotals,
+	formatEur,
+	refundLineAmounts,
+} from '../../services/posTotals.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useSettingsStore } from '../../store/modules/settings.js'
 
@@ -197,22 +253,32 @@ const TENDER_LABELS = {
 }
 
 /**
- * Why the refund cannot be saved yet, checked in order: no lines, no
- * receipt, a quantity over the original.
+ * Why the refund cannot be saved yet, checked in order: no receipt, no
+ * lines, no reason, a quantity over the original. The receipt comes first:
+ * without one there are no lines to choose, so "choose an item" would not
+ * say what is missing (REQ-REF-002 scenario 5). The reason is required by
+ * the posRefund schema; without this check the save failed with a bare
+ * "Failed to save refund."
  *
  * @param {Array<object>} selected The selected lines.
  * @param {object} refund The refund being made.
  * @return {(string|null)} The message, or null when it can be saved.
  */
 function refundRefusal(selected, refund) {
-	if (selected.length === 0) {
-		return t('pipelinq', 'Select at least one item to return')
-	}
 	if (!refund.originalTransaction) {
 		return t('pipelinq', 'Original receipt is required')
 	}
+	if (selected.length === 0) {
+		return t('pipelinq', 'Select at least one item to return')
+	}
+	if (!refund.refundReason) {
+		return t('pipelinq', 'Choose a reason for the refund')
+	}
 	if (selected.some((c) => c.valid === false)) {
-		return t('pipelinq', 'Returned quantity may not exceed the original quantity')
+		return t(
+			'pipelinq',
+			'Returned quantity may not exceed the original quantity',
+		)
 	}
 	return null
 }
@@ -339,7 +405,11 @@ export default {
 		 * @return {object|null} The transaction.
 		 */
 		transaction() {
-			return this.transactions.find((tx) => tx.id === this.refund.originalTransaction) || null
+			return (
+				this.transactions.find(
+					(tx) => tx.id === this.refund.originalTransaction,
+				) || null
+			)
 		},
 
 		/**
@@ -360,7 +430,11 @@ export default {
 		 * @return {object|null} The option.
 		 */
 		selectedTransaction() {
-			return this.transactionOptions.find((o) => o.id === this.refund.originalTransaction) || null
+			return (
+				this.transactionOptions.find(
+					(o) => o.id === this.refund.originalTransaction,
+				) || null
+			)
 		},
 
 		activeReasons() {
@@ -368,11 +442,17 @@ export default {
 		},
 
 		reasonOptions() {
-			return this.activeReasons.map((r) => ({ id: r.id, label: r.label || r.code }))
+			return this.activeReasons.map((r) => ({
+				id: r.id,
+				label: r.label || r.code,
+			}))
 		},
 
 		selectedReason() {
-			return this.reasonOptions.find((o) => o.id === this.refund.refundReason) || null
+			return (
+				this.reasonOptions.find((o) => o.id === this.refund.refundReason)
+				|| null
+			)
 		},
 
 		/**
@@ -432,9 +512,24 @@ export default {
 			return [
 				{ key: 'selected', label: t('pipelinq', 'Take back') },
 				{ key: 'description', label: t('pipelinq', 'Description') },
-				{ key: 'quantity', label: t('pipelinq', 'Original quantity'), class: 'num', cellClass: 'num' },
-				{ key: 'unitPrice', label: t('pipelinq', 'Unit price'), class: 'num', cellClass: 'num' },
-				{ key: 'returnedQuantity', label: t('pipelinq', 'Quantity returned'), class: 'num', cellClass: 'num' },
+				{
+					key: 'quantity',
+					label: t('pipelinq', 'Original quantity'),
+					class: 'num',
+					cellClass: 'num',
+				},
+				{
+					key: 'unitPrice',
+					label: t('pipelinq', 'Unit price'),
+					class: 'num',
+					cellClass: 'num',
+				},
+				{
+					key: 'returnedQuantity',
+					label: t('pipelinq', 'Quantity returned'),
+					class: 'num',
+					cellClass: 'num',
+				},
 				{ key: 'returnReason', label: t('pipelinq', 'Reason') },
 				{ key: 'restock', label: t('pipelinq', 'Back in stock') },
 			]
@@ -460,7 +555,10 @@ export default {
 		},
 
 		allSelected() {
-			return this.candidates.length > 0 && this.candidates.every((c) => c.selected)
+			return (
+				this.candidates.length > 0
+				&& this.candidates.every((c) => c.selected)
+			)
 		},
 
 		/**
@@ -471,7 +569,13 @@ export default {
 		selectedLines() {
 			return this.candidates
 				.filter((c) => c.selected)
-				.map((c) => ({ ...c, ...refundLineAmounts(this.originalLineFor(c.originalLine), c.returnedQuantity) }))
+				.map((c) => ({
+					...c,
+					...refundLineAmounts(
+						this.originalLineFor(c.originalLine),
+						c.returnedQuantity,
+					),
+				}))
 		},
 
 		/**
@@ -484,29 +588,64 @@ export default {
 		 */
 		approvalText() {
 			const limit = refundLimitFrom(useSettingsStore().getConfig)
-			const approver = refundApprover(computeRefundTotals(this.selectedLines).total, limit)
+			const approver = refundApprover(
+				computeRefundTotals(this.selectedLines).total,
+				limit,
+			)
 			if (approver === 'tillUser') {
-				return t('pipelinq', 'The refund waits for confirmation. It is at or below the refund limit of {limit}, so you can confirm it yourself.', { limit: formatEur(limit) })
+				return t(
+					'pipelinq',
+					'The refund waits for confirmation. It is at or below the refund limit of {limit}, so you can confirm it yourself.',
+					{ limit: formatEur(limit) },
+				)
 			}
 			if (approver === 'aboveLimit') {
-				return t('pipelinq', 'The refund waits for confirmation. It is above the refund limit of {limit}, so a manager confirms or rejects it.', { limit: formatEur(limit) })
+				return t(
+					'pipelinq',
+					'The refund waits for confirmation. It is above the refund limit of {limit}, so a manager confirms or rejects it.',
+					{ limit: formatEur(limit) },
+				)
 			}
-			return t('pipelinq', 'The refund waits for confirmation. A manager confirms or rejects it.')
+			return t(
+				'pipelinq',
+				'The refund waits for confirmation. A manager confirms or rejects it.',
+			)
 		},
 
 		totalItems() {
 			const totals = computeRefundTotals(this.selectedLines)
-			const rates = [...new Set(this.selectedLines.map((c) => this.originalLineFor(c.originalLine).taxRate).filter((r) => r !== undefined && r !== null && r !== ''))]
+			const rates = [
+				...new Set(
+					this.selectedLines
+						.map((c) => this.originalLineFor(c.originalLine).taxRate)
+						.filter((r) => r !== undefined && r !== null && r !== ''),
+				),
+			]
 			const items = [
-				{ label: t('pipelinq', 'Excl. VAT'), value: formatEur(totals.refundAmount) },
-				{ label: rates.length === 1 ? t('pipelinq', 'VAT {rate}%', { rate: rates[0] }) : t('pipelinq', 'VAT'), value: formatEur(totals.totalTax) },
-				{ label: t('pipelinq', 'Total refund'), value: formatEur(totals.total) },
+				{
+					label: t('pipelinq', 'Excl. VAT'),
+					value: formatEur(totals.refundAmount),
+				},
+				{
+					label:
+						rates.length === 1
+							? t('pipelinq', 'VAT {rate}%', { rate: rates[0] })
+							: t('pipelinq', 'VAT'),
+
+					value: formatEur(totals.totalTax),
+				},
+				{
+					label: t('pipelinq', 'Total refund'),
+					value: formatEur(totals.total),
+				},
 			]
 			const tender = this.transaction?.tenderType
 			if (tender) {
 				items.push({
 					label: t('pipelinq', 'Refunded to'),
-					value: t('pipelinq', '{method}, the original payment method', { method: t('pipelinq', TENDER_LABELS[tender] || tender) }),
+					value: t('pipelinq', '{method}, the original payment method', {
+						method: t('pipelinq', TENDER_LABELS[tender] || tender),
+					}),
 				})
 			}
 			return items
@@ -515,8 +654,16 @@ export default {
 		receiptItems() {
 			const tx = this.transaction || {}
 			return [
-				{ label: t('pipelinq', 'Reference number'), value: tx.reference || tx.id },
-				{ label: t('pipelinq', 'Date'), value: this.formatDateTime(tx.confirmedAt || tx['@self']?.created) },
+				{
+					label: t('pipelinq', 'Reference number'),
+					value: tx.reference || tx.id,
+				},
+				{
+					label: t('pipelinq', 'Date'),
+					value: this.formatDateTime(
+						tx.confirmedAt || tx['@self']?.created,
+					),
+				},
 				{ label: t('pipelinq', 'Total'), value: formatEur(tx.total) },
 				{ label: t('pipelinq', 'Cashier'), value: tx.cashier || '—' },
 			]
@@ -560,8 +707,13 @@ export default {
 		 * @return {string} The label.
 		 */
 		transactionLabel(tx) {
-			const day = formatDate(tx.confirmedAt || tx['@self']?.created).replace('.', '')
-			return [tx.reference || tx.id, day, formatEur(tx.total)].filter((part) => part !== '').join(' · ')
+			const day = formatDate(tx.confirmedAt || tx['@self']?.created).replace(
+				'.',
+				'',
+			)
+			return [tx.reference || tx.id, day, formatEur(tx.total)]
+				.filter((part) => part !== '')
+				.join(' · ')
 		},
 
 		/**
@@ -574,7 +726,13 @@ export default {
 			if (!value) {
 				return '—'
 			}
-			return formatDate(value, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace('.', '')
+			return formatDate(value, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+				hour: '2-digit',
+				minute: '2-digit',
+			}).replace('.', '')
 		},
 
 		/**
@@ -584,8 +742,12 @@ export default {
 		 */
 		async loadTransactions() {
 			try {
-				await this.objectStore.fetchCollection('posTransaction', { _limit: 500 })
-				this.transactions = collectionRows(this.objectStore.getCollection('posTransaction'))
+				await this.objectStore.fetchCollection('posTransaction', {
+					_limit: 500,
+				})
+				this.transactions = collectionRows(
+					this.objectStore.getCollection('posTransaction'),
+				)
 			} catch {
 				this.transactions = []
 			}
@@ -598,8 +760,12 @@ export default {
 		 */
 		async loadReasons() {
 			try {
-				await this.objectStore.fetchCollection('refundReason', { _limit: 100 })
-				this.reasons = collectionRows(this.objectStore.getCollection('refundReason'))
+				await this.objectStore.fetchCollection('refundReason', {
+					_limit: 100,
+				})
+				this.reasons = collectionRows(
+					this.objectStore.getCollection('refundReason'),
+				)
 			} catch {
 				this.reasons = []
 			}
@@ -618,8 +784,16 @@ export default {
 				return
 			}
 			try {
-				const record = await this.objectStore.fetchObject(tx.customer ? 'contact' : 'client', id)
-				this.clientName = record?.name || [record?.firstName, record?.lastName].filter(Boolean).join(' ') || ''
+				const record = await this.objectStore.fetchObject(
+					tx.customer ? 'contact' : 'client',
+					id,
+				)
+				this.clientName =
+					record?.name
+					|| [record?.firstName, record?.lastName]
+						.filter(Boolean)
+						.join(' ')
+					|| ''
 			} catch {
 				this.clientName = ''
 			}
@@ -635,9 +809,13 @@ export default {
 			this.refund = { ...r }
 			await this.loadOriginalLines(this.refund.originalTransaction)
 
-			await this.objectStore.fetchCollection('posRefundLine', { refund: this.refundId, _limit: 500 })
-			const existing = collectionRows(this.objectStore.getCollection('posRefundLine'))
-				.filter((l) => l.refund === this.refundId)
+			await this.objectStore.fetchCollection('posRefundLine', {
+				refund: this.refundId,
+				_limit: 500,
+			})
+			const existing = collectionRows(
+				this.objectStore.getCollection('posRefundLine'),
+			).filter((l) => l.refund === this.refundId)
 
 			this.candidates = this.originalLines.map((original) => {
 				const match = existing.find((e) => e.originalLine === original.id)
@@ -669,8 +847,13 @@ export default {
 				this.candidates = []
 				return
 			}
-			await this.objectStore.fetchCollection('posTransactionLine', { transaction: transactionId, _limit: 500 })
-			this.originalLines = collectionRows(this.objectStore.getCollection('posTransactionLine'))
+			await this.objectStore.fetchCollection('posTransactionLine', {
+				transaction: transactionId,
+				_limit: 500,
+			})
+			this.originalLines = collectionRows(
+				this.objectStore.getCollection('posTransactionLine'),
+			)
 				.filter((l) => l.transaction === transactionId)
 				.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
 			this.candidates = this.originalLines.map((o) => this.blankCandidate(o))
@@ -698,14 +881,18 @@ export default {
 		 * @param {object} changes The fields that change.
 		 */
 		setLine(index, changes) {
-			this.candidates.splice(index, 1, { ...this.candidates[index], ...changes })
+			this.candidates.splice(index, 1, {
+				...this.candidates[index],
+				...changes,
+			})
 		},
 
 		setSelected(index, selected) {
 			const candidate = this.candidates[index]
 			this.setLine(index, {
 				selected,
-				returnReason: candidate.returnReason || this.refund.refundReason || null,
+				returnReason:
+					candidate.returnReason || this.refund.refundReason || null,
 			})
 		},
 
@@ -717,9 +904,16 @@ export default {
 		 * @param {string} value The typed quantity.
 		 */
 		setQuantity(index, value) {
-			const max = Number(this.originalLineFor(this.candidates[index].originalLine).quantity) || 0
+			const max =
+				Number(
+					this.originalLineFor(this.candidates[index].originalLine)
+						.quantity,
+				) || 0
 			const quantity = Number(value)
-			this.setLine(index, { returnedQuantity: value, valid: quantity > 0 && quantity <= max })
+			this.setLine(index, {
+				returnedQuantity: value,
+				valid: quantity > 0 && quantity <= max,
+			})
 		},
 
 		toggleAll(selected) {
@@ -739,8 +933,10 @@ export default {
 			this.refund.originalTransaction = option ? option.id : null
 			const tx = this.transaction
 			if (tx) {
-				this.refund.paymentMethod = tx.paymentMethod || this.refund.paymentMethod
-				this.refund.paymentReference = tx.paymentReference || this.refund.paymentReference
+				this.refund.paymentMethod =
+					tx.paymentMethod || this.refund.paymentMethod
+				this.refund.paymentReference =
+					tx.paymentReference || this.refund.paymentReference
 			}
 			await this.loadOriginalLines(this.refund.originalTransaction)
 			await this.loadClientName()
@@ -760,7 +956,10 @@ export default {
 
 			this.saving = true
 			try {
-				const savedRefund = await this.objectStore.saveObject('posRefund', refundHeader(this.refund))
+				const savedRefund = await this.objectStore.saveObject(
+					'posRefund',
+					refundHeader(this.refund),
+				)
 				if (!savedRefund) {
 					showError(t('pipelinq', 'Failed to save refund.'))
 					return
@@ -769,7 +968,10 @@ export default {
 				await this.saveRefundLines(selected, refundId)
 
 				showSuccess(t('pipelinq', 'Refund saved.'))
-				this.$router.push({ name: 'PosRefundDetail', params: { id: refundId } })
+				this.$router.push({
+					name: 'PosRefundDetail',
+					params: { id: refundId },
+				})
 			} catch {
 				showError(t('pipelinq', 'Failed to save refund.'))
 			} finally {
@@ -786,10 +988,13 @@ export default {
 		 */
 		async saveRefundLines(selected, refundId) {
 			for (const candidate of selected) {
-				await this.objectStore.saveObject('posRefundLine', refundLinePayload(candidate, {
-					id: refundId,
-					refundReason: this.refund.refundReason,
-				}))
+				await this.objectStore.saveObject(
+					'posRefundLine',
+					refundLinePayload(candidate, {
+						id: refundId,
+						refundReason: this.refund.refundReason,
+					}),
+				)
 			}
 		},
 	},

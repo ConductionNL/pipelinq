@@ -66,6 +66,9 @@ class ExchangeRateController extends Controller {
 	 *
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-a-stale-rate-is-shown-as-stale-req-dxr-002
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-rates-come-from-the-fleets-rate-store-before-the-hand-kept-table-req-dxr-001
+	 *
+	 * @no-admin-idor-exempt takes no object reference: it converts an amount with the instance-wide
+	 *   exchange-rate table.
 	 */
 	#[NoAdminRequired]
 	public function convert(string $currency = '', string $amount = '0'): JSONResponse {

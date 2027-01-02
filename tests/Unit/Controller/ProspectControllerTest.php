@@ -74,11 +74,11 @@ class ProspectControllerTest extends TestCase {
 	 */
 	private function setUpController(IRequest $request): void {
 		$this->discoveryService = $this->createMock(ProspectDiscoveryService::class);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$userSession->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new ProspectController($request,
@@ -135,6 +135,13 @@ class ProspectControllerTest extends TestCase {
 		$response = $this->controller->index();
 
 		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(
+			[
+				'error' => 'api_unavailable',
+				'message' => 'Prospect discovery service is currently unavailable.',
+			],
+			$response->getData()
+		);
 	}//end testIndexReturns503OnException()
 
 	/**
@@ -144,7 +151,7 @@ class ProspectControllerTest extends TestCase {
 	 */
 	public function testIndexRefusesAMalformedLimit(): void {
 		foreach (['abc', '-5', ''] as $limit) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getParam')->willReturnCallback(
 				static fn (string $key, mixed $default = null): mixed => $key === 'limit' ? $limit : $default
 			);
@@ -170,4 +177,66 @@ class ProspectControllerTest extends TestCase {
 
 		$this->assertSame(200, $this->controller->index()->getStatus());
 	}//end testIndexPassesLimitZeroThrough()
+
+	/**
+	 * A lens narrows the answer to its prospects and counts them.
+	 *
+	 * @return void
+	 */
+	public function testIndexNarrowsToTheLens(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'lens' ? 'good-fit' : $default
+		);
+		$this->discoveryService->method('discover')->willReturn(
+			['prospects' => [['kvkNumber' => '1', 'fitScore' => 90], ['kvkNumber' => '2', 'fitScore' => 40]], 'total' => 2]
+		);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(expected: ['1'], actual: array_column(array: $data['prospects'], column_key: 'kvkNumber'));
+		$this->assertSame(expected: 1, actual: $data['total']);
+	}//end testIndexNarrowsToTheLens()
+
+	/**
+	 * A lens asks discovery for every prospect, counts all its matches and then applies the limit.
+	 *
+	 * @return void
+	 */
+	public function testALensCountsBeyondTheLimit(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'lens' => 'good-fit',
+				'limit' => '1',
+				default => $default,
+			}
+		);
+		$this->discoveryService->expects($this->once())->method('discover')
+			->with(false, 0)
+			->willReturn(
+				['prospects' => [['kvkNumber' => '1', 'fitScore' => 95], ['kvkNumber' => '2', 'fitScore' => 40], ['kvkNumber' => '3', 'fitScore' => 80]], 'total' => 3]
+			);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(expected: ['1'], actual: array_column(array: $data['prospects'], column_key: 'kvkNumber'));
+		$this->assertSame(expected: 2, actual: $data['total']);
+		$this->assertSame(expected: 1, actual: $data['displayed']);
+	}//end testALensCountsBeyondTheLimit()
+
+	/**
+	 * Without a lens every prospect comes back, with the total discovery gave.
+	 *
+	 * @return void
+	 */
+	public function testIndexWithoutALensKeepsEveryProspect(): void {
+		$this->request->method('getParam')->willReturnArgument(1);
+		$this->discoveryService->method('discover')->willReturn(
+			['prospects' => [['kvkNumber' => '1', 'fitScore' => 90], ['kvkNumber' => '2', 'fitScore' => 40]], 'total' => 2]
+		);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(expected: ['1', '2'], actual: array_column(array: $data['prospects'], column_key: 'kvkNumber'));
+		$this->assertSame(expected: 2, actual: $data['total']);
+	}//end testIndexWithoutALensKeepsEveryProspect()
 }//end class

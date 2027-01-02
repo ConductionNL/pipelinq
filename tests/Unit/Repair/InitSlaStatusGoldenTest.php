@@ -33,6 +33,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs the repair step over configured and unconfigured surfaces, paged
@@ -42,12 +44,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * autowiring from the leaf doubles only. Compared with
  * InitSlaStatusGolden.json; set GOLDEN_RECORD=1 to rewrite it, then run once
  * more without it.
- *
- * @covers \OCA\Pipelinq\Repair\InitSlaStatus
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepRun
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSource
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSurface
  */
+#[CoversClass(\OCA\Pipelinq\Repair\InitSlaStatus::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepSource::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class InitSlaStatusGoldenTest extends TestCase {
 	use ComparesGolden;
 
@@ -121,7 +123,7 @@ class InitSlaStatusGoldenTest extends TestCase {
 	private function runCase(array $case): array {
 		$this->trace = [];
 		$config = ['register' => ($case['register'] ?? 'reg-1'), 'callback_schema' => ($case['callbackSchema'] ?? 'callback-schema')];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($config): string {
 				$this->trace[] = ['config' => $key];
@@ -129,7 +131,7 @@ class InitSlaStatusGoldenTest extends TestCase {
 			}
 		);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('getSchemaId')->willReturnCallback(
 			function () use ($case): string {
 				$this->trace[] = ['ticketSchema' => true];
@@ -138,7 +140,7 @@ class InitSlaStatusGoldenTest extends TestCase {
 		);
 
 		$service = $this->objectService(case: $case);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($case, $service): object {
 				$this->trace[] = ['container' => $id];
@@ -171,7 +173,7 @@ class InitSlaStatusGoldenTest extends TestCase {
 	 * @return SlaEngineService
 	 */
 	private function engine(): SlaEngineService {
-		$engine = $this->createMock(SlaEngineService::class);
+		$engine = $this->createStub(SlaEngineService::class);
 		$engine->method('resolvePolicyForObject')->willReturnCallback(
 			function (string $objectType, string $objectId, array $metadata): ?array {
 				$this->trace[] = ['resolvePolicy' => [$objectType, $objectId, $metadata]];
@@ -206,7 +208,7 @@ class InitSlaStatusGoldenTest extends TestCase {
 	 * @return object
 	 */
 	private function recorder(string $interface, array $methods, string $tag): object {
-		$double = $this->createMock($interface);
+		$double = $this->createStub($interface);
 		foreach ($methods as $method) {
 			$double->method($method)->willReturnCallback(
 				function (...$args) use ($method, $tag): void {

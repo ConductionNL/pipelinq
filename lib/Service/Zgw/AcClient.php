@@ -152,29 +152,34 @@ class AcClient {
 		$scopes = [];
 
 		foreach ($results as $entry) {
-			if (is_array($entry) === false) {
-				continue;
-			}
-
-			if ($this->entryMatchesClient(entry: $entry, clientIdentifier: $clientIdentifier) === false) {
-				continue;
-			}
-
-			$autorisaties = $entry['autorisaties'] ?? [$entry];
-			if (is_array($autorisaties) === false) {
-				continue;
-			}
-
+			$autorisaties = $this->autorisatiesOf(entry: $entry, clientIdentifier: $clientIdentifier);
 			$this->collectScopes(autorisaties: $autorisaties, scopes: $scopes);
-		}//end foreach
-
-		// De-duplicate.
-		foreach ($scopes as $resource => $list) {
-			$scopes[$resource] = array_values(array_unique($list));
 		}
 
-		return $scopes;
+		// De-duplicate.
+		return array_map(static fn(array $list): array => array_values(array_unique($list)), $scopes);
 	}//end buildScopeMap()
+
+	/**
+	 * The autorisatie rows of one `/autorisaties` entry; empty when it is not for this client.
+	 *
+	 * @param mixed  $entry            One decoded `/autorisaties` row.
+	 * @param string $clientIdentifier Client identifier to match.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function autorisatiesOf(mixed $entry, string $clientIdentifier): array {
+		if (is_array($entry) === false || $this->entryMatchesClient(entry: $entry, clientIdentifier: $clientIdentifier) === false) {
+			return [];
+		}
+
+		$autorisaties = $entry['autorisaties'] ?? [$entry];
+		if (is_array($autorisaties) === false) {
+			return [];
+		}
+
+		return $autorisaties;
+	}//end autorisatiesOf()
 
 	/**
 	 * Decide whether an `/autorisaties` entry belongs to the configured client.
@@ -213,21 +218,27 @@ class AcClient {
 			}
 
 			$resource = (string)($auth['caseType'] ?? $auth['besluittype'] ?? $auth['informatieobjecttype'] ?? '*');
-			$list = $auth['scopes'] ?? [];
-			if (is_array($list) === false) {
-				continue;
-			}
-
-			foreach ($list as $scope) {
-				if (is_string($scope) === false || $scope === '') {
-					continue;
-				}
-
+			foreach ($this->namedScopes(list: $auth['scopes'] ?? []) as $scope) {
 				$scopes[$resource] = $scopes[$resource] ?? [];
 				$scopes[$resource][] = $scope;
 			}
 		}//end foreach
 	}//end collectScopes()
+
+	/**
+	 * The non-empty string scopes of a decoded `scopes` value.
+	 *
+	 * @param mixed $list Decoded `scopes` value.
+	 *
+	 * @return array<int, string>
+	 */
+	private function namedScopes(mixed $list): array {
+		if (is_array($list) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($list, static fn($scope): bool => is_string($scope) === true && $scope !== ''));
+	}//end namedScopes()
 
 	/**
 	 * Check whether the configured client holds a scope on a target resource.
@@ -264,27 +275,36 @@ class AcClient {
 	 */
 	private function freshBucket(array $endpoint, string $endpointId): ?array {
 		// Lazy refresh on stale cache.
-		$bucket = $this->cache[$endpointId] ?? null;
-		if ($bucket === null || (time() - $bucket['refreshedAt']) > $this->refreshInterval()) {
+		if ($this->ageOf(endpointId: $endpointId) > $this->refreshInterval()) {
 			$client = $this->registers->findClientForEndpoint($endpoint);
 			if ($client !== null) {
 				$this->refreshScopes(endpoint: $endpoint, client: $client);
 			}
-
-			$bucket = $this->cache[$endpointId] ?? null;
-		}
-
-		if ($bucket === null) {
-			return null;
 		}
 
 		// Hard cap: anything older than 2 * refresh interval is unsafe.
-		if ((time() - $bucket['refreshedAt']) > (2 * $this->refreshInterval())) {
+		if ($this->ageOf(endpointId: $endpointId) > (2 * $this->refreshInterval())) {
 			return null;
 		}
 
-		return $bucket;
+		return $this->cache[$endpointId] ?? null;
 	}//end freshBucket()
+
+	/**
+	 * Seconds since the endpoint's bucket was refreshed; infinite when it has none.
+	 *
+	 * @param string $endpointId The endpoint's cache key.
+	 *
+	 * @return float|int
+	 */
+	private function ageOf(string $endpointId): float|int {
+		$bucket = $this->cache[$endpointId] ?? null;
+		if ($bucket === null) {
+			return INF;
+		}
+
+		return (time() - $bucket['refreshedAt']);
+	}//end ageOf()
 
 	/**
 	 * Return all scopes granted on a specific resource URL.
@@ -301,19 +321,9 @@ class AcClient {
 			return [];
 		}
 
-		$bucket = $this->cache[$endpointId] ?? null;
-		if ($bucket === null) {
-			return [];
-		}
+		$scopes = $this->cache[$endpointId]['scopes'] ?? [];
 
-		return array_values(
-			array_unique(
-				array_merge(
-					$bucket['scopes'][$resourceUrl] ?? [],
-					$bucket['scopes']['*'] ?? []
-				)
-			)
-		);
+		return array_values(array_unique(array_merge($scopes[$resourceUrl] ?? [], $scopes['*'] ?? [])));
 	}//end getScopesFor()
 
 	/**

@@ -52,10 +52,17 @@ export function templateId(template) {
  * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templatesOf(data, source) {
-	const rows = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : [])
+	const rows = Array.isArray(data)
+		? data
+		: Array.isArray(data?.results)
+			? data.results
+			: []
 	return rows
 		.filter((row) => row && typeof row === 'object' && templateId(row) !== '')
-		.filter((row) => row.register === source.register && row.schema === source.schema)
+		.filter(
+			(row) =>
+				row.register === source.register && row.schema === source.schema,
+		)
 		.slice()
 		.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
 }
@@ -69,7 +76,10 @@ export function templatesOf(data, source) {
  * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function formOf(template, fields) {
-	const values = (template && typeof template.values === 'object' && template.values !== null) ? template.values : {}
+	const values =
+		template && typeof template.values === 'object' && template.values !== null
+			? template.values
+			: {}
 	const form = { name: String(template?.name ?? '') }
 	for (const field of fields) {
 		const value = typeof values[field.key] === 'string' ? values[field.key] : ''
@@ -112,19 +122,45 @@ export function templateProblem(form, fields) {
 		return 'Give the template a name of at most 255 characters.'
 	}
 	for (const field of fields) {
-		const value = String(form?.[field.key] ?? '').trim()
-		if (field.max && value.length > field.max) {
-			return field.tooLong
-		}
-		if (field.allowed && value !== '' && !field.allowed.includes(value)) {
-			return field.notAllowed
-		}
-		if (field.pattern && value !== '' && !field.pattern.test(value)) {
-			return field.invalid
+		const problem = fieldProblem(String(form?.[field.key] ?? '').trim(), field)
+		if (problem !== '') {
+			return problem
 		}
 	}
 	if (Object.keys(valuesOf(form, fields)).length === 0) {
 		return 'A template fills in at least one field.'
+	}
+	return ''
+}
+
+/**
+ * The problem with one field's value, untranslated ('' when it is fine): over
+ * its length, outside its list, or not matching its pattern.
+ *
+ * @param {string} value The trimmed value.
+ * @param {object} field The field.
+ * @return {string} The problem.
+ */
+function fieldProblem(value, field) {
+	if (field.max && value.length > field.max) {
+		return field.tooLong
+	}
+	return value === '' ? '' : valueProblem(value, field)
+}
+
+/**
+ * The problem with a filled-in value: not an allowed one, or not the right shape.
+ *
+ * @param {string} value The typed value; not empty.
+ * @param {object} field The field.
+ * @return {string} The problem, or ''.
+ */
+function valueProblem(value, field) {
+	if (field.allowed && !field.allowed.includes(value)) {
+		return field.notAllowed
+	}
+	if (field.pattern && !field.pattern.test(value)) {
+		return field.invalid
 	}
 	return ''
 }

@@ -23,9 +23,13 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\FollowUpReminderJob;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,14 +37,14 @@ use RuntimeException;
 
 /**
  * Tests for the failure paths of FollowUpReminderJob.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\FollowUpReminderJob
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\BackgroundJob\FollowUpSweep
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\FollowUpReminderJob::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\FollowUpSweep::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class FollowUpReminderJobFailureTest extends TestCase {
 
 	/**
@@ -113,7 +117,7 @@ class FollowUpReminderJobFailureTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		$job = new FollowUpReminderJob($time, $config, $notifications, $container, $this->createMock(IGroupManager::class), $logger);
+		$job = new FollowUpReminderJob($time, $config, $notifications, $container, $this->createMock(IGroupManager::class), $logger, new RegisterResolverService($config));
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 	}//end runJob()

@@ -116,6 +116,27 @@ class WebChatAccess {
 	 */
 	public function chatOrRefuse(string $token, string $conversationId, string $secret): array {
 		$channel      = $this->channelOrRefuse(token: $token);
+		$conversation = $this->chatOnChannel(channel: $channel, conversationId: $conversationId);
+
+		$hash = (string)($conversation['visitorSecretHash'] ?? '');
+		if ($secret === '' || $hash === '' || hash_equals($hash, $this->hashOf(secret: $secret)) === false) {
+			throw new WebChatRefusal(message: 'This chat is not known.', status: 403);
+		}
+
+		return [$channel, $conversation];
+	}//end chatOrRefuse()
+
+	/**
+	 * The chat conversation with this id when it belongs to the channel.
+	 *
+	 * @param array<string, mixed> $channel        The channel.
+	 * @param string               $conversationId The chat.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws WebChatRefusal When there is no such chat on this channel.
+	 */
+	private function chatOnChannel(array $channel, string $conversationId): array {
 		$conversation = null;
 		if ($conversationId !== '') {
 			$conversation = $this->store->conversation(id: $conversationId);
@@ -128,13 +149,8 @@ class WebChatAccess {
 			throw new WebChatRefusal(message: 'This chat is not known.', status: 404);
 		}
 
-		$hash = (string)($conversation['visitorSecretHash'] ?? '');
-		if ($secret === '' || $hash === '' || hash_equals($hash, $this->hashOf(secret: $secret)) === false) {
-			throw new WebChatRefusal(message: 'This chat is not known.', status: 403);
-		}
-
-		return [$channel, $conversation];
-	}//end chatOrRefuse()
+		return $conversation;
+	}//end chatOnChannel()
 
 	/**
 	 * A chat conversation the current colleague may read.

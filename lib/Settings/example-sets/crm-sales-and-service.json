@@ -1,0 +1,171 @@
+{
+	"set": "crm-sales-and-service",
+	"$comment": "Configuration only (crm-setup-set-and-external-key): a Sales lead pipeline, a Service ticket pipeline and six ticket categories, for an organisation that runs its own sales and service in Pipelinq or moves them in from another tool. No records, no organisation or person names: an import fills the lists.",
+	"objects": [
+		{
+			"key": "crm-pipeline-sales",
+			"register": "pipelinq",
+			"schema": "pipeline",
+			"data": {
+				"title": "Sales",
+				"description": "Van eerste contact tot gewonnen of verloren opdracht.",
+				"isDefault": false,
+				"propertyMappings": [
+					{
+						"schemaSlug": "lead",
+						"columnProperty": "stage",
+						"totalsProperty": "value"
+					}
+				],
+				"stages": [
+					{
+						"name": "Nieuw",
+						"order": 1,
+						"isDefault": true,
+						"probability": 10
+					},
+					{
+						"name": "Lead",
+						"order": 2,
+						"probability": 20
+					},
+					{
+						"name": "Gekwalificeerd",
+						"order": 3,
+						"probability": 40
+					},
+					{
+						"name": "Prospect",
+						"order": 4,
+						"probability": 60
+					},
+					{
+						"name": "Offerte",
+						"order": 5,
+						"probability": 80
+					},
+					{
+						"name": "Gewonnen",
+						"order": 6,
+						"isWon": true,
+						"isClosed": true,
+						"probability": 100
+					},
+					{
+						"name": "Verloren",
+						"order": 7,
+						"isClosed": true,
+						"offPath": true,
+						"probability": 0
+					}
+				]
+			}
+		},
+		{
+			"key": "crm-pipeline-service",
+			"register": "pipelinq",
+			"schema": "pipeline",
+			"data": {
+				"title": "Service",
+				"description": "Van melding tot afgehandeld ticket.",
+				"isDefault": false,
+				"propertyMappings": [
+					{
+						"schemaSlug": "ticket",
+						"columnProperty": "stage"
+					}
+				],
+				"stages": [
+					{
+						"name": "Nieuw",
+						"order": 1,
+						"isDefault": true
+					},
+					{
+						"name": "In behandeling",
+						"order": 2
+					},
+					{
+						"name": "Wacht op klant",
+						"order": 3
+					},
+					{
+						"name": "Opgelost",
+						"order": 4
+					},
+					{
+						"name": "Gesloten",
+						"order": 5,
+						"isClosed": true
+					}
+				]
+			}
+		},
+		{
+			"key": "crm-categorie-verstoring",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "verstoring",
+				"name": "Verstoring",
+				"description": "Iets werkt niet meer zoals het deed en moet hersteld worden.",
+				"active": true
+			}
+		},
+		{
+			"key": "crm-categorie-klantvraag",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "klantvraag",
+				"name": "Klantvraag",
+				"description": "Een vraag van een klant over het gebruik of de werking.",
+				"active": true
+			}
+		},
+		{
+			"key": "crm-categorie-implementatie",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "implementatie",
+				"name": "Implementatie",
+				"description": "Inrichten of in gebruik nemen bij een klant.",
+				"active": true
+			}
+		},
+		{
+			"key": "crm-categorie-update",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "update",
+				"name": "Update",
+				"description": "Een nieuwe versie installeren of bijwerken.",
+				"active": true
+			}
+		},
+		{
+			"key": "crm-categorie-bug",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "bug",
+				"name": "Bug",
+				"description": "Een fout in de software.",
+				"active": true
+			}
+		},
+		{
+			"key": "crm-categorie-wens",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "wens",
+				"name": "Wens",
+				"description": "Een verzoek om nieuwe of andere functionaliteit.",
+				"active": true
+			}
+		}
+	]
+}

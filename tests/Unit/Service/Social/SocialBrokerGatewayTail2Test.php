@@ -26,15 +26,16 @@ use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A broker answer in a shape this version does not know is a retryable
  * failure, not a success.
- *
- * @covers \OCA\Pipelinq\Service\Social\SocialBrokerGateway
- * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses   \OCA\Pipelinq\Service\Social\BrokeredCall
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialBrokerGateway::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\BrokeredCall::class)]
 class SocialBrokerGatewayTail2Test extends TestCase {
 
 	/**
@@ -56,7 +57,7 @@ class SocialBrokerGatewayTail2Test extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(SocialBrokerGateway::BROKER_CLASS)->willReturn($broker);
+		$container->expects($this->once())->method('get')->with(SocialBrokerGateway::BROKER_CLASS)->willReturn($broker);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 

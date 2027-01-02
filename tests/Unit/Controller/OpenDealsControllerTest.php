@@ -25,16 +25,25 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\OpenDealsController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Counts and sums open deals, under the user's RBAC.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\OpenDealsController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class OpenDealsControllerTest extends TestCase {
 
 	/**
@@ -48,7 +57,7 @@ class OpenDealsControllerTest extends TestCase {
 	 * @return OpenDealsController The controller.
 	 */
 	private function controller(array $params, ObjectServiceInterface $objects, array $config = [], bool $signedIn = true): OpenDealsController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default
 		);
@@ -62,20 +71,20 @@ class OpenDealsControllerTest extends TestCase {
 			],
 			$config
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $values[$key] ?? $default
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		return new OpenDealsController($request, $appConfig, $objects, $session);
+		return new OpenDealsController($request, $appConfig, $objects, $session, new RegisterResolverService($appConfig));
 	}//end controller()
 
 	/**
@@ -137,8 +146,6 @@ class OpenDealsControllerTest extends TestCase {
 	 * Signed out answers 401; an unconfigured party schema or a lookup that
 	 * throws answers 404; a deals read that throws answers 503.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\OpenDealsController
-	 *
 	 * @return void
 	 */
 	public function testRefusalsAndFailures(): void {
@@ -158,7 +165,7 @@ class OpenDealsControllerTest extends TestCase {
 		$throwingFind->expects($this->never())->method('findAll');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(['client' => 'k-1'], $throwingFind)->index()->getStatus());
 
-		$throwingFindAll = $this->createMock(ObjectServiceInterface::class);
+		$throwingFindAll = $this->createStub(ObjectServiceInterface::class);
 		$throwingFindAll->method('find')->willReturn(new ObjectEntity());
 		$throwingFindAll->method('findAll')->willThrowException(new \RuntimeException('down'));
 		$unavailable = $this->controller(['client' => 'k-1'], $throwingFindAll)->index();

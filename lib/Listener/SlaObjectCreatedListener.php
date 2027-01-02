@@ -34,9 +34,11 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -67,6 +69,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use SlaTrackedObjectStore;
 
 	/**
@@ -95,15 +98,17 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Constructor.
 	 *
-	 * @param SlaEngineServiceInterface $engine SLA engine.
+	 * The SLA engine is resolved from the container in the deferred run only:
+	 * this listener runs on every object create of every app, and building
+	 * the engine for the rest is work nobody asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService Schema → entity-type map.
-	 * @param ContainerInterface $container DI container (OR ObjectService).
+	 * @param ContainerInterface $container DI container (OR ObjectService, SLA engine).
 	 * @param IAppConfig $appConfig App config.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
-		private SlaEngineServiceInterface $engine,
 		private SchemaMapServiceInterface $schemaMapService,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
@@ -123,6 +128,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -215,6 +221,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$target = $this->deferredTarget(entry: $entry);
 		if ($target === null) {
@@ -266,7 +273,8 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 */
 	private function armSlaStatus(string $uuid, string $schemaId, string $matchType, array $data): void {
 		$metadata = $this->extractMetadata(data: $data);
-		$policy = $this->engine->resolvePolicyForObject($matchType, $uuid, $metadata);
+		$engine = $this->container->get(SlaEngineServiceInterface::class);
+		$policy = $engine->resolvePolicyForObject($matchType, $uuid, $metadata);
 		if ($policy === null) {
 			$this->logger->debug(
 				'SlaObjectCreatedListener: no matching policy',
@@ -276,7 +284,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 		}
 
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-		$data['slaStatus'] = $this->engine->initialiseStatus($policy, $now);
+		$data['slaStatus'] = $engine->initialiseStatus($policy, $now);
 
 		$this->persist(uuid: $uuid, schemaId: $schemaId, data: $data);
 	}//end armSlaStatus()

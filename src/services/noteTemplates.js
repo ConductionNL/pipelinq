@@ -29,11 +29,41 @@ export const KINDS = Object.freeze(['note', 'call', 'email', 'meeting'])
  * @type {ReadonlyArray<{id: string, name: string, for: string, kind: string, body: string}>}
  */
 export const DEFAULT_NOTE_TEMPLATES = Object.freeze([
-	{ id: 'eerste-contact', name: 'Eerste contact', for: 'all', kind: 'call', body: 'Eerste contact met [naam].\nAanleiding: [aanleiding]\nAfspraken: [afspraken]' },
-	{ id: 'terugbelgesprek', name: 'Terugbelgesprek', for: 'all', kind: 'call', body: 'Teruggebeld over [onderwerp].\nUitkomst: [uitkomst]\nVervolg: [vervolg]' },
-	{ id: 'klachtafhandeling', name: 'Klachtafhandeling', for: 'client', kind: 'note', body: 'Klacht: [omschrijving van de klacht]\nOorzaak: [oorzaak]\nOplossing: [oplossing]\nKlant geïnformeerd op: [datum]' },
-	{ id: 'kwalificatiegesprek', name: 'Kwalificatiegesprek', for: 'lead', kind: 'call', body: 'Behoefte: [behoefte]\nBudget: [budget]\nBeslisser: [beslisser]\nTijdpad: [tijdpad]' },
-	{ id: 'voorstel-verstuurd', name: 'Voorstel verstuurd', for: 'lead', kind: 'email', body: 'Voorstel verstuurd op [datum] aan [naam].\nBedrag: [bedrag]\nOpvolgen op: [datum]' },
+	{
+		id: 'eerste-contact',
+		name: 'Eerste contact',
+		for: 'all',
+		kind: 'call',
+		body: 'Eerste contact met [naam].\nAanleiding: [aanleiding]\nAfspraken: [afspraken]',
+	},
+	{
+		id: 'terugbelgesprek',
+		name: 'Terugbelgesprek',
+		for: 'all',
+		kind: 'call',
+		body: 'Teruggebeld over [onderwerp].\nUitkomst: [uitkomst]\nVervolg: [vervolg]',
+	},
+	{
+		id: 'klachtafhandeling',
+		name: 'Klachtafhandeling',
+		for: 'client',
+		kind: 'note',
+		body: 'Klacht: [omschrijving van de klacht]\nOorzaak: [oorzaak]\nOplossing: [oplossing]\nKlant geïnformeerd op: [datum]',
+	},
+	{
+		id: 'kwalificatiegesprek',
+		name: 'Kwalificatiegesprek',
+		for: 'lead',
+		kind: 'call',
+		body: 'Behoefte: [behoefte]\nBudget: [budget]\nBeslisser: [beslisser]\nTijdpad: [tijdpad]',
+	},
+	{
+		id: 'voorstel-verstuurd',
+		name: 'Voorstel verstuurd',
+		for: 'lead',
+		kind: 'email',
+		body: 'Voorstel verstuurd op [datum] aan [naam].\nBedrag: [bedrag]\nOpvolgen op: [datum]',
+	},
 ])
 
 /**
@@ -44,7 +74,9 @@ function isTemplate(item) {
 	if (!item || typeof item !== 'object' || Array.isArray(item)) {
 		return false
 	}
-	const filled = ['id', 'name', 'body'].every((field) => typeof item[field] === 'string' && item[field].trim() !== '')
+	const filled = ['id', 'name', 'body'].every(
+		(field) => typeof item[field] === 'string' && item[field].trim() !== '',
+	)
 	return filled && SCOPES.includes(item.for) && KINDS.includes(item.kind)
 }
 
@@ -57,7 +89,8 @@ function isTemplate(item) {
  * @return {Array<{id: string, name: string, for: string, kind: string, body: string}>} The templates (copies).
  */
 export function parseNoteTemplates(raw) {
-	const fallback = () => DEFAULT_NOTE_TEMPLATES.map((template) => ({ ...template }))
+	const fallback = () =>
+		DEFAULT_NOTE_TEMPLATES.map((template) => ({ ...template }))
 	if (typeof raw !== 'string' || raw.trim() === '') {
 		return fallback()
 	}
@@ -70,7 +103,13 @@ export function parseNoteTemplates(raw) {
 	if (!Array.isArray(list) || !list.every(isTemplate)) {
 		return fallback()
 	}
-	return list.map((item) => ({ id: item.id.trim(), name: item.name.trim(), for: item.for, kind: item.kind, body: item.body }))
+	return list.map((item) => ({
+		id: item.id.trim(),
+		name: item.name.trim(),
+		for: item.for,
+		kind: item.kind,
+		body: item.body,
+	}))
 }
 
 /**
@@ -78,13 +117,15 @@ export function parseNoteTemplates(raw) {
  * @return {string} The app-config value.
  */
 export function serialiseNoteTemplates(templates) {
-	return JSON.stringify(templates.map((template) => ({
-		id: template.id,
-		name: template.name,
-		for: template.for,
-		kind: template.kind,
-		body: template.body,
-	})))
+	return JSON.stringify(
+		templates.map((template) => ({
+			id: template.id,
+			name: template.name,
+			for: template.for,
+			kind: template.kind,
+			body: template.body,
+		})),
+	)
 }
 
 /**
@@ -95,8 +136,13 @@ export function serialiseNoteTemplates(templates) {
  * @return {string} The id.
  */
 export function newTemplateId(templates, name) {
-	const base = String(name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-		.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sjabloon'
+	const base =
+		String(name)
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/[̀-ͯ]/g, '')
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '') || 'sjabloon'
 	const taken = new Set(templates.map((template) => template.id))
 	let id = base
 	for (let i = 2; taken.has(id); i++) {
@@ -121,7 +167,11 @@ export function templateProblem(templates, form, editingId = null) {
 	if (String(form.body || '').trim() === '') {
 		return 'body'
 	}
-	const clash = templates.some((template) => template.id !== editingId && template.name.trim().toLowerCase() === name.toLowerCase())
+	const clash = templates.some(
+		(template) =>
+			template.id !== editingId
+			&& template.name.trim().toLowerCase() === name.toLowerCase(),
+	)
 	return clash ? 'exists' : ''
 }
 
@@ -134,7 +184,16 @@ export function templateProblem(templates, form, editingId = null) {
  */
 export function addNoteTemplate(templates, form) {
 	const name = form.name.trim()
-	return [...templates, { id: newTemplateId(templates, name), name, for: form.for, kind: form.kind, body: form.body }]
+	return [
+		...templates,
+		{
+			id: newTemplateId(templates, name),
+			name,
+			for: form.for,
+			kind: form.kind,
+			body: form.body,
+		},
+	]
 }
 
 /**
@@ -146,9 +205,17 @@ export function addNoteTemplate(templates, form) {
  * @return {Array<object>} The new list.
  */
 export function updateNoteTemplate(templates, id, form) {
-	return templates.map((template) => (template.id === id
-		? { id, name: form.name.trim(), for: form.for, kind: form.kind, body: form.body }
-		: template))
+	return templates.map((template) =>
+		template.id === id
+			? {
+					id,
+					name: form.name.trim(),
+					for: form.for,
+					kind: form.kind,
+					body: form.body,
+				}
+			: template,
+	)
 }
 
 /**

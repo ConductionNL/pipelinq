@@ -23,15 +23,18 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PosRegisterSchemaIds;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both ids are returned; a missing one throws an OCS not-found error.
- *
- * @covers \OCA\Pipelinq\Service\Support\PosRegisterSchemaIds
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosRegisterSchemaIdsTest extends TestCase {
 
 	/**
@@ -47,13 +50,14 @@ class PosRegisterSchemaIdsTest extends TestCase {
 			static fn (string $app, string $key, string $default): string => ($values[$key] ?? $default)
 		);
 
-		return new class($appConfig) {
+		return new class($appConfig, new RegisterResolverService(appConfig: $appConfig)) {
 			use PosRegisterSchemaIds;
 
 			/**
-			 * @param IAppConfig $appConfig The app config.
+			 * @param IAppConfig               $appConfig        The app config.
+			 * @param RegisterResolverService $registerResolver Finds the configured register.
 			 */
-			public function __construct(private IAppConfig $appConfig) {
+			public function __construct(private IAppConfig $appConfig, private RegisterResolverService $registerResolver) {
 			}
 
 			/**

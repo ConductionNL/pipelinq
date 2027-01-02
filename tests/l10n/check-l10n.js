@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * l10n extraction / drift check.
  *
  * Scans the frontend source for translation calls — t('<app>', '...'),

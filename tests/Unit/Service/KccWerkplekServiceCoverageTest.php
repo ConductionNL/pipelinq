@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\KccWerkplekService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,15 +34,17 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exercises the workspace aggregation and availability toggle of
  * KccWerkplekService over OpenRegister and container doubles.
- *
- * @covers \OCA\Pipelinq\Service\KccWerkplekService
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  */
+#[CoversClass(\OCA\Pipelinq\Service\KccWerkplekService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class KccWerkplekServiceCoverageTest extends TestCase {
 	/**
 	 * App-config values the double answers, keyed by config key.
@@ -99,9 +102,9 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 		];
 		$this->rows = [];
 		$this->queries = [];
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 		$this->container->method('get')->willReturn($this->objectService);
 	}//end setUp()
 
@@ -127,19 +130,20 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 	 * @return KccWerkplekService The service under test.
 	 */
 	private function service(): KccWerkplekService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);
 			}
 		);
 
-		$ticketLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$ticketLogger = $this->createMock(type: LoggerInterface::class);
 		$tickets = new TicketService(
 			appConfig: $appConfig,
 			logger: $ticketLogger,
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: $ticketLogger),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return new KccWerkplekService(
@@ -147,7 +151,7 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $this->logger,
 			ticketService: $tickets,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**
@@ -424,7 +428,7 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWorkspaceStateContainerFailureDegrades(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no service'));
 		$this->container = $container;
 		$this->objectService->method('findAll')->willReturn([['id' => 'r-1']]);
@@ -480,7 +484,7 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 	 */
 	public function testSetAvailabilityContainerFailureThrows(): void {
 		$cause = new RuntimeException('no service');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
 			->with('OCA\\OpenRegister\\Service\\ObjectService')

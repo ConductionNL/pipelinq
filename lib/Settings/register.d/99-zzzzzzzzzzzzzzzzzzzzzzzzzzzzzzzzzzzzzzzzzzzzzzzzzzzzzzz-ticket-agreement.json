@@ -1,0 +1,26 @@
+{
+  "$comment": "client-request-agreement (boards conduction/PtTicket 'Afspraak' card and conduction/PtTickets agreement bar): a client-safe summary of the ticket's agreed term, written by TicketAgreementListener on every save from slaStatus. Holds no policy id, breach events or escalation level. New, set by pipelinq and not typed, hidden from forms like handlerName (additive). Named to merge after the ticket-handler-name fragment so its version wins: ticket 1.20.0 -> 1.21.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.21.0",
+        "properties": {
+          "agreement": {
+            "type": "object",
+            "title": "Agreement",
+            "description": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still) and state (on-track, at-risk, breached, met). Empty without an SLA policy.",
+            "visible": false,
+            "properties": {
+              "kind": { "type": "string", "title": "Kind", "description": "Which agreed term this is: resolution, firstResponse or acknowledgement." },
+              "duration": { "type": "string", "title": "Duration", "description": "The length of the agreed term as an ISO 8601 duration." },
+              "progress": { "type": "integer", "title": "Progress", "description": "How far the term has run, from 0 to 100 percent.", "minimum": 0, "maximum": 100 },
+              "paused": { "type": "boolean", "title": "Paused", "description": "Whether the clock of the agreed term stands still." },
+              "state": { "type": "string", "title": "State", "description": "Where the term stands: on-track, at-risk, breached or met.", "enum": ["on-track", "at-risk", "breached", "met"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

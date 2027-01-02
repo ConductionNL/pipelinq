@@ -40,6 +40,7 @@ use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Tests for BlastSendJob.
@@ -143,6 +144,7 @@ class BlastSendJobTest extends TestCase {
 			$this->webhookProcessor,
 			$this->logger,
 			$this->signedInSystemAccount(),
+			new RegisterResolverService($this->appConfig),
 		);
 	}//end buildJob()
 
@@ -153,13 +155,13 @@ class BlastSendJobTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function signedInSystemAccount(): SystemServiceAccount {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 
 		return new SystemServiceAccount(
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(type: IUserManager::class),
 			userSession: $session,
-			random: $this->createMock(originalClassName: ISecureRandom::class)
+			random: $this->createMock(type: ISecureRandom::class)
 		);
 	}//end signedInSystemAccount()
 
@@ -340,7 +342,8 @@ class BlastSendJobTest extends TestCase {
 			blastService: $this->blastService,
 			webhookProcessor: $this->webhookProcessor,
 			logger: $this->logger,
-			systemAccount: $this->signedInSystemAccount()
+			systemAccount: $this->signedInSystemAccount(),
+			registerResolver: new RegisterResolverService($this->appConfig)
 		);
 		$this->assertSame([], $load->invoke($job));
 	}//end testSendingBlastsAreReadExactly()

@@ -24,7 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
 use OCA\Pipelinq\Service\ContactVcardWriterService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Constants;
@@ -192,7 +194,7 @@ class ContactVcardWriterServiceUpdateTest extends TestCase {
 	 *
 	 * @return ContactVcardWriterService
 	 */
-	private function service(array $books): ContactVcardWriterService {
+	private function service(array $books, ?ObjectServiceInterface $objects=null, ?LoggerInterface $logger=null): ContactVcardWriterService {
 		$contacts = $this->createMock(IContactsManager::class);
 		$contacts->method('getUserAddressBooks')->willReturn($books);
 
@@ -205,9 +207,9 @@ class ContactVcardWriterServiceUpdateTest extends TestCase {
 		return new ContactVcardWriterService(
 			$contacts,
 			$appConfig,
-			$this->createMock(LoggerInterface::class),
+			$logger ?? $this->createMock(LoggerInterface::class),
 			$resolver,
-			objectService: $this->createMock(ObjectServiceInterface::class),
+			objectService: $objects ?? $this->createMock(ObjectServiceInterface::class),
 		);
 	}//end service()
 
@@ -269,23 +271,138 @@ class ContactVcardWriterServiceUpdateTest extends TestCase {
 	}//end testWriteVcardUpdatesAnExistingCard()
 
 	/**
-	 * A linked contact whose card is gone gets a new card under its UID, never
-	 * in the read-only system addressbook.
+	 * A linked contact whose card is gone gets a new card under a fresh UID
+	 * (never the deleted one, never the read-only system addressbook), and the
+	 * new UID is stored back on the client.
 	 *
 	 * @return void
 	 */
-	public function testMissingCardIsRecreatedInAWritableAddressBook(): void {
+	public function testMissingCardGetsAFreshUidStoredBack(): void {
 		$system = $this->addressBook([], true);
 		$book = $this->addressBook([]);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$stored = [];
+		$saved = $this->createMock(ObjectEntityInterface::class);
+		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $data) use (&$stored, $saved) {
+				$stored = $data;
+				return $saved;
+			}
+		);
 
-		$uid = $this->service([$system, $book])->writeToAddressBook(
+		$uid = $this->service([$system, $book], $objects)->writeToAddressBook(
 			['FN' => 'Back again'],
 			['id' => 'o-1', 'contactsUid' => 'uid-4'],
 			'client'
 		);
 
-		$this->assertSame('uid-4', $uid);
+		$this->assertNotSame('uid-4', $uid);
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', (string)$uid);
 		$this->assertSame([], $system->cards);
-		$this->assertSame('Back again', $book->cards['uid-4.vcf']['FN']);
-	}//end testMissingCardIsRecreatedInAWritableAddressBook()
+		$this->assertArrayNotHasKey('uid-4.vcf', $book->cards);
+		$this->assertSame('Back again', $book->cards[$uid.'.vcf']['FN']);
+		$this->assertSame($uid, $stored['contactsUid']);
+	}//end testMissingCardGetsAFreshUidStoredBack()
+
+	/**
+	 * A card that exists keeps its UID and nothing is stored back.
+	 *
+	 * @return void
+	 */
+	public function testExistingCardKeepsItsUidAndStoresNothing(): void {
+		$book = $this->addressBook(['uid-6.vcf' => ['UID' => 'uid-6', 'FN' => 'Old']]);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('saveObject');
+
+		$uid = $this->service([$book], $objects)->writeToAddressBook(
+			['FN' => 'New'],
+			['id' => 'o-6', 'contactsUid' => 'uid-6'],
+			'client'
+		);
+
+		$this->assertSame('uid-6', $uid);
+		$this->assertSame('New', $book->cards['uid-6.vcf']['FN']);
+	}//end testExistingCardKeepsItsUidAndStoresNothing()
+
+	/**
+	 * When the store-back fails the save still returns the new UID, the failure
+	 * is logged with the client id, and the next save finds the card again
+	 * instead of making a second one.
+	 *
+	 * @return void
+	 */
+	public function testFailedStoreBackIsLoggedAndTheNextSaveReusesTheCard(): void {
+		$book = $this->addressBook([]);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('saveObject')->willThrowException(new \RuntimeException('store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logged = [];
+		$logger->method('warning')->willReturnCallback(
+			function (string $message, array $context=[]) use (&$logged) {
+				$logged[] = $context;
+			}
+		);
+		$service = $this->service([$book], $objects, $logger);
+		$client = ['id' => 'o-7', 'contactsUid' => 'uid-7'];
+
+		$first = $service->writeToAddressBook(['FN' => 'One'], $client, 'client');
+		$second = $service->writeToAddressBook(['FN' => 'Two'], $client, 'client');
+
+		$this->assertNotSame('uid-7', $first);
+		$this->assertSame($first, $second);
+		$this->assertCount(1, $book->cards, 'no second orphan card');
+		$this->assertSame('Two', $book->cards[$first.'.vcf']['FN']);
+		$this->assertSame('o-7', $logged[0]['id']);
+	}//end testFailedStoreBackIsLoggedAndTheNextSaveReusesTheCard()
+
+	/**
+	 * The contact-first path still recreates a missing card under its own UID.
+	 *
+	 * @return void
+	 */
+	public function testWriteVcardStillRecreatesUnderTheSameUid(): void {
+		$book = $this->addressBook([]);
+
+		$uid = $this->service([$book])->writeVcard(['FN' => 'Again'], 'uid-8');
+
+		$this->assertSame('uid-8', $uid);
+		$this->assertSame('Again', $book->cards['uid-8.vcf']['FN']);
+	}//end testWriteVcardStillRecreatesUnderTheSameUid()
+
+	/**
+	 * Write-back of a linked person client leaves the card's PHOTO alone: the
+	 * properties Pipelinq builds carry no PHOTO, so the update cannot replace it.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md#requirement-photo-and-avatar-sync-v1
+	 *
+	 * @return void
+	 */
+	public function testWriteBackKeepsTheCardsPhoto(): void {
+		$book = $this->addressBook(
+			['uid-5.vcf' => ['UID' => 'uid-5', 'FN' => 'Old name', 'PHOTO' => 'data:image/jpeg;base64,/9j/4AAQ']]
+		);
+		$client = [
+			'id' => 'o-5',
+			'contactsUid' => 'uid-5',
+			'type' => 'person',
+			'name' => 'Petra Jansen',
+			'email' => 'petra@example.nl',
+			'phone' => '010-5555555',
+			'website' => 'https://example.nl',
+			'notes' => 'Prefers mail',
+			'avatar' => 'https://example.nl/petra.jpg',
+		];
+		$properties = (new ContactVcardPropertyBuilder(
+			$this->createMock(IAppConfig::class),
+			$this->createMock(ObjectServiceInterface::class)
+		))->buildProperties($client, 'client');
+
+		$uid = $this->service([$book])->writeToAddressBook($properties, $client, 'client');
+
+		$this->assertArrayNotHasKey('PHOTO', $properties);
+		$this->assertSame('uid-5', $uid);
+		$this->assertCount(1, $book->cards);
+		$this->assertSame('Petra Jansen', $book->cards['uid-5.vcf']['FN']);
+		$this->assertSame('data:image/jpeg;base64,/9j/4AAQ', $book->cards['uid-5.vcf']['PHOTO']);
+	}//end testWriteBackKeepsTheCardsPhoto()
 }//end class

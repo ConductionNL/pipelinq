@@ -10,11 +10,18 @@ import { describe, expect, it } from 'vitest'
 
 globalThis.t = (app, text) => text
 
-const { openRequestOptions } = await import('../../src/services/contactMomentRequests.js')
-const { buildContactMoment } = await import('../../src/services/contactMomentDraft.js')
+const { openRequestOptions } =
+	await import('../../src/services/contactMomentRequests.js')
+const { buildContactMoment } =
+	await import('../../src/services/contactMomentDraft.js')
 
 const requests = [
-	{ id: 'parking', title: 'Parking permit', client: 'jansen', status: 'in_progress' },
+	{
+		id: 'parking',
+		title: 'Parking permit',
+		client: 'jansen',
+		status: 'in_progress',
+	},
 	{ id: 'waste', title: 'Waste container', client: 'jansen', status: 'completed' },
 	{ id: 'other', title: 'Building permit', client: 'pietersen', status: 'new' },
 	{ id: 'fresh', title: 'Fresh question', client: { id: 'jansen' } },
@@ -35,22 +42,35 @@ describe('the Request picker', () => {
 	})
 
 	it('offers every open request while no client is chosen', () => {
-		expect(openRequestOptions(requests, null).map((o) => o.value)).toEqual(['parking', 'other', 'fresh'])
+		expect(openRequestOptions(requests, null).map((o) => o.value)).toEqual([
+			'parking',
+			'other',
+			'fresh',
+		])
 	})
 
 	it('reads a client given as an object', () => {
-		expect(openRequestOptions(requests, { id: 'pietersen' }).map((o) => o.value)).toEqual(['other'])
+		expect(
+			openRequestOptions(requests, { id: 'pietersen' }).map((o) => o.value),
+		).toEqual(['other'])
 	})
 
 	it('keeps the request already picked, even when it is closed', () => {
-		expect(openRequestOptions(requests, 'jansen', 'waste').map((o) => o.value)).toEqual(['parking', 'waste', 'fresh'])
+		expect(
+			openRequestOptions(requests, 'jansen', 'waste').map((o) => o.value),
+		).toEqual(['parking', 'waste', 'fresh'])
 	})
 })
 
 describe('saving with a request picked', () => {
 	it('stores the contact moment on that request and creates no new request', () => {
 		const saved = buildContactMoment(
-			{ title: 'Called again', channel: 'telefoon', client: 'jansen', parentTicket: 'parking' },
+			{
+				title: 'Called again',
+				channel: 'telefoon',
+				client: 'jansen',
+				parentTicket: 'parking',
+			},
 			{ author: 'agent', now: new Date('2026-11-13T10:00:00Z') },
 		)
 		expect(saved.parentTicket).toBe('parking')

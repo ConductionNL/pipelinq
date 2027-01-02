@@ -53,6 +53,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for PosPaymentController.
@@ -84,7 +85,7 @@ class PosPaymentControllerTest extends TestCase {
 		$this->service = $this->createMock(PosPaymentService::class);
 		$this->session = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosPaymentController($this->request,
@@ -103,7 +104,7 @@ class PosPaymentControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
@@ -190,10 +191,9 @@ class PosPaymentControllerTest extends TestCase {
 	 * @param string $provider The provider name.
 	 * @param string $header The header name that carries its signature.
 	 *
-	 * @dataProvider providerSignatureHeaders
-	 *
 	 * @return void
 	 */
+	#[DataProvider('providerSignatureHeaders')]
 	public function testWebhookForwardsTheProviderSignatureHeader(string $provider, string $header): void {
 		$this->withBody(['id' => 'tr_1']);
 		$this->withHeaders([$header => 'sig-value']);
@@ -558,6 +558,27 @@ class PosPaymentControllerTest extends TestCase {
 	}//end testRefundMaps403ForNonManager()
 
 	/**
+	 * Scenario "No reason" (pos-payment-methods): a reversal without a reason
+	 * answers 422 with the service's sentence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-payment-methods/spec.md
+	 */
+	public function testRefundWithoutAReasonMaps422(): void {
+		$this->loginAs(uid: 'manager');
+		$this->request->method('getParam')->willReturn('');
+		$this->service->expects($this->once())->method('refundPayment')
+			->with('tx-1', '', 'manager')
+			->willThrowException(new OCSBadRequestException('A reason is required to reverse a payment'));
+
+		$response = $this->controller->refund(id: 'tx-1');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('A reason is required to reverse a payment', $response->getData()['error']);
+	}//end testRefundWithoutAReasonMaps422()
+
+	/**
 	 * The acting UID is passed to the service so the refund is attributable.
 	 *
 	 * @return void
@@ -630,15 +651,15 @@ class PosPaymentControllerTest extends TestCase {
 		);
 
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []) use (&$logged): void {
 				$logged[] = [$message, $context];
 			}
 		);
-		$service = $this->createMock(PosPaymentService::class);
+		$service = $this->createStub(PosPaymentService::class);
 		$service->method('handleWebhook')->willThrowException(new \LogicException('secret detail'));
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$response = (new PosPaymentController($this->request, $service, $this->session, $l10n, $logger))->webhook(provider: 'ccv');
 		$this->assertSame([500, ['status' => 'error', 'error' => 'Webhook processing failed']], [$response->getStatus(), $response->getData()]);

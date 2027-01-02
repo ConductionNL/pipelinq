@@ -11,7 +11,11 @@
   - a modal must never be written inline inside its parent (ADR-004).
   -->
 <template>
-	<CnDialog width="form" :name="dialogTitle" size="normal" @closing="$emit('done')">
+	<CnDialog
+		width="form"
+		:name="dialogTitle"
+		size="normal"
+		@closing="$emit('done')">
 		<PosStaffForm :id="staffId" @done="$emit('done')" />
 	</CnDialog>
 </template>

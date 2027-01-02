@@ -61,10 +61,10 @@ class ContactmomentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$this->contactmomentService = $this->createMock(ContactmomentService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new ContactmomentController($request,
@@ -94,7 +94,7 @@ class ContactmomentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDestroyReturns200OnSuccess(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-user');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -117,7 +117,7 @@ class ContactmomentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDestroyReturns404WhenNotFound(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-user');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -136,7 +136,7 @@ class ContactmomentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDestroyReturns403WhenForbidden(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('other-user');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -155,7 +155,7 @@ class ContactmomentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDestroyReturns500OnError(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-user');
 		$this->userSession->method('getUser')->willReturn($user);
 

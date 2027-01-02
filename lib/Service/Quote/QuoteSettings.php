@@ -270,19 +270,13 @@ class QuoteSettings {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
 	 */
 	public static function refusal(array $data): ?string {
-		$checks = [
-			self::FORMAT_KEY     => static fn (string $value): ?string => self::formatRefusal(format: $value),
-			self::VALID_DAYS_KEY => static fn (string $value): ?string => self::daysRefusal(days: $value),
-			self::VAT_CLASS_KEY  => static fn (string $value): ?string => self::vatClassRefusal(class: $value),
-			self::FOLDER_KEY     => static fn (string $value): ?string => self::folderRefusal(folder: $value),
-		];
-
-		foreach ($checks as $key => $check) {
+		$keys = [self::FORMAT_KEY, self::VALID_DAYS_KEY, self::VAT_CLASS_KEY, self::FOLDER_KEY];
+		foreach ($keys as $key) {
 			if (array_key_exists($key, $data) === false) {
 				continue;
 			}
 
-			$reason = $check(trim((string) $data[$key]));
+			$reason = self::refusalOf(key: $key, value: trim((string) $data[$key]));
 			if ($reason !== null) {
 				return $reason;
 			}
@@ -290,6 +284,24 @@ class QuoteSettings {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why one setting's value is refused, or null.
+	 *
+	 * @param string $key   The setting key.
+	 * @param string $value The trimmed value.
+	 *
+	 * @return string|null The reason.
+	 */
+	private static function refusalOf(string $key, string $value): ?string {
+		return match ($key) {
+			self::FORMAT_KEY => self::formatRefusal(format: $value),
+			self::VALID_DAYS_KEY => self::daysRefusal(days: $value),
+			self::VAT_CLASS_KEY => self::vatClassRefusal(class: $value),
+			self::FOLDER_KEY => self::folderRefusal(folder: $value),
+			default => null,
+		};
+	}//end refusalOf()
 
 	/**
 	 * Why a number format cannot be used, or null.
@@ -303,19 +315,30 @@ class QuoteSettings {
 			return 'Enter a number format';
 		}
 
-		$years   = preg_match_all('/\{(?:jaar|year)\}/u', $format);
-		$numbers = preg_match_all('/\{(?:volgnummer|number)(?::[1-9])?\}/u', $format);
-		if ($years !== 1 || $numbers !== 1) {
-			return 'The number format holds {jaar} and {volgnummer} once each';
-		}
-
-		$rest = (string) preg_replace('/\{(?:jaar|year)\}|\{(?:volgnummer|number)(?::[1-9])?\}/u', '', $format);
-		if (preg_match('/[{}\/\\\\]/u', $rest) === 1) {
+		if (self::holdsYearAndNumberOnce(format: $format) === false) {
 			return 'The number format holds {jaar} and {volgnummer} once each';
 		}
 
 		return null;
 	}//end formatRefusal()
+
+	/**
+	 * Whether a number format holds the year and the running number once each, and nothing else in braces or slashes.
+	 *
+	 * @param string $format The format.
+	 *
+	 * @return bool True when the format is usable.
+	 */
+	private static function holdsYearAndNumberOnce(string $format): bool {
+		$years   = preg_match_all('/\{(?:jaar|year)\}/u', $format);
+		$numbers = preg_match_all('/\{(?:volgnummer|number)(?::[1-9])?\}/u', $format);
+		if ($years !== 1 || $numbers !== 1) {
+			return false;
+		}
+
+		$rest = (string) preg_replace('/\{(?:jaar|year)\}|\{(?:volgnummer|number)(?::[1-9])?\}/u', '', $format);
+		return preg_match('/[{}\/\\\\]/u', $rest) !== 1;
+	}//end holdsYearAndNumberOnce()
 
 	/**
 	 * Why a number of days cannot be used, or null.
@@ -366,13 +389,24 @@ class QuoteSettings {
 
 		$resolved = self::resolveFolder(folder: $folder, year: 2000);
 		foreach (explode('/', $resolved) as $segment) {
-			if ($segment === '' || $segment === '.' || $segment === '..' || preg_match('/^[A-Za-z0-9 _.\-]+$/', $segment) !== 1) {
+			if (self::unusableSegment(segment: $segment) === true) {
 				return 'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}';
 			}
 		}
 
 		return null;
 	}//end folderRefusal()
+
+	/**
+	 * Whether a folder path segment is empty, a dot segment or holds an unusual character.
+	 *
+	 * @param string $segment One path segment.
+	 *
+	 * @return bool
+	 */
+	private static function unusableSegment(string $segment): bool {
+		return in_array($segment, ['', '.', '..'], true) === true || preg_match('/^[A-Za-z0-9 _.\-]+$/', $segment) !== 1;
+	}//end unusableSegment()
 
 	/**
 	 * A folder with the year filled in, without leading or trailing slashes.

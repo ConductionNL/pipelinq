@@ -62,7 +62,12 @@
 						</NcButton>
 					</header>
 					<p v-if="tenants.length === 0" class="portal-empty">
-						{{ t('pipelinq', 'No portals yet. Add one to give residents a portal on its own domain.') }}
+						{{
+							t(
+								'pipelinq',
+								'No portals yet. Add one to give residents a portal on its own domain.',
+							)
+						}}
 					</p>
 					<table v-else class="portal-table portal-table--tenants">
 						<thead>
@@ -80,25 +85,44 @@
 								v-for="tenant in tenants"
 								:key="tenant.tenantId"
 								data-testid="portal-tenant-row"
-								:class="{ 'portal-table__row--selected': tenant.tenantId === tenantId }"
+								:class="{
+									'portal-table__row--selected':
+										tenant.tenantId === tenantId,
+								}"
 								@click="selectTenant(tenant.tenantId)">
-								<td class="portal-table__name">{{ tenant.displayName || tenant.tenantId }}</td>
-								<td>{{ tenant.customDomain || tenant.subdomain || '' }}</td>
+								<td class="portal-table__name">
+									{{ tenant.displayName || tenant.tenantId }}
+								</td>
+								<td>
+									{{
+										tenant.customDomain || tenant.subdomain || ''
+									}}
+								</td>
 								<td>
 									<span class="portal-colour">
-										<span class="portal-colour__swatch" :style="{ background: tenant.brandPrimaryColor }" />
+										<span
+											class="portal-colour__swatch"
+											:style="{
+												background: tenant.brandPrimaryColor,
+											}" />
 										{{ tenant.brandPrimaryColor }}
 									</span>
 								</td>
 								<td>{{ featureWords(tenant.enabledFeatures) }}</td>
 								<td>
-									<span class="portal-status" :class="'portal-status--' + statusOf(tenant)">
+									<span
+										class="portal-status"
+										:class="
+											'portal-status--' + statusOf(tenant)
+										">
 										{{ statusLabel(statusOf(tenant)) }}
 									</span>
 								</td>
 								<td @click.stop>
-									<NcActions :ariaLabel="t('pipelinq', 'Row actions')">
-										<NcActionButton @click="selectTenant(tenant.tenantId)">
+									<NcActions
+										:ariaLabel="t('pipelinq', 'Row actions')">
+										<NcActionButton
+											@click="selectTenant(tenant.tenantId)">
 											<template #icon>
 												<Pencil :size="20" />
 											</template>
@@ -113,15 +137,27 @@
 
 				<NcLoadingIcon v-if="loading" :size="24" />
 
-				<section v-else-if="form" class="portal-card" data-testid="portal-form">
+				<section
+					v-else-if="form"
+					class="portal-card"
+					data-testid="portal-form">
 					<header class="portal-card__head">
 						<div>
-							<h3>{{ form.displayName || t('pipelinq', 'New portal') }}</h3>
+							<h3>
+								{{ form.displayName || t('pipelinq', 'New portal') }}
+							</h3>
 							<p class="portal-help">
-								{{ t('pipelinq', 'The portal residents see. Changes show after you save.') }}
+								{{
+									t(
+										'pipelinq',
+										'The portal residents see. Changes show after you save.',
+									)
+								}}
 							</p>
 						</div>
-						<span class="portal-status" :class="'portal-status--' + statusOf(form)">
+						<span
+							class="portal-status"
+							:class="'portal-status--' + statusOf(form)">
 							{{ statusLabel(statusOf(form)) }}
 						</span>
 					</header>
@@ -137,36 +173,60 @@
 
 					<div class="portal-grid">
 						<div class="portal-field">
-							<label for="portal-display-name">{{ t('pipelinq', 'Name') }}</label>
-							<input id="portal-display-name" v-model="form.displayName" type="text">
+							<label for="portal-display-name">{{
+								t('pipelinq', 'Name')
+							}}</label>
+							<input
+								id="portal-display-name"
+								v-model="form.displayName"
+								type="text" />
 						</div>
 						<div class="portal-field">
-							<label for="portal-custom-domain">{{ t('pipelinq', 'Domain') }}</label>
+							<label for="portal-custom-domain">{{
+								t('pipelinq', 'Domain')
+							}}</label>
 							<input
 								id="portal-custom-domain"
 								v-model.trim="form.customDomain"
 								type="text"
-								placeholder="portaal.example.nl">
+								placeholder="portaal.example.nl" />
 							<span class="portal-help portal-help--small">
-								{{ t('pipelinq', 'Point the DNS of this domain at this install; the portal is found by its domain.') }}
+								{{
+									t(
+										'pipelinq',
+										'Point the DNS of this domain at this install; the portal is found by its domain.',
+									)
+								}}
 							</span>
 						</div>
 						<div class="portal-field">
-							<label for="portal-primary-color">{{ t('pipelinq', 'Main colour') }}</label>
+							<label for="portal-primary-color">{{
+								t('pipelinq', 'Main colour')
+							}}</label>
 							<span class="portal-colour-input">
-								<span class="portal-colour__swatch" :style="{ background: form.brandPrimaryColor }" />
+								<span
+									class="portal-colour__swatch"
+									:style="{
+										background: form.brandPrimaryColor,
+									}" />
 								<input
 									id="portal-primary-color"
 									v-model="form.brandPrimaryColor"
 									type="text"
-									maxlength="7">
+									maxlength="7" />
 							</span>
 						</div>
 						<div class="portal-field">
-							<label for="portal-status">{{ t('pipelinq', 'Status') }}</label>
+							<label for="portal-status">{{
+								t('pipelinq', 'Status')
+							}}</label>
 							<select id="portal-status" v-model="form.status">
-								<option value="live">{{ statusLabel('live') }}</option>
-								<option value="draft">{{ statusLabel('draft') }}</option>
+								<option value="live">
+									{{ statusLabel('live') }}
+								</option>
+								<option value="draft">
+									{{ statusLabel('draft') }}
+								</option>
 							</select>
 						</div>
 					</div>
@@ -196,20 +256,43 @@
 						</fieldset>
 						<div class="portal-grid">
 							<div class="portal-field">
-								<label for="portal-background-color">{{ t('pipelinq', 'Background colour (hex)') }}</label>
-								<input id="portal-background-color" v-model="form.brandBackgroundColor" type="text" maxlength="7">
+								<label for="portal-background-color">{{
+									t('pipelinq', 'Background colour (hex)')
+								}}</label>
+								<input
+									id="portal-background-color"
+									v-model="form.brandBackgroundColor"
+									type="text"
+									maxlength="7" />
 							</div>
 							<div class="portal-field">
-								<label for="portal-subdomain">{{ t('pipelinq', 'Subdomain') }}</label>
-								<input id="portal-subdomain" v-model.trim="form.subdomain" type="text">
+								<label for="portal-subdomain">{{
+									t('pipelinq', 'Subdomain')
+								}}</label>
+								<input
+									id="portal-subdomain"
+									v-model.trim="form.subdomain"
+									type="text" />
 							</div>
 							<div class="portal-field">
-								<label for="portal-support-email">{{ t('pipelinq', 'Support email') }}</label>
-								<input id="portal-support-email" v-model.trim="form.supportEmail" type="email" autocomplete="off">
+								<label for="portal-support-email">{{
+									t('pipelinq', 'Support email')
+								}}</label>
+								<input
+									id="portal-support-email"
+									v-model.trim="form.supportEmail"
+									type="email"
+									autocomplete="off" />
 							</div>
 							<div class="portal-field">
-								<label for="portal-support-phone">{{ t('pipelinq', 'Support phone') }}</label>
-								<input id="portal-support-phone" v-model.trim="form.supportPhone" type="tel" autocomplete="off">
+								<label for="portal-support-phone">{{
+									t('pipelinq', 'Support phone')
+								}}</label>
+								<input
+									id="portal-support-phone"
+									v-model.trim="form.supportPhone"
+									type="tel"
+									autocomplete="off" />
 							</div>
 						</div>
 					</details>
@@ -224,7 +307,11 @@
 								<NcLoadingIcon v-if="saving" :size="20" />
 								<Check v-else :size="20" />
 							</template>
-							{{ saving ? t('pipelinq', 'Saving…') : t('pipelinq', 'Save portal') }}
+							{{
+								saving
+									? t('pipelinq', 'Saving…')
+									: t('pipelinq', 'Save portal')
+							}}
 						</NcButton>
 					</div>
 				</section>
@@ -254,13 +341,21 @@
 						"
 						:savedMessage="
 							(user) =>
-								t('pipelinq', 'The portal now saves as {user}.', { user })
+								t('pipelinq', 'The portal now saves as {user}.', {
+									user,
+								})
 						"
 						:loadError="
-							t('pipelinq', 'Could not load the portal service account.')
+							t(
+								'pipelinq',
+								'Could not load the portal service account.',
+							)
 						"
 						:saveError="
-							t('pipelinq', 'Could not save the portal service account.')
+							t(
+								'pipelinq',
+								'Could not save the portal service account.',
+							)
 						"
 						defaultGroup="pipelinq-portal-service" />
 				</section>
@@ -268,12 +363,22 @@
 				<section class="portal-card">
 					<header class="portal-card__head">
 						<div>
-							<h3>{{ t('pipelinq', 'Latest actions in the portal') }}</h3>
+							<h3>
+								{{ t('pipelinq', 'Latest actions in the portal') }}
+							</h3>
 							<p class="portal-help">
-								{{ t('pipelinq', 'Every action of a portal user is recorded and cannot be changed. The full log is on the Audit log tab.') }}
+								{{
+									t(
+										'pipelinq',
+										'Every action of a portal user is recorded and cannot be changed. The full log is on the Audit log tab.',
+									)
+								}}
 							</p>
 						</div>
-						<NcButton data-testid="portal-recent-download" :disabled="recent.length === 0" @click="downloadRecent">
+						<NcButton
+							data-testid="portal-recent-download"
+							:disabled="recent.length === 0"
+							@click="downloadRecent">
 							<template #icon>
 								<Download :size="20" />
 							</template>
@@ -287,14 +392,19 @@
 						<thead>
 							<tr>
 								<th scope="col">{{ t('pipelinq', 'When') }}</th>
-								<th scope="col">{{ t('pipelinq', 'Portal user') }}</th>
+								<th scope="col">
+									{{ t('pipelinq', 'Portal user') }}
+								</th>
 								<th scope="col">{{ t('pipelinq', 'Portal') }}</th>
 								<th scope="col">{{ t('pipelinq', 'Action') }}</th>
 								<th scope="col">{{ t('pipelinq', 'Object') }}</th>
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="(row, index) in recentRows" :key="index" data-testid="portal-recent-row">
+							<tr
+								v-for="(row, index) in recentRows"
+								:key="index"
+								data-testid="portal-recent-row">
 								<td>{{ row.when }}</td>
 								<td>{{ row.user }}</td>
 								<td>{{ row.portal }}</td>
@@ -310,7 +420,9 @@
 				<section class="portal-card">
 					<h3>{{ t('pipelinq', 'Portal accounts') }}</h3>
 					<p v-if="accounts.length === 0" class="portal-empty">
-						{{ t('pipelinq', 'No portal accounts for this tenant yet.') }}
+						{{
+							t('pipelinq', 'No portal accounts for this tenant yet.')
+						}}
 					</p>
 					<table v-else class="portal-table">
 						<thead>
@@ -319,7 +431,9 @@
 								<th scope="col">{{ t('pipelinq', 'Email') }}</th>
 								<th scope="col">{{ t('pipelinq', 'Type') }}</th>
 								<th scope="col">{{ t('pipelinq', 'Status') }}</th>
-								<th scope="col">{{ t('pipelinq', 'Last login') }}</th>
+								<th scope="col">
+									{{ t('pipelinq', 'Last login') }}
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -481,7 +595,11 @@ export default {
 		recentRows() {
 			return this.recent.map((event) => ({
 				when: this.formatWhen(event.occurredAt),
-				user: event.accountName || this.accountName(event.accountId) || event.accountId || '',
+				user:
+					event.accountName
+					|| this.accountName(event.accountId)
+					|| event.accountId
+					|| '',
 				portal: this.portalName(event.tenantId),
 				action: this.eventLabel(event.eventType),
 				object: event.details?.object || event.objectId || '',
@@ -521,7 +639,11 @@ export default {
 				'appointment-deposit': t('pipelinq', 'Deposit paid'),
 				'mfa-enabled': t('pipelinq', 'Second factor turned on'),
 				'mfa-required': t('pipelinq', 'Second factor asked'),
-				'mfa-enrollment-required': t('pipelinq', 'Asked to set up a second factor'),
+				'mfa-enrollment-required': t(
+					'pipelinq',
+					'Asked to set up a second factor',
+				),
+
 				'account-closed': t('pipelinq', 'Account closed'),
 				'account-pseudonymised': t('pipelinq', 'Account pseudonymised'),
 				'data-export-requested': t('pipelinq', 'Data export requested'),
@@ -540,7 +662,9 @@ export default {
 			if (id && this.recentAccountNames[id]) {
 				return this.recentAccountNames[id]
 			}
-			const account = (this.accounts || []).find((entry) => entry && entry.id === id)
+			const account = (this.accounts || []).find(
+				(entry) => entry && entry.id === id,
+			)
 			return account ? String(account.displayName || '') : ''
 		},
 
@@ -577,7 +701,9 @@ export default {
 		async loadTenants() {
 			try {
 				const response = await axios.get(this.adminUrl('tenants'))
-				this.tenants = Array.isArray(response.data?.tenants) ? response.data.tenants : []
+				this.tenants = Array.isArray(response.data?.tenants)
+					? response.data.tenants
+					: []
 			} catch {
 				this.tenants = []
 			}
@@ -593,7 +719,9 @@ export default {
 				const response = await axios.get(this.adminUrl('audit-events'), {
 					params: { all: '1', limit: RECENT_EVENT_LIMIT },
 				})
-				this.recent = Array.isArray(response.data?.events) ? response.data.events : []
+				this.recent = Array.isArray(response.data?.events)
+					? response.data.events
+					: []
 				this.recentTotal = Number(response.data?.total ?? this.recent.length)
 				await this.loadRecentAccountNames()
 			} catch {
@@ -608,20 +736,28 @@ export default {
 		 * the account id. One read per portal; a failed read leaves the ids.
 		 */
 		async loadRecentAccountNames() {
-			const tenantIds = [...new Set(this.recent.map((event) => event?.tenantId || 'default'))]
+			const tenantIds = [
+				...new Set(this.recent.map((event) => event?.tenantId || 'default')),
+			]
 			const names = {}
-			await Promise.all(tenantIds.map(async (tenantId) => {
-				try {
-					const response = await axios.get(this.adminUrl('accounts'), { params: { tenantId } })
-					for (const account of (Array.isArray(response.data?.accounts) ? response.data.accounts : [])) {
-						if (account && account.id && account.displayName) {
-							names[account.id] = String(account.displayName)
+			await Promise.all(
+				tenantIds.map(async (tenantId) => {
+					try {
+						const response = await axios.get(this.adminUrl('accounts'), {
+							params: { tenantId },
+						})
+						for (const account of Array.isArray(response.data?.accounts)
+							? response.data.accounts
+							: []) {
+							if (account && account.id && account.displayName) {
+								names[account.id] = String(account.displayName)
+							}
 						}
+					} catch {
+						// The ids stay.
 					}
-				} catch {
-					// The ids stay.
-				}
-			}))
+				}),
+			)
 			this.recentAccountNames = names
 		},
 
@@ -718,7 +854,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-a-portal-can-be-prepared-before-it-goes-live
 		 */
 		statusLabel(status) {
-			return status === 'draft' ? t('pipelinq', 'Draft') : t('pipelinq', 'Live')
+			return status === 'draft'
+				? t('pipelinq', 'Draft')
+				: t('pipelinq', 'Live')
 		},
 
 		/**
@@ -760,11 +898,21 @@ export default {
 			if (!iso || Number.isNaN(date.getTime())) {
 				return iso || ''
 			}
-			const time = date.toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' })
+			const time = date.toLocaleTimeString(getLanguage(), {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 			if (date.toDateString() === new Date().toDateString()) {
 				return t('pipelinq', 'today {time}', { time })
 			}
-			return date.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short' }) + ' ' + time
+			return (
+				date.toLocaleDateString(getLanguage(), {
+					day: 'numeric',
+					month: 'short',
+				})
+				+ ' '
+				+ time
+			)
 		},
 
 		/**
@@ -773,7 +921,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		downloadRecent() {
-			downloadCsv('portal-actions.csv', this.recentRows, ['when', 'user', 'portal', 'action', 'object'])
+			downloadCsv('portal-actions.csv', this.recentRows, [
+				'when',
+				'user',
+				'portal',
+				'action',
+				'object',
+			])
 		},
 
 		/**

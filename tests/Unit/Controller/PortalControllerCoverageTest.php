@@ -23,18 +23,22 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Scriptable ObjectService fake for the portal controller.
@@ -102,18 +106,20 @@ class PortalCoverageObjectService {
  * Coverage tests for PortalController's error branches, customer upsert and
  * signed-link verification on the public booking read.
  *
- * @covers \OCA\Pipelinq\Controller\PortalController
- * @uses   \OCA\Pipelinq\Util\EntityIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses   \OCA\Pipelinq\Util\Base64UrlDecode
- * @uses   \OCA\Pipelinq\Util\AppointmentServiceLookup
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalController::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ManageLinkSigner::class)]
 class PortalControllerCoverageTest extends TestCase {
 
 	private const VALID_BOOK = [
@@ -176,17 +182,17 @@ class PortalControllerCoverageTest extends TestCase {
 	}//end setUp()
 
 	private function controller(): PortalController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null) => ($this->params[$key] ?? $default ?? '')
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = '') => ($this->config[$key] ?? $default)
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function () {
 				if ($this->containerThrows === true) {
@@ -197,13 +203,13 @@ class PortalControllerCoverageTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturnCallback(fn () => $this->installedApps);
 
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $path) => 'https://example.test' . $path);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1700000000);
 
 		return new PortalController(
@@ -214,10 +220,9 @@ class PortalControllerCoverageTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$time,
-			$this->createMock(ISecureRandom::class),
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $time),
 			$this->logger,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end controller()
 
 	public function testAvailabilityRejectsMalformedDate(): void {
@@ -241,9 +246,7 @@ class PortalControllerCoverageTest extends TestCase {
 		];
 	}//end unbookableServices()
 
-	/**
-	 * @dataProvider unbookableServices
-	 */
+	#[DataProvider('unbookableServices')]
 	public function testBookRejectsUnbookableService(mixed $service): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->find['svc-schema'] = $service;
@@ -281,6 +284,27 @@ class PortalControllerCoverageTest extends TestCase {
 		$this->assertSame(0, $this->objects->saveCalls);
 	}//end testBookUsesEmailTokenWhenNoContactSchema()
 
+	public function testTheDepositSessionFallsBackToEuroAndAGenericServiceName(): void {
+		$this->params = self::VALID_BOOK;
+		$this->objects->find['svc-schema'] = self::SERVICE + ['requiresDeposit' => true, 'depositAmount' => 5];
+		$this->booking->method('createBooking')->willReturn('bk-1');
+		$seen = [];
+		$this->deposit->method('createDepositSession')->willReturnCallback(
+			function (...$args) use (&$seen): array {
+				$seen = $args;
+
+				return ['sessionUrl' => 'https://pay.example.test/s'];
+			}
+		);
+
+		$response = $this->controller()->book();
+
+		$this->assertSame('https://pay.example.test/s', $response->getData()['paymentRedirect']);
+		$this->assertSame(500, $seen[1]);
+		$this->assertSame('EUR', $seen[2]);
+		$this->assertStringContainsString('appointment', (string)$seen[3]);
+	}//end testTheDepositSessionFallsBackToEuroAndAGenericServiceName()
+
 	public function testBookReusesExistingCustomer(): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->findAll = ['results' => [['@self' => ['id' => 'ct-existing']]]];
@@ -306,9 +330,7 @@ class PortalControllerCoverageTest extends TestCase {
 		];
 	}//end customerFallbacks()
 
-	/**
-	 * @dataProvider customerFallbacks
-	 */
+	#[DataProvider('customerFallbacks')]
 	public function testBookFallsBackToEmailTokenWhenCustomerCannotBeResolved(mixed $findAll, mixed $save): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->findAll = $findAll;

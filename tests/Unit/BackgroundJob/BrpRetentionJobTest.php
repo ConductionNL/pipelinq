@@ -25,6 +25,8 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionJob;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionSweep;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,7 +44,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * outcome does not depend on the clock.
  */
 #[CoversClass(BrpRetentionJob::class)]
+#[UsesClass(RegisterResolverService::class)]
 #[UsesClass(BrpRetentionSweep::class)]
+#[UsesClass(BrpCacheTimes::class)]
 class BrpRetentionJobTest extends TestCase {
 
 	private const PAST = '2001-01-01T00:00:00Z';
@@ -206,7 +210,7 @@ class BrpRetentionJobTest extends TestCase {
 		$objects->persons  = $persons;
 		$objects->contacts = $contacts;
 		$objects->failOn   = $failOn;
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
+		$this->container->expects($this->atLeastOnce())->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
 		return $objects;
 	}//end objects()
 
@@ -216,7 +220,7 @@ class BrpRetentionJobTest extends TestCase {
 	 * @return void
 	 */
 	private function sweep(): void {
-		$job = new BrpRetentionJob($this->createMock(ITimeFactory::class), $this->appConfig, $this->container, $this->logger);
+		$job = new BrpRetentionJob($this->createMock(ITimeFactory::class), $this->appConfig, $this->container, $this->logger, new RegisterResolverService($this->appConfig));
 		$run = new \ReflectionMethod($job, 'run');
 		$run->setAccessible(true);
 		$run->invoke($job, null);
@@ -303,6 +307,27 @@ class BrpRetentionJobTest extends TestCase {
 			$objects->saved
 		);
 	}//end testResetsTheLinkedContact()
+
+	/**
+	 * A contact the BRP reported deceased is deleted with its person, not reset:
+	 * its retention ran from the date of death (REQ-BSN-008-03).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	public function testDeletesTheContactOfADeceasedPerson(): void {
+		$objects = $this->objects(
+			[['id' => 'p-1', 'retentionTo' => self::PAST, 'gekoppeldContact' => 'c-1']],
+			['c-1' => ['id' => 'c-1', 'brpPersonId' => 'p-1', 'deceasedOn' => '2025-12-01', 'doNotContact' => true]]
+		);
+
+		$this->sweep();
+
+		$this->assertSame(['p-1', 'c-1'], $objects->deleted);
+		$this->assertSame([], $objects->saved);
+		$this->assertSame(['register:crm', 'schema:brpPerson', 'register:crm', 'schema:contact'], $objects->scope);
+	}//end testDeletesTheContactOfADeceasedPerson()
 
 	/**
 	 * A contact that now points at another person, or that is gone, is left alone.

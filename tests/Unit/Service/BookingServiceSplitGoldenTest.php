@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -145,7 +146,7 @@ class BookingServiceSplitGoldenTest extends TestCase {
 			logger: $this->logger,
 			jobList: $this->createMock(IJobList::class),
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**
@@ -491,6 +492,37 @@ class BookingServiceSplitGoldenTest extends TestCase {
 			$warnings
 		);
 	}//end testAvailableSlots()
+
+	/**
+	 * A party of three gets a slot that is two extra-person blocks longer.
+	 *
+	 * @return void
+	 */
+	public function testAvailableSlotsGrowWithThePersons(): void {
+		$this->objects->method('find')->willReturn(
+			self::entity(array_merge(self::SERVICE, ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5]), 'svc-1')
+		);
+		$this->eligibility->method('getEligibleResources')->willReturn([['@self' => ['id' => 'res-a'], 'type' => 'staff']]);
+		$this->availability->expects($this->once())->method('computeAvailability')->with('res-a', '2026-06-15', 30)->willReturn([]);
+
+		$this->assertSame([], $this->service()->getPartySlots('svc-1', ['date' => '2026-06-15', 'persons' => 3]));
+	}//end testAvailableSlotsGrowWithThePersons()
+
+	/**
+	 * More persons than the service allows is refused with a message naming the maximum.
+	 *
+	 * @return void
+	 */
+	public function testAvailableSlotsRefuseTooManyPersons(): void {
+		$this->objects->method('find')->willReturn(
+			self::entity(array_merge(self::SERVICE, ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5]), 'svc-1')
+		);
+		$this->availability->expects($this->never())->method('computeAvailability');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('at most 5 persons');
+		$this->service()->getPartySlots('svc-1', ['date' => '2026-06-15', 'persons' => 6]);
+	}//end testAvailableSlotsRefuseTooManyPersons()
 
 	/**
 	 * Candidate filtering: bookable, status, type, id; and the type-less service.

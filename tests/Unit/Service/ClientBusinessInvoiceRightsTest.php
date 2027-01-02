@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Controller\ClientBusinessController;
 use OCA\Pipelinq\Service\ClientBusinessReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -216,9 +217,9 @@ class ClientBusinessInvoiceRightsTest extends TestCase {
 			'OCA\OpenRegister\Db\RegisterMapper'     => $registers,
 			'OCA\OpenRegister\Db\SchemaMapper'       => $schemas,
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => $services[$id]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$invoices = new class ($container, $logger) extends ShillinqInvoiceReader {
 			/**
 			 * Shillinq is installed.
@@ -230,12 +231,12 @@ class ClientBusinessInvoiceRightsTest extends TestCase {
 			}
 		};
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$keys = ['register' => 'pipelinq', 'client_schema' => 'client'];
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $keys[$key] ?? $default
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$l10n->method('n')->willReturnCallback(
 			function (string $one, string $many, int $count, array $params = []): string {
@@ -253,11 +254,12 @@ class ClientBusinessInvoiceRightsTest extends TestCase {
 			container: $container,
 			invoices: $invoices,
 			l10n: $l10n,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $logger
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 
-		return new ClientBusinessController(request: $this->createMock(originalClassName: IRequest::class), reader: $reader);
+		return new ClientBusinessController(request: $this->createMock(type: IRequest::class), reader: $reader);
 	}//end endpoint()
 
 	/**

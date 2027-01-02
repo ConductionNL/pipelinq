@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -35,6 +35,7 @@
  * every state, and 5 list-scoped ConsentRecords. Every literal asserted below
  * was read out of that file, not guessed.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -691,7 +692,11 @@ test.describe('Subscriptions on a contact', () => {
 		// strip's "More" menu, so it is opened rather than looked for.
 		await openDetailTab(page.locator('#content-vue'), /^Subscriptions\b/)
 		await expect(
-			page.locator('#content-vue').getByRole('tabpanel').filter({ hasText: /./ }).first(),
+			page
+				.locator('#content-vue')
+				.getByRole('tabpanel')
+				.filter({ hasText: /./ })
+				.first(),
 		).toBeVisible({ timeout: 15000 })
 		await assertNoHardError(page)
 	})

@@ -79,7 +79,7 @@ class MyWorkCalendarServiceTest extends TestCase {
 	 * @return MyWorkCalendarService The service.
 	 */
 	private function service(array $calendars, array $results, array $records = []): MyWorkCalendarService {
-		$query = $this->createMock(originalClassName: ICalendarQuery::class);
+		$query = $this->createMock(type: ICalendarQuery::class);
 		$query->method('addSearchCalendar')->willReturnCallback(function (string $uri): void {
 			$this->asked['calendars'][] = $uri;
 		});
@@ -88,6 +88,12 @@ class MyWorkCalendarServiceTest extends TestCase {
 		});
 		$query->method('addSearchProperty')->willReturnCallback(function (string $property): void {
 			$this->asked['properties'][] = $property;
+		});
+		$query->method('addType')->willReturnCallback(function (string $type): void {
+			$this->asked['types'][] = $type;
+		});
+		$query->method('setLimit')->willReturnCallback(function (int $limit): void {
+			$this->asked['limit'] = $limit;
 		});
 		$query->method('setTimerangeStart')->willReturnCallback(function (DateTimeImmutable $start): void {
 			$this->asked['start'] = $start->format('c');
@@ -99,22 +105,32 @@ class MyWorkCalendarServiceTest extends TestCase {
 		$owned = [];
 		foreach ($calendars as [$uri, $shared]) {
 			$owned[] = $this->createConfiguredMock(
-				originalClassName: SharedAwareCalendar::class,
+				type: SharedAwareCalendar::class,
 				configuration: ['getUri' => $uri, 'isShared' => $shared]
 			);
 		}
 
-		$manager = $this->createMock(originalClassName: IManager::class);
-		$manager->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn($owned);
-		$manager->method('newQuery')->with('principals/users/daan')->willReturn($query);
+		$manager = $this->createMock(type: IManager::class);
+		$manager->method('getCalendarsForPrincipal')->willReturnCallback(
+			static fn (string $principal): array => match ($principal) {
+				'principals/users/daan' => $owned,
+				default => [],
+			}
+		);
+		$manager->method('newQuery')->willReturnCallback(
+			static fn (string $principal): mixed => match ($principal) {
+				'principals/users/daan' => $query,
+				default => null,
+			}
+		);
 		$manager->method('searchForPrincipal')->willReturn($results);
 
-		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(static fn (string $id): ?array => $records[$id] ?? null);
 
 		return new MyWorkCalendarService(
 			calendars: $manager,
-			time: $this->createConfiguredMock(originalClassName: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
+			time: $this->createConfiguredMock(type: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
 			records: $reader,
 			links: new MeetingRecordLink(),
 		);
@@ -187,6 +203,8 @@ class MyWorkCalendarServiceTest extends TestCase {
 		$this->assertSame(expected: ['DESCRIPTION', 'LOCATION'], actual: $this->asked['properties']);
 		$this->assertSame(expected: '2026-11-21T09:00:00+00:00', actual: $this->asked['start']);
 		$this->assertSame(expected: '2026-11-28T09:00:00+00:00', actual: $this->asked['end']);
+		$this->assertSame(expected: ['VEVENT'], actual: $this->asked['types']);
+		$this->assertSame(expected: 200, actual: $this->asked['limit']);
 	}//end testAMeetingWithAClientThisWeek()
 
 	/**

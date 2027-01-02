@@ -50,5 +50,8 @@ export function openRequestOptions(requests, client = null, picked = null) {
 			}
 			return clientId === '' || idOf(request.client) === clientId
 		})
-		.map((request) => ({ value: request.id, label: request.title || request.id }))
+		.map((request) => ({
+			value: request.id,
+			label: request.title || request.id,
+		}))
 }

@@ -26,11 +26,11 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class RegisterCarriesNoExampleDataTest extends TestCase {
 	/**
 	 * Schemas whose records every instance needs, so the register may seed them.
@@ -51,6 +51,10 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 		'posRole',
 		'posTenderType',
 		'refundReason',
+		// The report templates pipelinq ships for OpenRegister's report engine
+		// (pos-staff-sales-template): configuration every install renders, not
+		// example data. They are seeded into OpenRegister's report-templates register.
+		'report-templates',
 		'segment',
 		'skill',
 		'slaPolicy',
@@ -96,7 +100,7 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 	protected function setUp(): void {
 		$appPath = dirname(__DIR__, 3);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 
 		$this->config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
@@ -128,6 +132,8 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 
 	/**
 	 * The example-looking reference records are example data only.
+	 *
+	 * @spec openspec/specs/example-data/spec.md
 	 *
 	 * @return void
 	 */

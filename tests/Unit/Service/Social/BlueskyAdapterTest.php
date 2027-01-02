@@ -29,15 +29,15 @@ use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Social\BlueskyAdapter
- * @covers \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishRequest
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishOutcome
- * @uses \OCA\Pipelinq\Service\Social\SocialGatewayResult
- */
+#[CoversClass(\OCA\Pipelinq\Service\Social\BlueskyAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
 class BlueskyAdapterTest extends TestCase {
 
 	/**
@@ -112,7 +112,7 @@ class BlueskyAdapterTest extends TestCase {
 				'POST',
 				'/xrpc/com.atproto.repo.createRecord',
 				['Content-Type' => 'application/json'],
-				$this->isType('string'),
+				$this->isString(),
 				'ruben',
 			)
 			->willReturn(SocialGatewayResult::succeeded(status: 200, body: ['uri' => 'at://did:plc:abc/app.bsky.feed.post/3kxyz']));

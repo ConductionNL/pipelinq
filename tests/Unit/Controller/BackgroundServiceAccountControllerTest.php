@@ -24,15 +24,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Only an admin reads or picks the account, and both routes exist.
- *
- * @covers \OCA\Pipelinq\Controller\BackgroundServiceAccountController
- * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccountStatus
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BackgroundServiceAccountController::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccountStatus::class)]
 class BackgroundServiceAccountControllerTest extends TestCase {
 	/**
 	 * The account.
@@ -59,18 +60,18 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 	 * @return BackgroundServiceAccountController The controller.
 	 */
 	private function controller(bool $isAdmin, string $userId = ''): BackgroundServiceAccountController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($key === 'userId' ? $userId : $default)
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('caller');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
-		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks = $this->createStub(type: AccountAddressBook::class);
 		$addressBooks->method('owns')->willReturn(true);
 		$status = new BackgroundServiceAccountStatus(account: $this->account, addressBooks: $addressBooks);
 

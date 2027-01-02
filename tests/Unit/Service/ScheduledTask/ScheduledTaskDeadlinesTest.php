@@ -33,10 +33,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines::class)]
 class ScheduledTaskDeadlinesTest extends TestCase {
 
 	/**
@@ -167,7 +166,7 @@ class ScheduledTaskDeadlinesTest extends TestCase {
 
 	public function testAnExpiredTaskReachesTheAssigneeAndTheEscalationGroupOnceEach(): void {
 		$this->config['task_expiry.escalation_group'] = 'leads';
-		$this->groups->method('get')->with('leads')->willReturn($this->groupOf(['lead-1', 'anna', 'lead-2']));
+		$this->groups->expects($this->once())->method('get')->with('leads')->willReturn($this->groupOf(['lead-1', 'anna', 'lead-2']));
 		$calls = $this->recordExpired();
 
 		$this->deadlines->notifyExpired(['id' => 'task-1', 'subject' => 'Call back', 'assigneeUserId' => 'anna', 'deadline' => '2026-11-12T09:00:00Z']);

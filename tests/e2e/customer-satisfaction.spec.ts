@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *   client page's satisfaction panel and the Operational overview's
  *   response-rate widget
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -102,6 +103,8 @@ test.describe('customer satisfaction, closed loop', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e customer-satisfaction::submit-via-invitation-link
+	// @e2e customer-satisfaction::single-use-enforced
 	test('a token answers once, and the second answer is refused', async ({
 		page,
 	}) => {

@@ -9,7 +9,12 @@
 	<CnSettingsSection
 		class="quote-settings"
 		:name="t('pipelinq', 'Quotes')"
-		:description="t('pipelinq', 'How a quote is numbered, how long it is valid and where the PDF goes.')">
+		:description="
+			t(
+				'pipelinq',
+				'How a quote is numbered, how long it is valid and where the PDF goes.',
+			)
+		">
 		<div class="quote-settings__grid">
 			<div class="quote-settings__field">
 				<NcTextField
@@ -17,7 +22,11 @@
 					data-testid="quote-settings-format"
 					:label="t('pipelinq', 'Number format')"
 					:error="!!problems.format"
-					:helperText="problems.format ? problemText(problems.format) : t('pipelinq', 'Next: {number}', { number: nextNumber })" />
+					:helperText="
+						problems.format
+							? problemText(problems.format)
+							: t('pipelinq', 'Next: {number}', { number: nextNumber })
+					" />
 			</div>
 			<div class="quote-settings__field">
 				<NcTextField
@@ -47,7 +56,9 @@
 					:label="t('pipelinq', 'PDF folder')"
 					:placeholder="t('pipelinq', '/Pipelinq/Quotes/{jaar}')"
 					:error="!!problems.folder"
-					:helperText="problems.folder ? problemText(problems.folder) : ''" />
+					:helperText="
+						problems.folder ? problemText(problems.folder) : ''
+					" />
 			</div>
 		</div>
 
@@ -156,7 +167,11 @@ export default {
 		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 		 */
 		nextNumber() {
-			return formatQuoteNumber(this.form.format.trim(), new Date().getFullYear(), this.nextSequence)
+			return formatQuoteNumber(
+				this.form.format.trim(),
+				new Date().getFullYear(),
+				this.nextSequence,
+			)
 		},
 
 		/**
@@ -171,7 +186,11 @@ export default {
 				const stored = JSON.parse(this.config?.vat_rates || '{}')
 				for (const cls of VAT_CLASSES) {
 					const value = Number(stored?.[cls])
-					if (stored?.[cls] !== undefined && stored?.[cls] !== '' && Number.isFinite(value)) {
+					if (
+						stored?.[cls] !== undefined
+						&& stored?.[cls] !== ''
+						&& Number.isFinite(value)
+					) {
 						rates[cls] = value
 					}
 				}
@@ -180,9 +199,10 @@ export default {
 			}
 			return VAT_CLASSES.map((cls) => ({
 				id: cls,
-				label: cls === 'exempt'
-					? t('pipelinq', '{rate}%, exempt', { rate: rates[cls] })
-					: t('pipelinq', '{rate}%', { rate: rates[cls] }),
+				label:
+					cls === 'exempt'
+						? t('pipelinq', '{rate}%, exempt', { rate: rates[cls] })
+						: t('pipelinq', '{rate}%', { rate: rates[cls] }),
 			}))
 		},
 	},
@@ -198,9 +218,21 @@ export default {
 		problemText(problem) {
 			const texts = {
 				'Enter a number format': t('pipelinq', 'Enter a number format'),
-				'The number format holds {jaar} and {volgnummer} once each': t('pipelinq', 'The number format holds {jaar} and {volgnummer} once each'),
-				'Enter a number of days from 1 to 365': t('pipelinq', 'Enter a number of days from 1 to 365'),
-				'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}': t('pipelinq', 'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}'),
+				'The number format holds {jaar} and {volgnummer} once each': t(
+					'pipelinq',
+					'The number format holds {jaar} and {volgnummer} once each',
+				),
+
+				'Enter a number of days from 1 to 365': t(
+					'pipelinq',
+					'Enter a number of days from 1 to 365',
+				),
+
+				'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}':
+					t(
+						'pipelinq',
+						'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}',
+					),
 			}
 			return texts[problem] || problem
 		},

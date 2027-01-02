@@ -127,10 +127,14 @@ export function degradedSources(review) {
  */
 export function highlightLines(review) {
 	const lines = Array.isArray(review?.highlights) ? review.highlights : []
-	const directions = Array.isArray(review?.highlightDirections) ? review.highlightDirections : []
+	const directions = Array.isArray(review?.highlightDirections)
+		? review.highlightDirections
+		: []
 	return lines.map((text, index) => ({
 		text,
-		direction: ['up', 'down', 'flat'].includes(directions[index]) ? directions[index] : '',
+		direction: ['up', 'down', 'flat'].includes(directions[index])
+			? directions[index]
+			: '',
 	}))
 }
 

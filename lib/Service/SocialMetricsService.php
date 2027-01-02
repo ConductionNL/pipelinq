@@ -59,6 +59,7 @@ use OCA\Pipelinq\Service\Social\SocialPublicationStore;
 use OCA\Pipelinq\Util\ConfiguredTenantId;
 use OCA\Pipelinq\Service\Support\SocialSpendBudget;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * The daily metrics pull, the normalisation and the engagement ranking.
@@ -113,6 +114,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[Override]
 	public function pullAll(): array {
 		$updated = 0;
 		$failed = 0;
@@ -155,9 +157,22 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return false;
 		}
 
-		$result = $this->read(read: $read, account: $account);
+		return $this->pullAndStore(publication: $publication, read: $read);
+	}//end pullOne()
+
+	/**
+	 * Read the numbers through the metered read and store them; a rejected read is recorded as a failed pull.
+	 *
+	 * @param array<string, mixed> $publication The publication row.
+	 * @param MeteredRead          $read        The metered read, with the account it goes out as.
+	 *
+	 * @return bool True when fresh numbers were stored.
+	 */
+	private function pullAndStore(array $publication, MeteredRead $read): bool {
+		$externalId = trim((string)($publication['externalId'] ?? ''));
+		$result     = $this->read(read: $read, account: $read->account);
 		if ($result->accepted === false) {
-			return $this->rejectPull(result: $result, accountId: $accountId);
+			return $this->rejectPull(result: $result, accountId: (string)($publication['accountId'] ?? ''));
 		}
 
 		return $this->storeMetrics(
@@ -168,7 +183,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 				'cost' => $read->adapter->costPerRead(),
 			]
 		);
-	}//end pullOne()
+	}//end pullAndStore()
 
 	/**
 	 * The metered metrics read for a publication, or null when the network cannot report one.
@@ -191,7 +206,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return null;
 		}
 
-		return new MeteredRead(call: $call, adapter: $adapter);
+		return new MeteredRead(call: $call, adapter: $adapter, account: $account);
 	}//end meteredReadFor()
 
 	/**
@@ -276,6 +291,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
 	 */
+	#[Override]
 	public function ranking(string $network = '', int $limit = 50): array {
 		$followers = [];
 		foreach ($this->accounts->listAccounts()['data'] as $account) {
@@ -321,6 +337,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-social-performance-is-summed-per-network-for-a-period
 	 */
+	#[Override]
 	public function networkTotals(int $days = 30): array {
 		$since = (new DateTimeImmutable('-' . max(1, $days) . ' days'))->getTimestamp();
 
@@ -345,39 +362,104 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
 	 */
 	public function rankRow(array $publication, array $followers): array {
-		$metrics = ($publication['metrics'] ?? []);
-		if (is_array($metrics) === false) {
-			$metrics = [];
-		}
+		$metrics = $this->metricsOf(publication: $publication);
+		$engagement = $this->engagementOf(metrics: $metrics);
+		$audience = (int)($followers[(string)($publication['accountId'] ?? '')] ?? 0);
 
-		$engagement = (
-			(int)($metrics['likes'] ?? 0)
-			+ (int)($metrics['comments'] ?? 0)
-			+ (int)($metrics['shares'] ?? 0)
-		);
-		$accountId = (string)($publication['accountId'] ?? '');
-		$audience = (int)($followers[$accountId] ?? 0);
+		$rate = $this->rateOf(engagement: $engagement, audience: $audience);
 
-		// No followers recorded means no rate. Dividing anyway would produce an
-		// infinity that sorts to the top of every ranking it appears in.
-		$rate = null;
-		if ($audience > 0) {
-			$rate = round(($engagement / $audience), 6);
-		}
-
-		return [
-			'publicationId' => $this->publications->idOf(publication: $publication),
-			'postId' => (string)($publication['postId'] ?? ''),
-			'accountId' => $accountId,
-			'network' => (string)($publication['network'] ?? ''),
-			'url' => (string)($publication['url'] ?? ''),
-			'publishedAt' => (string)($publication['publishedAt'] ?? ''),
+		return $this->identityOf(publication: $publication) + [
+			'networkLabel' => NetworkTotals::labelOf(network: (string)($publication['network'] ?? '')),
 			'metrics' => $metrics,
 			'engagement' => $engagement,
 			'followerCount' => $audience,
 			'engagementRate' => $rate,
+			'engagementPercent' => $this->percentOf(rate: $rate),
 		];
 	}//end rankRow()
+
+	/**
+	 * The metrics of a publication, empty when the row carries none that are an array.
+	 *
+	 * @param array<string, mixed> $publication The publication row.
+	 *
+	 * @return array<string, mixed> The metrics.
+	 */
+	private function metricsOf(array $publication): array {
+		$metrics = ($publication['metrics'] ?? []);
+		if (is_array($metrics) === false) {
+			return [];
+		}
+
+		return $metrics;
+	}//end metricsOf()
+
+	/**
+	 * The fields that say which post a ranking row is about.
+	 *
+	 * @param array<string, mixed> $publication The publication row.
+	 *
+	 * @return array<string, string> The identity fields.
+	 */
+	private function identityOf(array $publication): array {
+		return [
+			'publicationId' => $this->publications->idOf(publication: $publication),
+			'postId' => (string)($publication['postId'] ?? ''),
+			'accountId' => (string)($publication['accountId'] ?? ''),
+			'network' => (string)($publication['network'] ?? ''),
+			'url' => (string)($publication['url'] ?? ''),
+			'publishedAt' => (string)($publication['publishedAt'] ?? ''),
+		];
+	}//end identityOf()
+
+	/**
+	 * The engagement of one publication: likes, comments and shares.
+	 *
+	 * @param array<string, mixed> $metrics The publication's metrics.
+	 *
+	 * @return int The engagement.
+	 */
+	private function engagementOf(array $metrics): int {
+		return (
+			(int)($metrics['likes'] ?? 0)
+			+ (int)($metrics['comments'] ?? 0)
+			+ (int)($metrics['shares'] ?? 0)
+		);
+	}//end engagementOf()
+
+	/**
+	 * The engagement rate over an audience, or null when no followers are recorded.
+	 *
+	 * No followers recorded means no rate. Dividing anyway would produce an
+	 * infinity that sorts to the top of every ranking it appears in.
+	 *
+	 * @param int $engagement The engagement.
+	 * @param int $audience   The follower count.
+	 *
+	 * @return float|null The rate.
+	 */
+	private function rateOf(int $engagement, int $audience): ?float {
+		if ($audience > 0) {
+			return round(($engagement / $audience), 6);
+		}
+
+		return null;
+	}//end rateOf()
+
+	/**
+	 * A rate as the percentage a table shows, or null when there is no rate.
+	 *
+	 * @param float|null $rate The engagement rate, a fraction.
+	 *
+	 * @return float|null The rate times 100, to two decimals.
+	 */
+	private function percentOf(?float $rate): ?float {
+		if ($rate === null) {
+			return null;
+		}
+
+		return round(($rate * 100.0), 2);
+	}//end percentOf()
 
 	/**
 	 * Make one metered read through the broker.

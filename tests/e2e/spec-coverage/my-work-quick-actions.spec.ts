@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  *
  * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-quick-actions-on-my-work-req-mw-100
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -126,7 +127,9 @@ test.describe('My work quick actions', () => {
 		).toBeVisible({ timeout: 20_000 })
 		await expect(headerButton(page, 'New ticket')).toHaveCount(0)
 		await expect(await quickAction(page, 'New ticket')).toBeVisible()
-		await expect(page.getByRole('menuitem', { name: 'New contact' })).toBeVisible()
+		await expect(
+			page.getByRole('menuitem', { name: 'New contact' }),
+		).toBeVisible()
 		await expect(page.getByRole('menuitem', { name: 'New lead' })).toHaveCount(0)
 	})
 

@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -29,17 +30,20 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The budget gate fails open on a missing budget and closed on a spent hard cap.
- *
- * @covers \OCA\Pipelinq\Service\BudgetService
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses \OCA\Pipelinq\Util\SchemaRowQuery
  */
+#[CoversClass(\OCA\Pipelinq\Service\BudgetService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SchemaRowQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BudgetServiceEdgesTest extends TestCase {
 
 	/**
@@ -165,7 +169,7 @@ class BudgetServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new BudgetService($container, $appConfig, $this->notifications, $this->logger);
+		return new BudgetService($container, $appConfig, $this->notifications, $this->logger, new RegisterResolverService($appConfig));
 
 	}//end service()
 
@@ -440,7 +444,7 @@ class BudgetServiceEdgesTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('BudgetService.getObjectService: OpenRegister unavailable', ['exception' => 'no OpenRegister']);
 
-		(new BudgetService($container, $appConfig, $this->notifications, $this->logger))->recordSend(tenantId: 't', providerId: 'p');
+		(new BudgetService($container, $appConfig, $this->notifications, $this->logger, new RegisterResolverService($appConfig)))->recordSend(tenantId: 't', providerId: 'p');
 
 		$this->assertSame(2, $calls);
 		$this->assertSame([], $this->objects->saves);

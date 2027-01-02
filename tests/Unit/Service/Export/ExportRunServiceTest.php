@@ -21,25 +21,29 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\Export\ExportRunService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Every state transition writes the run it read back under the run schema,
  * with the fields that transition owns; snapshots live under their own schema.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportRunService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportRunService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportRunServiceTest extends TestCase {
 
 	/**
@@ -87,7 +91,7 @@ class ExportRunServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$this->service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects);
+		$this->service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects, new RegisterResolverService(appConfig: $appConfig));
 	}//end setUp()
 
 	/**
@@ -176,7 +180,7 @@ class ExportRunServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->objects->expects($this->never())->method('find');
-		$service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects);
+		$service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects, new RegisterResolverService(appConfig: $appConfig));
 
 		$this->expectException(OCSNotFoundException::class);
 		$this->expectExceptionMessage('Export register of schema is niet geconfigureerd.');

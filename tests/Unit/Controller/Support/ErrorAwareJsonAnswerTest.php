@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
 use OCA\Pipelinq\Controller\Support\ErrorAwareJsonAnswer;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * An error answers 400 with only the error; a result answers 200.
- *
- * @covers \OCA\Pipelinq\Controller\Support\ErrorAwareJsonAnswer
  */
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\ErrorAwareJsonAnswer::class)]
 class ErrorAwareJsonAnswerTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Lifecycle;
 use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Pipelinq\Service\ContractSuccessorDrafter;
+use Override;
 
 /**
  * Drafts the successor of a contract that moves to `renewed`.
@@ -66,6 +67,7 @@ class RenewedContractSuccessorAction implements ContextLifecycleActionInterface 
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
+	#[Override]
 	public function execute(LifecycleActionContext $context): array {
 		$this->drafter->draftOnce(
 			predecessor: $this->predecessor(context: $context)

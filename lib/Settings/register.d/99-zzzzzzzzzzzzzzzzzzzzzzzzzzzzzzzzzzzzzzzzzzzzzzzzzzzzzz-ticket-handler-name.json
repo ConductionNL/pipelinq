@@ -1,0 +1,19 @@
+{
+  "$comment": "client-request-handler (board conduction/PtTicket Details 'Behandelaar'): the first name of the ticket's handler, written by TicketHandlerNameListener on every save from the assignee's display name. Never the user id. New, set by pipelinq and not typed, hidden from forms like statusChanges (additive). Named to merge after the ticket-status-changes fragment so its version wins: ticket 1.19.0 -> 1.20.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.20.0",
+        "properties": {
+          "handlerName": {
+            "type": "string",
+            "title": "Handler",
+            "description": "The first name of the person handling the ticket, from the assignee's display name. Empty without a handler or for an agent. Never holds the user id.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * @e2e messaging-saved-replies::a-closed-whatsapp-window-asks-for-a-template
  * @e2e messaging-saved-replies::a-message-cannot-be-sent-again-twice
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -103,7 +104,10 @@ async function seed(
  * @param name The tab label.
  */
 async function openTab(page: Page, name: string): Promise<void> {
-	await page.getByRole('tab', { name: new RegExp(`^${name}`) }).first().click()
+	await page
+		.getByRole('tab', { name: new RegExp(`^${name}`) })
+		.first()
+		.click()
 }
 
 /**
@@ -277,7 +281,10 @@ test.describe('saved replies and send again', () => {
 		const started = await api(page, 'PATCH', `${OBJECTS}/ticket/${ticketId}`, {
 			status: 'in_progress',
 		})
-		expect(started.status, `could not start the ticket: ${JSON.stringify(started.body).slice(0, 300)}`).toBeLessThan(400)
+		expect(
+			started.status,
+			`could not start the ticket: ${JSON.stringify(started.body).slice(0, 300)}`,
+		).toBeLessThan(400)
 
 		await gotoAppRoute(page, `/tickets/${ticketId}`)
 		await page.getByLabel('Saved reply').click()

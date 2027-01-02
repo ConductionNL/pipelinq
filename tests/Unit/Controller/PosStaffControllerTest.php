@@ -42,13 +42,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PosStaffController.
- *
- * @covers \OCA\Pipelinq\Controller\PosStaffController
- * @uses   \OCA\Pipelinq\Controller\PosResponses
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosStaffController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
 class PosStaffControllerTest extends TestCase {
 
 	/**
@@ -100,12 +101,12 @@ class PosStaffControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PosStaffService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->service = $this->createMock(type: PosStaffService::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosStaffController(
@@ -127,10 +128,10 @@ class PosStaffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid, bool $admin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
-		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);
+		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $checked): bool => $checked === $uid && $admin);
 	}//end signIn()
 
 	/**
@@ -178,7 +179,7 @@ class PosStaffControllerTest extends TestCase {
 		$this->signIn(uid: 'admin', admin: true);
 		$this->service->method('listStaff')->willReturn([['id' => 's1']]);
 		$this->service->expects(self::once())->method('authorizeStaff')->with('s1', 'admin');
-		$this->service->method('getStaff')->with('s1')->willReturn(['id' => 's1', 'displayName' => 'Sam']);
+		$this->service->method('getStaff')->willReturnCallback(static fn (string $id): array => ['id' => $id, 'displayName' => 'Sam']);
 
 		self::assertSame(expected: ['staff' => [['id' => 's1']]], actual: $this->controller->index()->getData());
 		self::assertSame(

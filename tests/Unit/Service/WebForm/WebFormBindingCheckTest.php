@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
@@ -76,7 +77,7 @@ class WebFormBindingCheckTest extends TestCase {
 			)
 		);
 
-		return new WebFormBindingCheck($container, new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => $storedForms]))), new FormsQuestionReader($container));
+		return new WebFormBindingCheck($container, new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => $storedForms])), registerResolver: new RegisterResolverService(appConfig: $config)), new FormsQuestionReader($container));
 	}//end check()
 
 	/**
@@ -114,6 +115,29 @@ class WebFormBindingCheckTest extends TestCase {
 		$this->assertSame(expected: ['audience' => null], actual: $this->validator->calls[0]['options']);
 		$this->assertSame('title', $this->validator->calls[0]['mapping']['fields'][0]['property']);
 	}//end testValidFormHasNoFindings()
+
+	/**
+	 * The shipped demo-access form is checked as publishing would check it: a lead form with no findings.
+	 *
+	 * @spec openspec/changes/demo-access-website-form/specs/website-enquiry-intake/spec.md#requirement-a-demo-access-request-becomes-a-lead
+	 *
+	 * @return void
+	 */
+	public function testTheShippedDemoAccessFormPassesThePublishCheck(): void {
+		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/register.d/26-web-form.json'), true);
+		$form     = null;
+		foreach ($fragment['components']['objects'] as $object) {
+			if ($object['key'] === 'demo-access') {
+				$form = $object;
+			}
+		}
+
+		$this->assertNotNull($form, 'the register ships a demo-access form');
+		$this->assertSame('published', $form['status']);
+		$this->assertSame([], $this->check()->findings(form: $form + ['id' => 'f-demo']));
+		$this->assertSame('lead', $this->validator->calls[0]['schema']);
+		$this->assertSame('demo-access', $this->validator->calls[0]['mapping']['fixed']['source']);
+	}//end testTheShippedDemoAccessFormPassesThePublishCheck()
 
 	/**
 	 * A form into a lead without a title is refused with required-unmapped on title.
@@ -179,6 +203,25 @@ class WebFormBindingCheckTest extends TestCase {
 	}//end testKeyTakenByAnotherPublishedForm()
 
 	/**
+	 * A form whose key another published form uses and whose required title no field fills gets both findings at once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-intake-forms/spec.md
+	 */
+	public function testAKeyConflictAndAnUnmappedRequiredPropertyAreBothListed(): void {
+		$stored = [['@self' => ['id' => 'f-other'], 'key' => 'website-support', 'status' => 'published']];
+		$unmapped = ['property' => 'title', 'code' => 'required-unmapped', 'message' => '"title" is required'];
+
+		$check = $this->check(findings: ['ticket' => [$unmapped]], storedForms: $stored);
+		$findings = $check->findings(form: $this->form(overrides: ['mapping' => ['fields' => []]]));
+
+		$codes = array_column($findings, 'code');
+		sort($codes);
+		$this->assertSame(expected: [WebFormBindingCheck::KEY_TAKEN, 'required-unmapped'], actual: $codes);
+	}//end testAKeyConflictAndAnUnmappedRequiredPropertyAreBothListed()
+
+	/**
 	 * Several writes are each checked and each finding names its write.
 	 *
 	 * @return void
@@ -207,7 +250,7 @@ class WebFormBindingCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testWritesOf(): void {
-		$finder = new WebFormFinder($this->createMock(IAppConfig::class), $this->contractOver(new FakeObjectStore()));
+		$finder = new WebFormFinder($this->createMock(IAppConfig::class), $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)));
 		$this->assertSame(
 			[['as' => 'destination', 'register' => 'pipelinq', 'schema' => 'ticket', 'mapping' => ['fields' => []]]],
 			$finder->writesOf(form: ['destination' => ['register' => 'pipelinq', 'schema' => 'ticket'], 'mapping' => ['fields' => []]])
@@ -257,7 +300,7 @@ class WebFormBindingCheckTest extends TestCase {
 					'formsFormId' => 5,
 					'mapping' => [
 						'fields' => [
-							['field' => '11', 'property' => 'reporterEmail', 'type' => 'number'],
+							['field' => '11', 'property' => 'reporterEmail', 'type' => 'number', 'options' => ['stale']],
 							['field' => '12', 'property' => 'priority', 'type' => 'text', 'options' => ['made-up']],
 							['field' => '99', 'property' => 'title', 'type' => 'text'],
 						],
@@ -270,6 +313,7 @@ class WebFormBindingCheckTest extends TestCase {
 		$judged = $this->validator->calls[0]['mapping']['fields'];
 		$this->assertCount(2, $judged);
 		$this->assertSame('email', $judged[0]['type']);
+		$this->assertArrayNotHasKey('options', $judged[0]);
 		$this->assertSame('select', $judged[1]['type']);
 		$this->assertSame(['low', 'urgent'], $judged[1]['options']);
 	}//end testFormsBindingTakesTypesFromTheQuestions()

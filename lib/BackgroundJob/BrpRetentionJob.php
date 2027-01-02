@@ -26,15 +26,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,6 +44,7 @@ use Throwable;
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
  */
 class BrpRetentionJob extends TimedJob {
+	use \OCA\Pipelinq\Service\Support\BrpRetentionContactReset;
 	/**
 	 * Default interval (24h).
 	 */
@@ -57,21 +57,18 @@ class BrpRetentionJob extends TimedJob {
 	 * @param IAppConfig $appConfig App config.
 	 * @param ContainerInterface $container DI.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(
-			seconds: $this->appConfig->getValueInt(
-				AppIdentity::APP_ID,
-				'brp.retention_interval_seconds',
-				self::DEFAULT_INTERVAL_SECONDS
-			)
-		);
+		$key = 'brp.retention_interval_seconds';
+		$this->setInterval(seconds: $this->appConfig->getValueInt(AppIdentity::APP_ID, $key, self::DEFAULT_INTERVAL_SECONDS));
 	}//end __construct()
 
 	/**
@@ -85,6 +82,7 @@ class BrpRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$config = $this->retentionConfig();
@@ -100,16 +98,12 @@ class BrpRetentionJob extends TimedJob {
 				register: $register,
 				personSchema: $personSchema,
 				contactSchema: $contactSchema,
-				now: new DateTimeImmutable('now', new DateTimeZone('UTC'))
+				now: new DateTimeImmutable('now UTC')
 			);
 
 			$records = $objects->findAll(config: ['filters' => ['register' => $register, 'schema' => $personSchema]]);
 
-			$deleted = 0;
-			foreach (($records ?? []) as $record) {
-				$wasDeleted = $this->deleteExpiredPerson(sweep: $sweep, record: $this->recordToArray(rec: $record));
-				$deleted += (int)$wasDeleted;
-			}//end foreach
+			$deleted = $this->sweepRecords(sweep: $sweep, records: ($records ?? []));
 
 			$this->logger->info('BRP retention sweep complete', ['deleted' => $deleted]);
 		} catch (Throwable $e) {
@@ -118,12 +112,30 @@ class BrpRetentionJob extends TimedJob {
 	}//end run()
 
 	/**
+	 * Delete every expired person in the records.
+	 *
+	 * @param BrpRetentionSweep $sweep   The sweep that decides and deletes.
+	 * @param iterable<mixed>   $records The person records.
+	 *
+	 * @return int How many persons were deleted.
+	 */
+	private function sweepRecords(BrpRetentionSweep $sweep, iterable $records): int {
+		$deleted = 0;
+		foreach ($records as $record) {
+			$wasDeleted = $this->deleteExpiredPerson(sweep: $sweep, record: $this->recordToArray(rec: $record));
+			$deleted += (int)$wasDeleted;
+		}//end foreach
+
+		return $deleted;
+	}//end sweepRecords()
+
+	/**
 	 * The register, person schema and contact schema, or null (logged) when not configured.
 	 *
 	 * @return array{0: string, 1: string, 2: string}|null The retention configuration.
 	 */
 	private function retentionConfig(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$personSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
 		$contactSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $personSchema === '') {
@@ -190,18 +202,9 @@ class BrpRetentionJob extends TimedJob {
 	 * @return bool True when the record may be deleted.
 	 */
 	private function isRetentionExpired(array $record, DateTimeImmutable $now): bool {
-		$retentionTo = (string)($record['retentionTo'] ?? '');
-		if ($retentionTo === '') {
-			return false;
-		}
+		$retentionDt = (new BrpCacheTimes())->retentionMoment(row: $record);
 
-		try {
-			$retentionDt = new DateTimeImmutable($retentionTo, new DateTimeZone('UTC'));
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		return ($retentionDt > $now) === false;
+		return ($retentionDt !== null && $retentionDt <= $now);
 	}//end isRetentionExpired()
 
 	/**
@@ -228,48 +231,4 @@ class BrpRetentionJob extends TimedJob {
 		return true;
 	}//end deletePerson()
 
-	/**
-	 * Reset Contact.verifiedBSN/brpPersoonId once the linked persoon has been deleted.
-	 *
-	 * Contact.brpPersoonId is preserved (per spec — it may become a dangling pointer);
-	 * verifiedBSN is set to false.
-	 *
-	 * @param BrpRetentionSweep $sweep The retention pass.
-	 * @param array{contactId: string, persoonUuid: string} $link The contact UUID and the recently-deleted BrpPersoon UUID.
-	 *
-	 * @return void
-	 */
-	private function resetContact(BrpRetentionSweep $sweep, array $link): void {
-		$contactId = $link['contactId'];
-		try {
-			$existing = $sweep->objects->find(
-				id: $contactId,
-				options: new ObjectFindOptions(register: $sweep->register, schema: $sweep->contactSchema)
-			);
-			$existingArr = $this->recordToArray(rec: $existing);
-
-			if (empty($existingArr) === true) {
-				return;
-			}
-
-			if ((string)($existingArr['brpPersonId'] ?? '') !== $link['persoonUuid']) {
-				return;
-			}
-
-			$existingArr['verifiedBSN'] = false;
-			// Per spec REQ-BSN-008-01: brpPersoonId stays (dangling pointer to deleted record).
-			$sweep->objects->saveObject(
-				object: $existingArr,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $sweep->register, schema: $sweep->contactSchema),
-					uuid: $contactId
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'BRP retention: contact reset failed',
-				['contactId' => $contactId, 'error' => $e->getMessage()]
-			);
-		}//end try
-	}//end resetContact()
 }//end class

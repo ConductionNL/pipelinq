@@ -38,18 +38,20 @@ use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A tick enqueues a job whose schedule fired in any minute since the
  * previous tick, once, and never for minutes the previous tick already
  * covered; without a previous tick only the current minute counts.
  *
- * @covers \OCA\Pipelinq\BackgroundJob\ExportSchedulerJob
- * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
- * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-01
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ExportSchedulerJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
 class ExportSchedulerCatchUpTest extends TestCase {
 	/**
 	 * The ticks: previous tick, this tick (UTC), the schedule, and how many runs are enqueued.
@@ -108,6 +110,28 @@ class ExportSchedulerCatchUpTest extends TestCase {
 	}//end testDisabledJobIsNotEnqueued()
 
 	/**
+	 * A job switched off yesterday after repeated failures gets no run on tonight's tick.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/export-failure-switch-off/spec.md#requirement-administrators-are-told-once-when-a-job-is-switched-off-req-efs-002
+	 */
+	public function testAJobSwitchedOffYesterdayIsNotEnqueuedTonight(): void {
+		$jobs = [[
+			'id'                  => 'j-nightly',
+			'enabled'             => false,
+			'scheduleCron'        => '0 2 * * *',
+			'consecutiveFailures' => 3,
+			'pausedReason'        => 'Switched off after 3 failed runs in a row',
+			'pausedAt'            => '2026-11-02T02:00:40+00:00',
+		],
+		];
+		$enqueued = $this->tick(previous: '2026-11-03 01:55:00', now: '2026-11-03 02:00:10', jobs: $jobs);
+
+		$this->assertSame(expected: 0, actual: $enqueued);
+	}//end testAJobSwitchedOffYesterdayIsNotEnqueuedTonight()
+
+	/**
 	 * Run one tick and count the enqueued runs.
 	 *
 	 * @param string|null                      $previous The previous tick, or null for none.
@@ -117,14 +141,14 @@ class ExportSchedulerCatchUpTest extends TestCase {
 	 * @return int
 	 */
 	private function tick(?string $previous, string $now, array $jobs): int {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)strtotime($now . ' UTC'));
 
-		$jobService = $this->createMock(originalClassName: ExportJobService::class);
+		$jobService = $this->createMock(type: ExportJobService::class);
 		$jobService->method('listJobs')->willReturn($jobs);
 
 		$enqueued = 0;
-		$runs = $this->createMock(originalClassName: ExportRunService::class);
+		$runs = $this->createMock(type: ExportRunService::class);
 		$runs->method('createPendingRun')->willReturnCallback(
 			static function () use (&$enqueued): array {
 				$enqueued++;
@@ -137,7 +161,7 @@ class ExportSchedulerCatchUpTest extends TestCase {
 			jobs: $jobService,
 			runs: $runs,
 			cron: new CronExpressionHelper(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			systemAccount: $this->signedInAccount(),
 		);
 		if ($previous !== null) {
@@ -154,13 +178,13 @@ class ExportSchedulerCatchUpTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function signedInAccount(): SystemServiceAccount {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 
 		return new SystemServiceAccount(
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(type: IUserManager::class),
 			userSession: $session,
-			random: $this->createMock(originalClassName: ISecureRandom::class)
+			random: $this->createMock(type: ISecureRandom::class)
 		);
 	}//end signedInAccount()
 }//end class

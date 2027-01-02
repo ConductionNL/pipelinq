@@ -32,11 +32,14 @@ export function mailCreateTitle(kind) {
 
 /**
  * The form shows the fields in the order given, the mail's text in a
- * multi-line field.
+ * multi-line field. Create on the client picker opens the New client dialog,
+ * which saves contact-first: the form's own nested create would post the client
+ * without the `contactsUid` the schema requires.
  *
  * @param {Array<string>} keys The fields, in the order the form shows them.
  * @param {string} textKey The field that holds the mail's text.
  * @return {object} Per-field overrides.
+ * @spec openspec/specs/client-forms/spec.md#requirement-one-client-dialog-that-returns-to-the-form-that-opened-it
  */
 function fieldOrder(keys, textKey) {
 	const overrides = {}
@@ -44,6 +47,9 @@ function fieldOrder(keys, textKey) {
 		overrides[key] = { order: index + 1 }
 	})
 	overrides[textKey] = { ...overrides[textKey], widget: 'textarea' }
+	if (overrides.client) {
+		overrides.client.createModal = 'ClientCreateDialog'
+	}
 	return overrides
 }
 
@@ -62,8 +68,25 @@ export function mailCreateAction(kind) {
 			register: 'pipelinq',
 			schema: 'ticket',
 			formTitle: 'New ticket from this mail',
-			includeFields: ['title', 'client', 'contact', 'priority', 'category', 'description'],
-			fieldOverrides: fieldOrder(['title', 'client', 'contact', 'priority', 'category', 'description'], 'description'),
+			includeFields: [
+				'title',
+				'client',
+				'contact',
+				'priority',
+				'category',
+				'description',
+			],
+			fieldOverrides: fieldOrder(
+				[
+					'title',
+					'client',
+					'contact',
+					'priority',
+					'category',
+					'description',
+				],
+				'description',
+			),
 			props: { ticketType: 'request', channel: 'email', status: 'new' },
 			successMessage: 'Ticket created from the mail.',
 		}
@@ -75,8 +98,18 @@ export function mailCreateAction(kind) {
 			register: 'pipelinq',
 			schema: 'lead',
 			formTitle: 'New lead from this mail',
-			includeFields: ['title', 'client', 'contact', 'pipeline', 'priority', 'notes'],
-			fieldOverrides: fieldOrder(['title', 'client', 'contact', 'pipeline', 'priority', 'notes'], 'notes'),
+			includeFields: [
+				'title',
+				'client',
+				'contact',
+				'pipeline',
+				'priority',
+				'notes',
+			],
+			fieldOverrides: fieldOrder(
+				['title', 'client', 'contact', 'pipeline', 'priority', 'notes'],
+				'notes',
+			),
 			props: { source: 'email', status: 'open' },
 			successMessage: 'Lead created from the mail.',
 		}

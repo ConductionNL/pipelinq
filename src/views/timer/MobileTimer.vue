@@ -17,7 +17,9 @@
 	<div class="mobile-timer" data-testid="mobile-timer">
 		<CnPageHeader
 			:title="t('pipelinq', 'Timer')"
-			:description="t('pipelinq', 'Write down your hours, also without a connection.')"
+			:description="
+				t('pipelinq', 'Write down your hours, also without a connection.')
+			"
 			icon="Timer" />
 
 		<CnSegmentedControl
@@ -34,8 +36,14 @@
 			:schema="kind"
 			:labelField="kind === 'lead' ? 'title' : 'name'"
 			:modelValue="objectId"
-			:inputLabel="kind === 'lead' ? t('pipelinq', 'Lead') : t('pipelinq', 'Client')"
-			:placeholder="kind === 'lead' ? t('pipelinq', 'Search a lead') : t('pipelinq', 'Search a client')"
+			:inputLabel="
+				kind === 'lead' ? t('pipelinq', 'Lead') : t('pipelinq', 'Client')
+			"
+			:placeholder="
+				kind === 'lead'
+					? t('pipelinq', 'Search a lead')
+					: t('pipelinq', 'Search a client')
+			"
 			:allowCreate="false"
 			:preload="true"
 			class="mobile-timer__target"
@@ -59,24 +67,43 @@
 			@state="onState"
 			@captured="onCaptured" />
 
-		<p v-if="lastBooked" class="mobile-timer__booked" role="status" data-testid="mobile-timer-booked">
+		<p
+			v-if="lastBooked"
+			class="mobile-timer__booked"
+			role="status"
+			data-testid="mobile-timer-booked">
 			{{ lastBooked }}
 		</p>
 	</div>
 </template>
 
 <script>
-import { CnPageHeader, CnResourceSelect, CnSegmentedControl, CnTimeCapture } from '@conduction/nextcloud-vue'
+import {
+	CnPageHeader,
+	CnResourceSelect,
+	CnSegmentedControl,
+	CnTimeCapture,
+} from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { generateFilePath } from '@nextcloud/router'
 import { NcTextField } from '@nextcloud/vue'
-import { isLocationOn, locate, noteWithLocation } from '../../services/timerLocation.js'
+import {
+	isLocationOn,
+	locate,
+	noteWithLocation,
+} from '../../services/timerLocation.js'
 import { pointManifestAtTimer } from '../../services/timerManifest.js'
 
 export default {
 	name: 'MobileTimer',
 
-	components: { CnPageHeader, CnResourceSelect, CnSegmentedControl, CnTimeCapture, NcTextField },
+	components: {
+		CnPageHeader,
+		CnResourceSelect,
+		CnSegmentedControl,
+		CnTimeCapture,
+		NcTextField,
+	},
 
 	data() {
 		return {
@@ -96,7 +123,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
 		 */
 		noteToSend() {
-			return noteWithLocation(this.note, this.position, t('pipelinq', 'Location'))
+			return noteWithLocation(
+				this.note,
+				this.position,
+				t('pipelinq', 'Location'),
+			)
 		},
 
 		/**
@@ -121,7 +152,9 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.3
 	 */
 	mounted() {
-		this.restoreManifest = pointManifestAtTimer(generateFilePath('pipelinq', 'img', 'manifest.webmanifest'))
+		this.restoreManifest = pointManifestAtTimer(
+			generateFilePath('pipelinq', 'img', 'manifest.webmanifest'),
+		)
 	},
 
 	/**
@@ -164,7 +197,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.2
 		 */
 		onCaptured(capture) {
-			this.lastBooked = t('pipelinq', '{minutes} min written down.', { minutes: capture.durationMinutes })
+			this.lastBooked = t('pipelinq', '{minutes} min written down.', {
+				minutes: capture.durationMinutes,
+			})
 			this.note = ''
 			this.position = null
 		},

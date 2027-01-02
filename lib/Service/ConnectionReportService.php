@@ -244,6 +244,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
 	 */
+	#[Override]
 	public function reportCtiCheck(array $outcome): bool {
 		$platform = trim((string)($outcome['platform'] ?? ''));
 
@@ -276,6 +277,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
 	 */
+	#[Override]
 	public function reportSocialReadiness(array $readiness): array {
 		$sent = [];
 		foreach ($readiness as $network => $entry) {

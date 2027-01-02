@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,11 +6,11 @@
  * (/features-roadmap). Maps to openspec/specs/notifications-activity/spec.md
  * (closest in-app surface) and to openspec/specs/features-roadmap/spec.md.
  *
- * The screen under test is manifest page `FeaturesRoadmap`, rendered by
- * `FeaturesRoadmapView` (src/views/FeaturesRoadmapView.vue). That component
- * wraps the library's product page and adds one link to the help desk
- * comparison on the docs site.
+ * The screen under test is manifest page `FeaturesRoadmap`, a `type: "roadmap"`
+ * page rendered by the library's CnFeaturesAndRoadmapPage, which also draws the
+ * link to the help desk comparison on the docs site (config.compareUrl).
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
@@ -22,7 +22,7 @@ import {
 
 // @e2e openspec/specs/notifications-activity/spec.md
 // @e2e openspec/specs/features-roadmap/spec.md#features-page-renders-controls
-test('Features & roadmap: navigates from sidebar and shows the features surface', async ({
+test('Features & roadmap (roadmap page): navigates from sidebar and shows the features surface', async ({
 	page,
 }) => {
 	const errs = trackPipelinqErrors(page)
@@ -67,12 +67,16 @@ test('Features & roadmap: Show roadmap reveals roadmap content', async ({
 	await navClick(page, 'Features & roadmap', /\/features-roadmap/)
 	await dismissSupportDialog(page)
 
-	const roadmap = page.locator('#content-vue').getByRole('tab', { name: 'Roadmap' })
+	const roadmap = page
+		.locator('#content-vue')
+		.getByRole('tab', { name: 'Roadmap' })
 	await roadmap.click()
 	await expect(roadmap).toHaveAttribute('aria-selected', 'true')
 	// After switching, the view should still be intact and not error.
 	await assertNoHardError(page)
-	await expect(page.locator('#content-vue').getByRole('tabpanel').first()).toBeVisible()
+	await expect(
+		page.locator('#content-vue').getByRole('tabpanel').first(),
+	).toBeVisible()
 })
 
 /*

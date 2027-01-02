@@ -25,12 +25,12 @@ use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The string and int readers over a scripted request body.
- *
- * @covers \OCA\Pipelinq\Controller\PortalApiController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalApiController::class)]
 class PortalApiControllerParamsTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class PortalApiControllerParamsTest extends TestCase {
 	 * @return PortalApiController
 	 */
 	private function controller(array $body): PortalApiController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($body): mixed {
 				if (array_key_exists($key, $body) === true) {
@@ -51,8 +51,8 @@ class PortalApiControllerParamsTest extends TestCase {
 				return $default;
 			}
 		);
-		$guard  = $this->createMock(PortalRequestGuardInterface::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$guard  = $this->createStub(PortalRequestGuardInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new class ($request, $guard, $logger) extends PortalApiController {
 			/**

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every public action: refused without a user, refused for a user without
@@ -86,9 +87,8 @@ class MarketingControllersAccessGoldenTest extends TestCase {
 	 * @param string       $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testNoUserIsRefused(string $class, string $action): void {
 		$response = $this->invoke(class: $class, action: $action, user: false, privileged: false, strict: true);
 		$this->assertSame([401, ['error' => 'Authentication required']], [$response->getStatus(), $response->getData()]);
@@ -102,9 +102,8 @@ class MarketingControllersAccessGoldenTest extends TestCase {
 	 * @param string       $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testUnprivilegedUser(string $class, string $action): void {
 		$response = $this->invoke(class: $class, action: $action, user: true, privileged: false, strict: true);
 		$this->assertSame([403, ['error' => 'Forbidden']], [$response->getStatus(), $response->getData()]);
@@ -117,9 +116,8 @@ class MarketingControllersAccessGoldenTest extends TestCase {
 	 * @param string       $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testPrivilegedUserIsAllowed(string $class, string $action): void {
 		$response = $this->invoke(class: $class, action: $action, user: true, privileged: true, strict: false);
 		$this->assertNotContains($response->getStatus(), [401, 403]);
@@ -137,15 +135,15 @@ class MarketingControllersAccessGoldenTest extends TestCase {
 	 * @return JSONResponse The response.
 	 */
 	private function invoke(string $class, string $action, bool $user, bool $privileged, bool $strict): JSONResponse {
-		$session = $this->createMock(IUserSession::class);
-		$account = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$account = $this->createStub(IUser::class);
 		$account->method('getUID')->willReturn('marketeer');
 		$session->method('getUser')->willReturn($user === true ? $account : null);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 		$request->method('getParams')->willReturn([]);
 

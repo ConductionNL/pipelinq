@@ -22,29 +22,34 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PhoneHistoryService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Phone history over tickets without an id or a date, rows that are not
  * tickets, and the exact reads and log line OpenRegister sees.
  *
- * @covers \OCA\Pipelinq\Service\PhoneHistoryService
- * @uses   \OCA\Pipelinq\Service\PhoneNeedles
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\TicketPhoneNumber
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.4
  */
+#[CoversClass(\OCA\Pipelinq\Service\PhoneHistoryService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNeedles::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketPhoneNumber::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PhoneHistoryServiceCoverageTest extends TestCase {
 
 	/**
@@ -78,7 +83,7 @@ class PhoneHistoryServiceCoverageTest extends TestCase {
 		);
 
 		$logger  ??= $this->createMock(LoggerInterface::class);
-		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 
 		return new PhoneHistoryService($tickets, $normaliser, new TicketPhoneNumber($normaliser), $logger);
@@ -214,7 +219,7 @@ class PhoneHistoryServiceCoverageTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->exactly(2))->method('findAll')->willThrowException(new RuntimeException('register offline'));
 
-		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 		$service    = new PhoneHistoryService($tickets, $normaliser, new TicketPhoneNumber($normaliser), $logger);
 

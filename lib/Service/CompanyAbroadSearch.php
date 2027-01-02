@@ -126,7 +126,7 @@ class CompanyAbroadSearch implements CompanyAbroadSearchInterface {
 			data: ['q' => $name, 'jurisdiction_code' => $jurisdiction, 'per_page' => (string)self::LIMIT, 'order' => 'score']
 		);
 		try {
-			$body = (new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger))->getJson(url: $url);
+			$body = (new CompanyRegistryHttp(clientService: $this->clientService))->getJson(url: $url);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: the company register abroad could not be searched',

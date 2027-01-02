@@ -34,6 +34,7 @@ payload.
 
 #### Scenario: Subscription released on scope change and destroy
 
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - **GIVEN** a live subscription is active for the current scope
 - **WHEN** the user switches pipelines (or navigates away)
 - **THEN** the previous subscription is released — including one still in flight, which is

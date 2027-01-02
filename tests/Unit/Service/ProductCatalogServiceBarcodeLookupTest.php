@@ -32,16 +32,19 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The barcode lookup end to end, against a mocked object service.
- *
- * @covers \OCA\Pipelinq\Service\ProductCatalogService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ProductCatalogServiceBarcodeLookupTest extends TestCase {
 
 	/**
@@ -117,6 +120,23 @@ class ProductCatalogServiceBarcodeLookupTest extends TestCase {
 		self::assertSame('GEL-S', $product['matchedVariantSku']);
 		self::assertSame(0, $product['matchedVariantIndex']);
 	}//end testFindsTheProductOfAVariantBarcode()
+
+	/**
+	 * Only the whole barcode matches: surrounding spaces are trimmed, but a
+	 * prefix or a longer code finds nothing.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md#scenario-lookup-is-exact-match-for-barcode-strings
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheWholeBarcodeMatches(): void {
+		$this->objects->method('findAll')->willReturn([['name' => 'Shampoo Keratine', 'barcode' => '8710919041022']]);
+
+		$service = $this->service();
+		self::assertSame('Shampoo Keratine', $service->lookupByBarcode(barcode: ' 8710919041022 ')['name']);
+		self::assertNull($service->lookupByBarcode(barcode: '871091904102'));
+		self::assertNull($service->lookupByBarcode(barcode: '87109190410229'));
+	}//end testOnlyTheWholeBarcodeMatches()
 
 	/**
 	 * No match, or no listing at all, is null.

@@ -25,11 +25,11 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class ReviewRound3RegisterTest extends TestCase {
 	/**
 	 * The merged register's schemas.
@@ -44,7 +44,7 @@ class ReviewRound3RegisterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$this->schemas = $config['components']['schemas'];
@@ -112,6 +112,10 @@ class ReviewRound3RegisterTest extends TestCase {
 					$partial[] = $slug . '.' . $ruleId;
 				}
 
+				if (self::reachesOnlyOutsideAddresses(rule: $rule) === true) {
+					continue;
+				}
+
 				$opens = false;
 				foreach (($rule['actions'] ?? []) as $action) {
 					if (($action['target']['kind'] ?? '') === 'object-detail'
@@ -132,4 +136,30 @@ class ReviewRound3RegisterTest extends TestCase {
 		$this->assertSame([], $missing, 'rules without an Open action');
 		$this->assertSame([], $partial, 'rules with an action but no trigger');
 	}//end testEveryNotificationRuleOpensItsRecord()
+
+	/**
+	 * Whether a rule mails only addresses outside Nextcloud (kind `email`).
+	 *
+	 * Such a recipient, a citizen reached through the client's e-mail address,
+	 * has no account to open the back-office record with, so an Open action
+	 * would hand them a link they cannot use.
+	 *
+	 * @param array<string, mixed> $rule The declared rule.
+	 *
+	 * @return bool
+	 */
+	private static function reachesOnlyOutsideAddresses(array $rule): bool {
+		$recipients = ($rule['recipients'] ?? []);
+		if ($recipients === []) {
+			return false;
+		}
+
+		foreach ($recipients as $recipient) {
+			if (($recipient['kind'] ?? '') !== 'email') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end reachesOnlyOutsideAddresses()
 }//end class

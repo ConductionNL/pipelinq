@@ -195,9 +195,15 @@ export default {
 		 */
 		async confirmDelete() {
 			const deleted = await this.skillsStore.deleteSkill(this.deleting.id)
-			this.$refs.deleteDialog?.setResult(deleted
-				? { success: true }
-				: { error: this.skillsStore.error || t('pipelinq', 'Deleting failed.') })
+			this.$refs.deleteDialog?.setResult(
+				deleted
+					? { success: true }
+					: {
+							error:
+								this.skillsStore.error
+								|| t('pipelinq', 'Deleting failed.'),
+						},
+			)
 		},
 	},
 }

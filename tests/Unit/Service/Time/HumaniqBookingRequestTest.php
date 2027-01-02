@@ -25,6 +25,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Tests for asking humaniq to book a billing line.
@@ -61,7 +63,7 @@ class HumaniqBookingRequestTest extends TestCase {
 	 * @return HumaniqBookingRequest The service.
 	 */
 	private function build(?callable $listener, bool $installed = true, bool $throws = false): HumaniqBookingRequest {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use ($listener, $throws): void {
 				if ($throws === true) {
@@ -73,7 +75,7 @@ class HumaniqBookingRequestTest extends TestCase {
 				}
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new class(dispatcher: $dispatcher, logger: $logger, test: $this, installed: $installed) extends HumaniqBookingRequest {
 			/**
@@ -207,9 +209,9 @@ class HumaniqBookingRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutHumaniqNothingIsDispatched(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$service = new HumaniqBookingRequest(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new HumaniqBookingRequest(dispatcher: $dispatcher, logger: $this->createMock(type: LoggerInterface::class));
 
 		self::assertFalse(condition: $service->isAvailable());
 		self::assertSame(
@@ -221,23 +223,22 @@ class HumaniqBookingRequestTest extends TestCase {
 	/**
 	 * With humaniq's command class present the real service builds it from pipelinq's request.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState  disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithHumaniqTheRealCommandIsBuilt(): void {
 		require_once __DIR__ . '/FakeTimeEntryRequestedEvent.php';
 		class_alias(FakeTimeEntryRequestedEvent::class, HumaniqBookingRequest::EVENT_CLASS);
 		$sent       = null;
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
 			static function (FakeTimeEntryRequestedEvent $event) use (&$sent): void {
 				$sent = $event;
 				$event->setAnswer(['entry' => ['id' => 'te-3']]);
 			}
 		);
-		$service = new HumaniqBookingRequest(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new HumaniqBookingRequest(dispatcher: $dispatcher, logger: $this->createMock(type: LoggerInterface::class));
 
 		self::assertTrue(condition: $service->isAvailable());
 		self::assertSame(expected: 'te-3', actual: $service->bookingFor(lineId: 'line-2', line: self::LINE)['entryId']);

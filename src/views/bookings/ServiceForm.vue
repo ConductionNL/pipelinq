@@ -20,19 +20,11 @@
 <template>
 	<div class="service-form" data-testid="service-form">
 		<div class="form-group">
-			<NcTextField
+			<RequiredNameField
 				id="service-name"
-				:label="t('pipelinq', 'Name') + ' *'"
-				:modelValue="form.name"
-				:error="!!errors.name"
-				:helperText="errors.name"
-				:maxlength="255"
-				@update:modelValue="
-					(v) => {
-						form.name = v
-						validateField('name')
-					}
-				" />
+				v-model="form.name"
+				:error="errors.name"
+				@validate="validateField('name')" />
 		</div>
 
 		<div class="form-group">
@@ -224,15 +216,23 @@
 <script>
 import { translate } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import RequiredNameField from '../../components/bookings/RequiredNameField.vue'
 import ServiceStepsEditor from '../../components/bookings/ServiceStepsEditor.vue'
 import { reportingCurrency } from '../../services/reportingCurrency.js'
 import { serializeStep } from '../../services/serviceSteps.js'
 import { CANCELLATION_POLICY_LABELS, enumOptions } from '../../utils/enumLabels.js'
-import { populateFormWatcher } from '../../utils/formFields.js'
+import { commaList, populateFormWatcher } from '../../utils/formFields.js'
 
 export default {
 	name: 'ServiceForm',
-	components: { NcButton, NcSelect, NcTextField, ServiceStepsEditor },
+	components: {
+		NcButton,
+		NcSelect,
+		NcTextField,
+		RequiredNameField,
+		ServiceStepsEditor,
+	},
+
 	props: {
 		service: {
 			type: Object,
@@ -366,12 +366,11 @@ export default {
 		 * Parse a comma-separated skill list into the array form.
 		 *
 		 * @param {string} value The raw input.
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		onSkillsInput(value) {
-			this.form.requiredSkills = (value || '')
-				.split(',')
-				.map((s) => s.trim())
-				.filter((s) => s.length > 0)
+			this.form.requiredSkills = commaList(value)
 		},
 
 		/**

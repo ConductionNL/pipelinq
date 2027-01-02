@@ -19,13 +19,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The agent panel looks a caller up again with access checks on.
- *
- * @covers \OCA\Pipelinq\Service\Calls\CallerResolver
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallerResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallerResolverTest extends TestCase {
 	/**
 	 * App config values.
@@ -48,12 +50,12 @@ class CallerResolverTest extends TestCase {
 	 * @return CallerResolver The resolver.
 	 */
 	private function resolver(FakeObjectStore $store): CallerResolver {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($store);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $store]]);
 		$logger = new NullLogger();
 
 		return new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger);

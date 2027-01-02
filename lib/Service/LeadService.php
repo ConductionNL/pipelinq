@@ -52,6 +52,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use DateTimeImmutable;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -70,6 +71,7 @@ use Throwable;
  *   through OpenRegister's value objects; each is one MCP tool the scanner reflects on this class.
  */
 class LeadService {
+	use ResolvesRegister;
 
 	/**
 	 * The OpenRegister ObjectService class name (resolved lazily via the container).
@@ -265,7 +267,7 @@ class LeadService {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) An MCP tool's arguments are its parameters.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
-	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
+	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through Mcp\PipelinqScannableServices.
 	 */
 	public function updateLead(
 		string $id,
@@ -337,9 +339,7 @@ class LeadService {
 			return $lead;
 		}
 
-		if (isset($changes['stage']) === true && (string)($lead['stage'] ?? '') !== (string)$changes['stage']) {
-			$changes['stageEnteredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		}
+		$changes = $this->withStageStamp(lead: $lead, changes: $changes);
 
 		$saved = $this->records()->saved(
 			save: static fn (): mixed => $objectService->saveObject(
@@ -357,6 +357,24 @@ class LeadService {
 
 		return ['lead' => $saved];
 	}//end applyLeadUpdate()
+
+	/**
+	 * Stamp `stageEnteredAt` when the update moves the lead to another stage.
+	 *
+	 * @param array<string, mixed> $lead    The stored lead.
+	 * @param array<string, mixed> $changes The fields to change.
+	 *
+	 * @return array<string, mixed> The changes, with the stamp when the stage differs.
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 */
+	private function withStageStamp(array $lead, array $changes): array {
+		if (isset($changes['stage']) === true && (string)($lead['stage'] ?? '') !== (string)$changes['stage']) {
+			$changes['stageEnteredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		}
+
+		return $changes;
+	}//end withStageStamp()
 
 	/**
 	 * The steps the update tool shares with the other curated update tools.
@@ -511,28 +529,81 @@ class LeadService {
 	 * @return array<string, mixed>
 	 */
 	private function buildForecastFromLeads(iterable $rawLeads): array {
+		$rows = $this->orderedStageRows(stages: $this->groupByStage(rawLeads: $rawLeads));
+
+		return [
+			'stages' => $rows,
+			'total' => [
+				'leadCount' => (int)array_sum(array_column($rows, 'leadCount')),
+				'value' => (float)array_sum(array_column($rows, 'value')),
+				'weightedValue' => (float)array_sum(array_column($rows, 'weightedValue')),
+			],
+		];
+	}//end buildForecastFromLeads()
+
+	/**
+	 * Group open leads per stage: count, value, weighted value and the lowest stage order.
+	 *
+	 * @param iterable<mixed> $rawLeads The raw open-lead rows.
+	 *
+	 * @return array<string, array<string, mixed>> The stages by name.
+	 */
+	private function groupByStage(iterable $rawLeads): array {
 		$stages = [];
 		foreach ($rawLeads as $raw) {
-			$lead = $this->mcp->toArray(item: $raw);
+			$lead  = $this->mcp->toArray(item: $raw);
 			$stage = (string)($lead['stage'] ?? 'unspecified');
-			$order = (int)($lead['stageOrder'] ?? PHP_INT_MAX);
+			$row   = ($stages[$stage] ?? $this->emptyStage(stage: $stage, order: (int)($lead['stageOrder'] ?? PHP_INT_MAX)));
 
-			if (isset($stages[$stage]) === false) {
-				$stages[$stage] = [
-					'stage' => $stage,
-					'order' => $order,
-					'leadCount' => 0,
-					'value' => 0.0,
-					'weightedValue' => 0.0,
-				];
-			}
+			$stages[$stage] = $this->withLead(row: $row, lead: $lead);
+		}
 
-			$stages[$stage]['leadCount']++;
-			$stages[$stage]['value'] += (float)($lead['value'] ?? 0);
-			$stages[$stage]['weightedValue'] += (float)($lead['weightedValue'] ?? 0);
-			$stages[$stage]['order'] = min($stages[$stage]['order'], $order);
-		}//end foreach
+		return $stages;
+	}//end groupByStage()
 
+	/**
+	 * A forecast stage row without leads.
+	 *
+	 * @param string $stage The stage name.
+	 * @param int    $order The stage order.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function emptyStage(string $stage, int $order): array {
+		return [
+			'stage' => $stage,
+			'order' => $order,
+			'leadCount' => 0,
+			'value' => 0.0,
+			'weightedValue' => 0.0,
+		];
+	}//end emptyStage()
+
+	/**
+	 * A forecast stage row with one more lead counted in.
+	 *
+	 * @param array<string, mixed> $row  The stage row.
+	 * @param array<string, mixed> $lead The lead.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function withLead(array $row, array $lead): array {
+		$row['leadCount']++;
+		$row['value'] += (float)($lead['value'] ?? 0);
+		$row['weightedValue'] += (float)($lead['weightedValue'] ?? 0);
+		$row['order'] = min($row['order'], (int)($lead['stageOrder'] ?? PHP_INT_MAX));
+
+		return $row;
+	}//end withLead()
+
+	/**
+	 * The stage rows by stage order, without the order key.
+	 *
+	 * @param array<string, array<string, mixed>> $stages The stages by name.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function orderedStageRows(array $stages): array {
 		usort(
 			$stages,
 			static function (array $left, array $right): int {
@@ -540,28 +611,14 @@ class LeadService {
 			}
 		);
 
-		$rows = [];
-		$totalCount = 0;
-		$totalValue = 0.0;
-		$totalWeight = 0.0;
-		foreach ($stages as $row) {
-			unset($row['order']);
-			$rows[] = $row;
-			$totalCount += $row['leadCount'];
-			$totalValue += $row['value'];
-			$totalWeight += $row['weightedValue'];
-		}
-
-		return [
-			'stages' => $rows,
-			'total' => [
-				'leadCount' => $totalCount,
-				'value' => $totalValue,
-				'weightedValue' => $totalWeight,
-			],
-		];
-
-	}//end buildForecastFromLeads()
+		return array_map(
+			static function (array $row): array {
+				unset($row['order']);
+				return $row;
+			},
+			$stages
+		);
+	}//end orderedStageRows()
 
 	/**
 	 * Resolve the configured OpenRegister register + lead schema.
@@ -569,7 +626,7 @@ class LeadService {
 	 * @return array<string, mixed> Either ['register' => ..., 'schema' => ...] or an error envelope.
 	 */
 	private function resolveLeadContext(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 
 		if ($register === '' || $schema === '') {

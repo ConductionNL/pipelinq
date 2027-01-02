@@ -25,11 +25,15 @@
             "properties": {
               "name": {
                 "type": "string",
-                "maxLength": 255
+                "maxLength": 255,
+                "title": "Name",
+                "description": "The name of the person asked to sign the quote."
               },
               "email": {
                 "type": "string",
-                "maxLength": 255
+                "maxLength": 255,
+                "title": "Email address",
+                "description": "The email address the signing link was sent to."
               }
             }
           },

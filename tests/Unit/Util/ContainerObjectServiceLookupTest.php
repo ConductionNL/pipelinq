@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The container's ObjectService is returned; a failure logs the given line.
- *
- * @covers \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  */
+#[CoversTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 class ContainerObjectServiceLookupTest extends TestCase {
 
 	/**
@@ -69,10 +69,10 @@ class ContainerObjectServiceLookupTest extends TestCase {
 	public function testLookup(): void {
 		$service = new \stdClass();
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
-		$this->assertSame($service, $this->host($container, $this->createMock(LoggerInterface::class))->read());
+		$container->expects($this->once())->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
+		$this->assertSame($service, $this->host($container, $this->createStub(LoggerInterface::class))->read());
 
-		$failing = $this->createMock(ContainerInterface::class);
+		$failing = $this->createStub(ContainerInterface::class);
 		$failing->method('get')->willThrowException(new RuntimeException('gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('X: unavailable', ['error' => 'gone']);

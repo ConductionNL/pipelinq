@@ -28,11 +28,12 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class OpenClientOnContactMomentTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$this->ticket = $config['components']['schemas']['ticket'];
@@ -75,6 +76,15 @@ class OpenClientOnContactMomentTest extends TestCase {
 	}//end inboundRules()
 
 	/**
+	 * The inbound rule ids alone, for tests that need only the rule.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function inboundRuleIds(): array {
+		return array_map(static fn (array $row): array => [$row[0]], self::inboundRules());
+	}//end inboundRuleIds()
+
+	/**
 	 * Each rule fires on a created ticket of its channel, as pipelinq, in Nextcloud and as a web push.
 	 *
 	 * @param string $ruleId    The rule.
@@ -84,10 +94,9 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inboundRules
-	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
+	#[DataProvider('inboundRules')]
 	public function testTheRuleFiresOnACreatedTicketOfItsChannel(string $ruleId, string $channel, string $subjectNl, string $subjectEn): void {
 		$rule = $this->rules[$ruleId];
 
@@ -106,10 +115,9 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inboundRules
-	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
+	#[DataProvider('inboundRuleIds')]
 	public function testTheRuleNotifiesTheHandlerAndTheSalesGroup(string $ruleId): void {
 		$this->assertSame(
 			[['kind' => 'field', 'field' => 'assignee'], ['kind' => 'groups', 'groups' => ['sales']]],
@@ -125,10 +133,9 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inboundRules
-	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
+	#[DataProvider('inboundRuleIds')]
 	public function testTheRuleOpensTheRelatedClient(string $ruleId): void {
 		$this->assertSame(
 			[
@@ -142,6 +149,27 @@ class OpenClientOnContactMomentTest extends TestCase {
 		);
 		$this->assertSame('client', $this->ticket['properties']['client']['$ref'], 'the relation field points at a client');
 	}//end testTheRuleOpensTheRelatedClient()
+
+	/**
+	 * Every inbound rule keeps within the two actions a desktop notification allows, with nl and en text throughout.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
+	 */
+	public function testEveryInboundRuleHonoursTheActionCap(): void {
+		foreach (['incomingCall', 'incomingEmail', 'chatWaiting'] as $ruleId) {
+			$rule = $this->rules[$ruleId];
+			$this->assertNotEmpty($rule['subject']['nl'] ?? '', "$ruleId subject nl");
+			$this->assertNotEmpty($rule['subject']['en'] ?? '', "$ruleId subject en");
+			$actions = ($rule['actions'] ?? []);
+			$this->assertLessThanOrEqual(2, count($actions), "$ruleId actions");
+			foreach ($actions as $action) {
+				$this->assertNotEmpty($action['label']['nl'] ?? '', "$ruleId action label nl");
+				$this->assertNotEmpty($action['label']['en'] ?? '', "$ruleId action label en");
+			}
+		}
+	}//end testEveryInboundRuleHonoursTheActionCap()
 
 	/**
 	 * The ticket's other rules are left as they were.

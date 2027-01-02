@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\MailingListController;
 use OCA\Pipelinq\Controller\SubscriptionController;
+use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\Marketing\PreferenceCentreService;
@@ -55,13 +56,13 @@ class MailingListAccessTest extends TestCase {
 	 * @return IUserSession The stubbed session.
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 		return $session;
@@ -75,7 +76,7 @@ class MailingListAccessTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy The stubbed policy.
 	 */
 	private function policy(bool $privileged): ObjectOwnerAccessPolicy {
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 		return $policy;
 	}//end policy()
@@ -88,7 +89,7 @@ class MailingListAccessTest extends TestCase {
 	 * @return IRequest The stubbed request.
 	 */
 	private function request(array $params = []): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
@@ -164,6 +165,7 @@ class MailingListAccessTest extends TestCase {
 				preferences: $this->createMock(PreferenceCentreService::class),
 				userSession: $this->session($uid),
 				policy: $this->policy($privileged),
+				contacts: $this->createMock(MessagingServiceInterface::class),
 			);
 		};
 
@@ -195,6 +197,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $this->createMock(PreferenceCentreService::class),
 			userSession: $this->session('marketeer'),
 			policy: $this->policy(true),
+			contacts: $this->createMock(MessagingServiceInterface::class),
 		);
 
 		$response = $controller->forContact(contactId: 'contact-1');
@@ -212,8 +215,10 @@ class MailingListAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testPreferenceLinkMintsAUrlAndRefusesAnEmptyContact(): void {
-		$preferences = $this->createMock(PreferenceCentreService::class);
+		$preferences = $this->createStub(PreferenceCentreService::class);
 		$preferences->method('preferencesUrlFor')->willReturn('https://crm.test/prefs/token');
+		$contacts = $this->createStub(MessagingServiceInterface::class);
+		$contacts->method('loadContact')->willReturn(['id' => 'contact-1']);
 
 		$controller = new SubscriptionController(
 			request: $this->request(),
@@ -222,6 +227,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $preferences,
 			userSession: $this->session('marketeer'),
 			policy: $this->policy(true),
+			contacts: $contacts,
 		);
 
 		$minted = $controller->preferenceLink(contactId: 'contact-1');
@@ -263,6 +269,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $this->createMock(PreferenceCentreService::class),
 			userSession: $this->session('marketeer'),
 			policy: $this->policy(true),
+			contacts: $this->createMock(MessagingServiceInterface::class),
 		);
 
 		$controller->softOptIn();
@@ -286,6 +293,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $this->createMock(PreferenceCentreService::class),
 			userSession: $this->session('outsider'),
 			policy: $this->policy(false),
+			contacts: $this->createMock(MessagingServiceInterface::class),
 		);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->softOptIn()->getStatus());
@@ -297,7 +305,7 @@ class MailingListAccessTest extends TestCase {
 	 */
 	public function testShowReturnsTheListWithItsCounts(): void {
 		$lists = $this->createMock(MailingListService::class);
-		$lists->method('getMailingListById')->with('list-1')->willReturn(['id' => 'list-1', 'name' => 'Nieuwsbrief']);
+		$lists->expects($this->once())->method('getMailingListById')->with('list-1')->willReturn(['id' => 'list-1', 'name' => 'Nieuwsbrief']);
 		$queries = $this->createMock(SubscriptionQueryService::class);
 		$queries->expects($this->once())->method('countsForList')->with('list-1')->willReturn(['total' => 3]);
 

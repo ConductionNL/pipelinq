@@ -33,9 +33,15 @@
 							}}
 							·
 							{{
-								n('pipelinq', 'max {n} item', 'max {n} items', profile.maxConcurrent || 10, {
-									n: profile.maxConcurrent || 10,
-								})
+								n(
+									'pipelinq',
+									'max {n} item',
+									'max {n} items',
+									profile.maxConcurrent || 10,
+									{
+										n: profile.maxConcurrent || 10,
+									},
+								)
 							}}
 						</span>
 					</div>
@@ -285,9 +291,15 @@ export default {
 		 */
 		async confirmDelete() {
 			const deleted = await this.profilesStore.deleteProfile(this.deleting.id)
-			this.$refs.deleteDialog?.setResult(deleted
-				? { success: true }
-				: { error: this.profilesStore.error || t('pipelinq', 'Deleting failed.') })
+			this.$refs.deleteDialog?.setResult(
+				deleted
+					? { success: true }
+					: {
+							error:
+								this.profilesStore.error
+								|| t('pipelinq', 'Deleting failed.'),
+						},
+			)
 		},
 	},
 }

@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalCleanupServiceInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -57,6 +58,7 @@ class PortalCleanupCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:portal:cleanup')
 			->setDescription('Pseudonymise contacts of closed portal accounts whose retention has lapsed (AVG Art. 17).');
@@ -73,6 +75,7 @@ class PortalCleanupCommand extends Command {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $input is part of the
 	 *  Symfony Command::execute() contract.
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$count = $this->cleanup->run();

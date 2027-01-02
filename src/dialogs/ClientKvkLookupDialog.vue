@@ -28,7 +28,10 @@ creates an organisation client from it.
 			<p v-else-if="searched && rows.length === 0" class="client-kvk__empty">
 				{{ t('pipelinq', 'No company found.') }}
 			</p>
-			<ul v-if="rows.length > 0" class="client-kvk__results" :aria-label="t('pipelinq', 'Companies found')">
+			<ul
+				v-if="rows.length > 0"
+				class="client-kvk__results"
+				:aria-label="t('pipelinq', 'Companies found')">
 				<li v-for="row in rows" :key="row.id">
 					<button
 						type="button"
@@ -36,7 +39,9 @@ creates an organisation client from it.
 						:data-testid="`client-kvk-result-${row.id}`"
 						@click="pick(row.id)">
 						<span class="client-kvk__name">{{ row.label }}</span>
-						<span class="client-kvk__secondary">{{ row.secondary }}</span>
+						<span class="client-kvk__secondary">{{
+							row.secondary
+						}}</span>
 					</button>
 				</li>
 			</ul>
@@ -94,7 +99,9 @@ export default {
 		 * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
 		 */
 		rows() {
-			return this.companies.map((company) => kvkCompanyRow(company)).filter((row) => row.id !== '')
+			return this.companies
+				.map((company) => kvkCompanyRow(company))
+				.filter((row) => row.id !== '')
 		},
 	},
 
@@ -115,11 +122,16 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await this.http.get(generateUrl('/apps/pipelinq/api/kvk/search'), { params: { q } })
+				const { data } = await this.http.get(
+					generateUrl('/apps/pipelinq/api/kvk/search'),
+					{ params: { q } },
+				)
 				this.companies = Array.isArray(data?.results) ? data.results : []
 			} catch (err) {
 				this.companies = []
-				this.error = err?.response?.data?.error || t('pipelinq', 'The KVK could not be asked. Try again.')
+				this.error =
+					err?.response?.data?.error
+					|| t('pipelinq', 'The KVK could not be asked. Try again.')
 			} finally {
 				this.searched = true
 				this.busy = false
@@ -134,7 +146,9 @@ export default {
 		 * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
 		 */
 		pick(kvkNumber) {
-			const company = this.companies.find((c) => String(c?.kvkNummer || '') === kvkNumber)
+			const company = this.companies.find(
+				(c) => String(c?.kvkNummer || '') === kvkNumber,
+			)
 			if (company) {
 				this.$emit('picked', company)
 			}

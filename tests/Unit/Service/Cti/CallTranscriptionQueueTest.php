@@ -31,16 +31,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * An attached recording queues its transcription only when an administrator switched it on.
  *
- * @covers \OCA\Pipelinq\Service\CtiService
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\Cti\CallRecording
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\Pipelinq\Service\CtiService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\CallRecording::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CallTranscriptionQueueTest extends TestCase {
 
 	/**
@@ -64,7 +69,7 @@ class CallTranscriptionQueueTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => (['call_transcription_enabled' => $enabled][$key] ?? $default)
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(IJobList::class)->willReturn($jobs);
+		$container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([IJobList::class], array_slice($args, 0, count([IJobList::class]))) ?? $jobs));
 
 		return new CtiService(
 			$container,

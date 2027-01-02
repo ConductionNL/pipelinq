@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\ArticleMoveServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -103,6 +104,7 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
+	#[Override]
 	public function run(): array {
 		$result = ['status' => 'portaliq-missing', 'moved' => 0, 'alreadyMoved' => 0, 'failed' => 0, 'references' => 0, 'renamedSlugs' => []];
 		if ($this->portaliq->isReady() === false) {
@@ -127,6 +129,8 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 	 * @param array<string, mixed> $result The report, updated.
 	 *
 	 * @return array<string, string> Old identity => portaliq id, for every article that is in portaliq.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectIdentities is the pure identity reader shared with the article move.
 	 */
 	private function moveAll(array &$result): array {
 		$byLegacy = [];
@@ -140,7 +144,7 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 		foreach ($this->store->findAll(schemaSlug: $this->articleSchema()) as $article) {
 			$newId = $this->moveOne(article: $article, byLegacy: $byLegacy, slugs: $slugs, result: $result);
 			if ($newId !== '') {
-				$renames = (array_fill_keys($this->identitiesOf(object: $article), $newId) + $renames);
+				$renames = (array_fill_keys(ObjectIdentities::all(object: $article), $newId) + $renames);
 			}
 		}
 
@@ -355,44 +359,6 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 
 		return 1;
 	}//end saveRewritten()
-
-	/**
-	 * Every identity an object answers to: uuid, id and slug, at the top level and under `@self`.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return array<int, string> Non-empty identities.
-	 */
-	private function identitiesOf(array $object): array {
-		$sources = [$object, $this->selfOf(object: $object)];
-		$out     = [];
-		foreach (['uuid', 'id', 'slug'] as $key) {
-			foreach ($sources as $source) {
-				$value = ($source[$key] ?? null);
-				if (is_scalar($value) === true && (string)$value !== '') {
-					$out[] = (string)$value;
-				}
-			}
-		}
-
-		return array_values(array_unique($out));
-	}//end identitiesOf()
-
-	/**
-	 * An object's `@self` block, or an empty array when it has none.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return array<string, mixed> The block.
-	 */
-	private function selfOf(array $object): array {
-		$self = ($object['@self'] ?? []);
-		if (is_array($self) === false) {
-			return [];
-		}
-
-		return $self;
-	}//end selfOf()
 
 	/**
 	 * pipelinq's article schema slug.

@@ -27,7 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Quote;
 
-use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
+use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -86,11 +88,7 @@ class QuoteSigningDocument {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function copyForSigning(string $quoteId, string $leadId, string $number, string $uid): ?File {
-		$pdf = $this->findPdf(objectId: $quoteId, number: $number, anyPdf: true);
-		if ($pdf === null && $leadId !== '' && $number !== '') {
-			$pdf = $this->findPdf(objectId: $leadId, number: $number, anyPdf: false);
-		}
-
+		$pdf = $this->quotePdf(quoteId: $quoteId, quote: ['lead' => $leadId, 'number' => $number]);
 		if ($pdf === null) {
 			return null;
 		}
@@ -100,6 +98,28 @@ class QuoteSigningDocument {
 
 		return $folder->newFile($name, $pdf->getContent());
 	}//end copyForSigning()
+
+	/**
+	 * The quote's PDF: the first `.pdf` file on the quote, else on its lead,
+	 * whose name holds the quote number; without a number, the first PDF on the quote.
+	 *
+	 * @param string               $quoteId The quote.
+	 * @param array<string, mixed> $quote   The quote's data: its `lead` and `number`, each optional.
+	 *
+	 * @return File|null The PDF, or null when the quote has none.
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function quotePdf(string $quoteId, array $quote): ?File {
+		$leadId = (string)($quote['lead'] ?? '');
+		$number = (string)($quote['number'] ?? '');
+		$pdf    = $this->findPdf(objectId: $quoteId, number: $number, anyPdf: true);
+		if ($pdf === null && $leadId !== '' && $number !== '') {
+			$pdf = $this->findPdf(objectId: $leadId, number: $number, anyPdf: false);
+		}
+
+		return $pdf;
+	}//end quotePdf()
 
 	/**
 	 * Store filinq's signed copy with the quote, under a name no file on the quote has yet.
@@ -112,7 +132,7 @@ class QuoteSigningDocument {
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestAttachments::freeName is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) TicketUploads::freeName is a pure stateless helper.
 	 */
 	public function storeSigned(string $quoteId, string $registerId, string $fileRef): string {
 		$signed = $this->fileById(fileRef: $fileRef);
@@ -123,14 +143,10 @@ class QuoteSigningDocument {
 		try {
 			$files = $this->container->get(self::FILE_SERVICE);
 			$taken = self::names(files: $files->getFiles($quoteId));
-			$name  = PortalRequestAttachments::freeName(name: self::originalName(name: $signed->getName()), taken: $taken);
+			$name  = TicketUploads::freeName(name: self::originalName(name: $signed->getName()), taken: $taken);
 			$files->addFile(
-				objectEntity: $quoteId,
-				registerId: $registerId,
-				fileName: $name,
-				content: $signed->getContent(),
-				share: false,
-				tags: []
+				target: new FileTarget(object: $quoteId, registerId: $registerId),
+				upload: new FileUpload(fileName: $name, content: $signed->getContent(), share: false)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Pipelinq: the signed copy of a quote could not be stored', ['quote' => $quoteId, 'exception' => $e->getMessage()]);
@@ -151,32 +167,57 @@ class QuoteSigningDocument {
 	 * @return File|null
 	 */
 	private function findPdf(string $objectId, string $number, bool $anyPdf): ?File {
-		try {
-			$files = (array) $this->container->get(self::FILE_SERVICE)->getFiles($objectId);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: the files of a record could not be read for signing', ['object' => $objectId, 'exception' => $e->getMessage()]);
-
-			return null;
-		}
-
-		$pdfs = array_values(
-			array_filter(
-				$files,
-				static fn (mixed $file): bool => $file instanceof File && str_ends_with(strtolower($file->getName()), '.pdf')
-			)
-		);
+		$pdfs = $this->pdfsOf(objectId: $objectId);
 		foreach ($pdfs as $pdf) {
 			if ($number !== '' && str_contains($pdf->getName(), $number) === true) {
 				return $pdf;
 			}
 		}
 
-		if ($anyPdf === true && $pdfs !== []) {
-			return $pdfs[0];
+		if ($anyPdf === true) {
+			return ($pdfs[0] ?? null);
 		}
 
 		return null;
 	}//end findPdf()
+
+	/**
+	 * The PDF files attached to a record, none when the files could not be read.
+	 *
+	 * @param string $objectId The record.
+	 *
+	 * @return array<int, File>
+	 */
+	private function pdfsOf(string $objectId): array {
+		$files = $this->filesOf(objectId: $objectId);
+		if ($files === null) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$files,
+				static fn (mixed $file): bool => $file instanceof File && str_ends_with(strtolower($file->getName()), '.pdf')
+			)
+		);
+	}//end pdfsOf()
+
+	/**
+	 * The files attached to a record, or null when they could not be read.
+	 *
+	 * @param string $objectId The record.
+	 *
+	 * @return array<int|string, mixed>|null
+	 */
+	private function filesOf(string $objectId): ?array {
+		try {
+			return (array) $this->container->get(self::FILE_SERVICE)->getFiles($objectId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: the files of a record could not be read for signing', ['object' => $objectId, 'exception' => $e->getMessage()]);
+
+			return null;
+		}
+	}//end filesOf()
 
 	/**
 	 * The user's signing folder, made when it is not there yet.

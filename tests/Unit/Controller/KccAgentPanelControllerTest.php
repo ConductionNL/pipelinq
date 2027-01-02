@@ -20,17 +20,19 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * `GET /api/kcc/agent-panel`: whose calls are read, which call is focused, and who is refused.
  *
- * @covers \OCA\Pipelinq\Controller\KccAgentPanelController
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Controller\KccAgentPanelController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class KccAgentPanelControllerTest extends TestCase {
 	/**
 	 * Build the controller.
@@ -42,7 +44,7 @@ class KccAgentPanelControllerTest extends TestCase {
 	 * @return KccAgentPanelController The controller.
 	 */
 	private function controller(AgentPanelReaderInterface $panel, ?string $uid, bool $privileged = true): KccAgentPanelController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		// A uid in the request must not be read: the calls asked about are the session's.
 		$request->method('getParam')->willReturn('agent-2');
 

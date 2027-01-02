@@ -45,14 +45,15 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -63,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-005
  */
 class MigratePosBookkeepingToShillinq implements IRepairStep {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use ContainerObjectServiceLookup;
 	use \OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
@@ -105,6 +107,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 * @return string The step name.
 	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Migrate POS bookkeeping (GL mapping + outbound journal) to the shillinq integration registry';
 	}//end getName()
@@ -122,13 +125,14 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-005
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			$output->warning('OpenRegister not installed — skipping POS bookkeeping migration.');
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->warning('Pipelinq register not configured — skipping POS bookkeeping migration.');
 			return;
@@ -236,13 +240,8 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 * @return string One of 'raised', 'projected', 'pending', 'skipped'.
 	 */
 	private function migrateOne(object $objectService, string $register, array $outbound, array $zReportsById): string {
-		$zReportRef = (string)($outbound['zReport'] ?? '');
-		$zReport = $zReportsById[$zReportRef] ?? null;
+		$zReport = $this->parentZReport(outbound: $outbound, zReportsById: $zReportsById);
 		if ($zReport === null) {
-			$this->logger->warning(
-				'POS bookkeeping migration: parent Z-report not found for outbound',
-				['zReportRef' => $zReportRef]
-			);
 			return 'skipped';
 		}
 
@@ -267,15 +266,49 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 			return 'projected';
 		}
 
-		// In-flight (pending / failed / staged / draft): re-raise through the
-		// registry with the ORIGINAL idempotency key so shillinq de-duplicates.
+		return $this->reraise(zReport: $zReport, idempotencyKey: $idempotencyKey);
+	}//end migrateOne()
+
+	/**
+	 * Find the parent Z-report of an outbound record, warning when it is gone.
+	 *
+	 * @param array<string, mixed> $outbound The outbound record.
+	 * @param array<string, array> $zReportsById The Z-reports indexed by id + slug.
+	 *
+	 * @return array<string, mixed>|null The Z-report, or null when not found.
+	 */
+	private function parentZReport(array $outbound, array $zReportsById): ?array {
+		$zReportRef = (string)($outbound['zReport'] ?? '');
+		$zReport = $zReportsById[$zReportRef] ?? null;
+		if ($zReport === null) {
+			$this->logger->warning(
+				'POS bookkeeping migration: parent Z-report not found for outbound',
+				['zReportRef' => $zReportRef]
+			);
+		}
+
+		return $zReport;
+	}//end parentZReport()
+
+	/**
+	 * Re-raise an in-flight outbound through the registry with its original key.
+	 *
+	 * In-flight means pending / failed / staged / draft; the original
+	 * idempotency key lets shillinq de-duplicate.
+	 *
+	 * @param array<string, mixed> $zReport The Z-report.
+	 * @param string $idempotencyKey The outbound's idempotency key.
+	 *
+	 * @return string 'raised' or 'pending'.
+	 */
+	private function reraise(array $zReport, string $idempotencyKey): string {
 		$result = $this->service->dispatchRaise(zReport: $zReport, idempotencyKey: $idempotencyKey);
 		if ((string)($result['bookkeepingStatus'] ?? '') === 'raised') {
 			return 'raised';
 		}
 
 		return 'pending';
-	}//end migrateOne()
+	}//end reraise()
 
 	/**
 	 * Project an already-posted outcome onto the parent Z-report.

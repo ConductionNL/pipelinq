@@ -3,7 +3,10 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 
   The weekly marketing review (marketing-integrated-campaigns, ADR-112): what
-  moved last week, what to try, and three topic ideas.
+  moved last week, what to try, and three topic ideas. The body section of the
+  declarative WeeklyReviewPage dashboard: the page owns the header, the
+  documentation link, the editor button and the "Compose again" action, and
+  reaches this section through the page refresh signal.
 
   🔴 ONE FETCH. GET /api/weekly-review returns the whole record and this page
   paints from it. pipelinq#1781 fixed a page that asked the server once per
@@ -17,26 +20,6 @@
 -->
 <template>
 	<div class="weekly-review">
-		<CnPageHeader
-			:title="t('pipelinq', 'Weekly review')"
-			:description="subtitle">
-			<template #extra>
-				<div class="weekly-review__header-actions">
-					<NcButton
-						variant="secondary"
-						data-testid="weekly-review-refresh"
-						:disabled="loading"
-						@click="regenerate">
-						<template #icon>
-							<Refresh :size="18" />
-						</template>
-						{{ t('pipelinq', 'Compose again') }}
-					</NcButton>
-					<CnBuildiqEditButton />
-				</div>
-			</template>
-		</CnPageHeader>
-
 		<NcLoadingIcon v-if="loading" :size="32" />
 
 		<NcEmptyContent
@@ -66,13 +49,17 @@
 					data-testid="weekly-review-agent-mark">
 					{{
 						generatedLabel
-							? t('pipelinq', 'An agent wrote this summary: {agent}, on {when}', {
-								agent: review.agentAuthoredBy,
-								when: generatedLabel,
-							})
+							? t(
+									'pipelinq',
+									'An agent wrote this summary: {agent}, on {when}',
+									{
+										agent: review.agentAuthoredBy,
+										when: generatedLabel,
+									},
+								)
 							: t('pipelinq', 'An agent wrote this summary: {agent}', {
-								agent: review.agentAuthoredBy,
-							})
+									agent: review.agentAuthoredBy,
+								})
 					}}
 				</p>
 			</section>
@@ -94,7 +81,9 @@
 			<div class="weekly-review__pair">
 				<section class="weekly-review__card">
 					<h3>{{ t('pipelinq', 'What moved') }}</h3>
-					<ul class="weekly-review__lines" data-testid="weekly-review-highlights">
+					<ul
+						class="weekly-review__lines"
+						data-testid="weekly-review-highlights">
 						<li
 							v-for="(line, index) in highlights"
 							:key="`h${index}`"
@@ -103,26 +92,46 @@
 								v-if="line.direction === 'up'"
 								class="weekly-review__direction weekly-review__direction--up"
 								:size="16"
-								:title="t('pipelinq', 'Higher than the week before')" />
+								:title="
+									t('pipelinq', 'Higher than the week before')
+								" />
 							<ArrowDown
 								v-else-if="line.direction === 'down'"
 								class="weekly-review__direction weekly-review__direction--down"
 								:size="16"
-								:title="t('pipelinq', 'Lower than the week before')" />
+								:title="
+									t('pipelinq', 'Lower than the week before')
+								" />
 							<span>{{ line.text }}</span>
 						</li>
-						<li v-if="highlights.length === 0" class="weekly-review__none">
-							{{ t('pipelinq', 'Nothing moved that the sources can show.') }}
+						<li
+							v-if="highlights.length === 0"
+							class="weekly-review__none">
+							{{
+								t(
+									'pipelinq',
+									'Nothing moved that the sources can show.',
+								)
+							}}
 						</li>
 					</ul>
 				</section>
 				<section class="weekly-review__card">
 					<h3>{{ t('pipelinq', 'What to try') }}</h3>
-					<ul class="weekly-review__lines" data-testid="weekly-review-suggestions">
-						<li v-for="(line, index) in review.suggestions" :key="`s${index}`">
+					<ul
+						class="weekly-review__lines"
+						data-testid="weekly-review-suggestions">
+						<li
+							v-for="(line, index) in review.suggestions"
+							:key="`s${index}`">
 							{{ line }}
 						</li>
-						<li v-if="!review.suggestions || review.suggestions.length === 0" class="weekly-review__none">
+						<li
+							v-if="
+								!review.suggestions
+								|| review.suggestions.length === 0
+							"
+							class="weekly-review__none">
 							{{ t('pipelinq', 'No suggestions this week.') }}
 						</li>
 					</ul>
@@ -132,11 +141,15 @@
 			<section class="weekly-review__card">
 				<h3>{{ t('pipelinq', 'Ideas for topics') }}</h3>
 				<ul class="weekly-review__ideas" data-testid="weekly-review-ideas">
-					<li v-for="(line, index) in review.topicIdeas" :key="`i${index}`">
+					<li
+						v-for="(line, index) in review.topicIdeas"
+						:key="`i${index}`">
 						<CnStatusBadge :label="line" variant="info" size="small" />
 					</li>
 				</ul>
-				<p v-if="!review.topicIdeas || review.topicIdeas.length === 0" class="weekly-review__none">
+				<p
+					v-if="!review.topicIdeas || review.topicIdeas.length === 0"
+					class="weekly-review__none">
 					{{ t('pipelinq', 'No topic ideas this week.') }}
 				</p>
 			</section>
@@ -147,18 +160,19 @@
 </template>
 
 <script>
-import { CnBuildiqEditButton, CnPageHeader, CnStatusBadge } from '@conduction/nextcloud-vue'
+import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { getCanonicalLocale } from '@nextcloud/l10n'
-import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
 import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
 import CalendarWeek from 'vue-material-design-icons/CalendarWeek.vue'
-import Refresh from 'vue-material-design-icons/Refresh.vue'
-import { degradedSources, highlightLines, isAgentAuthored } from '../../services/journeyLabels.js'
 import {
-	fetchWeeklyReview,
-	generateWeeklyReview,
-} from '../../services/journeysApi.js'
+	degradedSources,
+	highlightLines,
+	isAgentAuthored,
+} from '../../services/journeyLabels.js'
+import { fetchWeeklyReview } from '../../services/journeysApi.js'
 
 export default {
 	name: 'WeeklyReviewView',
@@ -166,14 +180,10 @@ export default {
 		ArrowDown,
 		ArrowUp,
 		CalendarWeek,
-		CnBuildiqEditButton,
-		CnPageHeader,
 		CnStatusBadge,
-		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcNoteCard,
-		Refresh,
 	},
 
 	data() {
@@ -185,23 +195,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The line under the title: today's date and what the review covers.
-		 *
-		 * @return {string}
-		 * @spec exclude presentational subtitle of the weekly review
-		 */
-		subtitle() {
-			const today = new Intl.DateTimeFormat(getCanonicalLocale() || undefined, {
-				weekday: 'long',
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-			}).format(new Date())
-			const lead = today.charAt(0).toUpperCase() + today.slice(1)
-			return `${lead} · ${this.t('pipelinq', 'newsletters, posts and search traffic of last week')}`
-		},
-
 		/**
 		 * The first day of the reviewed week as day and month ("28 september").
 		 *
@@ -236,7 +229,9 @@ export default {
 		 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 		 */
 		generatedLabel() {
-			const date = this.review?.generatedAt ? new Date(this.review.generatedAt) : null
+			const date = this.review?.generatedAt
+				? new Date(this.review.generatedAt)
+				: null
 			if (date === null || Number.isNaN(date.getTime())) {
 				return ''
 			}
@@ -267,8 +262,27 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the review and listen for the page refresh.
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
+	 */
 	mounted() {
 		this.load()
+		// The page's "Compose again" action and its Refresh both send this; the page waits for the reload.
+		this.onPageRefresh = (payload) => {
+			payload?.waitUntil?.(this.load())
+		}
+		subscribe('cn:page:refresh', this.onPageRefresh)
+	},
+
+	/**
+	 * Stop listening for the page refresh.
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
+	 */
+	beforeUnmount() {
+		unsubscribe('cn:page:refresh', this.onPageRefresh)
 	},
 
 	methods: {
@@ -279,30 +293,13 @@ export default {
 		 */
 		async load() {
 			this.loading = true
+			this.error = ''
 			try {
 				this.review = await fetchWeeklyReview()
 			} catch (e) {
 				this.error =
 					e?.response?.data?.error
 					|| this.t('pipelinq', 'Could not read the weekly review.')
-			}
-			this.loading = false
-		},
-
-		/**
-		 * Compose last week's numbers again.
-		 *
-		 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
-		 */
-		async regenerate() {
-			this.loading = true
-			this.error = ''
-			try {
-				this.review = await generateWeeklyReview()
-			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					|| this.t('pipelinq', 'Could not compose the weekly review.')
 			}
 			this.loading = false
 		},
@@ -315,15 +312,7 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
-	/* The title at 96, as the Dq page headers (28px under the content top). */
-	padding: 28px 28px 24px;
-}
-
-.weekly-review__header-actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: 10px;
+	padding: 0 28px 24px;
 }
 
 .weekly-review__none {

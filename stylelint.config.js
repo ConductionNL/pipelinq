@@ -13,10 +13,13 @@ module.exports = {
 			rules: {
 				'declaration-property-value-disallowed-list': [
 					{
-						'/.*/': ['/^(?![\\s\\S]*var\\(--)[\\s\\S]*#[0-9a-fA-F]{3,8}\\b/'],
+						'/.*/': [
+							'/^(?![\\s\\S]*var\\(--)[\\s\\S]*#[0-9a-fA-F]{3,8}\\b/',
+						],
 					},
 					{
-						message: (property, value) => `Hard-coded colour in "${property}: ${value}". Use a Nextcloud theme variable such as var(--color-primary-element), var(--color-main-text), var(--color-main-background), var(--color-border), var(--color-error), var(--color-warning) or var(--color-success); keep a hex only as the fallback of a var().`,
+						message: (property, value) =>
+							`Hard-coded colour in "${property}: ${value}". Use a Nextcloud theme variable such as var(--color-primary-element), var(--color-main-text), var(--color-main-background), var(--color-border), var(--color-error), var(--color-warning) or var(--color-success); keep a hex only as the fallback of a var().`,
 					},
 				],
 			},

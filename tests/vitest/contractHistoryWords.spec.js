@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,8 +16,15 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '96-contracts.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const fragment = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'src', 'manifest.d', '96-contracts.json'),
+		'utf8',
+	),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
 const page = fragment.pages.find((p) => p.id === 'ContractDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
@@ -32,7 +39,10 @@ const action = (id) => page.config.headerActions.find((a) => a.id === id)
  */
 function statusLine(content, to) {
 	const rule = content.changeLabels.find((c) => c.field === 'status')
-	return nl[rule.label].replace('{changed.status}', nl[content.valueLabels.status[to]])
+	return nl[rule.label].replace(
+		'{changed.status}',
+		nl[content.valueLabels.status[to]],
+	)
 }
 
 describe('contract history in words', () => {
@@ -46,11 +56,19 @@ describe('contract history in words', () => {
 		})
 
 		it(`${id}: names the events as the board does`, () => {
-			expect(statusLine(content, 'expiring')).toBe('Status gewijzigd naar Verloopt binnenkort')
-			const lead = content.changeLabels.find((c) => c.field === 'renewalLeadRef')
+			expect(statusLine(content, 'expiring')).toBe(
+				'Status gewijzigd naar Verloopt binnenkort',
+			)
+			const lead = content.changeLabels.find(
+				(c) => c.field === 'renewalLeadRef',
+			)
 			expect(nl[lead.label]).toBe('Verlengingslead aangemaakt')
-			const invoice = content.changeLabels.find((c) => c.field === 'invoiceReference')
-			expect(nl[invoice.label]).toBe('Naar facturering gestuurd, {changed.invoiceReference}')
+			const invoice = content.changeLabels.find(
+				(c) => c.field === 'invoiceReference',
+			)
+			expect(nl[invoice.label]).toBe(
+				'Naar facturering gestuurd, {changed.invoiceReference}',
+			)
 			expect(nl[content.actionLabels.create]).toBe('Aangemaakt door {actor}')
 			expect(nl[content.actionLabels.update]).toBe('Bijgewerkt')
 		})
@@ -76,5 +94,11 @@ describe('contract actions as the board', () => {
 
 	it('draws the renewal lead button without an icon', () => {
 		expect(action('open-renewal-lead').icon).toBeUndefined()
+		expect(nl[action('open-renewal-lead').label]).toBe('Verlengingslead openen')
+		expect(action('open-renewal-lead').visibleWhen).toEqual({
+			field: 'renewalLeadRef',
+			op: 'neq',
+			value: '',
+		})
 	})
 })

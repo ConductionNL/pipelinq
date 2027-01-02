@@ -23,6 +23,7 @@ SHALL say why.
 - AND no audio file exists in Nextcloud Files or OpenRegister for that call
 
 #### Scenario: No speech-to-text provider
+@e2e exclude covered by CallTranscriptionServiceTest::testWithoutAProviderTheStatusIsUnavailable (phpunit): with no speech-to-text task type the contact moment is saved with transcriptStatus unavailable and nothing is written or deleted.
 
 - GIVEN transcription is on but no provider serves speech to text
 - WHEN a recording is attached
@@ -42,6 +43,7 @@ agent SHALL see only reviews of their own calls.
 - THEN the review shows a weighted total and status shared
 
 #### Scenario: Agents do not see each other's reviews
+@e2e exclude the filtering is OpenRegister's per-object read rule that the register declares, so what pipelinq can pin is the rule itself; covered by CallReviewReadAccessTest (phpunit): the callReview schema is readable only by the call review group, the reviewer of the review and the agent whose call it is, and no grant is open to every authenticated user; opening the read rule to any signed-in user fails both cases.
 
 - GIVEN a shared review of Sanne's call
 - WHEN agent Mehmet opens My Work
@@ -54,6 +56,7 @@ mark each coaching point agreed. When all points are agreed the review SHALL sho
 agreed to the reviewer.
 
 #### Scenario: Sanne agrees both points
+@e2e exclude covered by CoachingPointAgreementTest::testAgreeingBothPointsMakesTheReviewAgreed (phpunit): Sanne may agree each point of her shared review, the review stays shared after the first and becomes agreed after the second, both points carrying their dates; the status rule returning the old status fails it.
 
 - GIVEN a shared review with two coaching points
 - WHEN Sanne presses Agree on both in My Work

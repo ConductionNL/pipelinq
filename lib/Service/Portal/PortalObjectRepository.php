@@ -50,10 +50,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\NullableRowIdOf;
+use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -71,6 +74,7 @@ use RuntimeException;
  */
 class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	use CastingPayloadToArray;
+	use RowsOrEmpty;
 	use NullableRowIdOf {
 		idOf as public;
 	}
@@ -89,12 +93,14 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param PortalServiceAccount $serviceAccount The account every write runs as.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PortalServiceAccount $serviceAccount,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -113,7 +119,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	public function registerId(): string {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, self::PORTAL_REGISTER_KEY, '');
 		if ($register === '') {
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+			$register = $this->registerResolver->resolve();
 		}
 
 		if ($register === '') {
@@ -167,6 +173,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function find(string $schemaSlug, string $id): ?array {
 		if ($id === '') {
 			return null;
@@ -209,32 +216,22 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$base = [
 			'register' => $this->registerId(),
 			'schema' => $this->schemaId(schemaSlug: $schemaSlug),
 		];
 
-		try {
-			$results = $this->objectService()->findAll(
+		return $this->rowsOrEmpty(
+			fetch: fn () => $this->objectService()->findAll(
 				config: ['filters' => array_merge($base, $filters)],
 				_rbac: false,
 				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq portal: findAll failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(object: $result);
-		}
-
-		return $objects;
+			),
+			failure: 'Pipelinq portal: findAll failed',
+			context: ['schema' => $schemaSlug]
+		);
 	}//end findAll()
 
 	/**
@@ -269,6 +266,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function save(string $schemaSlug, array $data, ?string $id = null): array {
 		// Never trust a client-derived self envelope.
 		unset($data['@self']);

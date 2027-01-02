@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
  */
 
 declare(strict_types=1);
@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\Pipelinq\Service\Quote\PaymentInstalments;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The board's thirty/seventy, three parts, rounding to the cent, and the terms that stay text.
- *
- * @covers \OCA\Pipelinq\Service\Quote\PaymentInstalments
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\PaymentInstalments::class)]
 final class PaymentInstalmentsTest extends TestCase {
 
 	/**
@@ -79,6 +79,8 @@ final class PaymentInstalmentsTest extends TestCase {
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '30% bij opdracht, 60% na oplevering', total: 4750.0));
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '30% bij opdracht, de rest na oplevering', total: 4750.0));
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '100%', total: 4750.0));
+		// A zero part adds up to 100% but is no instalment.
+		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '0% bij opdracht, 100% na oplevering', total: 4750.0));
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '', total: 4750.0));
 	}//end testOtherTermsStayText()
 

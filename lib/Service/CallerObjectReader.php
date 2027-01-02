@@ -29,10 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,17 +48,21 @@ use Throwable;
 class CallerObjectReader implements CallerObjectReaderInterface
 {
 
+    use ObjectEntityData;
+
     /**
      * Constructor.
      *
      * @param ContainerInterface $container OpenRegister's ObjectService.
      * @param IAppConfig         $appConfig The register and schema ids.
      * @param LoggerInterface    $logger    Logger.
+     * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
      */
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly IAppConfig $appConfig,
         private readonly LoggerInterface $logger,
+        private readonly RegisterResolverServiceInterface $registerResolver,
     ) {
 
     }//end __construct()
@@ -67,9 +74,10 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[Override]
     public function register(): string
     {
-        return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        return $this->registerResolver->resolve();
 
     }//end register()
 
@@ -83,11 +91,28 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[Override]
     public function read(string $id, string $schemaKey): ?array
     {
-        return $this->readFromSchema(id: $id, schema: $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, ''));
+        return $this->readFromSchema(id: $id, schema: $this->schema(schemaKey: $schemaKey));
 
     }//end read()
+
+    /**
+     * The schema id an app config key holds, or '' when unconfigured.
+     *
+     * @param string $schemaKey The app config key, e.g. `client_schema`.
+     *
+     * @return string The schema id.
+     *
+     * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     */
+    #[Override]
+    public function schema(string $schemaKey): string
+    {
+        return $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+
+    }//end schema()
 
     /**
      * One object's data from a schema named by id or slug, or null.
@@ -99,6 +124,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/record-documents/spec.md#requirement-a-configured-record-type-has-a-document
      */
+    #[Override]
     public function readFromSchema(string $id, string $schema): ?array
     {
         $register = $this->register();
@@ -124,30 +150,5 @@ class CallerObjectReader implements CallerObjectReaderInterface
         return self::data(object: $object);
 
     }//end readFromSchema()
-
-    /**
-     * The data of an OpenRegister object, whether it came back as an entity or an array.
-     *
-     * @param mixed $object The object.
-     *
-     * @return array<string, mixed> Its data.
-     */
-    private static function data(mixed $object): array
-    {
-        if (is_array($object) === true) {
-            return $object;
-        }
-
-        if (is_object($object) === true && method_exists($object, 'getObject') === true) {
-            return (array) $object->getObject();
-        }
-
-        if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-            return (array) $object->jsonSerialize();
-        }
-
-        return [];
-
-    }//end data()
 
 }//end class

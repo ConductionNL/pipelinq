@@ -62,7 +62,14 @@
 			</div>
 
 			<div v-if="atCapacityCount > 0" class="routing-panel__note">
-				{{ n('pipelinq', '%n matching agent at capacity', '%n matching agents at capacity', atCapacityCount) }}
+				{{
+					n(
+						'pipelinq',
+						'%n matching agent at capacity',
+						'%n matching agents at capacity',
+						atCapacityCount,
+					)
+				}}
 			</div>
 		</div>
 		<NcButton
@@ -215,10 +222,16 @@ export default {
 		 */
 		workloadTitle(suggestion) {
 			const max = suggestion.maxConcurrent || 10
-			return this.n('pipelinq', '{n} of {max} item', '{n} of {max} items', max, {
-				n: suggestion.workload || 0,
+			return this.n(
+				'pipelinq',
+				'{n} of {max} item',
+				'{n} of {max} items',
 				max,
-			})
+				{
+					n: suggestion.workload || 0,
+					max,
+				},
+			)
 		},
 	},
 }

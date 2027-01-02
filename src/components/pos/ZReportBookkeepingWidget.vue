@@ -23,7 +23,12 @@
 		:showRefresh="false"
 		:showRequestFeature="false">
 		<NcNoteCard type="info">
-			{{ t('pipelinq', 'The general ledger, the VAT posting and the journal entry are managed in shillinq. Pipelinq only passes on the facts of this POS day through the integration registry.') }}
+			{{
+				t(
+					'pipelinq',
+					'The general ledger, the VAT posting and the journal entry are managed in shillinq. Pipelinq only passes on the facts of this POS day through the integration registry.',
+				)
+			}}
 		</NcNoteCard>
 
 		<dl class="z-bookkeeping__facts">
@@ -36,7 +41,11 @@
 			<div class="z-bookkeeping__fact" data-testid="z-bookkeeping-fact">
 				<dt>{{ t('pipelinq', 'Journal entry id in shillinq') }}</dt>
 				<dd>
-					<code v-if="zReport.shillinqJournalEntryId" data-testid="pos-eod-journal-id">{{ zReport.shillinqJournalEntryId }}</code>
+					<code
+						v-if="zReport.shillinqJournalEntryId"
+						data-testid="pos-eod-journal-id"
+						>{{ zReport.shillinqJournalEntryId }}</code
+					>
 					<template v-else>
 						{{ t('pipelinq', 'none yet') }}
 					</template>
@@ -125,7 +134,12 @@
 		<ConfirmDialog
 			v-if="showRetryConfirm"
 			:name="t('pipelinq', 'Re-raise journal entry')"
-			:message="t('pipelinq', 'Re-raise journal entry at shillinq? This uses the same idempotency key, so shillinq prevents duplicate postings.')"
+			:message="
+				t(
+					'pipelinq',
+					'Re-raise journal entry at shillinq? This uses the same idempotency key, so shillinq prevents duplicate postings.',
+				)
+			"
 			:confirmLabel="t('pipelinq', 'Re-raise')"
 			variant="primary"
 			@confirm="performRetry"
@@ -209,7 +223,9 @@ export default {
 		 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-002
 		 */
 		taxBreakdown() {
-			return Array.isArray(this.zReport.taxBreakdown) ? this.zReport.taxBreakdown : []
+			return Array.isArray(this.zReport.taxBreakdown)
+				? this.zReport.taxBreakdown
+				: []
 		},
 
 		/**
@@ -219,7 +235,9 @@ export default {
 		 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-002
 		 */
 		paymentBreakdown() {
-			return Array.isArray(this.zReport.paymentMethodBreakdown) ? this.zReport.paymentMethodBreakdown : []
+			return Array.isArray(this.zReport.paymentMethodBreakdown)
+				? this.zReport.paymentMethodBreakdown
+				: []
 		},
 
 		/**
@@ -232,14 +250,18 @@ export default {
 		bookkeepingStatusLabel() {
 			const key = this.zReport.bookkeepingStatus || 'pending'
 			const status = t('pipelinq', BOOKKEEPING_STATUS_LABELS[key] || key)
-			const reason = FAILURE_REASON_LABELS[this.zReport.bookkeepingFailureReason]
+			const reason =
+				FAILURE_REASON_LABELS[this.zReport.bookkeepingFailureReason]
 			if (key === 'raised' || !reason || !this.zReport.bookkeepingFailedAt) {
 				return status
 			}
 			return t('pipelinq', '{status}: {reason} at {time}', {
 				status,
 				reason: t('pipelinq', reason),
-				time: new Date(this.zReport.bookkeepingFailedAt).toLocaleTimeString(getUserLocale(), { hour: '2-digit', minute: '2-digit' }),
+				time: new Date(this.zReport.bookkeepingFailedAt).toLocaleTimeString(
+					getUserLocale(),
+					{ hour: '2-digit', minute: '2-digit' },
+				),
 			})
 		},
 
@@ -254,7 +276,10 @@ export default {
 		canRetry() {
 			const status = this.zReport.bookkeepingStatus || 'pending'
 			const hasTakings = Number(this.zReport.transactionCount || 0) > 0
-			const isManager = typeof window.OC?.isUserAdmin === 'function' ? window.OC.isUserAdmin() : false
+			const isManager =
+				typeof window.OC?.isUserAdmin === 'function'
+					? window.OC.isUserAdmin()
+					: false
 			return ['pending', 'failed'].includes(status) && hasTakings && isManager
 		},
 	},
@@ -306,7 +331,9 @@ export default {
 				}
 				showSuccess(t('pipelinq', 'Journal entry raised at shillinq.'))
 			} catch (err) {
-				showError(err?.response?.data?.error || t('pipelinq', 'Raise failed.'))
+				showError(
+					err?.response?.data?.error || t('pipelinq', 'Raise failed.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -378,7 +405,14 @@ export default {
 
 .z-bookkeeping__table th {
 	padding: 10px 12px;
-	background: var(--cn-board-table-head-bg, color-mix(in srgb, var(--color-background-hover) 40%, var(--color-main-background)));
+	background: var(
+		--cn-board-table-head-bg,
+		color-mix(
+			in srgb,
+			var(--color-background-hover) 40%,
+			var(--color-main-background)
+		)
+	);
 	color: var(--color-text-maxcontrast);
 	font-size: 14px;
 	font-weight: 600;

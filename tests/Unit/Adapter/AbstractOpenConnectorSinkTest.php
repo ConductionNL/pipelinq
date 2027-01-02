@@ -28,28 +28,28 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Adapter\AbstractOpenConnectorSink
- * @uses   \OCA\Pipelinq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Pipelinq\Adapter\AbstractOpenConnectorSink::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class AbstractOpenConnectorSinkTest extends TestCase {
 
 	/**
-	 * The mocked logger.
+	 * The logger: a stub, replaced by a mock in the tests that expect calls on it.
 	 *
-	 * @var LoggerInterface&MockObject
+	 * @var LoggerInterface
 	 */
 	private LoggerInterface $logger;
 
 	/**
-	 * Set up the logger mock.
+	 * Set up the logger stub.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createStub(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -61,7 +61,7 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function container(?object $service, string $fqcn = 'OCA\Integriq\Service\CallService'): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service, $fqcn) {
 				if ($service !== null && $id === $fqcn) {
@@ -99,6 +99,7 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 	 * @return void
 	 */
 	public function testConnectionIsFalseWithoutCallService(): void {
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertFalse($this->sink($this->container(null))->testConnection(['k' => 'v'], ['bucket' => 'b']));
@@ -170,6 +171,7 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 			}
 		};
 
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(

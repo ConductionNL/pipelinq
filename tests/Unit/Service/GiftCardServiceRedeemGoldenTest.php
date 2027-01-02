@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\GiftCardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -100,7 +101,7 @@ class GiftCardServiceRedeemGoldenTest extends TestCase {
 			}
 		);
 
-		return new GiftCardService($appConfig, $this->createMock(LoggerInterface::class), objectService: $this->objects);
+		return new GiftCardService($appConfig, $this->createMock(LoggerInterface::class), objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**
@@ -260,6 +261,25 @@ class GiftCardServiceRedeemGoldenTest extends TestCase {
 		$this->assertSame(['amountApplied' => 12.5, 'balanceAfter' => 0.0, 'changeAmount' => 7.5, 'status' => 'depleted'], $result);
 		$this->assertSame('partial_redeem', $this->saved[1]['type']);
 	}//end testOverRedemptionAnswersChange()
+
+	/**
+	 * The spec's split payment: a EUR 20 card on a EUR 50 sale takes all 20, depletes,
+	 * records a partial_redeem and leaves EUR 30 for the POS to collect otherwise.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md
+	 */
+	public function testSplitPaymentLeavesTheRestOutstanding(): void {
+		$this->objects->method('find')->willReturn($this->entity($this->card(['currentBalance' => 20.0])));
+
+		$result = $this->service()->redeemGiftCard('card-1', '1234', 50.0, '');
+
+		$this->assertSame(['amountApplied' => 20.0, 'balanceAfter' => 0.0, 'changeAmount' => 30.0, 'status' => 'depleted'], $result);
+		$this->assertSame('partial_redeem', $this->saved[1]['type']);
+		$this->assertSame('depleted', $this->saved[0]['status']);
+		$this->assertSame(0.0, (float)$this->saved[0]['currentBalance']);
+	}//end testSplitPaymentLeavesTheRestOutstanding()
 
 	/**
 	 * A POS retry replays the recorded redemption without a second debit.
@@ -444,4 +464,24 @@ class GiftCardServiceRedeemGoldenTest extends TestCase {
 		$this->expectExceptionMessage('Gift card cannot be activated from status "blocked".');
 		$service->activateGiftCard('blocked');
 	}//end testActivationOutcomes()
+
+	/**
+	 * Activation saves only the card (status active, balance kept) and writes no ledger entry (REQ-LOY-006-03).
+	 *
+	 * @return void
+	 */
+	public function testActivationWritesNoLedgerEntry(): void {
+		$issued = $this->card(['status' => 'issued']);
+		$this->objects->method('find')->willReturn($this->entity($issued));
+
+		$result = $this->service()->activateGiftCard('card-1', 'pos-9');
+
+		$this->assertSame('active', $result['status']);
+		$this->assertSame(50.0, $result['currentBalance']);
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('active', $this->saved[0]['status']);
+		$this->assertSame(50.0, $this->saved[0]['currentBalance']);
+		$this->assertArrayNotHasKey('type', $this->saved[0]);
+		$this->assertArrayNotHasKey('posTransactionId', $this->saved[0]);
+	}//end testActivationWritesNoLedgerEntry()
 }//end class

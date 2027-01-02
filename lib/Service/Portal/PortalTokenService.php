@@ -100,7 +100,7 @@ class PortalTokenService {
 	 *   audit are all unspecified
 	 */
 	public function verify(?string $plain, ?string $storedHash, ?string $expiresAt): bool {
-		if ($plain === null || $plain === '' || $storedHash === null || $storedHash === '') {
+		if ($this->isBlank(value: $plain) === true || $this->isBlank(value: $storedHash) === true) {
 			return false;
 		}
 
@@ -123,7 +123,7 @@ class PortalTokenService {
 	 *   audit are all unspecified
 	 */
 	public function isUnexpired(?string $expiresAt): bool {
-		if ($expiresAt === null || $expiresAt === '') {
+		if ($this->isBlank(value: $expiresAt) === true) {
 			return false;
 		}
 
@@ -135,6 +135,17 @@ class PortalTokenService {
 
 		return $exp > $now;
 	}//end isUnexpired()
+
+	/**
+	 * Whether a string value is missing (null or empty).
+	 *
+	 * @param string|null $value The value to test.
+	 *
+	 * @return bool True when null or empty.
+	 */
+	private function isBlank(?string $value): bool {
+		return ($value === null || $value === '');
+	}//end isBlank()
 
 	/**
 	 * SHA-256 hash of a token (the only form stored).

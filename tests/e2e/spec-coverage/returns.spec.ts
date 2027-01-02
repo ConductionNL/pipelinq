@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * empty *_schema), so the schema-driven data surface now loads and the per-type
  * "not registered" error no longer fires on this page.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

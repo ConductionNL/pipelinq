@@ -19,14 +19,17 @@ import { generateUrl } from '@nextcloud/router'
  * @throws {Error} With the refusal reason or error when the call fails.
  */
 async function request(path, method, body = undefined) {
-	const response = await fetch(generateUrl(`/apps/openregister/api/bulk-jobs${path}`), {
-		method,
-		headers: {
-			'Content-Type': 'application/json',
-			requesttoken: OC.requestToken,
+	const response = await fetch(
+		generateUrl(`/apps/openregister/api/bulk-jobs${path}`),
+		{
+			method,
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: OC.requestToken,
+			},
+			body: body === undefined ? undefined : JSON.stringify(body),
 		},
-		body: body === undefined ? undefined : JSON.stringify(body),
-	})
+	)
 	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
 		throw new Error(data.reason || data.error || 'Bulk change request failed')
@@ -66,6 +69,10 @@ export const bulkJobsApi = {
 	 * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
 	 */
 	commit(id, justification = null) {
-		return request(`/${id}/commit`, 'POST', justification ? { justification } : undefined)
+		return request(
+			`/${id}/commit`,
+			'POST',
+			justification ? { justification } : undefined,
+		)
 	},
 }

@@ -44,6 +44,7 @@ use OCA\Pipelinq\Kernel\Contracts\OpenRegisterSyncServiceInterface;
 use OCA\Pipelinq\Util\ContainerWebhookService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -99,6 +100,7 @@ class ObjectsMergedSyncListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-006-downstream-sync-queue-with-retries-and-confirmation
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectsMergedEvent) === false) {
 			return;

@@ -46,7 +46,7 @@ class SystemServiceAccountTest extends TestCase {
 		$users->expects($this->once())->method('createUser')->with('pipelinq-system', str_repeat('x', 64).'-Pq7!')->willReturn($user);
 
 		$random = $this->createMock(ISecureRandom::class);
-		$random->method('generate')->with(64)->willReturn(str_repeat('x', 64));
+		$random->expects($this->once())->method('generate')->with(64)->willReturn(str_repeat('x', 64));
 
 		$account = new SystemServiceAccount(userManager: $users, userSession: $this->createMock(IUserSession::class), random: $random);
 		$this->assertSame($user, $account->account());
@@ -110,13 +110,13 @@ class SystemServiceAccountTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-1.3
 	 */
 	public function testRunAsSystemReplacesTheSignedInUserAndRestoresThem(): void {
-		$system   = $this->createMock(originalClassName: IUser::class);
-		$visitor  = $this->createMock(originalClassName: IUser::class);
-		$users    = $this->createMock(originalClassName: IUserManager::class);
+		$system   = $this->createMock(type: IUser::class);
+		$visitor  = $this->createMock(type: IUser::class);
+		$users    = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($system);
 
 		$active  = $visitor;
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnCallback(function () use (&$active) {
 			return $active;
 		});
@@ -124,7 +124,7 @@ class SystemServiceAccountTest extends TestCase {
 			$active = $user;
 		});
 
-		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(originalClassName: ISecureRandom::class));
+		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(type: ISecureRandom::class));
 		$seen    = $account->runAsSystem(function () use (&$active) {
 			return $active;
 		});

@@ -9,18 +9,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Mail;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Mail\ConnectedMailFiler;
 use OCA\Pipelinq\Service\Mail\ConnectedMailReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A mail connected to a ticket or lead is filed on it: the message as .eml and every attachment.
- *
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailFiler
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailReader
- * @uses   \OCA\Pipelinq\Service\Portal\PortalRequestAttachments
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailFiler::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Ticket\TicketUploads::class)]
 class ConnectedMailFilerTest extends TestCase {
 
 	/**
@@ -85,11 +88,13 @@ class ConnectedMailFilerTest extends TestCase {
 			}
 
 			/**
-			 * @param mixed ...$args The named arguments.
+			 * @param FileTarget $target The object.
+			 * @param FileUpload $upload The file.
 			 *
 			 * @return object
 			 */
-			public function addFile(mixed ...$args): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$args = ['objectEntity' => $target->object, 'registerId' => $target->registerId, 'fileName' => $upload->fileName, 'content' => $upload->content, 'share' => $upload->share, 'tags' => $upload->tags];
 				$this->added[] = $args;
 				return new \stdClass();
 			}
@@ -165,13 +170,22 @@ class ConnectedMailFilerTest extends TestCase {
 		$calls   = [];
 		$message = [
 			'subject' => 'Vraag over mijn factuur',
-			'source' => "Subject: Vraag over mijn factuur\r\n\r\nbody",
+			'source' => "Subject: Vraag over mijn factuur\r\nDate: Tue, 22 Dec 2026 10:08:00 +0100\r\n\r\nbody",
 			'attachments' => [['name' => 'factuur-2026-114.pdf', 'mimeType' => 'application/pdf', 'content' => '%PDF']],
 		];
 
 		$outcome = $this->filer(message: $message, files: $files, calls: $calls)->file(objectId: 'u-1', register: '27', link: '1/3', userId: 'anna');
 
-		$this->assertSame(['filed' => true, 'reason' => '', 'files' => ['Vraag over mijn factuur.eml', 'factuur-2026-114.pdf']], $outcome);
+		$this->assertSame(
+			[
+				'filed'   => true,
+				'reason'  => '',
+				'files'   => ['Vraag over mijn factuur.eml', 'factuur-2026-114.pdf'],
+				'subject' => 'Vraag over mijn factuur',
+				'sentAt'  => '2026-12-22T09:08:00+00:00',
+			],
+			$outcome
+		);
 		$this->assertSame([['anna', 1, 3]], $calls);
 		$this->assertSame('u-1', $files->added[0]['objectEntity']);
 		$this->assertSame('27', $files->added[0]['registerId']);
@@ -192,6 +206,32 @@ class ConnectedMailFilerTest extends TestCase {
 
 		$this->assertSame(['Vraag (2).eml', 'attachment-1'], $outcome['files']);
 	}//end testNamesDoNotCollide()
+
+	/**
+	 * Two attachments with one name are both kept, and each file is stored
+	 * under the name the outcome reports, unshared and untagged.
+	 *
+	 * @return void
+	 */
+	public function testEachFileIsStoredUnderItsFreeName(): void {
+		$files   = self::files();
+		$message = [
+			'subject' => 'Offerte',
+			'source' => 'x',
+			'attachments' => [
+				['name' => 'bijlage.pdf', 'mimeType' => 'application/pdf', 'content' => 'a'],
+				['name' => 'bijlage.pdf', 'mimeType' => 'application/pdf', 'content' => 'b'],
+			],
+		];
+
+		$outcome = $this->filer(message: $message, files: $files)->file(objectId: 'u-1', register: '27', link: '1/3', userId: 'anna');
+
+		$this->assertSame(['Offerte.eml', 'bijlage.pdf', 'bijlage (2).pdf'], $outcome['files']);
+		$this->assertSame($outcome['files'], array_column($files->added, 'fileName'));
+		$this->assertSame(['x', 'a', 'b'], array_column($files->added, 'content'));
+		$this->assertSame([false, false, false], array_column($files->added, 'share'));
+		$this->assertSame([[], [], []], array_column($files->added, 'tags'));
+	}//end testEachFileIsStoredUnderItsFreeName()
 
 	/**
 	 * Nothing is filed for a link that is not Mail's, or a mail the person cannot read.

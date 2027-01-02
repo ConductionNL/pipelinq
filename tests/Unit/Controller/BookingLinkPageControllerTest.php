@@ -99,23 +99,23 @@ class BookingLinkPageControllerTest extends TestCase {
 	 * @return BookingLinkPageController The controller.
 	 */
 	private function controller(): BookingLinkPageController {
-		$this->bookings = $this->createMock(originalClassName: BookingLinkService::class);
+		$this->bookings = $this->createMock(type: BookingLinkService::class);
 		$this->bookings->method('week')->willReturnMap(
 			[['good', '', self::week()], ['good', '2026-11-16', self::week()], ['good', '2026-11-17', self::week()]]
 		);
 		$this->bookings->method('offered')->willReturnMap([['good', self::SLOT['start'], self::SLOT]]);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('l')->willReturnCallback(
 			static fn (string $type, \DateTime $date, array $options): string => $date->format(['full' => 'l j F Y', 'long' => 'j F Y'][$options['width']])
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => '/apps/pipelinq/' . $route . '/' . $parameters['token']
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->posted[$key] ?? $default)
 		);
@@ -211,6 +211,22 @@ class BookingLinkPageControllerTest extends TestCase {
 		$this->assertSame(expected: 'done', actual: $response->getParams()['state']);
 		$this->assertSame(expected: 'Tuesday 17 November 2026, 10:30 to 11:00', actual: $response->getParams()['slot']['label']);
 	}//end testBookingShowsTheConfirmation()
+
+	/**
+	 * A booking answered as booked for a start the link never offered shows no confirmation, only the week.
+	 *
+	 * @return void
+	 */
+	public function testABookingOfAnUnofferedStartShowsTheWeek(): void {
+		$controller = $this->controller();
+		$this->bookings->method('book')->willReturn(BookingLinkService::BOOKED);
+
+		$this->posted = ['start' => '2026-11-17T07:00:00+01:00', 'name' => 'Sanne', 'email' => 'sanne@example.org'];
+		$response = $controller->book(token: 'good');
+
+		$this->assertSame(expected: 'week', actual: $response->getParams()['state']);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+	}//end testABookingOfAnUnofferedStartShowsTheWeek()
 
 	/**
 	 * An incomplete form comes back with what was entered; a slot taken meanwhile or no calendar goes back to the week.

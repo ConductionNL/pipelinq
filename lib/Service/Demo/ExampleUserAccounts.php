@@ -69,19 +69,27 @@ final class ExampleUserAccounts {
 
 			if ($this->isUserProperty(property: $property) === true) {
 				$object = $this->assignOne(object: $object, key: $key);
-				continue;
-			}
-
-			if (($property['type'] ?? '') === 'array'
-				&& $this->isUserProperty(property: (array)($property['items'] ?? [])) === true
-				&& is_array($object[$key]) === true
-			) {
+			} elseif ($this->isUserListProperty(property: $property, value: $object[$key]) === true) {
 				$object[$key] = $this->assignList(values: $object[$key]);
 			}
 		}
 
 		return $object;
 	}//end assignFields()
+
+	/**
+	 * Whether a schema property is an array of user ids and the record holds a list for it.
+	 *
+	 * @param array<string, mixed> $property The schema property.
+	 * @param mixed                $value    The record's value for it.
+	 *
+	 * @return bool True when the value is a list of users.
+	 */
+	private function isUserListProperty(array $property, mixed $value): bool {
+		return ($property['type'] ?? '') === 'array'
+			&& is_array($value) === true
+			&& $this->isUserProperty(property: (array)($property['items'] ?? [])) === true;
+	}//end isUserListProperty()
 
 	/**
 	 * Whether a schema property holds a Nextcloud user id.
@@ -104,8 +112,7 @@ final class ExampleUserAccounts {
 	 * @return array<string, mixed> The record.
 	 */
 	private function assignOne(array $object, string $key): array {
-		$value = $object[$key];
-		if ($value === null || $value === '' || (is_string($value) === true && ($this->userExists)($value) === true)) {
+		if ($this->keepsValue(value: $object[$key]) === true) {
 			return $object;
 		}
 
@@ -117,6 +124,21 @@ final class ExampleUserAccounts {
 		$object[$key] = $this->actingUid;
 		return $object;
 	}//end assignOne()
+
+	/**
+	 * Whether a single-user field stays as it is: empty, or naming a user that exists.
+	 *
+	 * @param mixed $value The field's value.
+	 *
+	 * @return bool
+	 */
+	private function keepsValue(mixed $value): bool {
+		if ($value === null || $value === '') {
+			return true;
+		}
+
+		return is_string($value) === true && ($this->userExists)($value) === true;
+	}//end keepsValue()
 
 	/**
 	 * Fix one list-of-users field.

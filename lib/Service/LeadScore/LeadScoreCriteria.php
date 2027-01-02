@@ -161,6 +161,23 @@ class LeadScoreCriteria {
 		// Count the set that is stored: a criterion left out keeps its default
 		// (normalise()), so it counts too. Counting only the submitted ones let a
 		// set over 100 be saved, and fromStored() then read it back as the defaults.
+		if ($this->enabledPoints(data: $data) > self::MAX_SCORE) {
+			return 'The criteria that are on add more than 100 points together.';
+		}
+
+		return $this->limitsRefusal(data: $data);
+	}//end refusal()
+
+	/**
+	 * The points of the stored set's enabled criteria together, defaults included for those left out.
+	 *
+	 * @param array<string, mixed> $data The submitted criteria.
+	 *
+	 * @return int The total of the enabled criteria's points.
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 */
+	private function enabledPoints(array $data): int {
 		$total = 0;
 		foreach ($this->normalise(data: $data)['criteria'] as $criterion) {
 			if ($criterion['enabled'] === true) {
@@ -168,12 +185,8 @@ class LeadScoreCriteria {
 			}
 		}
 
-		if ($total > self::MAX_SCORE) {
-			return 'The criteria that are on add more than 100 points together.';
-		}
-
-		return $this->limitsRefusal(data: $data);
-	}//end refusal()
+		return $total;
+	}//end enabledPoints()
 
 	/**
 	 * Why one submitted criterion cannot be saved, or null when it can.

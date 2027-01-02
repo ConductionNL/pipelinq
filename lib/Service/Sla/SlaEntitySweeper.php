@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\SlaEntitySweeperInterface;
 use OCA\Pipelinq\Service\ComplaintSlaService;
 use OCA\Pipelinq\Service\SlaEngineService;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,6 +79,7 @@ class SlaEntitySweeper implements SlaEntitySweeperInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function indexPolicies(): array {
 		$index = [];
 		foreach ($this->engine->loadActivePolicies() as $policy) {
@@ -99,6 +101,7 @@ class SlaEntitySweeper implements SlaEntitySweeperInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[Override]
 	public function sweepAll(array $surfaces): array {
 		$totals = ['processed' => 0, 'escalated' => 0];
 		foreach ($surfaces as $surface) {

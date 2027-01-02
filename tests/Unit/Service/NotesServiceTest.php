@@ -121,6 +121,9 @@ class NotesServiceTest extends TestCase {
 		$this->assertCount(2, $result);
 		$this->assertSame('Second note', $result[0]['message']);
 		$this->assertSame('First note', $result[1]['message']);
+		$this->assertSame('Admin User', $result[0]['authorName']);
+		$this->assertSame('2024-01-02', substr($result[0]['timestamp'], 0, 10));
+		$this->assertTrue($result[0]['isOwn']);
 	}//end testGetNotesReturnsReversed()
 
 	/**
@@ -228,7 +231,7 @@ class NotesServiceTest extends TestCase {
 
 		$comment = $this->createMock(IComment::class);
 		$comment->method('getActorId')->willReturn('admin');
-		$this->commentsManager->method('get')->with('7')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('get')->with('7')->willReturn($comment);
 		$this->commentsManager->expects($this->once())->method('delete')->with('7');
 
 		$this->service->deleteNote(7);

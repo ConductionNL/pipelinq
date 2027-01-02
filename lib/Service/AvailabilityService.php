@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
@@ -42,6 +43,7 @@ use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -129,12 +131,14 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * @param ICacheFactory $cacheFactory For the per-request resource L1 cache.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ICacheFactory $cacheFactory,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -453,7 +457,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		}
 
 		// Round the first boundary UP to the next alignment, then step.
-		$first = (int)(ceil($start / $intervalMinutes) * $intervalMinutes);
+		$first = (int)(ceil((float)$start / (float)$intervalMinutes) * (float)$intervalMinutes);
 		$slots = [];
 		for ($cursor = $first; $cursor < $end; $cursor += $intervalMinutes) {
 			$slots[] = $cursor;
@@ -474,6 +478,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function invalidateCache(string $resourceId, string $date): void {
 		$uuid = $this->cacheEntryId(resourceId: $resourceId, date: $date);
 		if ($uuid === '') {
@@ -526,6 +531,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
+	#[Override]
 	public function invalidateResource(string $resourceId): int {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::AVAILABILITY_CACHE_SCHEMA_KEY);
@@ -596,6 +602,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
+	#[Override]
 	public function invalidateForResourceTypes(array $resourceTypes): int {
 		$schema = $this->schemaId(key: self::RESOURCE_SCHEMA_KEY);
 		if ($schema === '') {

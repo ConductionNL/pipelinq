@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,10 +8,10 @@
  * message and the card stays where it was, the lead edit form is held to the
  * same limit, and moving out of the full column still works.
  *
- *   @e2e pipeline-stage-limit::a-stage-above-its-limit-stays-marked-full
- *   @e2e pipeline-stage-limit::a-drop-into-a-full-column-is-refused-and-explained
- *   @e2e pipeline-stage-limit::the-edit-form-is-held-to-the-same-limit
- *   @e2e pipeline-stage-limit::moving-out-of-a-full-stage-works
+ *   @e2e pipeline-stage-limits::a-stage-above-its-limit-stays-marked-full
+ *   @e2e pipeline-stage-limits::a-drop-into-a-full-column-is-refused-and-explained
+ *   @e2e pipeline-stage-limits::the-edit-form-is-held-to-the-same-limit
+ *   @e2e pipeline-stage-limits::moving-out-of-a-full-stage-works
  *
  * A run-unique pipeline is seeded with a stage "Proposal" limited to 2 and an
  * open stage "Qualified" without a limit, two leads in Proposal and one in
@@ -23,6 +23,7 @@
  * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-a-stage-can-carry-a-limit-req-psl-001
  * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

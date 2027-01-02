@@ -30,6 +30,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\MessagingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\NextcloudDispatch;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
@@ -71,7 +72,7 @@ class MessagingControllerTest extends TestCase {
 		$this->consentService = $this->createMock(ConsentService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => (isset($this->params[$key]) === true ? $this->params[$key] : $default)
 		);
@@ -105,7 +106,7 @@ class MessagingControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -413,10 +414,10 @@ class MessagingControllerTest extends TestCase {
 			}//end find()
 		};
 
-		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container = $this->createStub(\Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig = $this->createStub(\OCP\IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -428,13 +429,13 @@ class MessagingControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
-		$consent = new ConsentService($container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, $logger));
+		$logger = $this->createStub(LoggerInterface::class);
+		$consent = new ConsentService($container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 
-		$whatsApp = $this->createMock(\OCA\Pipelinq\Service\WhatsAppAdapter::class);
+		$whatsApp = $this->createStub(\OCA\Pipelinq\Service\WhatsAppAdapter::class);
 		$whatsApp->method('isWithinSessionWindow')->willReturn(false);
 
-		$providerRepo = $this->createMock(ChannelProviderRepository::class);
+		$providerRepo = $this->createStub(ChannelProviderRepository::class);
 		$providerRepo->method('listActive')->willReturn([]);
 
 		$service = new MessagingService($container,
@@ -446,8 +447,8 @@ class MessagingControllerTest extends TestCase {
 			$logger,
 		);
 
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$userSession->method('getUser')->willReturn($user);
 

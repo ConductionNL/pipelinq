@@ -20,17 +20,20 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Command;
 
 use OCA\Pipelinq\Command\EnquiryDrainCommand;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * A delivered row that could not be removed says so; a refused row names its
  * status and codes.
- *
- * @covers \OCA\Pipelinq\Command\EnquiryDrainCommand
  */
+#[CoversClass(\OCA\Pipelinq\Command\EnquiryDrainCommand::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class EnquiryDrainCommandReportLinesTest extends TestCase {
 
 	/**
@@ -39,7 +42,7 @@ class EnquiryDrainCommandReportLinesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRowKindIsPrinted(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '20', 'enquiry_schema' => '26'][$key] ?? $default)
 		);
@@ -55,7 +58,7 @@ class EnquiryDrainCommandReportLinesTest extends TestCase {
 				'pending' => 1,
 			]
 		);
-		$tester = new CommandTester(new EnquiryDrainCommand($drain, $appConfig));
+		$tester = new CommandTester(new EnquiryDrainCommand($drain, $appConfig, new RegisterResolverService($appConfig)));
 
 		$this->assertSame(1, $tester->execute(['--apply' => true]));
 		$this->assertSame(

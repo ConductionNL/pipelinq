@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\VatRatesInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Reads the configured VAT rate per class, falling back to the Dutch rates.
@@ -103,6 +104,7 @@ class VatRates implements VatRatesInterface {
 	 *
 	 * @spec openspec/specs/product-catalog/spec.md
 	 */
+	#[Override]
 	public function rates(): array {
 		return self::parse(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''));
 	}//end rates()

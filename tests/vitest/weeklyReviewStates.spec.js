@@ -1,51 +1,39 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The weekly review page's other states: composing it again from the header
- * button, a failed read or compose that says why, the empty state, a falling
+ * The weekly review section's other states: reading again on the page refresh,
+ * a failed read that says why, the empty state, a falling
  * figure's arrow, the agent mark without a readable moment, an unreadable
  * week start kept as stored, and the topic ideas as badges or their absence.
  *
  * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
  */
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { emit } from '@nextcloud/event-bus'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 const api = vi.hoisted(() => ({
 	fetchWeeklyReview: vi.fn(),
-	generateWeeklyReview: vi.fn(),
 }))
 vi.mock('../../src/services/journeysApi.js', () => api)
 vi.mock('@nextcloud/l10n', () => ({ getCanonicalLocale: () => 'en-GB' }))
-function icon (name) {
-  return {
-	default: {
-		name,
-		props: ['size', 'title'],
-		render: () => h('i', { class: name }),
-	},
-}
+function icon(name) {
+	return {
+		default: {
+			name,
+			props: ['size', 'title'],
+			render: () => h('i', { class: name }),
+		},
+	}
 }
 vi.mock('vue-material-design-icons/ArrowDown.vue', () => icon('ArrowDown'))
 vi.mock('vue-material-design-icons/ArrowUp.vue', () => icon('ArrowUp'))
 vi.mock('vue-material-design-icons/CalendarWeek.vue', () => icon('CalendarWeek'))
-vi.mock('vue-material-design-icons/Refresh.vue', () => icon('Refresh'))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: {
-		name: 'NcButton',
-		props: ['disabled', 'variant'],
-		emits: ['click'],
-		render() {
-			return h(
-				'button',
-				{ disabled: this.disabled, onClick: () => this.$emit('click') },
-				this.$slots.default?.(),
-			)
-		},
-	},
 	NcEmptyContent: {
 		name: 'NcEmptyContent',
 		props: ['name', 'description'],
@@ -65,14 +53,6 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnPageHeader: {
-		name: 'CnPageHeader',
-		props: ['title', 'description'],
-		render() {
-			return h('header', this.$slots.extra?.())
-		},
-	},
-	CnBuildiqEditButton: { name: 'CnBuildiqEditButton', render: () => h('span') },
 	CnStatusBadge: {
 		name: 'CnStatusBadge',
 		props: ['label', 'variant', 'size'],
@@ -82,20 +62,22 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 const global = { mocks: { t } }
 
 const { default: WeeklyReview } =
 	await import('../../src/views/marketing/WeeklyReview.vue')
 
+// A mounted section keeps listening for the page refresh until it is unmounted.
+enableAutoUnmount(afterEach)
+
 const byId = (wrapper, id) => wrapper.find(`[data-testid="weekly-review-${id}"]`)
 
 describe('the weekly review states', () => {
 	beforeEach(() => {
 		api.fetchWeeklyReview.mockReset()
-		api.generateWeeklyReview.mockReset()
 	})
 
 	it('shows the empty state with its icon when there is no review', async () => {
@@ -124,14 +106,8 @@ describe('the weekly review states', () => {
 		)
 	})
 
-	it('composes the review again from the header button', async () => {
-		api.fetchWeeklyReview.mockResolvedValue(null)
-		let finish
-		api.generateWeeklyReview.mockReturnValue(
-			new Promise((resolve) => {
-				finish = resolve
-			}),
-		)
+	it('paints a fresh review when the page refreshes after composing', async () => {
+		api.fetchWeeklyReview.mockResolvedValueOnce(null)
 		const fresh = {
 			summary: 'Fresh numbers',
 			weekStarting: '2026-09-28',
@@ -143,14 +119,18 @@ describe('the weekly review states', () => {
 		const wrapper = mount(WeeklyReview, { global })
 		await flushPromises()
 
-		await byId(wrapper, 'refresh').trigger('click')
+		let finish
+		api.fetchWeeklyReview.mockReturnValueOnce(
+			new Promise((resolve) => {
+				finish = resolve
+			}),
+		)
+		emit('cn:page:refresh', { waitUntil: () => {} })
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('.loading').exists()).toBe(true)
-		expect(byId(wrapper, 'refresh').attributes('disabled')).toBeDefined()
 		finish(fresh)
 		await flushPromises()
 
-		expect(api.generateWeeklyReview).toHaveBeenCalledTimes(1)
 		expect(wrapper.find('.weekly-review__summary').text()).toBe('Fresh numbers')
 		expect(wrapper.find('.weekly-review__week').text()).toBe(
 			'Week of 28 September',
@@ -166,27 +146,22 @@ describe('the weekly review states', () => {
 		).toEqual(['Subsidies', 'Wijkteams'])
 	})
 
-	it('keeps the old review and says why when composing fails', async () => {
-		api.fetchWeeklyReview.mockResolvedValue({
-			summary: 'Old',
-			weekStarting: '2026-09-21',
-		})
-		api.generateWeeklyReview.mockRejectedValueOnce({
+	it('clears an earlier error when the refresh reads the review', async () => {
+		api.fetchWeeklyReview.mockRejectedValueOnce({
 			response: { data: { error: 'No sources' } },
 		})
 		const wrapper = mount(WeeklyReview, { global })
 		await flushPromises()
-		await byId(wrapper, 'refresh').trigger('click')
-		await flushPromises()
 		expect(wrapper.find('[role="alert"]').text()).toBe('No sources')
-		expect(wrapper.find('.weekly-review__summary').text()).toBe('Old')
 
-		api.generateWeeklyReview.mockRejectedValueOnce(new Error('x'))
-		await byId(wrapper, 'refresh').trigger('click')
+		api.fetchWeeklyReview.mockResolvedValueOnce({
+			summary: 'Old',
+			weekStarting: '2026-09-21',
+		})
+		emit('cn:page:refresh', { waitUntil: () => {} })
 		await flushPromises()
-		expect(wrapper.find('[role="alert"]').text()).toBe(
-			'Could not compose the weekly review.',
-		)
+		expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+		expect(wrapper.find('.weekly-review__summary').text()).toBe('Old')
 	})
 
 	it('names the agent without a moment when the generation time is unreadable', async () => {

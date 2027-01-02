@@ -42,6 +42,7 @@ import menuLayout from './menu-layout.json'
 import simpleMenuLayout from './menu-layout.simple.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { createLinkRedirect } from './services/createDeepLink.js'
 import { applyInstanceDelta } from './services/instanceDelta.js'
 import { installPageRefreshOnCreate } from './services/pageRefreshOnCreate.js'
 import { loadPersistedOverrides } from './services/persistedOverrides.js'
@@ -66,6 +67,7 @@ import {
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
 import { seedVatClassLabels } from './utils/vatClassLabels.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS is not imported here: the build copies it to css/nextcloud-vue.css
 // and each page that loads the -shared-nc-vue chunk links it, so the browser
@@ -103,8 +105,12 @@ installIntegrationRegistry()
 registerBuiltinIntegrations()
 registerLeafIntegrations()
 
+// With the app id, a library that reads its strings from pipelinq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'pipelinq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	console.warn(
@@ -255,8 +261,12 @@ function routesFromManifest(manifest) {
 	}))
 	// An index page declaring `splitView` opens a row beside the list at a
 	// second address (`<route>/split/:id`); the library builds that record.
-	routes.push(...buildManifestRoutes(manifest, { component: RoutePageRenderer, props: true })
-		.filter((record) => record.meta?.cnSplitOf))
+	routes.push(
+		...buildManifestRoutes(manifest, {
+			component: RoutePageRenderer,
+			props: true,
+		}).filter((record) => record.meta?.cnSplitOf),
+	)
 	// vue-router matches in declaration order, so a param route like `/pos/:id`
 	// would otherwise swallow a static sibling like `/pos/tender-types` on a
 	// direct (non-SPA) load. Manifest page order isn't guaranteed — manifest.d
@@ -271,9 +281,16 @@ function routesFromManifest(manifest) {
 	if (homePage && manifest.pages.some((page) => page.id === homePage)) {
 		routes.push({ path: '/', redirect: { name: homePage } })
 	}
+	// The Pipeline board is the Leads list in its board view (ADR-097, one index page per schema); links by route name still land.
+	routes.push({ name: 'Pipeline', path: '/pipeline', redirect: { name: 'Leads', query: { _view: 'board' } } })
+	// The Keywords page is a section of Search insight (declarative-pages-g1); old links still land.
+	routes.push({ path: '/marketing/keywords', redirect: '/marketing/search-queries' })
 	// The cash register audit log moved from /kassakoppeling/audit; old links still land.
 	routes.push({ path: '/kassakoppeling/audit', redirect: '/cash-register-audit' })
-	routes.push({ path: '/kassakoppeling/audit/:id', redirect: (to) => `/cash-register-audit/${encodeURIComponent(to.params.id)}` })
+	routes.push({
+		path: '/kassakoppeling/audit/:id',
+		redirect: (to) => `/cash-register-audit/${encodeURIComponent(to.params.id)}`,
+	})
 	// Marketing articles moved to portaliq (marketing-articles-move-to-portaliq):
 	// an old article address opens the article there when portaliq is enabled,
 	// and the dashboard otherwise.
@@ -351,6 +368,10 @@ function mountApp(manifest) {
 		history: createLeanWebHistory(createWebHistory, routerBase()),
 		routes: routesFromManifest(manifest),
 	})
+	// /tickets?new=1 (and any manifest index page with a createModal) opens its
+	// create dialog through the library's `?action=create` (create-deep-links).
+	const pagesById = new Map((manifest.pages || []).map((page) => [page.id, page]))
+	router.beforeEach((to) => createLinkRedirect(to, pagesById.get(to.name)) ?? true)
 	// A new deal line item refreshes the page, so the Line items count follows
 	// (round3-review-points).
 	installPageRefreshOnCreate(window)
@@ -375,7 +396,7 @@ function mountApp(manifest) {
 	// `#content`: Nextcloud core's layout.user.php already owns a
 	// `<div id="content">` that this template renders inside, and Vue 3
 	// `mount()` renders INSIDE the match (Vue 2 `$mount()` REPLACED it).
-	app.mount('#pipelinq-app')
+	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#pipelinq-app'))
 }
 
 // Gate the mount on initializeStores() (types registered and settings loaded
@@ -385,7 +406,12 @@ function mountApp(manifest) {
 Promise.all([
 	initializeStores().catch(() => {}),
 	// The install's own delta (app setting `manifest_delta`) first, then Buildiq's.
-	loadPersistedOverrides(applyInstanceDelta(mergedManifest, loadState('pipelinq', 'manifest_delta', {}))),
+	loadPersistedOverrides(
+		applyInstanceDelta(
+			mergedManifest,
+			loadState('pipelinq', 'manifest_delta', {}),
+		),
+	),
 ]).then(([, manifest]) => {
 	mountApp(manifest)
 })

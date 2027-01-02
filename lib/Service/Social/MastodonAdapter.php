@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Social;
 
 use OCA\Pipelinq\Service\Social\Support\PostMetricsCall;
+use Override;
 
 /**
  * Mastodon, per instance.
@@ -57,6 +58,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[Override]
 	public function network(): string {
 		return 'mastodon';
 	}//end network()
@@ -68,6 +70,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[Override]
 	public function brokerProvider(): string {
 		return 'mastodon';
 	}//end brokerProvider()
@@ -80,6 +83,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[Override]
 	public function bodyLimit(): int {
 		return 500;
 	}//end bodyLimit()
@@ -91,6 +95,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[Override]
 	public function maxMedia(): int {
 		return 4;
 	}//end maxMedia()
@@ -105,6 +110,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[Override]
 	public function publishCall(SocialPublishRequest $request): SocialAdapterCall {
 		return new SocialAdapterCall(
 			method: 'POST',
@@ -129,6 +135,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Mastodon addresses a
 	 *  status by its own id, so the account is not part of the path.
 	 */
+	#[Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		return $this->postMetricsGet(externalId: $externalId, path: '/api/v1/statuses/' . rawurlencode($externalId));
 	}//end metricsCall()
@@ -148,6 +155,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The payload is already
 	 *  the one status that was asked for.
 	 */
+	#[Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		return [
 			'views' => 0,
@@ -170,6 +178,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The credential already
 	 *  names the account, so the path takes no argument.
 	 */
+	#[Override]
 	public function followersCall(array $account): ?SocialAdapterCall {
 		return new SocialAdapterCall(method: 'GET', path: '/api/v1/accounts/verify_credentials');
 	}//end followersCall()
@@ -183,6 +192,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[Override]
 	public function readFollowers(array $payload): int {
 		return $this->readInt(payload: $payload, path: ['followers_count']);
 	}//end readFollowers()
@@ -196,6 +206,7 @@ class MastodonAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
+	#[Override]
 	public function composerUrl(SocialPublishRequest $request): string {
 		return 'https://mastodon.social/share?text=' . rawurlencode($request->bodyWithLink());
 	}//end composerUrl()

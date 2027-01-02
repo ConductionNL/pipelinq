@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Repair;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -68,6 +69,7 @@ class CreateSalesGroup implements IRepairStep {
 	 *
 	 * @spec openspec/specs/notifications/spec.md#requirement-the-group-the-notification-rules-address-exists-req-raf-071
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Create the sales group the notification rules address';
 	}//end getName()
@@ -81,6 +83,7 @@ class CreateSalesGroup implements IRepairStep {
 	 *
 	 * @spec openspec/specs/notifications/spec.md#requirement-the-group-the-notification-rules-address-exists-req-raf-071
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->groupManager->groupExists(gid: self::GROUP_ID) === true) {
 			return;

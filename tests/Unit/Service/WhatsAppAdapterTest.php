@@ -25,8 +25,11 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
+use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
@@ -267,7 +270,7 @@ class WhatsAppAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
@@ -338,6 +341,8 @@ class WhatsAppAdapterTest extends TestCase {
 
 		$this->consentService->method('canSend')->willReturn(true);
 		$this->consentService->method('canSendBusinessInitiated')->willReturn(true);
+		$this->providerClient->expects($this->never())->method('sendTemplate');
+		$this->providerClient->expects($this->never())->method('sendFreeForm');
 
 		$result = $this->adapter->send(
 			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
@@ -347,7 +352,59 @@ class WhatsAppAdapterTest extends TestCase {
 		);
 
 		$this->assertSame('templateNotApproved', $result['status']);
+
+		// A rejected template is refused the same way.
+		$template['uuid'] = 'tpl-3';
+		$template['status'] = 'rejected';
+		$this->objectService->saveObject($template);
+
+		$rejected = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'',
+			'tpl-3',
+			['Jan'],
+		);
+
+		$this->assertSame('templateNotApproved', $rejected['status']);
 	}//end testSendRefusesPendingTemplate()
+
+	/**
+	 * A template send to a contact without an opted-in record is refused
+	 * before any provider is tried, even when a reply would be allowed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-send-api-refuses-a-business-initiated-whatsapp-without-opt-in
+	 */
+	public function testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider(): void {
+		$this->objectService->saveObject(
+			[
+				'uuid' => 'tpl-4',
+				'providerId' => 'prov-1',
+				'status' => 'approved',
+				'externalId' => 'welcome',
+				'language' => 'nl',
+				'body' => 'hi {{1}}',
+			]
+		);
+
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->consentService->expects($this->once())
+			->method('canSendBusinessInitiated')
+			->with('contact-1', 'whatsapp', '+31611111111')
+			->willReturn(false);
+		$this->providerClient->expects($this->never())->method('sendTemplate');
+		$this->providerClient->expects($this->never())->method('sendFreeForm');
+
+		$result = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'',
+			'tpl-4',
+			['Jan'],
+		);
+
+		$this->assertSame(['status' => 'consentMissing'], $result);
+	}//end testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider()
 
 	/**
 	 * An unknown template is refused before any provider is tried.
@@ -741,7 +798,7 @@ class WhatsAppAdapterTest extends TestCase {
 				$this->equalTo('whatsapp'),
 				$this->equalTo('+31699990000'),
 				$this->equalTo('Hallo, wie is dit?'),
-				$this->isType('string'),
+				$this->isString(),
 			)
 			->willReturn('cm-1');
 
@@ -1224,6 +1281,7 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->assertCount(1, $opened);
 		$this->assertSame('c-gert', $opened[0]['contactId']);
 		$this->assertContains('WhatsAppAdapter.touchConversationWindow: save failed', $warnings);
+		$this->assertContains('WhatsAppAdapter.findOrOpenConversation: findAll failed', $warnings);
 	}//end testAFailingConversationLookupOpensANewOne()
 
 	/**
@@ -1308,4 +1366,43 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->assertSame('sent', $result['status']);
 		$this->assertSame('wamid.9', $result['externalMessageId']);
 	}//end testASendWhoseConversationLookupLosesOpenRegisterStillSends()
+
+	/**
+	 * A delivery webhook is handed to the cost recorder and answered as received, without ingesting a message.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryWebhookRecordsItsCostInsteadOfIngesting(): void {
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'vendor' => 'meta']);
+		$this->providerClient->method('verifySignature')->willReturn(true);
+		$recorder = $this->createMock(DeliveryCostRecorder::class);
+		$body = (string)json_encode(['entry' => [['changes' => [['value' => ['statuses' => [['id' => 'wamid.9', 'status' => 'delivered']]]]]]]]);
+		$recorder->expects($this->once())->method('recordFromWebhook')
+			->with($this->callback(static fn (DeliveryWebhook $webhook): bool => $webhook->rawBody === $body
+				&& $webhook->providerId === 'prov-1'
+				&& $webhook->route->vendor === 'meta'
+				&& $webhook->route->channel === 'whatsapp'))->willReturn(['costRecorded' => true]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($recorder) {
+				if ($id === DeliveryCostRecorder::class) {
+					return $recorder;
+				}
+
+				return $this->container->get($id);
+			}
+		);
+		$adapter = new WhatsAppAdapter($container,
+			$this->appConfig,
+			$this->providerRepo,
+			$this->providerClient,
+			$this->consentService,
+			$this->budgetService,
+			$this->notificationService,
+			$this->logger,
+			new PhoneNormaliser($this->appConfig, $this->logger),
+			new RegisterResolverService($this->appConfig),);
+
+		$this->assertSame(['status' => 'received', 'costRecorded' => true], $adapter->handleInboundWebhook($body, 'sha256=ok', 'prov-1'));
+	}//end testADeliveryWebhookRecordsItsCostInsteadOfIngesting()
 }

@@ -34,9 +34,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Kernel\Contracts\PosRefundServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PosObjectFetch;
+use OCA\Pipelinq\Service\Support\PosRefundTransitionErrors;
 use OCA\Pipelinq\Service\Support\PosRegisterSchemaIds;
 use OCA\Pipelinq\Service\Support\RandomUuid;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -44,8 +46,8 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 
 /**
  * Service for POS refund business operations.
@@ -115,6 +117,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 * @param WebhookService $webhookService Dispatches POS webhooks.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param TransitionEngine $transitionEngine Runs the refund status transitions.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -122,6 +125,7 @@ class PosRefundService implements PosRefundServiceInterface {
 		private readonly WebhookService $webhookService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly TransitionEngine $transitionEngine,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -236,6 +240,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#2.1
 	 */
+	#[Override]
 	public function confirmRefund(string $id, string $userId): array {
 		$refund = $this->fetchRefund(id: $id);
 
@@ -298,6 +303,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.2
 	 */
+	#[Override]
 	public function rejectRefund(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
 			throw new OCSBadRequestException('Vul een reden in voor de afwijzing.');
@@ -339,99 +345,11 @@ class PosRefundService implements PosRefundServiceInterface {
 		try {
 			$saved = $this->getTransitionEngine()->transition(objectId: $id, action: $action);
 		} catch (\Throwable $e) {
-			throw $this->mapTransitionError(e: $e);
+			throw (new PosRefundTransitionErrors())->map(e: $e);
 		}
 
 		return $this->toArray(object: $saved);
 	}//end transitionObject()
-
-	/**
-	 * Map a TransitionEngine throwable to the correct OCS exception.
-	 *
-	 * Authorization denials → 403; invalid-state / cap / guard denials → 422;
-	 * missing object → 404; otherwise the original is rethrown for the
-	 * controller's generic 500 handler.
-	 *
-	 * @param \Throwable $e The engine throwable.
-	 *
-	 * @return \Throwable The mapped OCS exception (or the original on no match).
-	 *
-	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
-	 */
-	private function mapTransitionError(\Throwable $e): \Throwable {
-		$short = (new ReflectionClass($e))->getShortName();
-		$message = $e->getMessage();
-
-		// Per-object RBAC denial → 403.
-		if ($short === 'NotAuthorizedException' || stripos($message, 'permission') !== false) {
-			return $this->forbiddenFor(message: $message);
-		}
-
-		// Manager-authorization denial from PosRefundManagerGuard → 403.
-		if (stripos($message, 'beheerder mag een retour') !== false) {
-			return new OCSForbiddenException($message);
-		}
-
-		return $this->mapByMessage(e: $e, message: $message);
-	}//end mapTransitionError()
-
-	/**
-	 * The 403 for an RBAC denial, carrying the engine's message when it has one.
-	 *
-	 * @param string $message The engine's message.
-	 *
-	 * @return OCSForbiddenException
-	 *
-	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
-	 */
-	private function forbiddenFor(string $message): OCSForbiddenException {
-		$forbidden = 'Geen toegang tot deze retour.';
-		if ($message !== '') {
-			$forbidden = $message;
-		}
-
-		return new OCSForbiddenException($forbidden);
-	}//end forbiddenFor()
-
-	/**
-	 * Map a non-authorization transition failure by its message: 422, 404, or the original.
-	 *
-	 * @param \Throwable $e The original failure.
-	 * @param string $message Its message.
-	 *
-	 * @return \Throwable
-	 *
-	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
-	 */
-	private function mapByMessage(\Throwable $e, string $message): \Throwable {
-		// Over-refund cap, invalid-state, or other precondition → 422.
-		if ($this->isPreconditionFailure(message: $message) === true) {
-			return new OCSBadRequestException($message);
-		}
-
-		if (stripos($message, 'not found') !== false) {
-			return new OCSNotFoundException($message);
-		}
-
-		return $e;
-	}//end mapByMessage()
-
-	/**
-	 * Whether a message reports an over-refund, an invalid-state transition or another precondition.
-	 *
-	 * @param string $message The engine's message.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
-	 */
-	private function isPreconditionFailure(string $message): bool {
-		return stripos($message, 'overschrijdt') !== false
-			|| stripos($message, 'not allowed from') !== false
-			|| stripos($message, 'not declared') !== false
-			|| stripos($message, 'ontbreekt') !== false
-			|| stripos($message, 'Originele kassabon niet gevonden') !== false;
-	}//end isPreconditionFailure()
 
 	/**
 	 * Emit the pipelinq.TransactionRefund.completed CloudEvent (fire-and-forget).
@@ -491,34 +409,40 @@ class PosRefundService implements PosRefundServiceInterface {
 			}
 
 			$originalLine = $this->fetchOriginalLineSafe(id: (string)($line['originalLine'] ?? ''));
-			$productId = (string)($originalLine['product'] ?? $originalLine['sku'] ?? '');
-			$quantity = max(0.0, (float)($line['returnedQuantity'] ?? 0));
-
-			$payload = $this->buildStockMovementPayload(
+			$payload      = $this->buildStockMovementPayload(
 				refundId: $refundId,
-				productId: $productId,
-				quantity: $quantity,
+				productId: (string)($originalLine['product'] ?? $originalLine['sku'] ?? ''),
+				quantity: max(0.0, (float)($line['returnedQuantity'] ?? 0)),
 				originalTransaction: $original
 			);
-
-			try {
-				$event = new Event();
-				$this->webhookService->dispatchEvent(
-					_event: $event,
-					eventName: self::EVENT_STOCK_MOVEMENT,
-					payload: $payload
-				);
+			if ($this->dispatchStockMovement(payload: $payload, refundId: $refundId) === true) {
 				$emitted++;
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq: POS stock movement CloudEvent not dispatched (no consumer or OR unavailable)',
-					['exception' => $e->getMessage(), 'refundId' => $refundId]
-				);
-			}//end try
+			}
 		}//end foreach
 
 		return $emitted;
 	}//end emitStockMovementEvents()
+
+	/**
+	 * Dispatch one stock-movement CloudEvent; a missing consumer is logged, never thrown.
+	 *
+	 * @param array<string, mixed> $payload  The CloudEvent payload.
+	 * @param string               $refundId The refund UUID (for the log line).
+	 *
+	 * @return bool True when the event was dispatched.
+	 */
+	private function dispatchStockMovement(array $payload, string $refundId): bool {
+		try {
+			$this->webhookService->dispatchEvent(_event: new Event(), eventName: self::EVENT_STOCK_MOVEMENT, payload: $payload);
+			return true;
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: POS stock movement CloudEvent not dispatched (no consumer or OR unavailable)',
+				['exception' => $e->getMessage(), 'refundId' => $refundId]
+			);
+			return false;
+		}//end try
+	}//end dispatchStockMovement()
 
 	/**
 	 * Build the CloudEvents 1.0 envelope for a completed refund.
@@ -540,9 +464,6 @@ class PosRefundService implements PosRefundServiceInterface {
 			$time = $confirmedAt;
 		}
 
-		$refundAmount = (float)($refund['refundAmount'] ?? 0);
-		$totalTax = (float)($refund['totalTax'] ?? 0);
-
 		return [
 			'specversion' => '1.0',
 			'type' => self::EVENT_REFUND_COMPLETED,
@@ -550,23 +471,61 @@ class PosRefundService implements PosRefundServiceInterface {
 			'id' => $eventId,
 			'time' => $time,
 			'datacontenttype' => 'application/json',
-			'data' => [
-				'refundId' => (string)($refund['id'] ?? $refund['uuid'] ?? ''),
-				'reference' => (string)($refund['reference'] ?? ''),
-				'originalTransactionId' => (string)($refund['originalTransaction'] ?? ''),
-				'cashier' => (string)($refund['cashier'] ?? ''),
-				'refundReason' => (string)($refund['refundReason'] ?? ''),
-				'refundAmount' => $refundAmount,
-				'totalTax' => $totalTax,
-				// Reversal (negative) amounts for the offsetting journal entry.
-				'reversalAmount' => $this->money(value: (-1 * $refundAmount)),
-				'reversalTax' => $this->money(value: (-1 * $totalTax)),
-				'paymentMethod' => (string)($refund['paymentMethod'] ?? ''),
-				'paymentReference' => (string)($refund['paymentReference'] ?? ''),
-				'confirmedAt' => $confirmedAt,
-			],
+			'data' => $this->refundEventData(refund: $refund, confirmedAt: $confirmedAt),
 		];
 	}//end buildRefundPayload()
+
+	/**
+	 * The `data` of the refund-completed CloudEvent, with the reversal amounts.
+	 *
+	 * @param array<string, mixed> $refund      The completed refund.
+	 * @param string               $confirmedAt The refund's confirmedAt, or ''.
+	 *
+	 * @return array<string, mixed> The event data.
+	 */
+	private function refundEventData(array $refund, string $confirmedAt): array {
+		return self::refundParties(refund: $refund) + $this->refundAmounts(refund: $refund) + [
+			'paymentMethod' => (string)($refund['paymentMethod'] ?? ''),
+			'paymentReference' => (string)($refund['paymentReference'] ?? ''),
+			'confirmedAt' => $confirmedAt,
+		];
+	}//end refundEventData()
+
+	/**
+	 * Which refund the refund-completed CloudEvent is about, and why it was made.
+	 *
+	 * @param array<string, mixed> $refund The completed refund.
+	 *
+	 * @return array<string, string> The identity part of the event data.
+	 */
+	private static function refundParties(array $refund): array {
+		return [
+			'refundId' => (string)($refund['id'] ?? $refund['uuid'] ?? ''),
+			'reference' => (string)($refund['reference'] ?? ''),
+			'originalTransactionId' => (string)($refund['originalTransaction'] ?? ''),
+			'cashier' => (string)($refund['cashier'] ?? ''),
+			'refundReason' => (string)($refund['refundReason'] ?? ''),
+		];
+	}//end refundParties()
+
+	/**
+	 * The refund's amounts, with the reversal (negative) amounts for the offsetting journal entry.
+	 *
+	 * @param array<string, mixed> $refund The completed refund.
+	 *
+	 * @return array<string, float> The amounts part of the event data.
+	 */
+	private function refundAmounts(array $refund): array {
+		$refundAmount = (float)($refund['refundAmount'] ?? 0);
+		$totalTax     = (float)($refund['totalTax'] ?? 0);
+
+		return [
+			'refundAmount' => $refundAmount,
+			'totalTax' => $totalTax,
+			'reversalAmount' => $this->money(value: (-1.0 * $refundAmount)),
+			'reversalTax' => $this->money(value: (-1.0 * $totalTax)),
+		];
+	}//end refundAmounts()
 
 	/**
 	 * Build the CloudEvents 1.0 envelope for a single stock-movement event.

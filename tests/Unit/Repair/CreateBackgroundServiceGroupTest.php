@@ -18,15 +18,16 @@ use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The step creates the group, never picks an account, and runs on upgrade and on install.
- *
- * @covers \OCA\Pipelinq\Repair\CreateBackgroundServiceGroup
- * @covers \OCA\Pipelinq\Repair\CreateServiceGroup
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
  */
+#[CoversClass(\OCA\Pipelinq\Repair\CreateBackgroundServiceGroup::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\CreateServiceGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
 class CreateBackgroundServiceGroupTest extends TestCase {
 	/**
 	 * Run the step and collect what it said.
@@ -37,7 +38,7 @@ class CreateBackgroundServiceGroupTest extends TestCase {
 	 */
 	private function runStep(FakeBackgroundAccount $world): array {
 		$said = ['info' => [], 'warning' => []];
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$said): void {
 				$said['info'][] = $message;

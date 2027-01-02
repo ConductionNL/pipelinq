@@ -56,7 +56,9 @@ describe('assignTicketToMe', () => {
 		})
 
 		expect(ok).toBe(false)
-		expect(d.showError).toHaveBeenCalledWith('Somebody already took this ticket.')
+		expect(d.showError).toHaveBeenCalledWith(
+			'Somebody already took this ticket.',
+		)
 		expect(d.router.push).not.toHaveBeenCalled()
 	})
 
@@ -69,9 +71,9 @@ describe('assignTicketToMe', () => {
 	})
 
 	it('escapes the parts of the path', () => {
-		expect(assignToMePath({ id: 'a/b', '@self': { register: 'r 1', schema: 's' } })).toBe(
-			'/apps/openregister/api/objects/r%201/s/a%2Fb/actions/assign-to-me',
-		)
+		expect(
+			assignToMePath({ id: 'a/b', '@self': { register: 'r 1', schema: 's' } }),
+		).toBe('/apps/openregister/api/objects/r%201/s/a%2Fb/actions/assign-to-me')
 	})
 })
 

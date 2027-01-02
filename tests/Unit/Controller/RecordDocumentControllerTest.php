@@ -94,10 +94,10 @@ class RecordDocumentControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->documents = $this->createMock(originalClassName: FilinqLetterAdapter::class);
-        $this->reader    = $this->createMock(originalClassName: CallerObjectReader::class);
-        $this->policy    = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
-        $this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+        $this->documents = $this->createMock(type: FilinqLetterAdapter::class);
+        $this->reader    = $this->createMock(type: CallerObjectReader::class);
+        $this->policy    = $this->createMock(type: ObjectOwnerAccessPolicy::class);
+        $this->appConfig = $this->createMock(type: IAppConfig::class);
         $this->appConfig->method('getValueString')->willReturnCallback($this->configValue(...));
         $this->documents->method('unavailableReason')->willReturn(null);
         $this->documents->method('findTemplate')->willReturnCallback(self::template(...));
@@ -156,17 +156,17 @@ class RecordDocumentControllerTest extends TestCase
      */
     private function controller(bool $signedIn=true): RecordDocumentController
     {
-        $user = $this->createMock(originalClassName: IUser::class);
+        $user = $this->createStub(type: IUser::class);
         $user->method('getUID')->willReturn('pieter');
-        $session = $this->createMock(originalClassName: IUserSession::class);
+        $session = $this->createStub(type: IUserSession::class);
         $session->method('getUser')->willReturn(null);
         if ($signedIn === true) {
-            $session = $this->createMock(originalClassName: IUserSession::class);
+            $session = $this->createStub(type: IUserSession::class);
             $session->method('getUser')->willReturn($user);
         }
 
         return new RecordDocumentController(
-            request: $this->createMock(originalClassName: IRequest::class),
+            request: $this->createMock(type: IRequest::class),
             documents: $this->documents,
             userSession: $session,
             reader: $this->reader,
@@ -186,8 +186,8 @@ class RecordDocumentControllerTest extends TestCase
     {
         $this->reader->method('register')->willReturn('pipelinq');
         $quote = ['number' => 'OFF-2026-0042', 'title' => 'Website en hosting', 'assignee' => 'pieter'];
-        $this->reader->method('readFromSchema')->with(self::QUOTE, 'salesQuote')->willReturn($quote);
-        $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'assignee')->willReturn(true);
+        $this->reader->expects($this->once())->method('readFromSchema')->with(self::QUOTE, 'salesQuote')->willReturn($quote);
+        $this->policy->expects($this->once())->method('mayAccess')->with('pieter', $this->anything(), 'assignee')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
             'tpl-quote',
             [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]],
@@ -312,7 +312,7 @@ class RecordDocumentControllerTest extends TestCase
      */
     public function testTemplateUnavailableReasons(): void
     {
-        $this->documents = $this->createMock(originalClassName: FilinqLetterAdapter::class);
+        $this->documents = $this->createMock(type: FilinqLetterAdapter::class);
         $this->documents->method('unavailableReason')->willReturnOnConsecutiveCalls('filinq_not_installed', null);
         $this->documents->method('findTemplate')->willThrowException(new RuntimeException('filinq_unreachable'));
 
@@ -350,7 +350,7 @@ class RecordDocumentControllerTest extends TestCase
         $this->map = (string) json_encode(value: ['salesQuote' => ['template' => 'tpl-quote', 'lists' => $lists]]);
         $this->reader->method('register')->willReturn('pipelinq');
         $this->reader->method('readFromSchema')->willReturn(['number' => 'OFF-1', 'ownerId' => 'pieter']);
-        $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
+        $this->policy->expects($this->once())->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
             'tpl-quote',
             $this->anything(),
@@ -417,7 +417,7 @@ class RecordDocumentControllerTest extends TestCase
         $available = null;
         $failing   = false;
         $this->map = '{"salesQuote":{"template":"tpl-quote","ownerField":"assignee","lists":[]},"order":{"template":"tpl-missing","ownerField":"owner"}}';
-        $this->reader = $this->createMock(originalClassName: CallerObjectReader::class);
+        $this->reader = $this->createMock(type: CallerObjectReader::class);
         $this->reader->method('register')->willReturn('pipelinq');
         $this->reader->method('readFromSchema')->willReturnCallback(
             static function (string $id, string $schema) use (&$calls): ?array {
@@ -425,14 +425,14 @@ class RecordDocumentControllerTest extends TestCase
                 return $id === 'gone' ? null : ['number' => 'OFF-1', 'title' => 'Hosting', 'assignee' => $id === 'theirs' ? 'jan' : 'pieter', 'owner' => 'pieter'];
             }
         );
-        $this->policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+        $this->policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
         $this->policy->method('mayAccess')->willReturnCallback(
             static function (string $uid, array $record, string $ownerField) use (&$calls): bool {
                 $calls[] = ['access', $uid, $ownerField];
                 return ($record[$ownerField] ?? '') === $uid;
             }
         );
-        $this->documents = $this->createMock(originalClassName: FilinqLetterAdapter::class);
+        $this->documents = $this->createMock(type: FilinqLetterAdapter::class);
         $this->documents->method('unavailableReason')->willReturnCallback(
             static function () use (&$calls, &$available): ?string {
                 $calls[] = ['available'];

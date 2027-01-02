@@ -28,7 +28,7 @@ import {
  * Run live on 30 Nov 2026 against NC 34 + MariaDB + OpenRegister main with
  * integriq development installed (its 11 pipelinq rows synced on enable): 6/6.
  * Without integriq every test here fails on the rows request; CI installs it
- * through `additional-apps` in code-quality.yml.
+ * through `additional-apps` in .github/workflow-sync.yml.
  *
  * Locale: nothing forces the language of the E2E instance, so no assertion
  * reads an English label. Status is read back over the API, and the page is

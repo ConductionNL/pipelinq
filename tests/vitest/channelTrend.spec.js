@@ -2,7 +2,10 @@
 // Copyright (C) 2026 Conduction B.V.
 
 import { describe, expect, it } from 'vitest'
-import { trendCategories, trendSeries } from '../../src/components/rapportage/channelTrend.js'
+import {
+	trendCategories,
+	trendSeries,
+} from '../../src/components/rapportage/channelTrend.js'
 
 describe('contacts per channel over time (board PqChannelAnalysis)', () => {
 	const trend = {
@@ -16,7 +19,9 @@ describe('contacts per channel over time (board PqChannelAnalysis)', () => {
 	})
 
 	it('gives the busiest channel first and a zero for a period it has no contacts in', () => {
-		const series = trendSeries(trend, trendCategories(trend), (channel) => channel.toUpperCase())
+		const series = trendSeries(trend, trendCategories(trend), (channel) =>
+			channel.toUpperCase(),
+		)
 		expect(series).toEqual([
 			{ channel: 'telefoon', name: 'TELEFOON', data: [20, 18, 15] },
 			{ channel: 'email', name: 'EMAIL', data: [2, 4, 0] },

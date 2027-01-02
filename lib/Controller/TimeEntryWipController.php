@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqWipServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCA\Pipelinq\Util\ContainerObjectFind;
 use OCA\Pipelinq\Util\ContainerObjectSave;
 use OCP\AppFramework\Controller;
@@ -40,7 +42,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Manual WIP re-dispatch controller.
  *
- * Gated with #[AuthorizedAdminSetting]; only Nextcloud administrators can
+ * Gated with #[AuthorizedAdminSetting] on AdminSettings; only Nextcloud administrators,
+ * and users an administrator delegated Pipelinq's admin settings to, can
  * trigger a re-dispatch of a time entry to the Shillinq WIP ledger. Idempotent
  * for entries already marked `synced` (returns the existing status without
  * dispatching a duplicate event).
@@ -73,6 +76,7 @@ class TimeEntryWipController extends Controller {
 	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService lookup).
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -80,6 +84,7 @@ class TimeEntryWipController extends Controller {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -97,7 +102,7 @@ class TimeEntryWipController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function retry(string $uuid): JSONResponse {
 		if ($this->wipService->shouldDispatch() === false) {
 			return new JSONResponse(['error' => 'Shillinq is not installed.'], 400);
@@ -127,7 +132,7 @@ class TimeEntryWipController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
 	private function wipTarget(string $uuid): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'timeEntry_schema', '');
 		if ($register === '' || $schema === '' || $uuid === '') {
 			return null;

@@ -32,11 +32,11 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy::class)]
 class CrmPrivilegeCheckTest extends TestCase {
 
 	/**
@@ -49,21 +49,21 @@ class CrmPrivilegeCheckTest extends TestCase {
 	 * @return CrmPrivilegeCheck The check.
 	 */
 	private function check(?string $uid, array $groups = [], string $crmGroup = ''): CrmPrivilegeCheck {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $user, string $group): bool => in_array($group, ($groups[$user] ?? []), true)
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (
 				$key === ObjectOwnerAccessPolicy::CRM_GROUP_KEY ? $crmGroup : $default
@@ -150,7 +150,7 @@ class CrmPrivilegeCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testTranslatedRefusalUsesTheL10n(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:' . $text);
 
 		$unauthenticated = $this->check(uid: null)->translatedRefusal($l10n);

@@ -3,6 +3,9 @@
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
 declare(strict_types=1);
@@ -13,12 +16,15 @@ use OCA\Pipelinq\Controller\Support\PrivilegedAppointmentCaller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BookingFiguresServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\AppointmentFiguresReader;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * How busy an appointment service or resource is: the figures of the service
@@ -39,7 +45,8 @@ class AppointmentFiguresController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                       $request      The HTTP request.
-	 * @param BookingFiguresServiceInterface $figures      The week and month figures.
+	 * @param BookingFiguresServiceInterface $figures      A resource's week figures.
+	 * @param AppointmentFiguresReader       $serviceReader A service's figures from the report engine.
 	 * @param IUserSession                   $userSession  The current user session.
 	 * @param ObjectOwnerAccessPolicy        $accessPolicy The CRM access policy.
 	 * @param IL10N                          $l10n         Localization service.
@@ -47,6 +54,7 @@ class AppointmentFiguresController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private BookingFiguresServiceInterface $figures,
+		private AppointmentFiguresReader $serviceReader,
 		private IUserSession $userSession,
 		private ObjectOwnerAccessPolicy $accessPolicy,
 		private IL10N $l10n,
@@ -70,7 +78,14 @@ class AppointmentFiguresController extends Controller {
 			return $guard;
 		}
 
-		return new JSONResponse(data: $this->figures->serviceFigures(serviceId: $id));
+		try {
+			return new JSONResponse(data: $this->serviceReader->serviceFigures(serviceId: $id));
+		} catch (Throwable $e) {
+			return new JSONResponse(
+				data: ['message' => 'The appointment figures are not available'],
+				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
 	}//end serviceFigures()
 
 	/**

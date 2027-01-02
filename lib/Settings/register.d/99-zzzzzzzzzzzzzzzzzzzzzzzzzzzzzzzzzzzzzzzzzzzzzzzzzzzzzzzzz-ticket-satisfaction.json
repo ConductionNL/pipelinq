@@ -1,0 +1,21 @@
+{
+  "$comment": "client-request-satisfaction (board conduction/PtTickets 'Tevredenheid'): the customer's 1-5 rating (surveyResponse.averageRating) from the satisfaction survey about this ticket, written by TicketSatisfactionListener; a later response replaces it. No answers, NPS score or contact. Set by pipelinq, hidden from forms (additive). Named to merge after the ticket-first-response fragment so its version wins: ticket 1.22.0 -> 1.23.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.23.0",
+        "properties": {
+          "satisfaction": {
+            "type": "number",
+            "title": "Satisfaction",
+            "description": "The customer's rating of this ticket, 1 to 5, from the latest satisfaction survey response about it.",
+            "minimum": 1,
+            "maximum": 5,
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

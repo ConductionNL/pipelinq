@@ -21,17 +21,19 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * `GET /api/cti/incoming-call`: whose line is asked about, and who is refused.
  *
- * @covers \OCA\Pipelinq\Controller\IncomingCallController
  *
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Controller\IncomingCallController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class IncomingCallControllerTest extends TestCase {
 	/**
 	 * Build the controller.
@@ -43,7 +45,7 @@ class IncomingCallControllerTest extends TestCase {
 	 * @return IncomingCallController The controller.
 	 */
 	private function controller(IncomingCallFinder $finder, ?string $uid, bool $privileged = true): IncomingCallController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		// A uid in the request must not be read: the line asked about is the session's.
 		$request->method('getParam')->willReturn('agent-2');
 
@@ -56,7 +58,7 @@ class IncomingCallControllerTest extends TestCase {
 			$request,
 			new CrmPrivilegeCheck($this->createConfiguredMock(IUserSession::class, ['getUser' => $user]), $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 			$finder,
-			dialLines: $this->createMock(originalClassName: DialLineReaderInterface::class),
+			dialLines: $this->createMock(type: DialLineReaderInterface::class),
 		);
 	}//end controller()
 

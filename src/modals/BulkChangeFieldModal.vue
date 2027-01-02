@@ -12,7 +12,14 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Change a field')"
-		:eyebrow="n('pipelinq', '%n record selected', '%n records selected', selectedIds.length)"
+		:eyebrow="
+			n(
+				'pipelinq',
+				'%n record selected',
+				'%n records selected',
+				selectedIds.length,
+			)
+		"
 		size="normal"
 		:noClose="committing"
 		data-testid="bulk-change-field-dialog"
@@ -36,7 +43,7 @@
 						type="switch"
 						:modelValue="value === true"
 						data-testid="bulk-change-value-boolean"
-						@update:modelValue="v => (value = v)">
+						@update:modelValue="(v) => (value = v)">
 						{{ propertyLabel }}
 					</NcCheckboxRadioSwitch>
 					<NcSelect
@@ -45,27 +52,47 @@
 						:options="enumOptions"
 						:modelValue="value"
 						data-testid="bulk-change-value-enum"
-						@update:modelValue="v => (value = v)" />
+						@update:modelValue="(v) => (value = v)" />
 					<NcTextField
 						v-else
 						:label="propertyLabel"
 						:type="valueKind === 'number' ? 'number' : 'text'"
 						:modelValue="value === null ? '' : String(value)"
 						data-testid="bulk-change-value-text"
-						@update:modelValue="v => (value = v)" />
+						@update:modelValue="(v) => (value = v)" />
 				</div>
 
-				<NcNoteCard v-if="refusal" type="error" data-testid="bulk-change-refusal">
+				<NcNoteCard
+					v-if="refusal"
+					type="error"
+					data-testid="bulk-change-refusal">
 					{{ refusal }}
 				</NcNoteCard>
 
-				<div v-else-if="preview" class="bulk-change__summary" data-testid="bulk-change-summary">
+				<div
+					v-else-if="preview"
+					class="bulk-change__summary"
+					data-testid="bulk-change-summary">
 					<CnStatusBadge
-						:label="n('pipelinq', '%n record will change', '%n records will change', summary.changed)"
+						:label="
+							n(
+								'pipelinq',
+								'%n record will change',
+								'%n records will change',
+								summary.changed,
+							)
+						"
 						variant="primary" />
 					<CnStatusBadge
 						v-if="summary.skipped > 0"
-						:label="n('pipelinq', '%n already has this value', '%n already have this value', summary.skipped)"
+						:label="
+							n(
+								'pipelinq',
+								'%n already has this value',
+								'%n already have this value',
+								summary.skipped,
+							)
+						"
 						variant="default" />
 				</div>
 			</template>
@@ -80,7 +107,13 @@
 <script>
 import { CnDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
-import { NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcCheckboxRadioSwitch,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import BulkPreviewActions from '../components/BulkPreviewActions.vue'
 import bulkPreviewJobMixin from '../mixins/bulkPreviewJobMixin.js'
 import {
@@ -171,7 +204,7 @@ export default {
 		/** @return {Array<string>} The enum options, when the property is one. */
 		enumOptions() {
 			const p = this.selectedProperty
-			return (p && Array.isArray(p.enum)) ? p.enum : []
+			return p && Array.isArray(p.enum) ? p.enum : []
 		},
 
 		/** @return {boolean} Whether a preview can be asked for. */
@@ -199,14 +232,20 @@ export default {
 		async loadSchema() {
 			this.loadingSchema = true
 			try {
-				const schema = this.schemaObject ?? await getSchemaProperties(this.schema)
-				const defs = (schema && typeof schema.properties === 'object') ? schema.properties : {}
+				const schema =
+					this.schemaObject ?? (await getSchemaProperties(this.schema))
+				const defs =
+					schema && typeof schema.properties === 'object'
+						? schema.properties
+						: {}
 				this.properties = writablePropertiesOf(schema).map((p) => ({
 					...p,
 					enum: Array.isArray(defs[p.id]?.enum) ? defs[p.id].enum : null,
 				}))
 			} catch {
-				showError(this.t('pipelinq', 'Could not read the fields of this list.'))
+				showError(
+					this.t('pipelinq', 'Could not read the fields of this list.'),
+				)
 				this.properties = []
 			} finally {
 				this.loadingSchema = false
@@ -239,7 +278,10 @@ export default {
 				return Number.isFinite(asNumber) ? asNumber : this.value
 			}
 			if (this.valueKind === 'list') {
-				return String(this.value ?? '').split(',').map((part) => part.trim()).filter((part) => part !== '')
+				return String(this.value ?? '')
+					.split(',')
+					.map((part) => part.trim())
+					.filter((part) => part !== '')
 			}
 			return this.value
 		},

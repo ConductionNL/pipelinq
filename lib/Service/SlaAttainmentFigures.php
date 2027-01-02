@@ -49,7 +49,7 @@ final class SlaAttainmentFigures {
 			'attainment' => $overallAttainment,
 			// Same value scaled to a literal percent (0–100) so a declarative
 			// dashboard stat widget can render it with format.style "percent".
-			'attainmentPercent' => round(($overallAttainment * 100), 1),
+			'attainmentPercent' => round(((float)$overallAttainment * 100.0), 1),
 			'total' => $merged['total'],
 			'met' => $merged['met'],
 			'breached' => $accumulated['breached'],

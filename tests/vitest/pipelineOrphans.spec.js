@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -132,6 +132,7 @@ describe('PipelineBoard opening', () => {
 			]),
 			fetchPipelineItems: vi.fn(),
 			syncLiveSubscriptions: vi.fn(),
+			linkedPipelineId: () => null,
 		}
 
 		await board.mounted.call(ctx)

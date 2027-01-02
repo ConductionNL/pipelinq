@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  * run created (tracked by id), so a crashed run never leaves the register dirty
  * and a parallel run never deletes another run's data.
  */
+
 import type { Page } from '@playwright/test'
 
 /**

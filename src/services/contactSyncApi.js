@@ -92,6 +92,8 @@ export async function writeBack(objectType, objectId, notify = showError) {
  * @spec openspec/specs/contact-person-page-as-board/spec.md#requirement-the-contact-page-shows-its-address-book-card
  */
 export async function cardStatus(uid) {
-	const { data } = await axios.get(base('/api/contacts-sync/status'), { params: { uid } })
+	const { data } = await axios.get(base('/api/contacts-sync/status'), {
+		params: { uid },
+	})
 	return data
 }

@@ -40,9 +40,7 @@ export async function loadSettingsTags(store, list) {
 	try {
 		const response = await fetch(list.url, { headers: headers() })
 		if (!response.ok) {
-			throw new Error(
-				`Failed to fetch ${list.what} (${response.status})`,
-			)
+			throw new Error(`Failed to fetch ${list.what} (${response.status})`)
 		}
 		const data = await response.json()
 		store.tags = data.tags || []

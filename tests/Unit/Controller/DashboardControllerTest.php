@@ -22,19 +22,23 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Controller\SettingsController;
+use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
+use OCA\Pipelinq\Service\AdministratorSetupStatus;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * Tests for DashboardController.
@@ -46,7 +50,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageReturnsTemplateResponse(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$controller = new DashboardController(
 			$request,
 			$this->createMock(IInitialState::class),
@@ -72,7 +76,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageProvidesTheInstalledVersion(): void {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -98,6 +102,34 @@ class DashboardControllerTest extends TestCase {
 	}//end testPageProvidesTheInstalledVersion()
 
 	/**
+	 * The page hands the menu structure and its modules to the frontend under their own keys.
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheMenuStructureAndItsModules(): void {
+		$provided = [];
+		$initialState = $this->createStub(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey(MenuStructureInterface::KEY, $provided);
+		$this->assertArrayHasKey(MenuStructureInterface::MODULES_KEY, $provided);
+	}//end testPageProvidesTheMenuStructureAndItsModules()
+
+	/**
 	 * What the page says about where cases live, for a given answer of the
 	 * installed case app.
 	 *
@@ -107,7 +139,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function caseTargetFor(?array $location): mixed {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -168,17 +200,17 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageCarriesTheWalkthroughPreferences(): void {
 		$lazy         = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserValue')->willReturnMap(
 			[
 				['anna', 'pipelinq', 'pref_walkthroughseenversion', '', '1'],
@@ -208,13 +240,13 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testNoUserCarriesNoWalkthroughPreferences(): void {
 		$lazy         = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$controller = new DashboardController(
@@ -254,30 +286,30 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function userPreferencesFor(array $stored): mixed {
 		$lazy         = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createStub(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createStub(type: IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): mixed => ($stored[$key] ?? $default)
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			menuStructure: new MenuStructure(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
-			preferences: new PreferencesController(request: $this->createMock(originalClassName: IRequest::class), config: $config, userSession: $session),
+			appManager: $this->createMock(type: IAppManager::class),
+			handoffService: $this->createMock(type: SemanticHandoffService::class),
+			preferences: new PreferencesController(request: $this->createMock(type: IRequest::class), config: $config, userSession: $session),
 		);
 		$controller->page();
 
@@ -287,60 +319,83 @@ class DashboardControllerTest extends TestCase {
 	}//end userPreferencesFor()
 
 	/**
-	 * The page carries the settings answer lazily, exactly as `GET /api/settings` gives it.
+	 * The page carries the settings answer lazily, as SettingsController::pageAnswer() gives it.
 	 *
 	 * @return void
 	 */
 	public function testPageCarriesTheSettingsAnswer(): void {
 		$answer = ['success' => true, 'openRegisters' => true, 'isAdmin' => false, 'config' => ['register' => '7'], 'leadStaleThresholdDays' => 14];
-		$this->assertSame(expected: $answer, actual: $this->settingsStateFor(response: new JSONResponse(data: $answer)));
+		$this->assertSame(expected: $answer, actual: $this->settingsStateFor(answer: $answer));
 	}//end testPageCarriesTheSettingsAnswer()
 
 	/**
-	 * A refused or failing settings read leaves the state empty, so the store asks the endpoint.
+	 * A failing settings read leaves the state empty, so the store asks the endpoint.
 	 *
 	 * @return void
 	 */
-	public function testRefusedSettingsCarryNothing(): void {
-		$this->assertNull(actual: $this->settingsStateFor(response: new JSONResponse(data: ['error' => 'x'], statusCode: Http::STATUS_FORBIDDEN)));
-		$this->assertNull(actual: $this->settingsStateFor(response: new \RuntimeException(message: 'register missing')));
-	}//end testRefusedSettingsCarryNothing()
+	public function testFailingSettingsCarryNothing(): void {
+		$this->assertNull(actual: $this->settingsStateFor(answer: new \RuntimeException(message: 'register missing')));
+	}//end testFailingSettingsCarryNothing()
 
 	/**
-	 * The lazy `settings` initial state for a given settings endpoint answer.
+	 * The page never calls the settings endpoint itself, whose screen pop check reads OpenRegister.
 	 *
-	 * @param JSONResponse|\Throwable $response What SettingsController::index() answers or throws.
+	 * @return void
+	 */
+	public function testPageDoesNotCallTheSettingsEndpoint(): void {
+		$settings = $this->createMock(type: SettingsController::class);
+		$settings->expects($this->never())->method('index');
+		$settings->method('pageAnswer')->willReturn(['success' => true]);
+		$this->assertSame(expected: ['success' => true], actual: $this->settingsStateWith(settings: $settings));
+	}//end testPageDoesNotCallTheSettingsEndpoint()
+
+	/**
+	 * The lazy `settings` initial state for a given page answer.
+	 *
+	 * @param array|\Throwable $answer What SettingsController::pageAnswer() answers or throws.
 	 *
 	 * @return mixed The state the page would carry.
 	 */
-	private function settingsStateFor(JSONResponse|\Throwable $response): mixed {
+	private function settingsStateFor(array|\Throwable $answer): mixed {
+		$settings = $this->createMock(type: SettingsController::class);
+		if ($answer instanceof \Throwable) {
+			$settings->method('pageAnswer')->willThrowException($answer);
+		} else {
+			$settings->method('pageAnswer')->willReturn($answer);
+		}
+
+		return $this->settingsStateWith(settings: $settings);
+	}//end settingsStateFor()
+
+	/**
+	 * The lazy `settings` initial state the page carries with this settings controller.
+	 *
+	 * @param SettingsController $settings The settings controller double.
+	 *
+	 * @return mixed The state the page would carry.
+	 */
+	private function settingsStateWith(SettingsController $settings): mixed {
 		$lazy         = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createStub(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$settings = $this->createMock(originalClassName: SettingsController::class);
-		if ($response instanceof \Throwable) {
-			$settings->method('index')->willThrowException($response);
-		} else {
-			$settings->method('index')->willReturn($response);
-		}
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			menuStructure: new MenuStructure(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			handoffService: $this->createMock(type: SemanticHandoffService::class),
 			settings: $settings,
 		);
 		$controller->page();
 
 		return $lazy['settings']();
-	}//end settingsStateFor()
+	}//end settingsStateWith()
 
 	/**
 	 * The `manifest_delta` initial state for a stored app setting.
@@ -351,13 +406,13 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function manifestDeltaFor(string $stored): mixed {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($key === 'manifest_delta' ? $stored : $default)
 		);
@@ -401,6 +456,54 @@ class DashboardControllerTest extends TestCase {
 	}//end testPageCarriesAnEmptyDeltaForNothingUsable()
 
 	/**
+	 * The `show_support_note` initial state for a stored app setting (null: not set).
+	 *
+	 * @param string|null $stored The stored value, or null when the setting is absent.
+	 *
+	 * @return mixed The provided initial state.
+	 */
+	private function supportNoteFor(?string $stored): mixed {
+		$provided     = [];
+		$initialState = $this->createStub(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === 'show_support_note' && $stored !== null ? $stored : $default)
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$appConfig,
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('show_support_note', $provided);
+
+		return $provided['show_support_note'];
+	}//end supportNoteFor()
+
+	/**
+	 * The support note opens unless the install set `show_support_note` to false.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesWhetherTheSupportNoteMayOpen(): void {
+		$this->assertTrue($this->supportNoteFor(stored: null));
+		$this->assertTrue($this->supportNoteFor(stored: 'true'));
+		$this->assertTrue($this->supportNoteFor(stored: ''));
+		$this->assertFalse($this->supportNoteFor(stored: 'false'));
+		$this->assertFalse($this->supportNoteFor(stored: ' FALSE '));
+	}//end testPageCarriesWhetherTheSupportNoteMayOpen()
+
+	/**
 	 * The lazy initial states of a page built with the given readers.
 	 *
 	 * @param PreferencesController|null $preferences The preferences reader.
@@ -409,7 +512,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function lazyStatesWith(?PreferencesController $preferences): array {
 		$lazy         = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createStub(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
@@ -417,12 +520,12 @@ class DashboardControllerTest extends TestCase {
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			menuStructure: new MenuStructure(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			handoffService: $this->createMock(type: SemanticHandoffService::class),
 			preferences: $preferences,
 		);
 		$controller->page();
@@ -449,9 +552,82 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingPreferencesReadCarriesNothing(): void {
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(type: PreferencesController::class);
 		$preferences->expects($this->once())->method('storedPreferences')->willThrowException(new \RuntimeException('config down'));
 
 		$this->assertNull($this->lazyStatesWith(preferences: $preferences)['user_preferences']());
 	}//end testAFailingPreferencesReadCarriesNothing()
+
+	/**
+	 * Render the page with a container answering these users and status; return the lazy `setup_status` answer.
+	 *
+	 * @param bool         $isAdmin  Whether the signed-in user is an administrator.
+	 * @param DataResponse $status   What the setup controller answers.
+	 * @param bool         $signedIn Whether anybody is signed in.
+	 *
+	 * @return mixed What the page hands the shell under `setup_status`.
+	 */
+	private function setupStatusState(bool $isAdmin, DataResponse $status, bool $signedIn=true): mixed {
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->createStub(IUser::class);
+			$user->method('getUID')->willReturn('sanne');
+		}
+
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($isAdmin);
+		$setup = $this->createStub(SetupController::class);
+		$setup->method('status')->willReturn($status);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnMap([[IUserSession::class, $session], [IGroupManager::class, $groups], [SetupController::class, $setup]]);
+
+		$lazy         = [];
+		$initialState = $this->createStub(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $fn) use (&$lazy): void {
+				$lazy[$key] = $fn;
+			}
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+			null,
+			null,
+			new AdministratorSetupStatus($container),
+		);
+		$controller->page();
+
+		return $lazy['setup_status']();
+	}//end setupStatusState()
+
+	/**
+	 * An administrator's page carries the setup status document, so the shell skips the request.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsPageCarriesTheSetupStatus(): void {
+		$document = ['version' => 1, 'completed' => false, 'steps' => ['welcome' => ['done' => true]]];
+
+		$this->assertSame($document, $this->setupStatusState(isAdmin: true, status: new DataResponse($document)));
+	}//end testAnAdministratorsPageCarriesTheSetupStatus()
+
+	/**
+	 * Anyone else, nobody signed in and a failed read carry null: the shell asks the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testAnyoneElseOrAFailedReadCarriesNoSetupStatus(): void {
+		$ok = new DataResponse(['version' => 1]);
+
+		$this->assertNull($this->setupStatusState(isAdmin: false, status: $ok));
+		$this->assertNull($this->setupStatusState(isAdmin: true, status: $ok, signedIn: false));
+		$this->assertNull($this->setupStatusState(isAdmin: true, status: new DataResponse(['message' => 'no'], 500)));
+	}//end testAnyoneElseOrAFailedReadCarriesNoSetupStatus()
 }//end class

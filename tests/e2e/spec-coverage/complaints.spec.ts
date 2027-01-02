@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * inside the navigation helper — which read as a helper bug rather than as the
  * surface having MOVED. These tests drive the surface that exists.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
@@ -104,7 +105,9 @@ test('Complaints: the tab narrows the list to complaint tickets', async ({
 })
 
 // @e2e openspec/specs/klachtenregistratie/spec.md
-test('Complaints: New request opens a create modal with a form', async ({ page }) => {
+test('Complaints: New request opens a create modal with a form', async ({
+	page,
+}) => {
 	await openApp(page)
 	await navClick(page, 'All tickets', /\/tickets/)
 	await clickQuickFilter(page, 'Complaints')

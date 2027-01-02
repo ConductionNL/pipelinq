@@ -47,16 +47,16 @@ class TaskCreatedByCreatingListenerTest extends TestCase {
 	 * @return TaskCreatedByCreatingListener The listener.
 	 */
 	private function listener(bool $signedIn = true): TaskCreatedByCreatingListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'task_schema' => '35',
 			][$key] ?? $default
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cluade');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 
 		return new TaskCreatedByCreatingListener($config, $session);
@@ -127,7 +127,7 @@ class TaskCreatedByCreatingListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheApplicationRegistersTheListener(): void {
-		$source = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Listener/ListenerRegistrar.php');
+		$source = implode("\n", array_map('file_get_contents', glob(dirname(__DIR__, 3) . '/lib/Listener/*ListenerRegistrar.php')));
 		$this->assertMatchesRegularExpression(
 			'/event:\s*ObjectCreatingEvent::class,\s*listener:\s*TaskCreatedByCreatingListener::class/',
 			$source

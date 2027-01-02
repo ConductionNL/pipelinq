@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * (PqAdminPortal "Live") and the red one so dark that the forecast's
  * "Moved out of commit" pill could not be read (PqForecast).
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -19,11 +20,15 @@ const files = [
 	'src/views/forecast/ForecastTrend.vue',
 	'src/modals/LetterFromTemplateModal.vue',
 ]
-const style = (file) => readFileSync(resolve(__dirname, '../..', file), 'utf8').split('<style')[1]
+function style(file) {
+	return readFileSync(resolve(__dirname, '../..', file), 'utf8').split('<style')[1]
+}
 
 describe('soft status grounds', () => {
 	it.each(files)('%s paints no ground with a status hover shade', (file) => {
-		expect(style(file)).not.toMatch(/background: var\(--color-(success|warning|error)-hover/)
+		expect(style(file)).not.toMatch(
+			/background: var\(--color-(success|warning|error)-hover/,
+		)
 	})
 
 	it('draws the portal Live pill on the soft green', () => {
@@ -34,7 +39,11 @@ describe('soft status grounds', () => {
 
 	it('draws the forecast move pills on the soft green and red', () => {
 		const css = style(files[2])
-		expect(css.match(/\.forecast-trend__move--into \{([^}]*)\}/)[1]).toMatch(/background: var\(--cn-board-success-tint, #e7f3ea\);/)
-		expect(css.match(/\.forecast-trend__move--out \{([^}]*)\}/)[1]).toMatch(/background: var\(--cn-board-red-tag-ground, #fcedec\);/)
+		expect(css.match(/\.forecast-trend__move--into \{([^}]*)\}/)[1]).toMatch(
+			/background: var\(--cn-board-success-tint, #e7f3ea\);/,
+		)
+		expect(css.match(/\.forecast-trend__move--out \{([^}]*)\}/)[1]).toMatch(
+			/background: var\(--cn-board-red-tag-ground, #fcedec\);/,
+		)
 	})
 })

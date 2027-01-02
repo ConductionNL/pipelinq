@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,9 +6,10 @@
  * Maps to openspec/specs/contacts-sync/spec.md.
  *
  * Drives the page through the real UI: sidebar nav-click, index surface,
- * primary action button, table/search/columns chrome, and the "Add Contact"
+ * primary action button, table/search/columns chrome, and the "New contact"
  * modal. Asserts no pipelinq-origin console error and no hard server error.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
@@ -43,7 +44,7 @@ test('Contacts: list table and primary actions render', async ({ page }) => {
 	await navClick(page, 'Contacts', /\/contacts/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Add Contact' })).toBeVisible()
+	await expect(content.getByRole('button', { name: 'New contact' })).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')
@@ -55,14 +56,14 @@ test('Contacts: list table and primary actions render', async ({ page }) => {
 })
 
 // @e2e openspec/specs/contacts-sync/spec.md
-test('Contacts: Add Contact opens a create modal with a form', async ({ page }) => {
+test('Contacts: New contact opens a create modal with a form', async ({ page }) => {
 	await openApp(page)
 	await navClick(page, 'Contacts', /\/contacts/)
 	await dismissSupportDialog(page)
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Contact' })
+		.getByRole('button', { name: 'New contact' })
 		.click()
 	const modal = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(modal).toBeVisible({ timeout: 10000 })

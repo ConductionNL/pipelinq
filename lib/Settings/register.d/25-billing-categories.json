@@ -15,7 +15,7 @@
         "version": "1.0.0",
         "summary": "Structured billing classification for time entries (declarabel / niet-declarabel / intern / WBSO / DBA).",
         "description": "A billingCategory provides the controlled vocabulary for classifying time entries. Replaces free-text tagging with consistent, reportable categories. Supports Dutch compliance flags: requiresWbsoRef for WBSO/RVO hour administration and isDba for Wet DBA contractor classification. Referenced by timeEntry.billingCategory (slug or UUID)..",
-        "@type": "DefinedTerm",
+        "x-schema-org": "schema:DefinedTerm",
         "required": [
           "name",
           "code",

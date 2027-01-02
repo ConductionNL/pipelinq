@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\FiscalPeriodService;
 use OCA\Pipelinq\Service\ForecastRollupService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SnapshotGenerationService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -194,7 +195,7 @@ class SnapshotBuildGoldenTest extends TestCase {
 	 */
 	private function runScenario(array $scenario): array {
 		$this->calls = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$currency = ($scenario['currency'] ?? 'EUR');
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($currency): string {
@@ -208,7 +209,7 @@ class SnapshotBuildGoldenTest extends TestCase {
 		$exchange = new ExchangeRateService(appConfig: $appConfig);
 
 		$quotas = $scenario['quotas'];
-		$quota = $this->createMock(originalClassName: QuotaService::class);
+		$quota = $this->createMock(type: QuotaService::class);
 		$quota->method('getQuotaAmount')->willReturnCallback(
 			$this->recorder(method: 'getQuotaAmount', answer: static fn (array $a): ?float => ($quotas[$a['ownerId']] ?? null))
 		);
@@ -221,14 +222,15 @@ class SnapshotBuildGoldenTest extends TestCase {
 
 		$service = new SnapshotGenerationService(
 			appConfig: $appConfig,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			rollup: new ForecastRollupService(exchangeRate: $exchange),
 			exchangeRate: $exchange,
 			period: new FiscalPeriodService(),
 			quotaService: $quota,
-			notifier: $this->createMock(originalClassName: NotificationService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			notifier: $this->createMock(type: NotificationService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return ['snapshots' => $service->buildSnapshots(...$scenario['args']), 'quotaCalls' => $this->calls];

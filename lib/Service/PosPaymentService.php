@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Payment\SettlementUpdate;
 use OCA\Pipelinq\Service\Payment\StripeAdapter;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Service\Support\RandomUuid;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -61,6 +62,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -95,6 +97,7 @@ use Throwable;
  * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-011
  */
 class PosPaymentService implements PosPaymentServiceInterface {
+	use ResolvesRegister;
 	use NullablePayloadToArray;
 	use RandomUuid;
 
@@ -191,6 +194,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[Override]
 	public function listProviders(): array {
 		$providers = [];
 		foreach (self::PROVIDERS as $name) {
@@ -212,6 +216,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-cashier-reads-the-payment-methods-of-the-active-providers
 	 */
+	#[Override]
 	public function listPaymentMethods(): array {
 		$methods = [];
 		foreach (self::PROVIDERS as $name) {
@@ -265,6 +270,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *  fields are present at all (mask vs omit), not a behavioural branch
 	 *  worth splitting into two public methods.
 	 */
+	#[Override]
 	public function getProviderConfig(string $name, bool $includeMaskedSecrets = true): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -284,17 +290,31 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		];
 
 		if ($includeMaskedSecrets === true) {
-			foreach (self::SENSITIVE_FIELDS as $field) {
-				$stored = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
-				$config[$field] = '';
-				if ($stored !== '') {
-					$config[$field] = self::MASK;
-				}
-			}
+			$config += $this->maskedSecrets(name: $name);
 		}
 
 		return $config;
 	}//end getProviderConfig()
+
+	/**
+	 * The sensitive fields of a provider: the mask when a value is stored, else an empty string.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return array<string, string> The masked fields.
+	 */
+	private function maskedSecrets(string $name): array {
+		$masked = [];
+		foreach (self::SENSITIVE_FIELDS as $field) {
+			$stored = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
+			$masked[$field] = '';
+			if ($stored !== '') {
+				$masked[$field] = self::MASK;
+			}
+		}
+
+		return $masked;
+	}//end maskedSecrets()
 
 	/**
 	 * Update a provider configuration (admin-only — controller enforces).
@@ -312,6 +332,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-002
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[Override]
 	public function updateProvider(string $name, array $data): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -345,17 +366,30 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			$this->writeBool(setting: $this->settingKey(name: $name, key: 'testMode'), value: (bool)$data['testMode']);
 		}
 
+		$this->writeReferenceFields(name: $name, data: $data);
+	}//end writeNonSensitiveFields()
+
+	/**
+	 * Store the `config` object and the broker `credentialId` of a provider update.
+	 *
+	 * The broker credential UUID is a REFERENCE, not a secret: the key behind it
+	 * lives in the vault and is injected server-side, so this app cannot read it.
+	 * It is therefore stored and returned in the clear, and is not masked.
+	 *
+	 * @param string               $name The provider name.
+	 * @param array<string, mixed> $data The form payload.
+	 *
+	 * @return void
+	 */
+	private function writeReferenceFields(string $name, array $data): void {
 		if (array_key_exists('config', $data) === true && is_array($data['config']) === true) {
 			$this->writeObject(setting: $this->settingKey(name: $name, key: 'config'), value: $data['config']);
 		}
 
-		// The broker credential UUID is a REFERENCE, not a secret: the key behind it
-		// lives in the vault and is injected server-side, so this app cannot read it.
-		// It is therefore stored and returned in the clear, and is not masked.
 		if (array_key_exists('credentialId', $data) === true) {
 			$this->writeString(setting: $this->settingKey(name: $name, key: 'credentialId'), value: (string)$data['credentialId']);
 		}
-	}//end writeNonSensitiveFields()
+	}//end writeReferenceFields()
 
 	/**
 	 * Encrypt + store the sensitive credential fields of a provider update.
@@ -439,11 +473,40 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 */
 	public function getPaymentProvider(string $name): PaymentProviderInterface {
 		$this->assertKnownProvider(name: $name);
+		$credentialId = $this->requireCredentialId(name: $name);
 
-		// Fail closed on both halves. Without the broker, or without a credential, there
-		// is no key to call the PSP with — and deliberately no app-held fallback to reach
-		// for, because that fallback is the thing this change removes.
-		if (BrokerHttpTransport::isAvailable() === false) {
+		// The adapter is handed NO apiKey. `webhookSecret` still comes through because it
+		// verifies inbound webhook HMACs locally — the broker cannot do a verify op.
+		$credentials = $this->resolveDecryptedCredentials(name: $name);
+
+		$adapter = $this->instantiateAdapter(name: $name, credentials: $credentials, config: $this->providerSettings(name: $name));
+		$adapter->setHttpTransport(
+			new BrokerHttpTransport(
+				credentialId: $credentialId,
+				logger: $this->logger,
+				container: $this->container,
+				actingUserId: $this->currentUid()
+			)
+		);
+
+		return $adapter;
+	}//end getPaymentProvider()
+
+	/**
+	 * The broker credential of a provider, refused when the broker or the credential is missing.
+	 *
+	 * Fail closed on both halves. Without the broker, or without a credential, there
+	 * is no key to call the PSP with, and deliberately no app-held fallback to reach
+	 * for, because that fallback is the thing this change removes.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return string The credential id.
+	 *
+	 * @throws OCSNotFoundException When the broker is not available or no credential is selected.
+	 */
+	private function requireCredentialId(string $name): string {
+		if (class_exists(BrokerHttpTransport::BROKER_CLASS) === false) {
 			throw new OCSNotFoundException(
 				'Payment provider ' . $name . ' cannot be used: the OpenRegister credential broker is not available.'
 			);
@@ -457,34 +520,30 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			);
 		}
 
-		// The adapter is handed NO apiKey. `webhookSecret` still comes through because it
-		// verifies inbound webhook HMACs locally — the broker cannot do a verify op.
-		$credentials = $this->resolveDecryptedCredentials(name: $name);
+		return $credentialId;
+	}//end requireCredentialId()
 
+	/**
+	 * The adapter settings of a provider: environment and test mode, then its own config entries.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return array<string, mixed> The settings.
+	 */
+	private function providerSettings(string $name): array {
 		$config = [
 			'environment' => $this->readString(setting: $this->settingKey(name: $name, key: 'environment'), default: 'sandbox'),
 			'testMode' => $this->readBool(setting: $this->settingKey(name: $name, key: 'testMode'), default: true),
 		];
 
-		$providerConfig = $this->readObject(name: $name, key: 'config');
-		foreach ($providerConfig as $key => $value) {
+		foreach ($this->readObject(name: $name, key: 'config') as $key => $value) {
 			if (is_string($key) === true) {
 				$config[$key] = $value;
 			}
 		}
 
-		$adapter = $this->instantiateAdapter(name: $name, credentials: $credentials, config: $config);
-		$adapter->setHttpTransport(
-			new BrokerHttpTransport(
-				credentialId: $credentialId,
-				logger: $this->logger,
-				container: $this->container,
-				actingUserId: $this->currentUid()
-			)
-		);
-
-		return $adapter;
-	}//end getPaymentProvider()
+		return $config;
+	}//end providerSettings()
 
 	/**
 	 * The calling user's UID, when there is a session.
@@ -523,6 +582,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
+	#[Override]
 	public function initiatePayment(string $transactionId, string $providerName, string $paymentMethod): array {
 		$transaction = $this->loadTransaction(id: $transactionId);
 		$status = (string)($transaction['status'] ?? '');
@@ -604,6 +664,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
+	#[Override]
 	public function capturePayment(string $transactionId): array {
 		$transaction = $this->loadTransaction(id: $transactionId);
 		$sessionId = (string)($transaction['paymentSessionId'] ?? '');
@@ -613,9 +674,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			throw new OCSBadRequestException('No payment session to capture');
 		}
 
-		$provider = $this->getPaymentProvider(name: $providerName);
-		$result = $provider->capture(sessionId: $sessionId);
-
+		$result = $this->getPaymentProvider(name: $providerName)->capture(sessionId: $sessionId);
 		if ($result['status'] === 'failed') {
 			return [
 				'transaction' => $transaction,
@@ -623,6 +682,18 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			];
 		}
 
+		return $this->settleCaptured(transactionId: $transactionId, result: $result);
+	}//end capturePayment()
+
+	/**
+	 * Store the captured payment status on the transaction and announce a settlement.
+	 *
+	 * @param string               $transactionId The transaction id.
+	 * @param array<string, mixed> $result        The provider's capture result.
+	 *
+	 * @return array<string, mixed> The updated transaction and the payment.
+	 */
+	private function settleCaptured(string $transactionId, array $result): array {
 		$newStatus = $result['status'];
 		$updated = $this->saveTransaction(
 			id: $transactionId,
@@ -637,7 +708,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			'transaction' => $updated,
 			'payment' => $result,
 		];
-	}//end capturePayment()
+	}//end settleCaptured()
 
 	/**
 	 * Refund a settled (or captured) payment — manager only.
@@ -654,6 +725,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-payment-is-reversed-only-with-a-reason
 	 */
+	#[Override]
 	public function refundPayment(string $transactionId, string $reason, string $userId): array {
 		$this->assertMayRefund(userId: $userId, reason: $reason);
 
@@ -794,6 +866,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
+	#[Override]
 	public function handleWebhook(string $providerName, string $rawPayload, string $signature): array {
 		if (in_array(needle: $providerName, haystack: self::PROVIDERS, strict: true) === false) {
 			return $this->invalidWebhook(error: 'Unknown provider');
@@ -1048,6 +1121,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[Override]
 	public function testConnection(string $name): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -1158,28 +1232,33 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		}
 
 		foreach (self::SENSITIVE_FIELDS as $field) {
-			$encrypted = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
-			if ($encrypted === '') {
-				$out[$field] = '';
-				continue;
-			}
-
-			try {
-				$out[$field] = $this->crypto->decrypt($encrypted);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq POS payment: failed to decrypt credential',
-					[
-						'provider' => $name,
-						'field' => $field,
-					]
-				);
-				$out[$field] = '';
-			}//end try
+			$out[$field] = $this->decryptedSetting(name: $name, field: $field);
 		}
 
 		return $out;
 	}//end resolveDecryptedCredentials()
+
+	/**
+	 * One stored credential decrypted; '' when it is not stored or cannot be decrypted.
+	 *
+	 * @param string $name  The provider name.
+	 * @param string $field The sensitive field.
+	 *
+	 * @return string The credential.
+	 */
+	private function decryptedSetting(string $name, string $field): string {
+		$encrypted = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
+		if ($encrypted === '') {
+			return '';
+		}
+
+		try {
+			return $this->crypto->decrypt($encrypted);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq POS payment: failed to decrypt credential', ['provider' => $name, 'field' => $field]);
+			return '';
+		}
+	}//end decryptedSetting()
 
 	/**
 	 * Human-readable display name for a provider.
@@ -1585,25 +1664,31 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			return $current;
 		}
 
+		$saved = $this->persistTransaction(current: $current, where: ['id' => $id, 'target' => new ObjectFindTarget(register: $register, schema: $schema)]);
+
+		return ($saved ?? $current);
+	}//end saveTransaction()
+
+	/**
+	 * Write a transaction to OpenRegister; null (after a warning) when the write fails.
+	 *
+	 * @param array<string, mixed>                       $current The transaction as it should be stored.
+	 * @param array{id: string, target: ObjectFindTarget} $where   The transaction uuid and the register and schema
+	 *                                                             it goes into.
+	 *
+	 * @return array<string, mixed>|null The saved transaction, or the given one when OpenRegister answers nothing; null on failure.
+	 */
+	private function persistTransaction(array $current, array $where): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			$saved = $objectService->saveObject(
-				object: $current,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
-			);
+			$saved = $objectService->saveObject(object: $current, options: new ObjectSaveOptions(target: $where['target'], uuid: $where['id']));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS payment: saveTransaction failed',
-				['transactionId' => $id]
-			);
-			return $current;
+			$this->logger->warning('Pipelinq POS payment: saveTransaction failed', ['transactionId' => $where['id']]);
+			return null;
 		}
 
 		return ($this->toArray(object: $saved) ?? $current);
-	}//end saveTransaction()
+	}//end persistTransaction()
 
 	/**
 	 * Pipelinq register id (from app config).
@@ -1618,7 +1703,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @return string The configured register id, or '' when unconfigured.
 	 */
 	private function registerId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'Pipelinq POS payment: app-config "register" is not configured; transaction storage is refused, not run unscoped'

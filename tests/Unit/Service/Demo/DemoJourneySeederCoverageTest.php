@@ -19,10 +19,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Demo\DemoJourneySeeder
- */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoJourneySeeder::class)]
 class DemoJourneySeederCoverageTest extends TestCase {
 
 	/**
@@ -78,7 +77,7 @@ class DemoJourneySeederCoverageTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(JourneyService::FLOW_SERVICE)->willReturn($flows);
+		$container->expects($this->once())->method('get')->with(JourneyService::FLOW_SERVICE)->willReturn($flows);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Pipelinq demo seed: left a demo journey flow in place',

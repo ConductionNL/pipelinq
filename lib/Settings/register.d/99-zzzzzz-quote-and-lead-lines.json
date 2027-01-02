@@ -25,9 +25,11 @@
                                 "key": "total",
                                 "label": "Line total",
                                 "formula": "quantity * unitPrice * (1 - discount / 100)",
-                                "format": "currency",
-                                "currency": "EUR",
-                                "decimals": 2,
+                                "format": {
+                                    "style": "currency",
+                                    "currency": "EUR",
+                                    "decimals": 2
+                                },
                                 "store": true
                             }
                         ],
@@ -36,9 +38,11 @@
                                 "key": "subtotal",
                                 "label": "Subtotal excl. VAT",
                                 "sum": "total",
-                                "format": "currency",
-                                "currency": "EUR",
-                                "decimals": 2,
+                                "format": {
+                                    "style": "currency",
+                                    "currency": "EUR",
+                                    "decimals": 2
+                                },
                                 "emphasis": true
                             }
                         ],

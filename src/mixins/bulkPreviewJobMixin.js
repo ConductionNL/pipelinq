@@ -4,7 +4,12 @@
 import { dispatchObjectsChanged } from '@conduction/nextcloud-vue'
 import { showInfo, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { commitJob, refusalReason, resolveScope, waitForJob } from '../services/bulkJobs.js'
+import {
+	commitJob,
+	refusalReason,
+	resolveScope,
+	waitForJob,
+} from '../services/bulkJobs.js'
 
 /**
  * Preview a bulk job, then commit it and let the list read the new values.
@@ -63,10 +68,17 @@ export default {
 			this.refusal = ''
 			this.preview = null
 			try {
-				const scope = await resolveScope(this.register, this.schema, this.selectedIds[0])
+				const scope = await resolveScope(
+					this.register,
+					this.schema,
+					this.selectedIds[0],
+				)
 				this.preview = await this.createPreviewJob(scope)
 			} catch (error) {
-				this.refusal = refusalReason(error, this.t('pipelinq', 'OpenRegister refused this change.'))
+				this.refusal = refusalReason(
+					error,
+					this.t('pipelinq', 'OpenRegister refused this change.'),
+				)
 			} finally {
 				this.previewing = false
 			}
@@ -92,9 +104,21 @@ export default {
 				}
 				if (settled) {
 					const applied = job.counts?.applied ?? this.summary.changed
-					showSuccess(this.n('pipelinq', '%n record changed.', '%n records changed.', applied))
+					showSuccess(
+						this.n(
+							'pipelinq',
+							'%n record changed.',
+							'%n records changed.',
+							applied,
+						),
+					)
 				} else {
-					showInfo(this.t('pipelinq', 'The change is still running. Bulk changes shows when it is done.'))
+					showInfo(
+						this.t(
+							'pipelinq',
+							'The change is still running. Bulk changes shows when it is done.',
+						),
+					)
 				}
 				emit('cn:page:refresh', {})
 				// The index list refreshes on cn:objects-changed, not on cn:page:refresh.
@@ -103,7 +127,10 @@ export default {
 				dispatchObjectsChanged({ schema: this.schema })
 				this.$emit('close')
 			} catch (error) {
-				this.refusal = refusalReason(error, this.t('pipelinq', 'The change could not be saved.'))
+				this.refusal = refusalReason(
+					error,
+					this.t('pipelinq', 'The change could not be saved.'),
+				)
 				this.preview = null
 			} finally {
 				this.committing = false

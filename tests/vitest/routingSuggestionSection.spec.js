@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -91,7 +91,18 @@ const ticket = {
 async function mountSection(props = {}, provide = {}) {
 	const wrapper = mount(RoutingSuggestionSection, {
 		props: { objectId: 't-1', category: 'vergunningen', ...props },
-		global: { mocks: { t: (app, text) => text, n: (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) }, provide },
+		global: {
+			mocks: {
+				t: (app, text) => text,
+				n: (app, one, other, count, vars = {}) =>
+					(count === 1 ? one : other)
+						.replace('%n', String(count))
+						.replace(/\{(\w+)\}/g, (m, k) =>
+							k in vars ? String(vars[k]) : m,
+						),
+			},
+			provide,
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -260,7 +271,17 @@ describe('RoutingSuggestionSection', () => {
 				entityType: 'lead',
 				objectType: 'lead',
 			},
-			global: { mocks: { t: (app, text) => text, n: (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) } },
+			global: {
+				mocks: {
+					t: (app, text) => text,
+					n: (app, one, other, count, vars = {}) =>
+						(count === 1 ? one : other)
+							.replace('%n', String(count))
+							.replace(/\{(\w+)\}/g, (m, k) =>
+								k in vars ? String(vars[k]) : m,
+							),
+				},
+			},
 		})
 		await flushPromises()
 
@@ -303,6 +324,6 @@ describe('RoutingSuggestionSection', () => {
 			readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
 		)
 		const leads = manifest.pages.find((p) => p.id === 'Leads')
-		expect(leads.config.columns).toContain('category')
+		expect(leads.config.columns.map((c) => (typeof c === 'string' ? c : c.key))).toContain('category')
 	})
 })

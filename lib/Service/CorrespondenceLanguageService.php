@@ -47,10 +47,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CorrespondenceLanguageServiceInterface;
 use OCA\Pipelinq\Util\PartyObjectRead;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use Override;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -59,6 +62,7 @@ use Throwable;
  * @spec openspec/specs/parties/spec.md#requirement-a-party-carries-the-language-it-asked-to-be-written-in-req-pcl-001
  */
 class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInterface {
+	use ResolvesRegister;
 	use PartyObjectRead;
 
 	/**
@@ -116,6 +120,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-selectable-languages-are-the-ones-the-instance-can-render-req-pcl-002
 	 */
+	#[Override]
 	public function available(): array {
 		$tags = $this->languageTags(languages: $this->availableLanguages());
 
@@ -206,6 +211,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @return string The tag.
 	 */
+	#[Override]
 	public function instanceDefault(): string {
 		return trim((string)$this->config->getSystemValue('default_language', ''));
 	}//end instanceDefault()
@@ -260,6 +266,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-resolver-is-published-and-no-caller-reads-the-property-directly-req-pcl-005
 	 */
+	#[Override]
 	public function resolve(string $partyId): array {
 		$party = $this->readParty(partyId: $partyId);
 		if ($party === null) {
@@ -279,6 +286,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-selectable-languages-are-the-ones-the-instance-can-render-req-pcl-002
 	 */
+	#[Override]
 	public function setPreference(string $partyId, string $tag): array {
 		$party = $this->readParty(partyId: $partyId);
 		if ($party === null) {
@@ -292,28 +300,60 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 
 		$party['correspondenceLanguage'] = trim($tag);
 
+		if ($this->saveParty(party: $party, partyId: $partyId) === false) {
+			return ['status' => 500, 'error' => 'The correspondence language could not be saved.'];
+		}
+
+		return array_merge(['status' => 200], $this->resolveFor(party: $party));
+	}//end setPreference()
+
+	/**
+	 * Save the party record; a failed save is logged and reported as false.
+	 *
+	 * @param array<string, mixed> $party The party record with its new language.
+	 * @param string $partyId The party record's uuid.
+	 *
+	 * @return bool Whether the record was saved.
+	 */
+	private function saveParty(array $party, string $partyId): bool {
 		try {
-			$this->objectService->saveObject(
-				object: $party,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-							schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
-						),
-					uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
-				)
-			);
+			$this->objectService->saveObject(object: $party, options: $this->partySaveOptions(party: $party, partyId: $partyId));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'CorrespondenceLanguageService: the preference could not be saved',
 				['party' => $partyId, 'exception' => $e->getMessage()]
 			);
 
-			return ['status' => 500, 'error' => 'The correspondence language could not be saved.'];
+			return false;
 		}
 
-		return array_merge(['status' => 200], $this->resolveFor(party: $party));
-	}//end setPreference()
+		return true;
+	}//end saveParty()
+
+	/**
+	 * Where and under which uuid the party record is saved: the app's client schema.
+	 *
+	 * @param array<string, mixed> $party   The party record.
+	 * @param string               $partyId The party record's uuid, when the record carries none.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 *
+	 * @throws RuntimeException When the client schema is not configured.
+	 */
+	private function partySaveOptions(array $party, string $partyId): ObjectSaveOptions {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($schema === '') {
+			throw new RuntimeException('The client schema is not configured.');
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: $this->resolvedRegisterId(),
+				schema: $schema
+			),
+			uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
+		);
+	}//end partySaveOptions()
 
 	/**
 	 * What a merge of two parties should do about their languages.

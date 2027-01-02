@@ -35,6 +35,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * KccWerkplekController wire-contract coverage.
@@ -74,16 +75,16 @@ class KccWerkplekControllerTest extends TestCase {
 	 * @return KccWerkplekController The controller.
 	 */
 	private function controller(?string $uid = 'agent-1', ?\OCP\IL10N $l10n = null): KccWerkplekController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
@@ -185,7 +186,7 @@ class KccWerkplekControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStateActionWordsTheAvailabilityLine(): void {
-		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n = $this->createStub(\OCP\IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text) => 'NL:'.$text);
 		$this->service->method('getWorkspaceState')->willReturnOnConsecutiveCalls(
 			['agentProfile' => ['isAvailable' => true], 'assignedRequests' => [], 'openTasks' => []],
@@ -296,9 +297,8 @@ class KccWerkplekControllerTest extends TestCase {
 	 * @param bool $expected The boolean it must map to.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider availabilitySpellingProvider
 	 */
+	#[DataProvider('availabilitySpellingProvider')]
 	public function testSetAvailabilityAcceptsTheDocumentedSpellings(mixed $raw, bool $expected): void {
 		$this->params = ['isAvailable' => $raw];
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,13 +22,14 @@
  * the client page. An assertion that the section merely *exists* would pass in
  * exactly the broken state this file is about.
  *
- * REQUIRES PLANNINQ. `.github/workflows/code-quality.yml` installs it through
+ * REQUIRES PLANNINQ. `.github/workflow-sync.yml` installs it through
  * `additional-apps`; the repo is `planix` and the app is `planninq`, which
  * differ because the app was renamed and the repo was not. If planninq is
  * missing, this spec FAILS rather than skipping: a skip here cannot be told
  * apart from the defect, and "the optional app was absent" is the single most
  * likely way for this integration to break silently.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -120,7 +121,7 @@ test.describe('client projects come from planninq', () => {
 		expect(
 			planninqInstalled,
 			'planninq is not installed, so this page has nothing to read across to. '
-				+ 'It is provisioned by additional-apps in code-quality.yml — repo planix, app planninq.',
+				+ 'It is provisioned by additional-apps in .github/workflow-sync.yml — repo planix, app planninq.',
 		).toBe(true)
 
 		// `contactsUid` is REQUIRED on client and has no default. Omitting it

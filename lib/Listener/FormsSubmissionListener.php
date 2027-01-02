@@ -44,6 +44,7 @@ use OCA\Pipelinq\Kernel\Contracts\WebFormIntakeServiceInterface;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmitException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -91,6 +92,7 @@ class FormsSubmissionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$answer = $this->submittedAnswer(event: $event);
 		if ($answer === null) {

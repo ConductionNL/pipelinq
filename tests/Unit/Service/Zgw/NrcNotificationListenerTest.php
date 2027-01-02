@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Zgw\ZrcClient;
 use OCA\Pipelinq\Service\Zgw\ZtcClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for NrcNotificationListener.
@@ -94,7 +95,7 @@ class NrcNotificationListenerTest extends TestCase {
 		$zrc->method('getStatus')->willReturn(['statustype' => $statustypeUrl]);
 
 		$ztc = $this->createMock(ZtcClient::class);
-		$ztc->method('resolveOmschrijvingFromUrl')->with($endpoint, $statustypeUrl)->willReturn('In behandeling');
+		$ztc->method('resolveOmschrijvingFromUrl')->willReturnMap([[$endpoint, $statustypeUrl, 'In behandeling']]);
 
 		$listener = new NrcNotificationListener($registers,
 			$zrc,
@@ -202,9 +203,8 @@ class NrcNotificationListenerTest extends TestCase {
 	 * @param int                  $invalidated  How often the ZTC cache is invalidated.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider routeProvider
 	 */
+	#[DataProvider('routeProvider')]
 	public function testRoutesEachNotificationToItsHandler(array $notification, array $infos, int $invalidated): void {
 		$endpoint = ['id' => 'ep-1'];
 		$registers = $this->createMock(ZgwRegisterAccess::class);
@@ -296,9 +296,8 @@ class NrcNotificationListenerTest extends TestCase {
 	 * @param list<string>                $expected     The calls expected, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider statusStopProvider
 	 */
+	#[DataProvider('statusStopProvider')]
 	public function testStatusCreatedStopsShort(array $notification, array $mappings, ?array $status, array $expected): void {
 		$calls = new \ArrayObject();
 		$registers = $this->createMock(ZgwRegisterAccess::class);

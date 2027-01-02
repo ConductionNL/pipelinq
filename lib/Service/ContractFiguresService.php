@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use Exception;
 use OCA\Pipelinq\Kernel\Contracts\ContractFiguresServiceInterface;
+use Override;
 
 /**
  * Reads a contract's figures from the contract alone.
@@ -41,16 +42,6 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 	private const PERIOD_MONTHS = ['monthly' => 1, 'quarterly' => 3, 'annual' => 12];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param RecurringRevenueService $revenueService Normalises a period value to a month.
-	 */
-	public function __construct(
-		private RecurringRevenueService $revenueService,
-	) {
-	}//end __construct()
-
-	/**
 	 * The figures of a contract on a day.
 	 *
 	 * @param array<string, mixed> $contract The contract.
@@ -60,10 +51,11 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-contract-page-reads-its-figures
 	 */
+	#[Override]
 	public function figures(array $contract, DateTimeImmutable $today): array {
 		$interval = (string)($contract['billingInterval'] ?? '');
 		$perPeriod = (float)($contract['valuePerInterval'] ?? $contract['value'] ?? 0);
-		$monthly = $this->revenueService->normalizeToMonthly(billingInterval: $interval, valuePerInterval: $perPeriod);
+		$monthly = $this->monthlyValue(interval: $interval, perPeriod: $perPeriod);
 		$annual = ($monthly * 12.0);
 		if ($interval === 'one-off') {
 			$annual = $perPeriod;
@@ -201,18 +193,33 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 			return (int)((int)$start->format('Y') === $year);
 		}
 
+		return $this->periodStartsIn(span: ['start' => $start, 'end' => $end, 'months' => $months], year: $year);
+	}//end periodsInYear()
+
+	/**
+	 * How many periods of a length, counted from a start and up to an optional end, start within a year.
+	 *
+	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable|null, months: int} $span The first period's start,
+	 *                                                                                        the end (null when open-ended)
+	 *                                                                                        and the months per period.
+	 * @param int                                                                         $year The year.
+	 *
+	 * @return int The periods.
+	 */
+	private function periodStartsIn(array $span, int $year): int {
 		$count = 0;
-		$periodStart = $start;
+		$end = $span['end'];
+		$periodStart = $span['start'];
 		while ((int)$periodStart->format('Y') <= $year && ($end === null || $periodStart <= $end)) {
 			if ((int)$periodStart->format('Y') === $year) {
 				$count++;
 			}
 
-			$periodStart = $periodStart->modify(sprintf('+%d months', $months));
+			$periodStart = $periodStart->modify(sprintf('+%d months', $span['months']));
 		}
 
 		return $count;
-	}//end periodsInYear()
+	}//end periodStartsIn()
 
 	/**
 	 * A date value as a day, or null.
@@ -232,4 +239,21 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 			return null;
 		}
 	}//end dateOf()
+
+	/**
+	 * A period value as a monthly figure; a one-off contract recurs for nothing.
+	 *
+	 * @param string $interval  The billing interval.
+	 * @param float  $perPeriod The value per interval.
+	 *
+	 * @return float The monthly value.
+	 */
+	private function monthlyValue(string $interval, float $perPeriod): float {
+		$months = (self::PERIOD_MONTHS[$interval] ?? 0);
+		if ($months === 0) {
+			return 0.0;
+		}
+
+		return ($perPeriod / (float) $months);
+	}//end monthlyValue()
 }//end class

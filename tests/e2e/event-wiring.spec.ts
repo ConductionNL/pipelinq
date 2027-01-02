@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -49,6 +49,7 @@
  * - `validateLeaf` / `searchContacts` live in components nothing imports, so
  *   they are absent from every built chunk and cannot be reached at all.
  */
+
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from './helpers/pipelinq.ts'
 
@@ -57,12 +58,14 @@ test.describe('rapportage win/loss range events', () => {
 
 	/**
 	 * WinLossWidget emits `rangeChange`; LeadAnalyticsSection.onRangeChange
-	 * stores the range and calls loadStats(), which re-fetches
-	 * GET /api/rapportage/pipeline-stats with dateFrom/dateTo.
+	 * stores the range and calls loadStats(), which renders the report
+	 * engine's lead-pipeline template again (POST /api/reports/generate) over
+	 * the picked period.
 	 *
-	 * That re-fetch is the whole assertion, and it is a clean one because the
-	 * widget mounts on "All time", which sends NO date parameters. So a request
-	 * carrying `dateFrom` can only exist if the emit reached the parent. Under
+	 * That re-render is the whole assertion, and it is a clean one because the
+	 * widget mounts on "All time", which asks for the all-time period starting
+	 * 1970-01-01. So a render with a later `from` can only exist if the emit
+	 * reached the parent. Under
 	 * the kebab/camel casing bug the selector still changed and the chart still
 	 * looked alive — nothing re-fetched, and the numbers silently stayed on the
 	 * all-time window.
@@ -72,9 +75,12 @@ test.describe('rapportage win/loss range events', () => {
 	}) => {
 		const datedRequests: string[] = []
 		page.on('request', (request) => {
-			const url = request.url()
-			if (url.includes('pipeline-stats') && url.includes('dateFrom')) {
-				datedRequests.push(url)
+			if (!request.url().includes('/api/reports/generate')) {
+				return
+			}
+			const body = request.postDataJSON() || {}
+			if (body.templateId === 'lead-pipeline' && body.from && body.from !== '1970-01-01') {
+				datedRequests.push(body.from)
 			}
 		})
 
@@ -82,7 +88,7 @@ test.describe('rapportage win/loss range events', () => {
 		// line navigated straight off it.
 		await gotoAppRoute(page, '/rapportage')
 
-		// The initial mount fetch carries no date parameters, so nothing should
+		// The initial mount render asks for all time, so nothing should
 		// have been recorded yet; if it has, the assertion below would pass for
 		// the wrong reason.
 		const rangeSelect = page
@@ -92,7 +98,7 @@ test.describe('rapportage win/loss range events', () => {
 		await expect(rangeSelect).toBeVisible({ timeout: 60000 })
 		expect(
 			datedRequests,
-			'a dated pipeline-stats request fired before the range was ever changed — the assertion below would not prove anything',
+			'a dated lead-pipeline render fired before the range was ever changed — the assertion below would not prove anything',
 		).toHaveLength(0)
 
 		await rangeSelect.click()
@@ -104,7 +110,7 @@ test.describe('rapportage win/loss range events', () => {
 		await expect
 			.poll(() => datedRequests.length, {
 				message:
-					'selecting "Last 30 days" produced no pipeline-stats request carrying dateFrom — onRangeChange() never ran, which means the rangeChange event did not reach LeadAnalyticsSection',
+					'selecting "Last 30 days" produced no lead-pipeline render with a dated period — onRangeChange() never ran, which means the rangeChange event did not reach LeadAnalyticsSection',
 				timeout: 30000,
 			})
 			.toBeGreaterThan(0)

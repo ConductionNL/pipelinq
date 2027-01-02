@@ -15,12 +15,30 @@
  * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
 export function share(value, row, _property, options) {
-	const path = options?.over || ''
-	const base = path.split('.').reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), row)
+	if (value === null || value === undefined || value === '') {
+		return ''
+	}
 	const count = Number(value)
-	const total = Number(base)
-	if (value === null || value === undefined || value === '' || !Number.isFinite(count) || !Number.isFinite(total) || total === 0) {
+	const total = Number(valueAt(row, options?.over || ''))
+	if (!Number.isFinite(count) || !Number.isFinite(total) || total === 0) {
 		return ''
 	}
 	return `${Math.round((count / total) * 100)}%`
+}
+
+/**
+ * The value at a dot path of a row, undefined when the path leaves the row.
+ *
+ * @param {object} row The row.
+ * @param {string} path The dot path, such as "totals.delivered".
+ * @return {unknown} The value.
+ */
+function valueAt(row, path) {
+	return path
+		.split('.')
+		.reduce(
+			(node, key) =>
+				node && typeof node === 'object' ? node[key] : undefined,
+			row,
+		)
 }

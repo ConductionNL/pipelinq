@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\QuotaServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\FindAllAsArrays;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
@@ -60,11 +61,13 @@ class QuotaService implements QuotaServiceInterface {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -165,7 +168,7 @@ class QuotaService implements QuotaServiceInterface {
 			return false;
 		}
 
-		return $this->belowThresholds(attainmentPercent: (($projected / $quota) * 100), daysRemaining: $daysRemaining);
+		return $this->belowThresholds(attainmentPercent: (((float)$projected / (float)$quota) * 100.0), daysRemaining: $daysRemaining);
 	}//end isAtRisk()
 
 	/**
@@ -208,7 +211,7 @@ class QuotaService implements QuotaServiceInterface {
 
 			$variance = 0.0;
 			if ($teamQuota > 0) {
-				$variance = round((($repSum - $teamQuota) / $teamQuota) * 100, 1);
+				$variance = round((((float)$repSum - (float)$teamQuota) / (float)$teamQuota) * 100.0, 1);
 			}
 
 			$report[] = [
@@ -263,7 +266,7 @@ class QuotaService implements QuotaServiceInterface {
 	 * @return array<int, array<string, mixed>> The matching objects as arrays.
 	 */
 	private function findObjects(string $schemaKey, array $filters): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];

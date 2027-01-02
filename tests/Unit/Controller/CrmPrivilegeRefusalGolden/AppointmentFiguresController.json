@@ -32,7 +32,7 @@
                 ]
             },
             {
-                "BookingFiguresServiceInterface::serviceFigures": [
+                "AppointmentFiguresReader::serviceFigures": [
                     "sample-id"
                 ]
             }

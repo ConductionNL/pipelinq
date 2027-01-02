@@ -30,11 +30,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CostReconciliationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
+use OCA\Pipelinq\Util\ConfiguredTenantId;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,6 +57,7 @@ use Throwable;
 class CostReconciliationService implements CostReconciliationServiceInterface {
 	use PayloadToArray;
 	use ConfiguredRegisterSlug;
+	use ConfiguredTenantId;
 	use SavedPayloadId;
 	use ContainerObjectService;
 
@@ -74,6 +78,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 * @param IAppConfig $appConfig App config.
 	 * @param MessagingExchangeRateService $exchangeRate Rate service.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -82,6 +87,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		private IAppConfig $appConfig,
 		private MessagingExchangeRateService $exchangeRate,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -92,6 +98,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[Override]
 	public function reconcile(): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -151,11 +158,50 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		}
 
 		if ($this->saveReconciled(objectService: $objectService, row: $converted) === true) {
+			$this->addToBudget(row: $converted);
 			return 'reconciled';
 		}
 
 		return 'scanned';
 	}//end reconcileRow()
+
+	/**
+	 * Add a reconciled row's EUR cost to its provider's budget; a failure is logged, not thrown.
+	 *
+	 * The row was saved with the pending flag cleared, so a later sweep does not pick it up
+	 * again and the cost is added once.
+	 *
+	 * @param array<string, mixed> $row The reconciled message row.
+	 *
+	 * @return void
+	 */
+	private function addToBudget(array $row): void {
+		$providerId = (string)($row['providerId'] ?? '');
+		if ($providerId === '') {
+			return;
+		}
+
+		try {
+			$this->container->get(BudgetService::class)->recordCost(charge: $this->chargeOf(row: $row, providerId: $providerId));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'CostReconciliationService.reconcile: adding the cost to the budget failed',
+				['providerId' => $providerId, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end addToBudget()
+
+	/**
+	 * The EUR cost of a reconciled row, for the tenant of this instance.
+	 *
+	 * @param array<string, mixed> $row        The reconciled message row.
+	 * @param string               $providerId The provider the message went through.
+	 *
+	 * @return ProviderCost The charge.
+	 */
+	private function chargeOf(array $row, string $providerId): ProviderCost {
+		return new ProviderCost(tenantId: $this->getTenantId(), providerId: $providerId, costEur: (float)($row['costEur'] ?? 0.0));
+	}//end chargeOf()
 
 	/**
 	 * Whether a message row's cost still waits for currency conversion.
@@ -180,13 +226,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	private function findCandidateRows(object $objectService): mixed {
 		try {
 			return $objectService->findAll(
-				config: [
-					'filters' => [
-						'metadata.costCurrencyPending' => true,
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getSchemaSlug(),
-					],
-				]
+				config: $this->rowConfig(extra: ['metadata.costCurrencyPending' => true])
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -197,17 +237,28 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 
 		try {
 			return $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getSchemaSlug(),
-					],
-				]
+				config: $this->rowConfig(extra: [])
 			);
 		} catch (Throwable $e2) {
 			return null;
 		}
 	}//end findCandidateRows()
+
+	/**
+	 * The findAll config for this app's rows, narrowed by extra filters.
+	 *
+	 * @param array<string, mixed> $extra Filters placed before the register and schema.
+	 *
+	 * @return array<string, array<string, mixed>> The config.
+	 */
+	private function rowConfig(array $extra): array {
+		return [
+			'filters' => $extra + [
+				'register' => $this->getRegisterSlug(),
+				'schema' => $this->getSchemaSlug(),
+			],
+		];
+	}//end rowConfig()
 
 	/**
 	 * A pending row with its cost converted to EUR, or null when it cannot be.

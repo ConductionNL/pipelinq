@@ -1,0 +1,1335 @@
+{
+	"set": "conduction",
+	"$comment": "Gemeente Zuiddrecht's history before the boards' week, so the counts on PtTickets and PqCustomer hold: 37 earlier tickets, all resolved (with the four resolved ones in conduction.json that is 41 of 44), two of them reported in November and resolved in December, which makes December's five resolved; and 31 earlier contact moments since the start in March 2024 (with the eleven in conduction.json that is 42). Each carries its reference, app, priority, handler and contact person.",
+	"objects": [
+		{
+			"key": "cd-ticket-0112-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Inrichting zaaktype Melding openbare ruimte",
+				"reference": "T-2024-0112",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-977 10:20}}",
+				"resolvedAt": "{{datetime:-976 12:20}}",
+				"description": "Inrichting zaaktype Melding openbare ruimte."
+			}
+		},
+		{
+			"key": "cd-ticket-0140-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Koppeling met de BRP-bevraging geeft time-outs",
+				"reference": "T-2024-0140",
+				"status": "resolved",
+				"priority": "high",
+				"category": "integriq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-954 09:05}}",
+				"resolvedAt": "{{datetime:-954 16:05}}",
+				"description": "Koppeling met de BRP-bevraging geeft time-outs."
+			}
+		},
+		{
+			"key": "cd-ticket-0161-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Medewerkers van Burgerzaken zien geen zaken",
+				"reference": "T-2024-0161",
+				"status": "resolved",
+				"priority": "high",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-933 08:45}}",
+				"resolvedAt": "{{datetime:-933 11:45}}",
+				"description": "Medewerkers van Burgerzaken zien geen zaken."
+			}
+		},
+		{
+			"key": "cd-ticket-0188-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Huisstijl op de inlogpagina",
+				"reference": "T-2024-0188",
+				"status": "resolved",
+				"priority": "low",
+				"category": "thematiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-914 13:10}}",
+				"resolvedAt": "{{datetime:-913 19:10}}",
+				"description": "Huisstijl op de inlogpagina."
+			}
+		},
+		{
+			"key": "cd-ticket-0214-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Woo-publicatie: metadata ontbreekt bij besluiten",
+				"reference": "T-2024-0214",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "opencatalogi",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-879 11:30}}",
+				"resolvedAt": "{{datetime:-878 09:30}}",
+				"description": "Woo-publicatie: metadata ontbreekt bij besluiten."
+			}
+		},
+		{
+			"key": "cd-ticket-0245-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Export van zaken naar het e-depot",
+				"reference": "T-2024-0245",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-837 14:00}}",
+				"resolvedAt": "{{datetime:-835 06:00}}",
+				"description": "Export van zaken naar het e-depot."
+			}
+		},
+		{
+			"key": "cd-ticket-0263-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Sjabloon ontvangstbevestiging aanpassen",
+				"reference": "T-2024-0263",
+				"status": "resolved",
+				"priority": "low",
+				"category": "filinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-daan.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-821 09:40}}",
+				"resolvedAt": "{{datetime:-820 05:40}}",
+				"description": "Sjabloon ontvangstbevestiging aanpassen."
+			}
+		},
+		{
+			"key": "cd-ticket-0291-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Register Subsidies: veld toevoegen",
+				"reference": "T-2024-0291",
+				"status": "resolved",
+				"priority": "low",
+				"category": "openregister",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-800 10:55}}",
+				"resolvedAt": "{{datetime:-799 10:55}}",
+				"description": "Register Subsidies: veld toevoegen."
+			}
+		},
+		{
+			"key": "cd-ticket-0310-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Eén medewerker kan niet inloggen via Entra ID",
+				"reference": "T-2024-0310",
+				"status": "resolved",
+				"priority": "high",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-781 08:15}}",
+				"resolvedAt": "{{datetime:-781 10:15}}",
+				"description": "Eén medewerker kan niet inloggen via Entra ID."
+			}
+		},
+		{
+			"key": "cd-ticket-0338-2024",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Back-up van 3 oktober terugzetten voor één map",
+				"reference": "T-2024-0338",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-753 15:30}}",
+				"resolvedAt": "{{datetime:-753 19:30}}",
+				"description": "Back-up van 3 oktober terugzetten voor één map."
+			}
+		},
+		{
+			"key": "cd-ticket-0021-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Zoeken in Woo-documenten vindt geen pdf-bijlagen",
+				"reference": "T-2025-0021",
+				"status": "resolved",
+				"priority": "high",
+				"category": "opencatalogi",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-697 09:25}}",
+				"resolvedAt": "{{datetime:-697 18:25}}",
+				"description": "Zoeken in Woo-documenten vindt geen pdf-bijlagen."
+			}
+		},
+		{
+			"key": "cd-ticket-0049-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Nieuwe afdeling Sociaal domein inrichten",
+				"reference": "T-2025-0049",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-676 10:10}}",
+				"resolvedAt": "{{datetime:-674 10:10}}",
+				"description": "Nieuwe afdeling Sociaal domein inrichten."
+			}
+		},
+		{
+			"key": "cd-ticket-0077-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Koppeling met het zaaksysteem maakt dubbele zaken",
+				"reference": "T-2025-0077",
+				"status": "resolved",
+				"priority": "high",
+				"category": "integriq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-655 11:45}}",
+				"resolvedAt": "{{datetime:-655 22:45}}",
+				"description": "Koppeling met het zaaksysteem maakt dubbele zaken."
+			}
+		},
+		{
+			"key": "cd-ticket-0102-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Sjabloon besluit op bezwaar met nieuwe ondertekening",
+				"reference": "T-2025-0102",
+				"status": "resolved",
+				"priority": "low",
+				"category": "filinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-daan.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-634 14:20}}",
+				"resolvedAt": "{{datetime:-633 12:20}}",
+				"description": "Sjabloon besluit op bezwaar met nieuwe ondertekening."
+			}
+		},
+		{
+			"key": "cd-ticket-0130-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Rechten op register Contracten aanpassen",
+				"reference": "T-2025-0130",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "openregister",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-lotte.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-613 09:00}}",
+				"resolvedAt": "{{datetime:-613 14:00}}",
+				"description": "Rechten op register Contracten aanpassen."
+			}
+		},
+		{
+			"key": "cd-ticket-0151-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Opslaglimiet bereikt voor de map Archief",
+				"reference": "T-2025-0151",
+				"status": "resolved",
+				"priority": "high",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-592 16:05}}",
+				"resolvedAt": "{{datetime:-592 18:05}}",
+				"description": "Opslaglimiet bereikt voor de map Archief."
+			}
+		},
+		{
+			"key": "cd-ticket-0176-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Termijnbewaking telt weekenden mee",
+				"reference": "T-2025-0176",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-571 10:35}}",
+				"resolvedAt": "{{datetime:-570 14:35}}",
+				"description": "Termijnbewaking telt weekenden mee."
+			}
+		},
+		{
+			"key": "cd-ticket-0199-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Logo in de mails is wazig",
+				"reference": "T-2025-0199",
+				"status": "resolved",
+				"priority": "low",
+				"category": "thematiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-daan.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-550 13:50}}",
+				"resolvedAt": "{{datetime:-549 14:50}}",
+				"description": "Logo in de mails is wazig."
+			}
+		},
+		{
+			"key": "cd-ticket-0221-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Woo-verzoeken publiceren vanuit Dossiq",
+				"reference": "T-2025-0221",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "opencatalogi",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-529 09:15}}",
+				"resolvedAt": "{{datetime:-527 07:15}}",
+				"description": "Woo-verzoeken publiceren vanuit Dossiq."
+			}
+		},
+		{
+			"key": "cd-ticket-0262-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Certificaat van de koppeling verloopt over twee weken",
+				"reference": "T-2025-0262",
+				"status": "resolved",
+				"priority": "high",
+				"category": "integriq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-480 11:00}}",
+				"resolvedAt": "{{datetime:-480 17:00}}",
+				"description": "Certificaat van de koppeling verloopt over twee weken."
+			}
+		},
+		{
+			"key": "cd-ticket-0287-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Upgrade naar Nextcloud 30 plannen",
+				"reference": "T-2025-0287",
+				"status": "resolved",
+				"priority": "low",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-459 10:40}}",
+				"resolvedAt": "{{datetime:-458 16:40}}",
+				"description": "Upgrade naar Nextcloud 30 plannen."
+			}
+		},
+		{
+			"key": "cd-ticket-0311-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Documenten openen traag in de browser",
+				"reference": "T-2025-0311",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-438 14:25}}",
+				"resolvedAt": "{{datetime:-438 22:25}}",
+				"description": "Documenten openen traag in de browser."
+			}
+		},
+		{
+			"key": "cd-ticket-0336-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Verwijderde zaak terughalen",
+				"reference": "T-2025-0336",
+				"status": "resolved",
+				"priority": "high",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-417 08:50}}",
+				"resolvedAt": "{{datetime:-417 10:50}}",
+				"description": "Verwijderde zaak terughalen."
+			}
+		},
+		{
+			"key": "cd-ticket-0359-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Brief in het Engels uit een sjabloon",
+				"reference": "T-2025-0359",
+				"status": "resolved",
+				"priority": "low",
+				"category": "filinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-daan.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-396 15:15}}",
+				"resolvedAt": "{{datetime:-395 17:15}}",
+				"description": "Brief in het Engels uit een sjabloon."
+			}
+		},
+		{
+			"key": "cd-ticket-0384-2025",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Import van 1.200 objecten in register Vergunningen",
+				"reference": "T-2025-0384",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "openregister",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-375 10:00}}",
+				"resolvedAt": "{{datetime:-374 10:00}}",
+				"description": "Import van 1.200 objecten in register Vergunningen."
+			}
+		},
+		{
+			"key": "cd-ticket-0041-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Portaliq-proef: Mijn Zuiddrecht op de testomgeving",
+				"reference": "T-2026-0041",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "portaliq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-326 09:30}}",
+				"resolvedAt": "{{datetime:-325 15:30}}",
+				"description": "Portaliq-proef: Mijn Zuiddrecht op de testomgeving."
+			}
+		},
+		{
+			"key": "cd-ticket-0098-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Inwoners zien de status van hun zaak niet",
+				"reference": "T-2026-0098",
+				"status": "resolved",
+				"priority": "high",
+				"category": "portaliq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-298 11:20}}",
+				"resolvedAt": "{{datetime:-298 20:20}}",
+				"description": "Inwoners zien de status van hun zaak niet."
+			}
+		},
+		{
+			"key": "cd-ticket-0152-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Woo-besluiten 2025 dubbel gepubliceerd",
+				"reference": "T-2026-0152",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "opencatalogi",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-277 13:40}}",
+				"resolvedAt": "{{datetime:-277 19:40}}",
+				"description": "Woo-besluiten 2025 dubbel gepubliceerd."
+			}
+		},
+		{
+			"key": "cd-ticket-0231-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Koppeling met het zaaksysteem na de update",
+				"reference": "T-2026-0231",
+				"status": "resolved",
+				"priority": "high",
+				"category": "integriq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-242 09:10}}",
+				"resolvedAt": "{{datetime:-242 14:10}}",
+				"description": "Koppeling met het zaaksysteem na de update."
+			}
+		},
+		{
+			"key": "cd-ticket-0310-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Nieuw zaaktype Evenementenvergunning",
+				"reference": "T-2026-0310",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-214 10:25}}",
+				"resolvedAt": "{{datetime:-212 08:25}}",
+				"description": "Nieuw zaaktype Evenementenvergunning."
+			}
+		},
+		{
+			"key": "cd-ticket-0372-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Rol Functioneel beheer voor een tweede collega",
+				"reference": "T-2026-0372",
+				"status": "resolved",
+				"priority": "low",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-193 14:45}}",
+				"resolvedAt": "{{datetime:-193 17:45}}",
+				"description": "Rol Functioneel beheer voor een tweede collega."
+			}
+		},
+		{
+			"key": "cd-ticket-0455-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Huisstijl van Mijn Zuiddrecht in donkere modus",
+				"reference": "T-2026-0455",
+				"status": "resolved",
+				"priority": "low",
+				"category": "thematiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-daan.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-158 11:05}}",
+				"resolvedAt": "{{datetime:-157 15:05}}",
+				"description": "Huisstijl van Mijn Zuiddrecht in donkere modus."
+			}
+		},
+		{
+			"key": "cd-ticket-0540-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Sjablonen omzetten naar de nieuwe huisstijl",
+				"reference": "T-2026-0540",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "filinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-daan.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-109 09:35}}",
+				"resolvedAt": "{{datetime:-107 05:35}}",
+				"description": "Sjablonen omzetten naar de nieuwe huisstijl."
+			}
+		},
+		{
+			"key": "cd-ticket-0602-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Mail van de omgeving komt in de spam",
+				"reference": "T-2026-0602",
+				"status": "resolved",
+				"priority": "high",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-88 16:10}}",
+				"resolvedAt": "{{datetime:-88 22:10}}",
+				"description": "Mail van de omgeving komt in de spam."
+			}
+		},
+		{
+			"key": "cd-ticket-0689-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Rapportage van zaken per afdeling",
+				"reference": "T-2026-0689",
+				"status": "resolved",
+				"priority": "low",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-pieter.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-60 10:15}}",
+				"resolvedAt": "{{datetime:-59 16:15}}",
+				"description": "Rapportage van zaken per afdeling."
+			}
+		},
+		{
+			"key": "cd-ticket-0812-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Inloggen met DigiD op de testomgeving van Mijn Zuiddrecht",
+				"reference": "T-2026-0812",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "portaliq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-20 11:50}}",
+				"resolvedAt": "{{datetime:-11 15:50}}",
+				"description": "Inloggen met DigiD op de testomgeving van Mijn Zuiddrecht."
+			}
+		},
+		{
+			"key": "cd-ticket-0829-2026",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Filinq 1.8.2 installeren",
+				"reference": "T-2026-0829",
+				"status": "resolved",
+				"priority": "low",
+				"category": "filinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-13 14:30}}",
+				"resolvedAt": "{{datetime:-7 10:30}}",
+				"description": "Filinq 1.8.2 installeren."
+			}
+		},
+		{
+			"key": "cd-moment-20240314-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Aftrap implementatie",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-pieter.id}}",
+				"contactsUid": "{{cast:pieter.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-1003 10:00}}",
+				"description": "Fenna en Noor op het stadhuis met Pieter en Fatima. Planning van de eerste drie maanden."
+			}
+		},
+		{
+			"key": "cd-moment-20240328-video",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Intake zaaktypen Dossiq",
+				"direction": "outbound",
+				"channel": "video",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-989 13:30}}",
+				"description": "De eerste twaalf zaaktypen doorgelopen met Fatima en Bram."
+			}
+		},
+		{
+			"key": "cd-moment-20240418-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Training functioneel beheer",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"contactsUid": "{{cast:bramkok.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-968 09:30}}",
+				"description": "Dagdeel training voor Bram en twee collega's."
+			}
+		},
+		{
+			"key": "cd-moment-20240521-phone",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Livegang Dossiq",
+				"direction": "outbound",
+				"channel": "phone",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-935 08:30}}",
+				"description": "Dossiq staat live voor Burgerzaken. Eerste dag zonder meldingen."
+			}
+		},
+		{
+			"key": "cd-moment-20240620-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q2 2024",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-905 11:00}}",
+				"description": "Eerste kwartaal na de livegang. Wens: Woo-publicatie in het najaar."
+			}
+		},
+		{
+			"key": "cd-moment-20240704-video",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Evaluatie livegang",
+				"direction": "outbound",
+				"channel": "video",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-891 14:00}}",
+				"description": "Drie verbeterpunten voor de zaaktypen, opgepakt in tickets."
+			}
+		},
+		{
+			"key": "cd-moment-20240812-email",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vraag over de facturatie",
+				"direction": "inbound",
+				"channel": "email",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-lotte.id}}",
+				"contactsUid": "{{cast:lotte.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-852 10:15}}",
+				"description": "Lotte wil maandelijks factureren in plaats van per kwartaal. Aangepast vanaf september."
+			}
+		},
+		{
+			"key": "cd-moment-20240919-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q3 2024",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-814 11:00}}",
+				"description": "Planning OpenCatalogi voor de Woo-publicatie."
+			}
+		},
+		{
+			"key": "cd-moment-20241008-video",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Wensen voor de Woo-publicatie",
+				"direction": "outbound",
+				"channel": "video",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-795 13:00}}",
+				"description": "Welke besluiten automatisch publiceren, en wie keurt goed."
+			}
+		},
+		{
+			"key": "cd-moment-20241212-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q4 2024",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-730 11:00}}",
+				"description": "OpenCatalogi live. Jaarplan 2025 in januari."
+			}
+		},
+		{
+			"key": "cd-moment-20250116-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Jaarplan 2025",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-pieter.id}}",
+				"contactsUid": "{{cast:pieter.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-695 10:00}}",
+				"description": "Met Pieter en Fatima: Sociaal domein erbij, upgrade in het voorjaar."
+			}
+		},
+		{
+			"key": "cd-moment-20250220-email",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Afspraak upgrade voorjaar",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-660 09:15}}",
+				"description": "Upgrade gepland op 13 maart, 20:00 tot 22:00."
+			}
+		},
+		{
+			"key": "cd-moment-20250320-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q1 2025",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-632 11:00}}",
+				"description": "Upgrade goed verlopen. Sociaal domein in mei live."
+			}
+		},
+		{
+			"key": "cd-moment-20250403-phone",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Nabellen storing BRP-koppeling",
+				"direction": "outbound",
+				"channel": "phone",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"contactsUid": "{{cast:jorissmit.contactsUid}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-618 16:00}}",
+				"description": "Sam belde Joris over de time-outs van vorige week. Oorzaak bij de leverancier, opgelost."
+			}
+		},
+		{
+			"key": "cd-moment-20250515-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kennismaking met de nieuwe CIO",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-pieter.id}}",
+				"contactsUid": "{{cast:pieter.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-576 14:00}}",
+				"description": "Pieter Vos is de nieuwe CIO. Rondleiding door de omgeving en de plannen."
+			}
+		},
+		{
+			"key": "cd-moment-20250619-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q2 2025",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-541 11:00}}",
+				"description": "Sociaal domein draait. Vraag naar een hogere SLA."
+			}
+		},
+		{
+			"key": "cd-moment-20250710-video",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Overstap naar SLA Plus besproken",
+				"direction": "outbound",
+				"channel": "video",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-pieter.id}}",
+				"contactsUid": "{{cast:pieter.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-520 10:30}}",
+				"description": "SLA Plus vanaf 1 januari 2026, met storingsdienst 24/7."
+			}
+		},
+		{
+			"key": "cd-moment-20250918-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q3 2025",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-450 11:00}}",
+				"description": "Plan voor een inwonersportaal: Portaliq fase 1."
+			}
+		},
+		{
+			"key": "cd-moment-20251002-email",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Offerte Portaliq fase 1",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-436 09:00}}",
+				"description": "Offerte voor Mijn Zuiddrecht, fase 1, verstuurd."
+			}
+		},
+		{
+			"key": "cd-moment-20251030-email",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Akkoord Portaliq fase 1",
+				"direction": "inbound",
+				"channel": "email",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-pieter.id}}",
+				"contactsUid": "{{cast:pieter.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-408 15:20}}",
+				"description": "Pieter geeft akkoord op de offerte. Start in januari."
+			}
+		},
+		{
+			"key": "cd-moment-20251211-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q4 2025",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-366 11:00}}",
+				"description": "SLA Plus gaat 1 januari in. Planning Portaliq."
+			}
+		},
+		{
+			"key": "cd-moment-20260113-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Start Portaliq fase 1",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-333 09:30}}",
+				"description": "Aftrap met het team Dienstverlening van de gemeente."
+			}
+		},
+		{
+			"key": "cd-moment-20260319-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q1 2026",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-268 11:00}}",
+				"description": "Portaliq op schema. Twee jaar klant."
+			}
+		},
+		{
+			"key": "cd-moment-20260409-phone",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Tweede factor voor beheerders",
+				"direction": "inbound",
+				"channel": "phone",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"contactsUid": "{{cast:jorissmit.contactsUid}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-247 10:40}}",
+				"description": "Joris vraagt hoe de tweede factor verplicht wordt voor beheerders. Uitgelegd en aangezet."
+			}
+		},
+		{
+			"key": "cd-moment-20260618-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q2 2026",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-177 11:00}}",
+				"description": "Portaliq fase 1 in september op acceptatie."
+			}
+		},
+		{
+			"key": "cd-moment-20260917-bezoek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q3 2026",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-86 11:00}}",
+				"description": "Fase 1 opgeleverd. Fase 2 en de verlenging komen in Q4."
+			}
+		},
+		{
+			"key": "cd-moment-20260924-video",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Portaliq fase 1 opgeleverd",
+				"direction": "outbound",
+				"channel": "video",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-79 14:00}}",
+				"description": "Mijn Zuiddrecht staat op acceptatie. Proef met 500 inwoners in november."
+			}
+		},
+		{
+			"key": "cd-moment-20261015-email",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Factuur Portaliq fase 1",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-lotte.id}}",
+				"contactsUid": "{{cast:lotte.contactsUid}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-58 09:30}}",
+				"description": "Factuur 2026-099 voor de implementatie van Portaliq fase 1 verstuurd."
+			}
+		},
+		{
+			"key": "cd-moment-20261114-phone",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Portaliq-proef aangezet",
+				"direction": "outbound",
+				"channel": "phone",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-28 10:00}}",
+				"description": "Portaliq 1.3.0 staat aan als proef voor Mijn Zuiddrecht."
+			}
+		},
+		{
+			"key": "cd-moment-20261126-phone",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Melding: omgeving traag",
+				"direction": "inbound",
+				"channel": "phone",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"contactsUid": "{{cast:bramkok.contactsUid}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-16 12:05}}",
+				"description": "Bram belt: alles traag sinds 12:00. Ticket T-2026-0820 aangemaakt, P1."
+			}
+		},
+		{
+			"key": "cd-moment-20261128-video",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Upgrade naar Nextcloud 32 plannen",
+				"direction": "outbound",
+				"channel": "video",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-14 13:00}}",
+				"description": "Datum 18 december gekozen. Draaiboek volgt."
+			}
+		}
+	]
+}

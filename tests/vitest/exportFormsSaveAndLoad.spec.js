@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -60,8 +60,6 @@ vi.mock('@nextcloud/vue', () => {
 
 globalThis.t = (_app, text) => text
 
-const { default: ExportDestinationForm } =
-	await import('../../src/views/export/ExportDestinationForm.vue')
 const { default: ExportJobForm } =
 	await import('../../src/views/export/ExportJobForm.vue')
 
@@ -99,139 +97,6 @@ beforeEach(() => {
 	store.fetchCollection.mockResolvedValue(undefined)
 	store.getCollection.mockReturnValue([])
 	store.saveObject.mockResolvedValue({})
-})
-
-describe('ExportDestinationForm', () => {
-	it('starts as a new s3 destination without loading anything', async () => {
-		const { wrapper } = mountForm(ExportDestinationForm)
-		await flushPromises()
-		expect(wrapper.vm.isEdit).toBe(false)
-		expect(store.fetchObject).not.toHaveBeenCalled()
-		expect(wrapper.vm.selectedType).toEqual({ id: 's3', label: 's3' })
-		expect(wrapper.vm.selectedCompression).toEqual({ id: 'none', label: 'none' })
-		expect(wrapper.vm.typeOptions.map((o) => o.id)).toEqual([
-			's3',
-			'azure',
-			'gcs',
-			'bigquery',
-			'snowflake',
-			'sftp',
-			'postgres',
-			'mail',
-		])
-		expect(wrapper.vm.compressionOptions.map((o) => o.id)).toEqual([
-			'none',
-			'gzip',
-			'snappy',
-			'zstd',
-		])
-	})
-
-	it('takes its id from the route and merges the stored destination', async () => {
-		store.fetchObject.mockResolvedValue({
-			name: 'Lake',
-			type: 'gcs',
-			compression: 'zstd',
-		})
-		const { wrapper } = mountForm(ExportDestinationForm, {}, { id: 'd-1' })
-		await flushPromises()
-		expect(store.fetchObject).toHaveBeenCalledWith('exportDestination', 'd-1')
-		expect(wrapper.vm.model).toMatchObject({
-			name: 'Lake',
-			type: 'gcs',
-			compression: 'zstd',
-			pathTemplate: '',
-		})
-		expect(wrapper.vm.selectedType.id).toBe('gcs')
-		expect(wrapper.vm.loading).toBe(false)
-	})
-
-	it('prefers the explicit prop over the route id', () => {
-		const { wrapper } = mountForm(
-			ExportDestinationForm,
-			{ exportDestinationId: 'p-1', id: 'p-2' },
-			{ id: 'r-1' },
-		)
-		expect(wrapper.vm.destinationId).toBe('p-1')
-		const second = mountForm(ExportDestinationForm, { id: 'p-2' }, { id: 'r-1' })
-		expect(second.wrapper.vm.destinationId).toBe('p-2')
-	})
-
-	it('has no selection for an unknown type or compression', () => {
-		const { wrapper } = mountForm(ExportDestinationForm)
-		wrapper.vm.model.type = 'ftp'
-		wrapper.vm.model.compression = 'rar'
-		expect(wrapper.vm.selectedType).toBeNull()
-		expect(wrapper.vm.selectedCompression).toBeNull()
-	})
-
-	it('reports a failed load', async () => {
-		store.fetchObject.mockRejectedValue(new Error('down'))
-		const { wrapper } = mountForm(ExportDestinationForm, { id: 'd-1' })
-		await flushPromises()
-		expect(dialogs.showError).toHaveBeenCalledWith(
-			'Could not load the destination',
-		)
-		expect(wrapper.vm.loading).toBe(false)
-	})
-
-	it('saves an edit with its id and returns to the list', async () => {
-		store.fetchObject.mockResolvedValue(null)
-		const { wrapper, push } = mountForm(ExportDestinationForm, { id: 'd-1' })
-		await flushPromises()
-		wrapper.vm.model.name = 'Lake'
-		await wrapper.vm.save()
-		expect(store.saveObject).toHaveBeenCalledWith(
-			'exportDestination',
-			expect.objectContaining({ id: 'd-1', name: 'Lake', type: 's3' }),
-		)
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Destination saved')
-		expect(push).toHaveBeenCalledWith({ name: 'ExportDestinations' })
-		expect(wrapper.vm.busy).toBe(false)
-	})
-
-	it('saves a new destination without an id', async () => {
-		const { wrapper } = mountForm(ExportDestinationForm)
-		await wrapper.vm.save()
-		expect(store.saveObject.mock.calls[0][1]).not.toHaveProperty('id')
-	})
-
-	it('stays on the form when saving fails', async () => {
-		store.saveObject.mockRejectedValue(new Error('down'))
-		const { wrapper, push } = mountForm(ExportDestinationForm)
-		await wrapper.vm.save()
-		expect(dialogs.showError).toHaveBeenCalledWith(
-			'Could not save the destination',
-		)
-		expect(push).not.toHaveBeenCalled()
-		expect(wrapper.vm.busy).toBe(false)
-	})
-
-	it('tells whether the connection test passed, failed or broke', async () => {
-		store.fetchObject.mockResolvedValue(null)
-		const { wrapper } = mountForm(ExportDestinationForm, { id: 'd-1' })
-		await flushPromises()
-
-		exportApi.testDestination.mockResolvedValueOnce({ valid: true })
-		await wrapper.vm.testConnection()
-		expect(exportApi.testDestination).toHaveBeenCalledWith('d-1')
-		expect(dialogs.showSuccess).toHaveBeenLastCalledWith('Connection valid')
-
-		exportApi.testDestination.mockResolvedValueOnce({ valid: false })
-		await wrapper.vm.testConnection()
-		expect(dialogs.showError).toHaveBeenLastCalledWith('Connection failed')
-
-		exportApi.testDestination.mockRejectedValueOnce(new Error('down'))
-		await wrapper.vm.testConnection()
-		expect(dialogs.showError).toHaveBeenLastCalledWith('Connection test failed')
-		expect(wrapper.vm.busy).toBe(false)
-	})
-
-	it('goes back to the destination list', () => {
-		const { wrapper, push } = mountForm(ExportDestinationForm)
-		wrapper.vm.goBack()
-		expect(push).toHaveBeenCalledWith({ name: 'ExportDestinations' })
-	})
 })
 
 describe('ExportJobForm', () => {

@@ -31,12 +31,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for OrganisationEnrichmentService.
- *
- * @covers \OCA\Pipelinq\Service\OrganisationEnrichmentService
  */
+#[CoversClass(\OCA\Pipelinq\Service\OrganisationEnrichmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class OrganisationEnrichmentServiceCoverageTest extends TestCase {
 
 	/**
@@ -86,7 +88,7 @@ class OrganisationEnrichmentServiceCoverageTest extends TestCase {
 	public function testLooksUpByKvkNumber(): void {
 		$kvk = $this->createMock(KvkApiClient::class);
 		$kvk->expects($this->never())->method('searchByName');
-		$kvk->method('companyByNumber')->with('00001008')->willReturn(
+		$kvk->expects($this->once())->method('companyByNumber')->with('00001008')->willReturn(
 			[
 				['kvkNummer' => '99999999', 'rechtsvorm' => 'Stichting'],
 				['kvkNummer' => '00001008', 'rechtsvorm' => 'Besloten Vennootschap', 'adres' => ['plaats' => 'Breda']],

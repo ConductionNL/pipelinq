@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -48,10 +49,10 @@ class WalkInQueueServiceTest extends TestCase {
 		?ObjectServiceInterface $objectService = null,
 		?AvailabilityService $availability = null,
 	): array {
-		$objectService = ($objectService ?? $this->createMock(originalClassName: ObjectServiceInterface::class));
-		$availability = ($availability ?? $this->createMock(originalClassName: AvailabilityService::class));
+		$objectService = ($objectService ?? $this->createMock(type: ObjectServiceInterface::class));
+		$availability = ($availability ?? $this->createMock(type: AvailabilityService::class));
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -64,14 +65,14 @@ class WalkInQueueServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$service = new WalkInQueueService(
 			appConfig: $appConfig,
 			availabilityService: $availability,
 			logger: $logger,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return [$service, $objectService, $availability];
 	}//end buildService()
@@ -123,7 +124,7 @@ class WalkInQueueServiceTest extends TestCase {
 			['@self' => ['id' => 'res-b'], 'type' => 'staff', 'status' => 'active', 'bookable' => true],
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($service));
 		$object->method('findAll')->willReturn($resources);
 
@@ -139,7 +140,7 @@ class WalkInQueueServiceTest extends TestCase {
 			}
 		);
 
-		$availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$availability = $this->createMock(type: AvailabilityService::class);
 		$availability->method('computeAvailability')->willReturnCallback(
 			callback: static function (string $resourceId, string $date, int $duration): array {
 				if ($resourceId === 'res-a') {
@@ -179,7 +180,7 @@ class WalkInQueueServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateTicketWithoutServiceLeavesEtaUnset(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$captured = null;
 		$object->method('saveObject')->willReturnCallback(
 			function (array|object $payload, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$captured): ObjectEntityInterface {
@@ -209,7 +210,7 @@ class WalkInQueueServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateTicketRejectsEmptyDisplayName(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->expects($this->never())->method('saveObject');
 
 		[$walkIn] = $this->buildService(objectService: $object);
@@ -232,7 +233,7 @@ class WalkInQueueServiceTest extends TestCase {
 			['@self' => ['id' => 't-middle'], 'status' => 'waiting', 'arrivedAt' => '2026-06-15T10:15:00+00:00'],
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturn($rows);
 
 		$captured = null;
@@ -266,7 +267,7 @@ class WalkInQueueServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCallNextReturnsEmptyWhenQueueIsEmpty(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturn([]);
 		$object->expects($this->never())->method('saveObject');
 
@@ -275,6 +276,93 @@ class WalkInQueueServiceTest extends TestCase {
 		$this->assertSame(expected: '', actual: $walkIn->callNext());
 
 	}//end testCallNextReturnsEmptyWhenQueueIsEmpty()
+
+	/**
+	 * The callNext() call asks only for the waiting tickets of the office it is given,
+	 * and calls the oldest of those (REQ-APT-DESK-005).
+	 *
+	 * @return void
+	 */
+	public function testCallNextWithLocationReadsOnlyThatOfficesQueue(): void {
+		$rows = [
+			['@self' => ['id' => 't-late'], 'status' => 'waiting', 'locationId' => 'loc-stadskantoor', 'arrivedAt' => '2026-06-15T10:30:00+00:00'],
+			['@self' => ['id' => 't-early'], 'status' => 'waiting', 'locationId' => 'loc-stadskantoor', 'arrivedAt' => '2026-06-15T10:05:00+00:00'],
+		];
+
+		$seenFilters = null;
+		$object      = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('findAll')->willReturnCallback(
+			function (array $config) use (&$seenFilters, $rows): array {
+				$seenFilters = $config['filters'];
+				return $rows;
+			}
+		);
+
+		$capturedUuid = null;
+		$object->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array|object $payload, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$capturedUuid): ObjectEntityInterface {
+				$capturedUuid = $options->uuid;
+				return self::entity(['@self' => ['id' => $options->uuid]]);
+			}
+		);
+
+		[$walkIn] = $this->buildService(objectService: $object);
+
+		$next = $walkIn->callNext(locationId: ' loc-stadskantoor ');
+
+		$this->assertSame(expected: ['status' => 'waiting', 'locationId' => 'loc-stadskantoor'], actual: $seenFilters);
+		$this->assertSame(expected: 't-early', actual: $next);
+		$this->assertSame(expected: 't-early', actual: $capturedUuid);
+
+	}//end testCallNextWithLocationReadsOnlyThatOfficesQueue()
+
+	/**
+	 * The callNext() call without a location reads the queue of every office.
+	 *
+	 * @return void
+	 */
+	public function testCallNextWithoutLocationDoesNotFilterOnLocation(): void {
+		$seenFilters = null;
+		$object      = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('findAll')->willReturnCallback(
+			function (array $config) use (&$seenFilters): array {
+				$seenFilters = $config['filters'];
+				return [];
+			}
+		);
+
+		[$walkIn] = $this->buildService(objectService: $object);
+
+		$this->assertSame(expected: '', actual: $walkIn->callNext());
+		$this->assertSame(expected: ['status' => 'waiting'], actual: $seenFilters);
+
+	}//end testCallNextWithoutLocationDoesNotFilterOnLocation()
+
+	/**
+	 * The createTicket() call records the office the ticket was taken at, and leaves
+	 * the field out when none is given.
+	 *
+	 * @return void
+	 */
+	public function testCreateTicketRecordsItsLocation(): void {
+		$payloads = [];
+		$object   = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('saveObject')->willReturnCallback(
+			function (array|object $payload, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$payloads): ObjectEntityInterface {
+				$payloads[] = $payload;
+				return self::entity(['@self' => ['id' => 't-' . count($payloads)]]);
+			}
+		);
+
+		[$walkIn] = $this->buildService(objectService: $object);
+
+		$walkIn->createTicket(data: ['displayName' => 'Mw. de Vries', 'locationId' => ' loc-wijkpost ']);
+		$walkIn->createTicket(data: ['displayName' => 'Dhr. Bakker']);
+
+		$this->assertSame(expected: 'loc-wijkpost', actual: $payloads[0]['locationId']);
+		$this->assertArrayNotHasKey(key: 'locationId', array: $payloads[1]);
+
+	}//end testCreateTicketRecordsItsLocation()
 
 	/**
 	 * The serveTicket() call transitions called -> served and stamps actualServedAt.
@@ -289,7 +377,7 @@ class WalkInQueueServiceTest extends TestCase {
 			'displayName' => 'Mr. Jansen',
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($ticket));
 
 		$captured = null;
@@ -327,7 +415,7 @@ class WalkInQueueServiceTest extends TestCase {
 			'arrivedAt' => '2026-06-15T10:00:00+00:00',
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($ticket));
 
 		$captured = null;
@@ -362,7 +450,7 @@ class WalkInQueueServiceTest extends TestCase {
 			'arrivedAt' => '2026-06-15T10:00:00+00:00',
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($ticket));
 		$object->expects($this->never())->method('saveObject');
 
@@ -433,7 +521,7 @@ class WalkInQueueServiceTest extends TestCase {
 			['@self' => ['id' => 'res-a'], 'type' => 'staff', 'status' => 'active', 'bookable' => true],
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturnCallback(
 			callback: function (array $config = []) use ($waiting, $resources): array {
 				$schema = (string)($config['schema'] ?? '');
@@ -458,7 +546,7 @@ class WalkInQueueServiceTest extends TestCase {
 			}
 		);
 
-		$availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$availability = $this->createMock(type: AvailabilityService::class);
 		$availability->method('computeAvailability')->willReturn(
 			value: [
 				['startTime' => '10:30', 'endTime' => '11:00', 'durationMinutes' => 30],
@@ -486,7 +574,7 @@ class WalkInQueueServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRebalanceWithNoWaitingTickets(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturn([]);
 		$object->expects($this->never())->method('saveObject');
 
@@ -542,7 +630,7 @@ class WalkInQueueServiceTest extends TestCase {
 			['@self' => ['id' => 'res-a'], 'type' => 'staff', 'status' => 'active', 'bookable' => true],
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(
 			self::entity(
 				[
@@ -575,7 +663,7 @@ class WalkInQueueServiceTest extends TestCase {
 		);
 
 		$availabilityCalls = 0;
-		$availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$availability = $this->createMock(type: AvailabilityService::class);
 		$availability->method('computeAvailability')->willReturnCallback(
 			static function (string $resourceId, string $date, int $duration) use (&$availabilityCalls): array {
 				$availabilityCalls++;

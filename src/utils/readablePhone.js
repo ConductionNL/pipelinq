@@ -18,7 +18,18 @@ export function readablePhone(number) {
 		return raw
 	}
 	if (national.startsWith('06')) {
-		return [national.slice(0, 2), national.slice(2, 4), national.slice(4, 6), national.slice(6, 8), national.slice(8)].join(' ')
+		return [
+			national.slice(0, 2),
+			national.slice(2, 4),
+			national.slice(4, 6),
+			national.slice(6, 8),
+			national.slice(8),
+		].join(' ')
 	}
-	return [national.slice(0, 3), national.slice(3, 6), national.slice(6, 8), national.slice(8)].join(' ')
+	return [
+		national.slice(0, 3),
+		national.slice(3, 6),
+		national.slice(6, 8),
+		national.slice(8),
+	].join(' ')
 }

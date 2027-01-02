@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/changes/pl-abstract-admin-sections/specs/admin-settings/spec.md#requirement-the-setup-wizard-opens-from-the-admin-shell
  */
+
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
@@ -19,12 +20,16 @@ const source = readFileSync(
 
 describe('run the setup wizard again', () => {
 	it('asks the admin shell for its setup action, for administrators', () => {
-		expect(source).toMatch(/<CnAdminSettingsShell[\s\S]*?:showSetup="isAdmin"[\s\S]*?:setupSteps="setupSteps"/)
+		expect(source).toMatch(
+			/<CnAdminSettingsShell[\s\S]*?:showSetup="isAdmin"[\s\S]*?:setupSteps="setupSteps"/,
+		)
 	})
 
-	it('passes the manifest\'s setup steps', () => {
+	it("passes the manifest's setup steps", () => {
 		expect(manifest.setup.steps.length).toBeGreaterThan(0)
-		expect(source).toMatch(/setupSteps: \(manifest\.setup && manifest\.setup\.steps\) \|\| \[\]/)
+		expect(source).toMatch(
+			/setupSteps: \(manifest\.setup && manifest\.setup\.steps\) \|\| \[\]/,
+		)
 	})
 
 	// setup-wizard-close-on-server: the close is recorded on the server and in

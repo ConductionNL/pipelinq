@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -71,6 +71,7 @@
  * again (measured: DELETE → 403 SCHEMA_ARCHIVAL_IMMUTABLE). Both policy-write
  * tests deliberately exercise only the REJECTED path, which persists nothing.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

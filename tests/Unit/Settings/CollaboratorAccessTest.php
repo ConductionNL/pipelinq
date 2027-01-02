@@ -54,7 +54,7 @@ class CollaboratorAccessTest extends TestCase {
 	 * @return array<string, mixed> The configuration.
 	 */
 	private function merged(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
@@ -86,7 +86,7 @@ class CollaboratorAccessTest extends TestCase {
 			foreach (['read', 'update'] as $verb) {
 				$this->assertSame(
 					expected: array_merge($staff[$verb], [self::RULE]),
-					actual: $schemas[$schema]['authorization'][$verb],
+					actual: $this->withoutSyncGroup(rules: $schemas[$schema]['authorization'][$verb]),
 					message: "{$schema}.{$verb}"
 				);
 			}
@@ -103,10 +103,25 @@ class CollaboratorAccessTest extends TestCase {
 		foreach (['ticket', 'lead'] as $schema) {
 			$staff = $this->staffBlock(schema: $schema);
 			foreach (['create', 'delete', 'export'] as $verb) {
-				$this->assertSame(expected: $staff[$verb], actual: $schemas[$schema]['authorization'][$verb], message: "{$schema}.{$verb}");
+				$this->assertSame(
+					expected: $staff[$verb],
+					actual: $this->withoutSyncGroup(rules: $schemas[$schema]['authorization'][$verb]),
+					message: "{$schema}.{$verb}"
+				);
 			}
 		}
 	}//end testOtherVerbsStayWithTheStaff()
+
+	/**
+	 * The rules without the sync group, whose grants SyncIdentityRightsTest holds.
+	 *
+	 * @param array<int, mixed> $rules The verb's rules.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function withoutSyncGroup(array $rules): array {
+		return array_values(array_filter($rules, static fn (mixed $rule): bool => $rule !== 'integriq-sync'));
+	}//end withoutSyncGroup()
 
 	/**
 	 * The record lists its colleagues as Nextcloud user ids.
@@ -175,9 +190,9 @@ class CollaboratorAccessTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$users = new ('OCA\\OpenRegister\\Service\\ConditionUserResolvers')($session);
@@ -185,7 +200,7 @@ class CollaboratorAccessTest extends TestCase {
 
 		return new ('OCA\\OpenRegister\\Service\\ConditionMatcher')(
 			$users,
-			$this->createMock(originalClassName: ContainerInterface::class),
+			$this->createStub(type: ContainerInterface::class),
 			$evaluator,
 			new NullLogger()
 		);

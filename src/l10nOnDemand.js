@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -53,8 +53,14 @@ export function onDemandCatalogue(appId, script) {
 	return () => {
 		if (loading === null) {
 			loading = new Promise((resolve) => {
-				const registry = typeof window !== 'undefined' ? window._oc_l10n_registry_translations : null
-				const lang = typeof document !== 'undefined' ? document.documentElement.getAttribute('lang') || '' : ''
+				const registry =
+					typeof window !== 'undefined'
+						? window._oc_l10n_registry_translations
+						: null
+				const lang =
+					typeof document !== 'undefined'
+						? document.documentElement.getAttribute('lang') || ''
+						: ''
 				const src = catalogueUrl(script, lang)
 				if ((registry && registry[appId]) || src === null) {
 					resolve()

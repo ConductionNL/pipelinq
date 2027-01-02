@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ObjectEventHandlerServiceInterface;
+use Override;
+use Psr\Container\ContainerInterface;
 
 /**
  * Service for handling object event business logic.
@@ -47,18 +49,43 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	];
 
 	/**
+	 * The event dispatcher, once built.
+	 *
+	 * @var ObjectEventDispatcher|null
+	 */
+	private ?ObjectEventDispatcher $dispatcher = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapService $schemaMapService The schema map service.
-	 * @param ObjectEventDispatcher $dispatcher The event dispatcher.
-	 * @param ObjectUpdateDiffService $diffService The update diff service.
+	 * The dispatcher (notifications and activity) is resolved from the
+	 * container only for a lead, ticket or contact: this service runs on
+	 * every object create and update of every app, and building the
+	 * notification and activity chain for the rest is work nobody asked for.
+	 *
+	 * @param SchemaMapService        $schemaMapService The schema map service.
+	 * @param ContainerInterface      $container        DI container (the event dispatcher).
+	 * @param ObjectUpdateDiffService $diffService      The update diff service.
 	 */
 	public function __construct(
 		private SchemaMapService $schemaMapService,
-		private ObjectEventDispatcher $dispatcher,
+		private ContainerInterface $container,
 		private ObjectUpdateDiffService $diffService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The event dispatcher, built on first use.
+	 *
+	 * @return ObjectEventDispatcher
+	 */
+	private function dispatcher(): ObjectEventDispatcher {
+		if ($this->dispatcher === null) {
+			$this->dispatcher = $this->container->get(ObjectEventDispatcher::class);
+		}
+
+		return $this->dispatcher;
+	}//end dispatcher()
 
 	/**
 	 * Handle a newly created object.
@@ -69,6 +96,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
+	#[Override]
 	public function handleCreated(object $objectEntity): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $objectEntity->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {
@@ -78,7 +106,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 		$data = $objectEntity->getObject();
 		$objectId = (string)$objectEntity->getId();
 
-		$this->dispatcher->dispatchCreated(
+		$this->dispatcher()->dispatchCreated(
 			entityType: $entityType,
 			title: $this->displayName(entityType: $entityType, data: $data),
 			objectId: $objectId,
@@ -96,6 +124,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
+	#[Override]
 	public function handleUpdated(object $newObject, ?object $oldObject): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $newObject->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {
@@ -109,21 +138,21 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 		$assignee = $this->stringifyScalar(value: ($newData['assignee'] ?? ''));
 
 		$change = ['new' => $newData, 'old' => $oldData, 'entityType' => $entityType, 'title' => $title, 'objectId' => $objectId, 'assignee' => $assignee];
-		$this->diffService->dispatchAssigneeChangeIfNeeded(change: $change, dispatcher: $this->dispatcher);
+		$this->diffService->dispatchAssigneeChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 
 		if ($entityType === 'lead') {
-			$this->diffService->dispatchStageChangeIfNeeded(change: $change, dispatcher: $this->dispatcher);
+			$this->diffService->dispatchStageChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 		}
 
-		if ($entityType === 'request') {
-			$this->diffService->dispatchStatusChangeIfNeeded(change: $change, dispatcher: $this->dispatcher);
+		if ($entityType === 'ticket') {
+			$this->diffService->dispatchStatusChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 		}
 	}//end handleUpdated()
 
 	/**
 	 * The name a person reads for an object, from the field its type keeps it in.
 	 *
-	 * A lead and a request carry a `title`; a contact has no title and keeps
+	 * A lead and a ticket carry a `title`; a contact has no title and keeps
 	 * its name in `name`. Reading `title` for every type handed a contact's
 	 * created event an empty name.
 	 *
@@ -157,32 +186,69 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 */
 	private function stringifyTitle(mixed $title): string {
 		if (is_array($title) === true) {
-			// Prefer a conventional language key, else the first scalar value.
-			foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
-				if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
-					return (string)$title[$lang];
-				}
-			}
-
-			foreach ($title as $value) {
-				if (is_scalar($value) === true) {
-					return (string)$value;
-				}
-			}
-
-			// No usable scalar member: fall back to a compact JSON encoding so
-			// the activity/notification still carries something meaningful
-			// rather than throwing.
-			$encoded = json_encode($title);
-			if ($encoded !== false) {
-				return $encoded;
-			}
-
-			return '';
-		}//end if
+			return $this->stringifyTitleMap(title: $title);
+		}
 
 		return $this->stringifyScalar(value: $title);
 	}//end stringifyTitle()
+
+	/**
+	 * A translatable title map as one string: a conventional language first, else the first scalar, else its JSON.
+	 *
+	 * @param array<mixed> $title The title map.
+	 *
+	 * @return string The title, '' when it cannot be encoded.
+	 */
+	private function stringifyTitleMap(array $title): string {
+		$text = (self::preferredTitle(title: $title) ?? self::firstScalarTitle(title: $title));
+		if ($text !== null) {
+			return $text;
+		}
+
+		// No usable scalar member: fall back to a compact JSON encoding so
+		// the activity/notification still carries something meaningful
+		// rather than throwing.
+		$encoded = json_encode($title);
+		if ($encoded !== false) {
+			return $encoded;
+		}
+
+		return '';
+	}//end stringifyTitleMap()
+
+	/**
+	 * The title in the first preferred language that has a scalar value.
+	 *
+	 * @param array<string, mixed> $title The title per language.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function preferredTitle(array $title): ?string {
+		foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
+			if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
+				return (string)$title[$lang];
+			}
+		}
+
+		return null;
+	}//end preferredTitle()
+
+	/**
+	 * The first scalar value of a title map, in any language.
+	 *
+	 * @param array<string, mixed> $title The title per language.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function firstScalarTitle(array $title): ?string {
+		foreach ($title as $value) {
+			if (is_scalar($value) === true) {
+				return (string)$value;
+			}
+		}
+
+		return null;
+	}//end firstScalarTitle()
 
 	/**
 	 * Coerce a scalar-ish value to string, mapping arrays/objects/null to ''.
@@ -214,7 +280,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 			return false;
 		}
 
-		return in_array($entityType, ['lead', 'request', 'contact'], true);
+		return in_array($entityType, ['lead', 'ticket', 'contact'], true);
 	}//end isRelevantEntityType()
 
 	/**

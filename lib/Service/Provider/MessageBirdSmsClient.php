@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Provider;
 
+use Override;
+
 /**
  * MessageBirdSmsClient — MessageBird SMS via the OpenRegister dispatch leaf.
  *
@@ -58,6 +60,7 @@ class MessageBirdSmsClient extends LeafSmsClient {
 	 *
 	 * @return array<string, mixed>
 	 */
+	#[Override]
 	protected function payloadFor(string $toNumber, string $body): array {
 		return [
 			'originator' => $this->fromNumber,
@@ -72,6 +75,7 @@ class MessageBirdSmsClient extends LeafSmsClient {
 	 * @return string `messagebird`.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[Override]
 	public function getVendor(): string {
 		return 'messagebird';
 	}//end getVendor()

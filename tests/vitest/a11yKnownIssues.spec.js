@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,7 +6,7 @@
  * list is well formed, a new violation is reported, and a listed issue that no
  * longer occurs is reported too (REQ-PAS-001).
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -165,7 +165,9 @@ describe('targets that change while the page does not', () => {
 			change: '#4428',
 		}
 		expect(
-			validateKnownIssues({ issues: [entry, { ...entry, target: '#nc-vue-2' }] }),
+			validateKnownIssues({
+				issues: [entry, { ...entry, target: '#nc-vue-2' }],
+			}),
 		).toEqual(['issue 1 repeats ClientDetail aria-allowed-attr at #nc-vue-2'])
 	})
 })

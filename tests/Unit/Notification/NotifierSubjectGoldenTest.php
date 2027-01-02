@@ -31,6 +31,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every setter call prepare() makes on a notification (translation key and
@@ -39,16 +40,16 @@ use PHPUnit\Framework\TestCase;
  * NotifierSubjectGolden.json. Set NOTIFIER_SUBJECT_GOLDEN_RECORD=1 to rewrite
  * the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Notification\Notifier
  *
  * @spec openspec/specs/notifications-activity/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierSubjectGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/NotifierSubjectGolden.json';
 
 	private const SUBJECTS = [
 		'lead_assigned', 'request_assigned', 'task_assigned', 'task_completed', 'task_reassigned', 'task_expired',
-		'lead_stage_changed', 'request_status_changed', 'note_added', 'lead_won', 'lead_lost',
+		'ticket_assigned', 'lead_stage_changed', 'request_status_changed', 'ticket_status_changed', 'note_added', 'lead_won', 'lead_lost',
 		'forecast_snapshot_partial_failure', 'wip_sync_failed', 'billing_handoff_failed',
 		'social_share_requested', 'social_relink_needed', 'something_else',
 	];
@@ -102,7 +103,7 @@ class NotifierSubjectGoldenTest extends TestCase {
 	 */
 	private function prepare(string $app, string $subject, array $params): array {
 		$this->calls = [];
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createStub(type: INotification::class);
 		$notification->method('getApp')->willReturn($app);
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);
@@ -117,14 +118,14 @@ class NotifierSubjectGoldenTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => 'T[' . $text . ']' . json_encode($parameters)
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createStub(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $appName, string $file): string => '/img/' . $appName . '/' . $file);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud' . $url);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');

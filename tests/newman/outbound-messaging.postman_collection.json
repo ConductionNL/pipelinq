@@ -131,7 +131,12 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('400 without evidence/legal basis', () => pm.response.to.have.status(400));"
+							"pm.test('400 without evidence/legal basis', () => pm.response.to.have.status(400));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an(\"object\");",
+							"    pm.expect(b.status===\"evidence-and-legal-basis-required\", \"b.status===\\\"evidence-and-legal-basis-required\\\"\").to.equal(true);",
+							"});"
 						]
 					}
 				}

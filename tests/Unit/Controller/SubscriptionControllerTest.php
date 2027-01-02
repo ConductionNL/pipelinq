@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SubscriptionController;
+use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PreferenceCentreServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionQueryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
@@ -34,11 +35,11 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\SubscriptionController
- * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
- */
+#[CoversClass(\OCA\Pipelinq\Controller\SubscriptionController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmUserGuard::class)]
 class SubscriptionControllerTest extends TestCase {
 
 	/**
@@ -63,6 +64,13 @@ class SubscriptionControllerTest extends TestCase {
 	private PreferenceCentreServiceInterface&MockObject $preferences;
 
 	/**
+	 * Contact lookup mock.
+	 *
+	 * @var MessagingServiceInterface&MockObject
+	 */
+	private MessagingServiceInterface&MockObject $contacts;
+
+	/**
 	 * Set up the doubles.
 	 *
 	 * @return void
@@ -71,6 +79,7 @@ class SubscriptionControllerTest extends TestCase {
 		$this->subscriptions = $this->createMock(SubscriptionServiceInterface::class);
 		$this->queries = $this->createMock(SubscriptionQueryServiceInterface::class);
 		$this->preferences = $this->createMock(PreferenceCentreServiceInterface::class);
+		$this->contacts = $this->createMock(MessagingServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -91,9 +100,9 @@ class SubscriptionControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
-		$policy->method('isPrivileged')->with(uid: 'marketer')->willReturn($privileged);
+		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => $uid === 'marketer' && $privileged);
 
-		return new SubscriptionController($request, $this->subscriptions, $this->queries, $this->preferences, $session, $policy);
+		return new SubscriptionController($request, $this->subscriptions, $this->queries, $this->preferences, $session, $policy, $this->contacts);
 	}//end controller()
 
 	/**
@@ -218,9 +227,25 @@ class SubscriptionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPreferenceLink(): void {
+		$this->contacts->method('loadContact')->willReturn(['id' => 'c-1']);
 		$this->preferences->expects($this->once())->method('preferencesUrlFor')->with(contactId: 'c-1')->willReturn('https://crm.example.org/p/abc');
 
 		$this->assertSame(['url' => 'https://crm.example.org/p/abc'], $this->controller()->preferenceLink('c-1')->getData());
 		$this->assertSame(400, $this->controller()->preferenceLink('')->getStatus());
 	}//end testPreferenceLink()
+
+	/**
+	 * No link is minted for a contact that does not exist.
+	 *
+	 * @return void
+	 */
+	public function testNoPreferenceLinkForAMissingContact(): void {
+		$this->contacts->method('loadContact')->willReturn(null);
+		$this->preferences->expects($this->never())->method('preferencesUrlFor');
+
+		$response = $this->controller()->preferenceLink('no-such-contact');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Contact not found'], $response->getData());
+	}//end testNoPreferenceLinkForAMissingContact()
 }//end class

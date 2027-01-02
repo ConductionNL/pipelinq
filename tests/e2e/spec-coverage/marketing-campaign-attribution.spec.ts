@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * Every settings call rides the real admin session through
  * `page.evaluate(fetch ...)`, as marketing-email-tracking.spec.ts does.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -137,7 +138,7 @@ test.describe('Marketing traffic settings', () => {
 		})
 	})
 
-	// @e2e openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#admin-settings-show-the-utm-toggle-and-search-console-fields
+	// @e2e marketing-campaign-attribution::admin-settings-show-the-utm-toggle-and-search-console-fields
 	test('the admin settings page shows the campaign parameters switch and the Search Console fields', async ({
 		page,
 	}) => {
@@ -277,7 +278,7 @@ test.describe('Campaign performance without a portal', () => {
 		expect(missing.status).toBe(404)
 	})
 
-	// @e2e openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#no-portal-configured-reports-not-connected
+	// @e2e marketing-campaign-attribution::no-portal-configured-reports-not-connected
 	test('the blast performance page says "Not connected to a portal" in the Attribution tab', async ({
 		page,
 	}) => {
@@ -356,7 +357,7 @@ test.describe('Campaign performance without a portal', () => {
 })
 
 test.describe('Search queries page', () => {
-	// @e2e openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#empty-state-without-data
+	// @e2e marketing-campaign-attribution::empty-state-without-data
 	test('renders its empty state when nothing has been imported', async ({
 		page,
 	}) => {
@@ -371,9 +372,14 @@ test.describe('Search queries page', () => {
 		// the empty state that points to the settings. Each branch asserts its
 		// own outcome.
 		const read = await page.evaluate(async () => {
-			const res = await fetch('/index.php/apps/pipelinq/api/marketing/search-queries', {
-				headers: { requesttoken: (window as any).OC?.requestToken || '' },
-			})
+			const res = await fetch(
+				'/index.php/apps/pipelinq/api/marketing/search-queries',
+				{
+					headers: {
+						requesttoken: (window as any).OC?.requestToken || '',
+					},
+				},
+			)
 			return { status: res.status, json: await res.json() }
 		})
 		expect(read.status).toBe(200)

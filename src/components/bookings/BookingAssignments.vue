@@ -24,7 +24,9 @@
 			<table class="viewTable">
 				<thead>
 					<tr>
-						<th v-if="multiStep" scope="col">{{ t('pipelinq', 'Step') }}</th>
+						<th v-if="multiStep" scope="col">
+							{{ t('pipelinq', 'Step') }}
+						</th>
 						<th scope="col">{{ t('pipelinq', 'Resource') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Type') }}</th>
 						<th scope="col">{{ t('pipelinq', 'From') }}</th>
@@ -41,8 +43,14 @@
 						<td>{{ formatTime(a.endAt) }}</td>
 						<td>
 							<CnStatusBadge
-								:label="isPerson(a.resourceId) ? t('pipelinq', 'Assigned') : t('pipelinq', 'Reserved')"
-								:variant="isPerson(a.resourceId) ? 'success' : 'info'" />
+								:label="
+									isPerson(a.resourceId)
+										? t('pipelinq', 'Assigned')
+										: t('pipelinq', 'Reserved')
+								"
+								:variant="
+									isPerson(a.resourceId) ? 'success' : 'info'
+								" />
 						</td>
 					</tr>
 				</tbody>
@@ -70,7 +78,9 @@ export default {
 		 * @return {Array<object>}
 		 */
 		assignments() {
-			return Array.isArray(this.booking.resourceAssignments) ? this.booking.resourceAssignments : []
+			return Array.isArray(this.booking.resourceAssignments)
+				? this.booking.resourceAssignments
+				: []
 		},
 
 		/**
@@ -99,9 +109,18 @@ export default {
 			const time = timeOfDay(iso)
 			if (time === '') return '-'
 			const day = new Date(iso).toDateString()
-			const bookingDay = this.booking.startAt ? new Date(this.booking.startAt).toDateString() : day
+			const bookingDay = this.booking.startAt
+				? new Date(this.booking.startAt).toDateString()
+				: day
 			if (day === bookingDay) return time
-			return new Intl.DateTimeFormat(getUserLocale(), { day: 'numeric', month: 'short' }).format(new Date(iso)) + ', ' + time
+			return (
+				new Intl.DateTimeFormat(getUserLocale(), {
+					day: 'numeric',
+					month: 'short',
+				}).format(new Date(iso))
+				+ ', '
+				+ time
+			)
 		},
 
 		/**
@@ -113,7 +132,11 @@ export default {
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		resourceTypeLabel(resourceId) {
-			const labels = { staff: t('pipelinq', 'Staff'), room: t('pipelinq', 'Room'), equipment: t('pipelinq', 'Equipment') }
+			const labels = {
+				staff: t('pipelinq', 'Staff'),
+				room: t('pipelinq', 'Room'),
+				equipment: t('pipelinq', 'Equipment'),
+			}
 			return labels[this.resourceLookup[resourceId]?.type] || '-'
 		},
 
@@ -158,12 +181,21 @@ export default {
 		 */
 		async loadResourceNames() {
 			// A booking has one assignment row per step, so a resource recurs.
-			const ids = [...new Set(this.assignments.map((a) => a?.resourceId).filter(Boolean))]
-				.filter((id) => !this.resourceLookup[id])
+			const ids = [
+				...new Set(
+					this.assignments.map((a) => a?.resourceId).filter(Boolean),
+				),
+			].filter((id) => !this.resourceLookup[id])
 			for (const id of ids) {
-				const resource = await this.objectStore.fetchObject('appointmentResource', id)
+				const resource = await this.objectStore.fetchObject(
+					'appointmentResource',
+					id,
+				)
 				if (resource?.name) {
-					this.resourceLookup = { ...this.resourceLookup, [id]: { name: resource.name, type: resource.type } }
+					this.resourceLookup = {
+						...this.resourceLookup,
+						[id]: { name: resource.name, type: resource.type },
+					}
 				}
 			}
 		},

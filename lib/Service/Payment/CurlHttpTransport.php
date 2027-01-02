@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Payment;
 
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -68,6 +69,7 @@ class CurlHttpTransport implements HttpTransport {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
+	#[Override]
 	public function request(string $method, string $url, array $headers = [], ?string $body = null): array {
 		return $this->send(target: ['method' => $method, 'url' => $url], message: ['headers' => $headers, 'body' => $body]);
 	}//end request()

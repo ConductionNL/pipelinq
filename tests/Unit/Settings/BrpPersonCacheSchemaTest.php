@@ -31,7 +31,7 @@ class BrpPersonCacheSchemaTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function person(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
@@ -52,7 +52,10 @@ class BrpPersonCacheSchemaTest extends TestCase {
 		$person = $this->person();
 
 		$this->assertSame(expected: 4, actual: $person['properties']['birthCountry']['maxLength']);
-		$this->assertSame(expected: '1.1.0', actual: $person['version']);
+		$this->assertTrue(
+			condition: version_compare((string)$person['version'], '1.1.0', '>='),
+			message: 'brpPersoon '.$person['version'].' predates 1.1.0, the version that widened birthCountry.'
+		);
 	}//end testTheCountryOfBirthHoldsTheBrpCountryCode()
 
 	/**

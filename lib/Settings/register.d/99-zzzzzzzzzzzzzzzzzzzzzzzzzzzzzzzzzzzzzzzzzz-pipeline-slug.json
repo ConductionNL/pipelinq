@@ -1,0 +1,20 @@
+{
+  "_note": "Pipeline deep link (REQ-PDL-001): /pipeline?pipeline=<id or slug> opens the board on that pipeline. A pipeline's own slug keeps such a link stable when its title changes, so the Conduction dashboard's Mijn leads card can link to Uitbreidingen bij klanten by name. pipeline 3.4.0 -> 3.5.0.",
+  "components": {
+    "schemas": {
+      "pipeline": {
+        "slug": "pipeline",
+        "version": "3.5.0",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug",
+            "description": "A stable name for links to this pipeline, such as /pipeline?pipeline=uitbreidingen-bij-klanten. Lower case letters, digits and hyphens.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          }
+        }
+      }
+    }
+  }
+}

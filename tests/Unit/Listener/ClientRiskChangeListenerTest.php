@@ -28,14 +28,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A contract status change or a detractor answer recomputes its client at once.
  *
- * @covers \OCA\Pipelinq\Listener\ClientRiskChangeListener
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ClientRiskChangeListener::class)]
 class ClientRiskChangeListenerTest extends TestCase {
 
 	/**
@@ -53,11 +54,11 @@ class ClientRiskChangeListenerTest extends TestCase {
 	 * @return ClientRiskChangeListener
 	 */
 	private function listener(bool $fails = false): ClientRiskChangeListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['contract_schema' => 'k', 'surveyResponse_schema' => 's'][$key] ?? $default)
 		);
-		$risk = $this->createMock(ClientRiskService::class);
+		$risk = $this->createStub(ClientRiskService::class);
 		$risk->method('recompute')->willReturnCallback(function (string $clientId) use ($fails): bool {
 			if ($fails === true) {
 				throw new RuntimeException('down');
@@ -67,7 +68,7 @@ class ClientRiskChangeListenerTest extends TestCase {
 			return true;
 		});
 
-		return new ClientRiskChangeListener($config, $risk, $this->createMock(LoggerInterface::class));
+		return new ClientRiskChangeListener($config, $risk, $this->createStub(LoggerInterface::class));
 	}//end listener()
 
 	/**

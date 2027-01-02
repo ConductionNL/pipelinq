@@ -29,7 +29,9 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
 use OCA\Pipelinq\Listener\WebFormBindingListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
@@ -64,7 +66,7 @@ class WebFormBindingListenerTest extends TestCase {
 	 * @return WebFormBindingListener The listener.
 	 */
 	private function listener(array $findings = [], bool $withCheck = true): WebFormBindingListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => '40'][$key] ?? $default
 		);
@@ -77,13 +79,10 @@ class WebFormBindingListenerTest extends TestCase {
 		}
 
 		$container = new FakeContainer(services: $services);
-		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore()));
+		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $config));
+		$container->services[WebFormBindingCheckInterface::class] = new WebFormBindingCheck($container, $finder, new FormsQuestionReader($container));
 
-		return new WebFormBindingListener(
-			$finder,
-			new WebFormBindingCheck($container, $finder, new FormsQuestionReader($container)),
-			$this->createMock(LoggerInterface::class)
-		);
+		return new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createStub(LoggerInterface::class));
 	}//end listener()
 
 	/**
@@ -195,4 +194,26 @@ class WebFormBindingListenerTest extends TestCase {
 		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame('check-failed', $event->getErrors()['findings'][0]['code']);
 	}//end testCheckThatCannotRunRefuses()
+
+	/**
+	 * The binding check is not even resolved for an object of another schema.
+	 *
+	 * @return void
+	 */
+	public function testCheckIsNotResolvedForOtherSchemas(): void {
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ['webForm_schema' => '40'][$key] ?? $default
+		);
+		$container = new FakeContainer();
+
+		$listener = new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createStub(LoggerInterface::class));
+		$creating = new ObjectCreatingEvent(self::entity('30', self::leadForm()));
+		$listener->handle($creating);
+		$updating = new ObjectUpdatingEvent(self::entity('30', self::leadForm()), self::entity('30', self::leadForm('draft')));
+		$listener->handle($updating);
+
+		$this->assertFalse($creating->isPropagationStopped());
+		$this->assertFalse($updating->isPropagationStopped());
+	}//end testCheckIsNotResolvedForOtherSchemas()
 }//end class

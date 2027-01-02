@@ -9,8 +9,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — 360-degree customer view aggregation not yet implemented; no UI surface to test
-
 Customer 360 provides a comprehensive, aggregated view of all interactions, cases, documents, and notes for a single person or business across all channels and systems. This "single pane of glass" is essential for KCC agents and case handlers to deliver consistent, informed service. **83% of klantinteractie-tenders** (43/52) require a 360-degree customer view.
 
 **Standards**: VNG Klantinteracties (`Partij`, `Betrokkene`, `Contactmoment`), Haal Centraal BRP API, KVK API, ZGW Zaken API, AVG (doelbinding)
@@ -184,6 +182,7 @@ The system MUST display all cases (open and closed) for the client, grouped by s
 - AND the stats MUST use `CnStatsBlock` components for consistent display
 
 #### Scenario: Cases fetched from Procest via API
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN client "Jan de Vries" has cases in the Procest zaaksysteem
 - WHEN the customer 360 loads the cases section
@@ -304,6 +303,7 @@ The system MUST enforce AVG-compliant access to the customer 360, logging all da
 
 #### Scenario: Require doelbinding for BRP access
 
+@e2e exclude covered in part by tests/vitest/brpContactPanelRendered.spec.js 'opens the purpose dialog from the button and closes it again' (vitest): the lookup button opens the purpose dialog, closing it sends no request, and submitting it closes the dialog and starts the lookup (the loading line shows and the button is disabled); that the chosen purpose is the one sent is not asserted. Not asserted or not built: the predefined list of reasons is the modal's request reason and purpose binding options, the dialog has no 'the data will be logged' confirmation checkbox (its only checkbox is the VOG screening flag), and what the audit trail stores is BsnAuditService's, not read here.
 - GIVEN an agent clicks "Verrijk met BRP" for a client
 - WHEN the enrichment request is initiated
 - THEN the system MUST display a modal dialog requiring the agent to select a doelbinding reason from a predefined list (e.g., "Afhandeling vergunningaanvraag", "Klantidentificatie bij contact", "Bezwaarschrift behandeling")
@@ -311,6 +311,7 @@ The system MUST enforce AVG-compliant access to the customer 360, logging all da
 - AND the dialog MUST include a checkbox confirming the agent understands the data will be logged
 
 #### Scenario: Role-based data visibility
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a KCC agent with Nextcloud group "frontoffice" and a case handler with group "backoffice"
 - WHEN the KCC agent views the customer 360
@@ -319,6 +320,7 @@ The system MUST enforce AVG-compliant access to the customer 360, logging all da
 - AND role-based visibility rules MUST be configurable per data category via admin settings
 
 #### Scenario: BSN masking and access logging
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a client has BSN "123456789" stored
 - WHEN any agent views the customer 360
@@ -351,6 +353,7 @@ The system MUST support adding internal notes to the customer 360 that are visib
 
 #### Scenario: Pin important note
 
+@e2e exclude not built: notes cannot be pinned: the notes card and the notes API have no pin action, and the client page shows no pinned banner
 - GIVEN a client "Jan de Vries" with 5 notes, including one marked as important
 - WHEN any agent opens the customer 360 for this client
 - THEN the pinned note MUST be displayed prominently at the top of the customer 360 in a yellow warning banner
@@ -359,6 +362,7 @@ The system MUST support adding internal notes to the customer 360 that are visib
 
 #### Scenario: Note mentions and notifications
 
+@e2e exclude not built: notes carry no mentions: the notes card has no mention detection and NotesService sends no notification for one
 - GIVEN an agent adds a note "@petra.bakker Kun je deze casus oppakken?"
 - WHEN the note is saved
 - THEN the system MUST detect the @-mention and send a Nextcloud notification to Petra Bakker
@@ -373,6 +377,8 @@ The system MUST display an at-a-glance summary panel at the top of the customer 
 **Feature tier**: MVP
 
 #### Scenario: Display client summary statistics
+
+@e2e exclude covered by Customer360SummaryServiceTest::testOpenLeadCountAndValue and Customer360SummaryServiceTail2Test::testLastActivityIsTheNewestTimelineDate (phpunit): the summary counts the open leads and adds up their value, and takes the last contact from the newest timeline item; the summary bar, the open requests and cases counts, the contact moments of the year, the click-to-scroll and the CnStatsBlock pattern are not asserted.
 
 - GIVEN client "Acme B.V." with various linked entities
 - WHEN the agent opens the customer 360
@@ -403,14 +409,17 @@ the equality-only declarative `summaryAggregates` / `stats-block` primitives can
 express (ADR-031 exception 2).
 
 #### Scenario: Summary counts open matters across ticket types
+@e2e exclude covered by Customer360SummaryServiceTest::testOpenTicketCountSpansAllTicketTypes (phpunit): one request, one complaint, one melding and two contact moments give a single openTicketCount of 5 and a per-type breakdown of 1, 1, 1 and 2
 - **WHEN** the customer 360 summary is requested for a client with open request, complaint, and contactmoment tickets
 - **THEN** the summary returns a single open-ticket count spanning all three `ticketType`s, plus a per-type breakdown
 
 #### Scenario: Summary reports SLA status
+@e2e exclude covered by Customer360SummaryServiceTest::testSlaBreachedForPastDeadline and ::testSlaAtRiskForNearFutureDeadline (phpunit): a deadline two days past counts one breached and none at risk, a deadline two hours ahead counts one at risk and none breached; testSlaOnTrackForFarFutureDeadline asserts a deadline ten days ahead counts as neither
 - **WHEN** the client has open tickets whose `slaDeadline` is in the past or imminent
 - **THEN** the summary returns the count of breached and at-risk tickets
 
 #### Scenario: Summary is RBAC-scoped
+@e2e exclude covered by Customer360SummaryServiceTest::testRbacHiddenTicketsDoNotContribute (phpunit): tickets and leads the reads do not return add nothing to openTicketCount, openLeadCount or openLeadValue.
 - **WHEN** the caller may not read some of the client's tickets or leads
 - **THEN** those objects do not contribute to any count or total in the summary
 
@@ -449,6 +458,7 @@ user, the client accessed, and the timestamp, so the draft's privacy/doelbinding
 requirement is met at MVP level.
 
 #### Scenario: Access is recorded
+@e2e exclude covered by Customer360ControllerTest::testSuccessfulAccessIsLogged (phpunit): a summary request logs "Customer 360 accessed" with actor, clientId and time.
 - **WHEN** a user requests the customer 360 summary for a client
 - **THEN** an access-log entry records the user, client id, and time
 
@@ -481,6 +491,7 @@ summary.
 - THEN the Open matters, SLA and Last activity widgets show the summary, not a 404
 
 #### Scenario: A user who may not read the client asks
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN a client whose schema does not let the user read it
 - WHEN that user asks for the client's summary
@@ -493,13 +504,14 @@ The customer 360 client view MUST include a satisfaction panel showing the clien
 **Feature tier**: MVP
 
 #### Scenario: Satisfaction panel for a surveyed client
+@e2e exclude covered by tests/Unit/Service/SatisfactionAggregationCharacterisationTest.php::testAClientWithSixResponsesGetsTheWholePanel (phpunit): the aggregate behind the panel holds the NPS, average rating, count 6, trend and at most three verbatims; run green locally, mutation-checked.
 
 - GIVEN a client with 6 survey responses across two contactmomenten
 - WHEN a user opens the client in customer 360
 - THEN the satisfaction panel MUST show the client-level NPS, average rating, response count of 6, a trend indicator, and up to 3 recent verbatims
-- @e2e exclude covered by PHPUnit on `SatisfactionAggregationService::summarise()`
 
 #### Scenario: Empty state without responses
+@e2e exclude covered by tests/Unit/Service/DetractorFollowUpServiceTest.php::testAClientWithNoResponsesGetsAnEmptyState (phpunit)
 
 - GIVEN a client with no linked survey responses
 - WHEN the client view is opened

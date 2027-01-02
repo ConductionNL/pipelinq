@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CallReview\CallSummaryWriter;
+use OCA\Pipelinq\Service\CallReview\CallAudioTranscriber;
 use OCA\Pipelinq\Service\CallReview\CallTranscriptionService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\Files\File;
@@ -37,17 +38,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A recorded call is transcribed into its contact moment, and its audio never stays.
  *
- * @covers \OCA\Pipelinq\Service\CallReview\CallTranscriptionService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CallTranscriptionService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CallAudioTranscriber::class)]
 class CallTranscriptionServiceTest extends TestCase {
 
 	/**
@@ -139,7 +144,7 @@ class CallTranscriptionServiceTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getAppDataDirectoryName')->willReturn('appdata_x');
 		if ($folderExists === true) {
-			$root->method('get')->with('appdata_x/pipelinq/call-transcription')->willReturn($folder);
+			$root->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['appdata_x/pipelinq/call-transcription'], array_slice($args, 0, count(['appdata_x/pipelinq/call-transcription']))) ?? $folder));
 		} else {
 			$root->method('get')->willThrowException(new NotFoundException());
 			$root->expects($this->once())->method('newFolder')->with('appdata_x/pipelinq/call-transcription')->willReturn($folder);
@@ -162,7 +167,7 @@ class CallTranscriptionServiceTest extends TestCase {
 		$writer = $this->createMock(CallSummaryWriter::class);
 		$writer->method('summarise')->willReturn($summary);
 
-		return new CallTranscriptionService($tickets, $clients, $root, $manager, $writer, $this->createMock(LoggerInterface::class));
+		return new CallTranscriptionService($tickets, new CallAudioTranscriber($clients, $root, $manager, $log = $this->createMock(LoggerInterface::class)), $writer, $log);
 	}//end service()
 
 	/**
@@ -362,7 +367,7 @@ class CallTranscriptionServiceTest extends TestCase {
 		$writer = $this->createMock(CallSummaryWriter::class);
 		$writer->method('summarise')->willReturn('Samenvatting.');
 
-		return new CallTranscriptionService($tickets, $clients, $root, $manager, $writer, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new CallTranscriptionService($tickets, new CallAudioTranscriber($clients, $root, $manager, ($log = ($logger ?? $this->createMock(LoggerInterface::class)))), $writer, $log);
 	}//end build()
 
 	/**

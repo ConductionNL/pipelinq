@@ -25,15 +25,16 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Board PqAppointment draws a "Gekoppeld verzoek" card: the request a booking is
  * for. The booking schema, as OpenRegister's import composes it, carries that
  * relation as an optional ticket reference, and its version moves with it.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class BookingTicketLinkSchemaTest extends TestCase {
 
 	/**
@@ -42,7 +43,7 @@ class BookingTicketLinkSchemaTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function bookingSchema(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

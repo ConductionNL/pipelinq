@@ -22,6 +22,12 @@
             "description": "The email address the visitor typed. We match the contact on it.",
             "maxLength": 255
           },
+          "submitterPhone": {
+            "type": "string",
+            "title": "Submitter phone",
+            "description": "The phone number the visitor typed. A contact made from this lead keeps it.",
+            "maxLength": 64
+          },
           "submitterOrganisation": {
             "type": "string",
             "title": "Submitter organisation",

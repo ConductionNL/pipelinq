@@ -30,7 +30,9 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastExportServiceInterface;
 use OCA\Pipelinq\Service\Support\FindAllAsArrays;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -45,6 +47,7 @@ use Psr\Log\LoggerInterface;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastExportService implements ForecastExportServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use FindAllAsArrays;
@@ -87,6 +90,7 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01, REQ-FRC-010-05
 	 */
+	#[Override]
 	public function exportSnapshots(string $periodId, string $level, ?string $ownerId, int $limit, int $offset): array {
 		$filters = ['period_id' => $periodId, 'level' => $level] + self::ownerFilter(ownerId: $ownerId);
 
@@ -131,8 +135,34 @@ class ForecastExportService implements ForecastExportServiceInterface {
 			$snapshots[] = $this->presentSnapshot(row: $row, periodId: $filters['period_id']);
 		}
 
-		return ['snapshots' => $snapshots, 'total' => $total] + $window;
+		return ['snapshots' => $this->withLatestOverrides(snapshots: $snapshots, periodId: $filters['period_id']), 'total' => $total] + $window;
 	}//end snapshotPage()
+
+	/**
+	 * Apply each owner's commit and best-case override to that owner's newest snapshot on the page.
+	 *
+	 * Older snapshots stay as they were taken, so the weekly trend is unchanged; the newest one
+	 * carries the manager's figure next to the seller's original (REQ-FRC-006-02).
+	 *
+	 * @param array<int, array<string, mixed>> $snapshots The presented snapshots, oldest first.
+	 * @param string $periodId The period id.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withLatestOverrides(array $snapshots, string $periodId): array {
+		$newest = [];
+		foreach ($snapshots as $index => $snapshot) {
+			$newest[$snapshot['owner_id'].'|'.$snapshot['level']] = $index;
+		}
+
+		foreach ($newest as $index) {
+			$snapshot = $snapshots[$index];
+			$scope = ['owner_id' => $snapshot['owner_id'], 'period_id' => $periodId, 'level' => $snapshot['level']];
+			$snapshots[$index] = $this->forecastService->applyOverrides(figures: $snapshot, scope: $scope);
+		}
+
+		return $snapshots;
+	}//end withLatestOverrides()
 
 	/**
 	 * Render snapshots as injection-safe CSV.
@@ -143,6 +173,7 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-02
 	 */
+	#[Override]
 	public function toCsv(array $snapshots): string {
 		$rows = [];
 		foreach ($snapshots as $snapshot) {
@@ -170,35 +201,82 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 * @return array<string, mixed> The presented snapshot.
 	 */
 	private function presentSnapshot(array $row, string $periodId): array {
+		return array_merge(
+			$this->snapshotIdentity(row: $row),
+			$this->snapshotAmounts(row: $row),
+			[
+				'currency' => (string)($row['currency'] ?? 'EUR'),
+				'partial' => (bool)($row['partial'] ?? false),
+				'exchange_rates' => $this->exchangeRates(row: $row),
+				'calculation_audit' => $this->buildAudit(periodId: $periodId, level: (string)($row['level'] ?? '')),
+			]
+		);
+	}//end presentSnapshot()
+
+	/**
+	 * Which snapshot this is: its id, owner, date and level.
+	 *
+	 * @param array<string, mixed> $row The raw snapshot.
+	 *
+	 * @return array<string, mixed> The identifying fields.
+	 */
+	private function snapshotIdentity(array $row): array {
 		$self = $row['@self'] ?? [];
 		$id = null;
 		if (is_array($self) === true) {
 			$id = ($self['uuid'] ?? $self['id'] ?? null);
 		}
 
-		$level = (string)($row['level'] ?? '');
+		return [
+			'id' => $id,
+			'owner_id' => (string)($row['owner_id'] ?? ''),
+			'as_of_date' => (string)($row['as_of_date'] ?? ''),
+			'level' => (string)($row['level'] ?? ''),
+		];
+	}//end snapshotIdentity()
 
+	/**
+	 * The amounts of a snapshot, with the original values and the (still empty) override markers.
+	 *
+	 * @param array<string, mixed> $row The raw snapshot.
+	 *
+	 * @return array<string, mixed> The amounts.
+	 */
+	private function snapshotAmounts(array $row): array {
 		$quota = null;
 		if (isset($row['quota_amount']) === true) {
 			$quota = (float)$row['quota_amount'];
 		}
 
+		return array_merge(
+			$this->snapshotForecastAmounts(row: $row),
+			[
+				'pipeline' => (float)($row['pipeline_amount'] ?? 0),
+				'closed_won' => (float)($row['closed_won_amount'] ?? 0),
+				'quota' => $quota,
+			]
+		);
+	}//end snapshotAmounts()
+
+	/**
+	 * The commit and best-case amounts, each with its original value and an empty override marker.
+	 *
+	 * @param array<string, mixed> $row The raw snapshot.
+	 *
+	 * @return array<string, mixed> The forecast amounts.
+	 */
+	private function snapshotForecastAmounts(array $row): array {
 		return [
-			'id' => $id,
-			'owner_id' => (string)($row['owner_id'] ?? ''),
-			'as_of_date' => (string)($row['as_of_date'] ?? ''),
-			'level' => $level,
 			'commit' => (float)($row['commit_amount'] ?? 0),
+			'original_commit' => (float)($row['commit_amount'] ?? 0),
+			'commit_override_id' => null,
+			'commit_override_reason' => null,
 			'best_case' => (float)($row['best_case_amount'] ?? 0),
-			'pipeline' => (float)($row['pipeline_amount'] ?? 0),
-			'closed_won' => (float)($row['closed_won_amount'] ?? 0),
-			'quota' => $quota,
-			'currency' => (string)($row['currency'] ?? 'EUR'),
-			'partial' => (bool)($row['partial'] ?? false),
-			'exchange_rates' => $this->exchangeRates(row: $row),
-			'calculation_audit' => $this->buildAudit(periodId: $periodId, level: $level),
+			'original_best_case' => (float)($row['best_case_amount'] ?? 0),
+			'best_case_override_id' => null,
+			'best_case_override_reason' => null,
 		];
-	}//end presentSnapshot()
+	}//end snapshotForecastAmounts()
 
 	/**
 	 * The rates a snapshot converted at, as stored by the generation run.
@@ -359,7 +437,7 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function scopedFilters(string $schemaKey, array $filters): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return null;

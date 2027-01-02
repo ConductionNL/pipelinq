@@ -3,7 +3,10 @@
   - SPDX-FileCopyrightText: 2024 Conduction B.V.
   -->
 <template>
-	<tr v-if="!editing" class="pos-line-row pos-line-row--read" data-testid="pos-line-read">
+	<tr
+		v-if="!editing"
+		class="pos-line-row pos-line-row--read"
+		data-testid="pos-line-read">
 		<td class="pos-line-row__product">
 			<strong class="pos-line-row__name">{{ productName }}</strong>
 			<span v-if="lineNote" class="pos-line-row__note">{{ lineNote }}</span>
@@ -14,19 +17,17 @@
 		<td class="pos-line-row__num">
 			{{ formatEur(line.unitPrice) }}
 		</td>
-		<td class="pos-line-row__num">
-			{{ formatNumber(line.discount) }}%
-		</td>
-		<td class="pos-line-row__num">
-			{{ formatNumber(line.taxRate) }}%
-		</td>
+		<td class="pos-line-row__num">{{ formatNumber(line.discount) }}%</td>
+		<td class="pos-line-row__num">{{ formatNumber(line.taxRate) }}%</td>
 		<td class="pos-line-row__total">
 			{{ formatEur(readTotal) }}
 		</td>
 		<td class="pos-line-row__actions">
 			<NcButton
 				variant="tertiary"
-				:aria-label="t('pipelinq', 'Edit line {name}', { name: productName })"
+				:aria-label="
+					t('pipelinq', 'Edit line {name}', { name: productName })
+				"
 				data-testid="pos-line-edit"
 				@click="$emit('edit')">
 				<template #icon>
@@ -43,7 +44,10 @@
 			</NcButton>
 		</td>
 	</tr>
-	<tr v-else class="pos-line-row pos-line-row--edit" data-testid="pos-line-edit-row">
+	<tr
+		v-else
+		class="pos-line-row pos-line-row--edit"
+		data-testid="pos-line-edit-row">
 		<td class="pos-line-row__product">
 			<NcSelect
 				:modelValue="selectedProduct"
@@ -178,7 +182,12 @@ export default {
 		 * @spec openspec/specs/pos-transactions/spec.md#requirement-the-sale-lines-read-as-a-table-and-stay-editable
 		 */
 		productName() {
-			const product = this.products.find((p) => this.line.product && (p.id === this.line.product || p['@self']?.id === this.line.product))
+			const product = this.products.find(
+				(p) =>
+					this.line.product
+					&& (p.id === this.line.product
+						|| p['@self']?.id === this.line.product),
+			)
 			return product?.name || this.line.description || t('pipelinq', 'Item')
 		},
 
@@ -191,7 +200,9 @@ export default {
 		 */
 		lineNote() {
 			const description = String(this.line.description || '').trim()
-			return description !== '' && description !== this.productName ? description : ''
+			return description !== '' && description !== this.productName
+				? description
+				: ''
 		},
 
 		/**
@@ -254,7 +265,6 @@ export default {
 				|| this.taxRateOptions[2]
 			)
 		},
-
 	},
 
 	watch: {
@@ -283,7 +293,9 @@ export default {
 		 * @spec openspec/specs/pos-transactions/spec.md#requirement-the-sale-lines-read-as-a-table-and-stay-editable
 		 */
 		formatNumber(value) {
-			return (Number(value) || 0).toLocaleString(getUserLocale(), { maximumFractionDigits: 3 })
+			return (Number(value) || 0).toLocaleString(getUserLocale(), {
+				maximumFractionDigits: 3,
+			})
 		},
 
 		/**

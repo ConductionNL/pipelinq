@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*
+/*!
  * Guard: @conduction/nextcloud-vue must come from the registry.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -10,6 +10,7 @@
  * Committed, that link builds against whatever happens to sit next to the app,
  * or fails outright where nothing does. Runs in CI as a frontend check.
  */
+
 const fs = require('fs')
 const path = require('path')
 

@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalDelegationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Manages B2B portal delegations.
@@ -93,6 +94,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function grant(
 		string $granterAccountId,
 		string $tenantId,
@@ -227,6 +229,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function revoke(string $delegationId, string $granterAccountId, string $tenantId): void {
 		$owner = ['granterAccountId' => $granterAccountId, 'tenantId' => $tenantId];
 		$delegation = $this->ownedDelegation(delegationId: $delegationId, owner: $owner);
@@ -291,6 +294,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[Override]
 	public function listGrantedBy(string $granterAccountId): array {
 		return $this->repository->findAll(self::SCHEMA, ['granterAccountId' => $granterAccountId]);
 	}//end listGrantedBy()
@@ -337,20 +341,26 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 			return false;
 		}
 
-		$now = $this->time->getTime();
+		return $this->isWithinWindow(delegation: $delegation, now: $this->time->getTime());
+	}//end isActive()
 
+	/**
+	 * Whether now lies inside a delegation's optional validFrom / validUntil window.
+	 *
+	 * @param array<string, mixed> $delegation The delegation.
+	 * @param int                  $now        The current unix time.
+	 *
+	 * @return bool True when no bound excludes now.
+	 */
+	private function isWithinWindow(array $delegation, int $now): bool {
 		$from = ($delegation['validFrom'] ?? null);
 		if ($from !== null && $from !== '' && strtotime((string)$from) > $now) {
 			return false;
 		}
 
 		$until = ($delegation['validUntil'] ?? null);
-		if ($until !== null && $until !== '' && strtotime((string)$until) < $now) {
-			return false;
-		}
-
-		return true;
-	}//end isActive()
+		return ($until === null || $until === '' || strtotime((string)$until) >= $now);
+	}//end isWithinWindow()
 
 	/**
 	 * Keep only recognised scope values, de-duplicated.

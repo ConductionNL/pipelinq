@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -76,6 +77,7 @@ class SearchConsoleImportJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[Override]
 	protected function run($argument): void {
 		if ($this->importer->hasKey() === false || $this->importer->properties() === []) {
 			$this->logger->debug('SearchConsoleImportJob: not configured, skipping');

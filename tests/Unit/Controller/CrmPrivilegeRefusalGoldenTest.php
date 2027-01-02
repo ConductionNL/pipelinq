@@ -36,6 +36,8 @@ use ReflectionType;
 use ReflectionUnionType;
 use stdClass;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every public action of each controller, called with no session, as a user
@@ -45,43 +47,42 @@ use Throwable;
  * doubles of their leaf collaborators. One golden file per controller in
  * CrmPrivilegeRefusalGolden/; set GOLDEN_RECORD=1 to rewrite them, then run
  * once more without it.
- *
- * @covers \OCA\Pipelinq\Controller\AppointmentEligibilityController
- * @covers \OCA\Pipelinq\Controller\AppointmentFiguresController
- * @covers \OCA\Pipelinq\Controller\AnalyticsController
- * @covers \OCA\Pipelinq\Controller\CampaignController
- * @covers \OCA\Pipelinq\Controller\CompetitorWatchController
- * @covers \OCA\Pipelinq\Controller\ContactSyncController
- * @covers \OCA\Pipelinq\Controller\ContactSyncSettingsController
- * @covers \OCA\Pipelinq\Controller\ContractController
- * @covers \OCA\Pipelinq\Controller\CtiController
- * @covers \OCA\Pipelinq\Controller\CtiEscalationQueueController
- * @covers \OCA\Pipelinq\Controller\IncomingCallController
- * @covers \OCA\Pipelinq\Controller\JourneyController
- * @covers \OCA\Pipelinq\Controller\LoyaltyController
- * @covers \OCA\Pipelinq\Controller\LoyaltyPaymentController
- * @covers \OCA\Pipelinq\Controller\LoyaltyReportingController
- * @covers \OCA\Pipelinq\Controller\MarketingConnectorController
- * @covers \OCA\Pipelinq\Controller\MessagingController
- * @covers \OCA\Pipelinq\Controller\NotesController
- * @covers \OCA\Pipelinq\Controller\OrganisationEnrichmentController
- * @covers \OCA\Pipelinq\Controller\ProspectController
- * @covers \OCA\Pipelinq\Controller\RapportageController
- * @covers \OCA\Pipelinq\Controller\ReportingController
- * @covers \OCA\Pipelinq\Controller\RoutingController
- * @covers \OCA\Pipelinq\Controller\SearchConsoleController
- * @covers \OCA\Pipelinq\Controller\SemanticHandoffController
- * @covers \OCA\Pipelinq\Controller\SlaAttainmentController
- * @covers \OCA\Pipelinq\Controller\TeamLoadController
- * @covers \OCA\Pipelinq\Controller\TicketWooRequestController
- * @covers \OCA\Pipelinq\Controller\WeeklyReviewController
- * @covers \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses \OCA\Pipelinq\Service\Messaging\ConsentChange
- * @uses \OCA\Pipelinq\Controller\CtiDialRules
- * @uses \OCA\Pipelinq\Controller\KvkSearchController
- * @uses   \OCA\Pipelinq\Controller\ContactReportController
- * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter
  */
+#[CoversClass(\OCA\Pipelinq\Controller\AppointmentEligibilityController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\AppointmentFiguresController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\AnalyticsController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\CampaignController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\CompetitorWatchController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\ContactSyncController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\ContactSyncSettingsController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\ContractController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\CtiController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\CtiEscalationQueueController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\IncomingCallController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\JourneyController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\LoyaltyController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\LoyaltyPaymentController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\LoyaltyReportingController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\MarketingConnectorController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\MessagingController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\NotesController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\OrganisationEnrichmentController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\ProspectController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\ReportingController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\RoutingController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\SearchConsoleController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\SemanticHandoffController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\SlaAttainmentController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\TeamLoadController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\TicketWooRequestController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\WeeklyReviewController::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\ConsentChange::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CtiDialRules::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\KvkSearchController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\ContactReportController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactReport\ContactReportFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SearchConsole\SearchReportWindow::class)]
 class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	use ComparesGolden;
 
@@ -91,7 +92,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const GUARDED = [
-		'AnalyticsController' => ['overview', 'commercial', 'trends', 'funnels'],
+		'AnalyticsController' => ['overview', 'export', 'commercial', 'trends', 'funnels'],
 		'CampaignController' => ['vocabularies', 'report', 'createLandingPage', 'write'],
 		'CompetitorWatchController' => ['index', 'run'],
 		'ContactSyncController' => ['status', 'search', 'import', 'create', 'writeBack'],
@@ -110,7 +111,6 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 		'NotesController' => ['list', 'create', 'deleteAll', 'deleteSingle'],
 		'OrganisationEnrichmentController' => ['propose', 'apply'],
 		'ProspectController' => ['index'],
-		'RapportageController' => ['getPipelineStats'],
 		'ReportingController' => ['getKpis', 'getChannels', 'getAgents', 'getSla', 'exportCsv'],
 		'ContactReportController' => ['topSubjects', 'occupancy', 'forecast'],
 		'RoutingController' => ['getSuggestions'],
@@ -165,12 +165,14 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	#[DataProvider('controllers')]
 	public function testGolden(string $controller): void {
 		$actual = [];
+		$this->answers = ['export' => ['mime' => 'text/csv', 'filename' => 'report.csv', 'bytes' => 'figure;value']];
 		foreach ($this->actions(controller: $controller) as $action) {
 			$actual[$action.' no session'] = $this->runCase(controller: $controller, action: $action, uid: null);
 			$actual[$action.' unprivileged'] = $this->runCase(controller: $controller, action: $action, uid: 'intern');
 			$actual[$action.' privileged'] = $this->runCase(controller: $controller, action: $action, uid: self::PRIVILEGED_USER);
 		}
 
+		$this->answers = [];
 		$this->assertGolden(file: __DIR__.'/CrmPrivilegeRefusalGolden/'.$controller.'.json', actual: $actual);
 	}//end testGolden()
 
@@ -283,7 +285,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 		$class = 'OCA\\Pipelinq\\Controller\\'.$controller;
 		$params = ($params + $this->sampleParameters(class: $class, action: $action) + self::FORGED);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -381,7 +383,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	 * @return object
 	 */
 	private function recorder(string $type): object {
-		$double = $this->createMock($type);
+		$double = $this->createStub($type);
 		foreach ((new ReflectionClass($type))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
 			if ($method->isConstructor() === true || $method->isStatic() === true || $method->isFinal() === true || $method->isDestructor() === true) {
 				continue;
@@ -515,11 +517,11 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	private function session(?string $uid): IUserSession {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()
@@ -530,7 +532,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $params = []): string => 't:'.vsprintf($text, (array)$params)
 		);

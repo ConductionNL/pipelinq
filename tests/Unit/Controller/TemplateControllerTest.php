@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -140,7 +141,7 @@ class TemplateControllerTest extends TestCase {
 	private function controller(array $params, bool $privileged = true): TemplateController {
 		$this->objects = ($this->objects ?? new TemplateStoreDouble());
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -151,7 +152,7 @@ class TemplateControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -159,27 +160,27 @@ class TemplateControllerTest extends TestCase {
 		$compliance = new ComplianceService(
 			$container,
 			$appConfig,
-			$this->createMock(SegmentService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SegmentSignalService::class),
+			$this->createStub(SegmentService::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(SegmentSignalService::class),
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, new \Psr\Log\NullLogger())),
-		);
+			new RegisterResolverService($appConfig),);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketer');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		// The articles expansion passes the body through: no article is picked.
-		$articles = $this->createMock(ArticleService::class);
+		$articles = $this->createStub(ArticleService::class);
 		$articles->method('loadArticlesByIds')->willReturn([]);
 		$articles->method('expandArticlesMarker')->willReturnArgument(0);
 		$articles->method('publishedArticles')->willReturn(['available' => true, 'data' => [['uuid' => 'p1', 'title' => 'Klaar']]]);
@@ -364,6 +365,31 @@ class TemplateControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['valid' => true, 'error' => null], $response->getData());
 	}//end testValidateAcceptsACompliantTemplate()
+
+	/**
+	 * A requested channel overrides the template's own: the address-less email template passes as SMS.
+	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-a-stored-template-can-be-validated-without-saving
+	 *
+	 * @return void
+	 */
+	public function testValidateUsesTheRequestedChannelOverTheTemplatesOwn(): void {
+		$this->objects = new TemplateStoreDouble();
+		$this->objects->store['tpl-1'] = [
+			'uuid' => 'tpl-1',
+			'name' => 'Renewal reminder',
+			'channel' => 'email',
+			'bodyHtml' => self::BODY,
+			'footerOverride' => '',
+		];
+
+		$asSms = $this->controller(['channel' => 'sms'])->validate('tpl-1');
+		$asOwn = $this->controller([])->validate('tpl-1');
+
+		$this->assertSame(['valid' => true, 'error' => null], $asSms->getData());
+		$this->assertFalse($asOwn->getData()['valid']);
+		$this->assertSame([], $this->objects->saved);
+	}//end testValidateUsesTheRequestedChannelOverTheTemplatesOwn()
 	/**
 	 * Blocks are rendered on save, and the result passes compliance.
 	 *

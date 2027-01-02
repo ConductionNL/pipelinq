@@ -37,19 +37,19 @@ use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each widget names a script entry that webpack builds and that has a source file.
- *
- * @covers \OCA\Pipelinq\Dashboard\CreateLeadWidget
- * @covers \OCA\Pipelinq\Dashboard\DealsOverviewWidget
- * @covers \OCA\Pipelinq\Dashboard\FindClientWidget
- * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
- * @covers \OCA\Pipelinq\Dashboard\MyRequestsWidget
- * @covers \OCA\Pipelinq\Dashboard\OpenTasksWidget
- * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
- * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
  */
+#[CoversClass(\OCA\Pipelinq\Dashboard\CreateLeadWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\DealsOverviewWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\FindClientWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\MyLeadsWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\MyRequestsWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\OpenTasksWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\RecentActivitiesWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\StartRequestWidget::class)]
 class DashboardWidgetScriptEntryTest extends TestCase {
 
 	/**
@@ -80,7 +80,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 	 */
 	#[DataProvider('widgets')]
 	public function testScriptEntryIsABuiltBundle(string $class, string $entry): void {
-		$widget = new $class($this->createMock(IL10N::class));
+		$widget = new $class($this->createStub(IL10N::class));
 		$method = new ReflectionMethod($widget, 'scriptEntry');
 
 		$this->assertSame($entry, $method->invoke($widget));
@@ -101,7 +101,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 	public function testScriptEntriesAreDistinct(): void {
 		$entries = [];
 		foreach (self::widgets() as [$class]) {
-			$widget    = new $class($this->createMock(IL10N::class));
+			$widget    = new $class($this->createStub(IL10N::class));
 			$entries[] = (new ReflectionMethod($widget, 'scriptEntry'))->invoke($widget);
 		}
 

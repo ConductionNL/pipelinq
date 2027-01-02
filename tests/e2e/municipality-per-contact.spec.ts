@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,11 +6,11 @@
  * task 3.1): the Clients list names a client's municipality, and the Tickets
  * and Queue lists narrow to one municipality.
  *
- *   @e2e requests-municipality-per-contact::a-kcc-employee-sees-whose-resident-is-calling
- *   @e2e requests-municipality-per-contact::a-team-lead-looks-at-one-municipality-s-queue
- *   @e2e requests-municipality-per-contact::a-handler-corrects-the-municipality
- *   @e2e requests-municipality-per-contact::a-ticket-follows-its-client
- *   @e2e requests-municipality-per-contact::a-resident-submits-a-request-on-the-goes-portal
+ *   @e2e served-municipality::a-kcc-employee-sees-whose-resident-is-calling
+ *   @e2e served-municipality::a-team-lead-looks-at-one-municipalitys-queue
+ *   @e2e served-municipality::a-handler-corrects-the-municipality
+ *   @e2e served-municipality::a-ticket-follows-its-client
+ *   @e2e served-municipality::a-resident-submits-a-request-on-the-goes-portal
  *
  * Seeding: three `servedMunicipality` objects named after the spec's desk
  * (Goes, Borsele, Reimerswaal) with the run stamp in the name, so a match is
@@ -29,6 +29,7 @@
  *
  * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md#requirement-clients-contacts-and-tickets-name-their-municipality-req-rmc-001
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
@@ -94,7 +95,10 @@ async function showMunicipalityColumn(page: Page): Promise<void> {
 	if (!(await columns.isVisible())) {
 		// The board look opens the Search / Columns / Views sidebar from the
 		// actions bar's Filter button; the classic look from the sidebar toggle.
-		const filter = page.locator('#content-vue').getByRole('button', { name: 'Filter', exact: true }).first()
+		const filter = page
+			.locator('#content-vue')
+			.getByRole('button', { name: 'Filter', exact: true })
+			.first()
 		const toggle = page.locator('.app-sidebar__toggle').first()
 		if (await filter.isVisible()) {
 			await filter.click()
@@ -212,7 +216,10 @@ test.describe('One desk, several municipalities', () => {
 		await picker.fill(REIMERSWAAL)
 		await page.getByRole('option', { name: REIMERSWAAL }).click()
 		// Cancel and Save sit in the dialog's footer, outside the form element.
-		await page.getByRole('dialog', { name: 'Edit' }).getByRole('button', { name: 'Save', exact: true }).click()
+		await page
+			.getByRole('dialog', { name: 'Edit' })
+			.getByRole('button', { name: 'Save', exact: true })
+			.click()
 		await expect(form).toBeHidden({ timeout: 20_000 })
 
 		await expect(page.getByTestId('cn-detail-page')).toContainText(REIMERSWAAL, {

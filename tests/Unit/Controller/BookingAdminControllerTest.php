@@ -44,6 +44,7 @@ use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\AppFramework\Http;
 use OCP\BackgroundJob\IJobList;
@@ -132,7 +133,7 @@ class BookingAdminControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = $this->buildObjectStore();
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -143,7 +144,7 @@ class BookingAdminControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -162,7 +163,7 @@ class BookingAdminControllerTest extends TestCase {
 		// One free slot for every resource, on every day: enough for the ETA
 		// computation to produce a value that differs from the seeded tickets'
 		// (empty) estimatedReadyAt, so every ticket is genuinely rewritten.
-		$availability = $this->createMock(AvailabilityService::class);
+		$availability = $this->createStub(AvailabilityService::class);
 		$availability->method('computeAvailability')->willReturn(
 			[
 				[
@@ -173,16 +174,16 @@ class BookingAdminControllerTest extends TestCase {
 			]
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 
 		$this->walkIn = new WalkInQueueService(
 			appConfig: $appConfig,
 			availabilityService: $availability,
 			logger: $logger,
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		$this->collaborators = [
 			'container' => $container,
@@ -201,7 +202,7 @@ class BookingAdminControllerTest extends TestCase {
 	 * @return IJobList The recording job list.
 	 */
 	private function recordingJobList(): IJobList {
-		$jobList = $this->createMock(IJobList::class);
+		$jobList = $this->createStub(IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, mixed $argument = null): void {
 				$this->enqueued[] = $job;
@@ -223,11 +224,11 @@ class BookingAdminControllerTest extends TestCase {
 			appConfig: $this->collaborators['appConfig'],
 			userSession: $this->userSession,
 			availabilityService: $this->collaborators['availability'],
-			eligibilityService: $this->createMock(EligibilityService::class),
+			eligibilityService: $this->createStub(EligibilityService::class),
 			logger: $this->collaborators['logger'],
 			jobList: $jobList,
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->collaborators['appConfig']),);
 	}//end buildBookingService()
 
 	/**
@@ -510,17 +511,17 @@ class BookingAdminControllerTest extends TestCase {
 	 * @return BookingAdminController
 	 */
 	private function buildController(?AppointmentEmailService $email = null): BookingAdminController {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new BookingAdminController(
 			request: $this->request,
 			bookings: $this->bookings,
-			emailService: ($email ?? $this->createMock(AppointmentEmailService::class)),
+			emailService: ($email ?? $this->createStub(AppointmentEmailService::class)),
 			userSession: $this->userSession,
 			accessPolicy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
 			l10n: $l10n,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end buildController()
 
@@ -530,7 +531,7 @@ class BookingAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('staff-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -733,7 +734,7 @@ class BookingAdminControllerTest extends TestCase {
 		$this->signIn();
 		$this->objects->seed('bk-4', 'pipelinq', 'appointmentBooking', ['status' => 'confirmed']);
 
-		$failing = $this->createMock(IJobList::class);
+		$failing = $this->createStub(IJobList::class);
 		$failing->method('add')->willThrowException(new \RuntimeException('job list down'));
 		$this->bookings = $this->buildBookingService(jobList: $failing);
 
@@ -862,7 +863,7 @@ class BookingAdminControllerTest extends TestCase {
 	public function testANotFoundBookingAnswers404WhetherWrappedOrNot(): void {
 		$this->signIn();
 		$notFound = new \OCP\AppFramework\Db\DoesNotExistException('no row');
-		$this->bookings = $this->createMock(BookingService::class);
+		$this->bookings = $this->createStub(BookingService::class);
 		$this->bookings->method('completeBooking')->willReturnOnConsecutiveCalls(
 			$this->throwException($notFound),
 			$this->throwException(new \RuntimeException('lookup failed', 0, $notFound))

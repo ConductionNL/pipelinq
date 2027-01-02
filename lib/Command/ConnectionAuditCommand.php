@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -64,6 +65,7 @@ class ConnectionAuditCommand extends Command {
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-answers-only-what-an-api-will-say
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:marketing:connection-audit')
 			->setDescription('Check, per client and network, whether we follow them and whether they follow us.');
@@ -82,6 +84,7 @@ class ConnectionAuditCommand extends Command {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $input is part of the
 	 *  Command::execute() contract; this command takes no options.
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$summary = $this->audit->run();

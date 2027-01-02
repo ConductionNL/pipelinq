@@ -32,12 +32,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * LogiusConnector paths not reached by the existing tests.
- *
- * @covers \OCA\Pipelinq\Service\LogiusConnector
  */
+#[CoversClass(\OCA\Pipelinq\Service\LogiusConnector::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LogiusOutboundValidator::class)]
 class LogiusConnectorCoverageTest extends TestCase {
 
 	/**
@@ -184,7 +186,7 @@ class LogiusConnectorCoverageTest extends TestCase {
 	public function testWebhookWithoutSignatureHeader(): void {
 		$connector = $this->connector(config: [LogiusConnector::CONFIG_WEBHOOK_SECRET => 's3cret']);
 		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->with('X-Logius-Signature')->willReturn('');
+		$request->expects($this->once())->method('getHeader')->with('X-Logius-Signature')->willReturn('');
 		$this->assertFalse($connector->handleWebhookSignature(request: $request, rawBody: '{}'));
 	}//end testWebhookWithoutSignatureHeader()
 

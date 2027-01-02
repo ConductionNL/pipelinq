@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\TicketReferenceSequenceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -72,6 +73,7 @@ class TicketReferenceCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/ticket-leaf/spec.md#requirement-a-ticket-carries-a-reference-number
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;

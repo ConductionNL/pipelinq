@@ -176,16 +176,29 @@ class HtmlTextExtractor {
 			$test = strtolower($tag);
 		}
 
+		return $test . $this->predicates(id: $id, classes: $classes);
+	}//end step()
+
+	/**
+	 * The XPath predicates for a step's `#id` and `.class` parts.
+	 *
+	 * @param string $id      The `#id` part, or ''.
+	 * @param string $classes The `.a.b` classes part, or ''.
+	 *
+	 * @return string The predicates, '' when the step has neither.
+	 */
+	private function predicates(string $id, string $classes): string {
+		$predicates = '';
 		if ($id !== '') {
-			$test .= ('[@id=' . $this->literal(value: substr($id, 1)) . ']');
+			$predicates .= ('[@id=' . $this->literal(value: substr($id, 1)) . ']');
 		}
 
 		foreach (array_filter(explode('.', ltrim($classes, '.'))) as $class) {
-			$test .= ('[contains(concat(" ", normalize-space(@class), " "), ' . $this->literal(value: (' ' . $class . ' ')) . ')]');
+			$predicates .= ('[contains(concat(" ", normalize-space(@class), " "), ' . $this->literal(value: (' ' . $class . ' ')) . ')]');
 		}
 
-		return $test;
-	}//end step()
+		return $predicates;
+	}//end predicates()
 
 	/**
 	 * An XPath string literal that survives a quote in the value.
@@ -211,30 +224,50 @@ class HtmlTextExtractor {
 	 */
 	private function textOf(mixed $node): string {
 		if ($node instanceof DOMElement === false) {
-			if (is_object($node) === true && property_exists($node, 'textContent') === true) {
-				return $this->collapse(value: (string)$node->textContent);
-			}
-
-			return '';
+			return $this->plainText(node: $node);
 		}
 
 		$clone = $node->cloneNode(true);
 		if ($clone instanceof DOMElement === true) {
-			foreach (self::IGNORED as $tag) {
-				$found = $clone->getElementsByTagName($tag);
-				for ($index = ($found->length - 1); $index >= 0; $index--) {
-					$unwanted = $found->item($index);
-					if ($unwanted !== null && $unwanted->parentNode !== null) {
-						$unwanted->parentNode->removeChild($unwanted);
-					}
-				}
-			}
-
-			return $this->collapse(value: (string)$clone->textContent);
+			$this->dropIgnored(element: $clone);
 		}
 
-		return $this->collapse(value: (string)$node->textContent);
+		return $this->collapse(value: (string)$clone->textContent);
 	}//end textOf()
+
+	/**
+	 * The collapsed text content of a node that is not an element, or an empty string.
+	 *
+	 * @param mixed $node The node.
+	 *
+	 * @return string
+	 */
+	private function plainText(mixed $node): string {
+		if (is_object($node) === true && property_exists($node, 'textContent') === true) {
+			return $this->collapse(value: (string)$node->textContent);
+		}
+
+		return '';
+	}//end plainText()
+
+	/**
+	 * Remove every script and style (the IGNORED tags) from an element, in place.
+	 *
+	 * @param DOMElement $element The element, a clone of the node being read.
+	 *
+	 * @return void
+	 */
+	private function dropIgnored(DOMElement $element): void {
+		foreach (self::IGNORED as $tag) {
+			$found = $element->getElementsByTagName($tag);
+			for ($index = ($found->length - 1); $index >= 0; $index--) {
+				$unwanted = $found->item($index);
+				if ($unwanted !== null && $unwanted->parentNode !== null) {
+					$unwanted->parentNode->removeChild($unwanted);
+				}
+			}
+		}
+	}//end dropIgnored()
 
 	/**
 	 * Collapse whitespace and trim.

@@ -32,7 +32,9 @@ export async function fetchMergesInto(recordId) {
 	const rows = data?.results || data?.data || []
 	return (Array.isArray(rows) ? rows : [])
 		.filter((row) => row && row.mergedIntoUuid === recordId)
-		.sort((a, b) => String(b.mergedAt || '').localeCompare(String(a.mergedAt || '')))
+		.sort((a, b) =>
+			String(b.mergedAt || '').localeCompare(String(a.mergedAt || '')),
+		)
 }
 
 /**
@@ -44,7 +46,9 @@ export async function fetchMergesInto(recordId) {
  */
 export async function reverseMergeOperation(operationId) {
 	const { data } = await axios.post(
-		generateUrl('/apps/openregister/api/objects/merge/{id}/reverse', { id: operationId }),
+		generateUrl('/apps/openregister/api/objects/merge/{id}/reverse', {
+			id: operationId,
+		}),
 	)
 	return data && typeof data === 'object' ? data : {}
 }
@@ -82,7 +86,11 @@ export function mergeState(operation, windowDays, now) {
 		return 'reversed'
 	}
 	const finalAt = mergeFinalAt(operation.mergedAt, windowDays)
-	if (operation.reversible === false || finalAt === null || now.getTime() > finalAt.getTime()) {
+	if (
+		operation.reversible === false
+		|| finalAt === null
+		|| now.getTime() > finalAt.getTime()
+	) {
 		return 'final'
 	}
 	return 'open'
@@ -97,7 +105,9 @@ export function mergeState(operation, windowDays, now) {
  * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
  */
 export function mergedAwayName(operation) {
-	const fromId = Array.isArray(operation.mergedFromUuids) ? operation.mergedFromUuids[0] : ''
+	const fromId = Array.isArray(operation.mergedFromUuids)
+		? operation.mergedFromUuids[0]
+		: ''
 	const record = operation.preMergeSnapshot?.objects?.[fromId]
 	if (!record || typeof record !== 'object') {
 		return ''

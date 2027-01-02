@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Pipelinq\Service\PriceListLine;
 use OCA\Pipelinq\Service\PriceListResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -43,13 +44,14 @@ class PriceListResolverTest extends TestCase {
 	 */
 	private static function pick(array $lists, array $client, float $quantity=1, ?string $variantSku=null): ?array {
 		return (new PriceListResolver())->select(
-			lists: $lists,
-			client: $client,
-			productId: 'p-1',
-			variantSku: $variantSku,
-			quantity: $quantity,
-			currency: 'EUR',
-			day: new DateTimeImmutable('2027-03-01')
+			source: ['lists' => $lists, 'client' => $client],
+			line: new PriceListLine(
+				productId: 'p-1',
+				sku: trim((string)$variantSku),
+				quantity: $quantity,
+				currency: 'EUR',
+				day: new DateTimeImmutable('2027-03-01')
+			)
 		);
 	}//end pick()
 
@@ -166,13 +168,8 @@ class PriceListResolverTest extends TestCase {
 		self::assertNull(self::pick([self::segmentList('a', [], [['product' => 'p-1']])], ['segment' => 'public-sector']));
 		self::assertNull(
 			(new PriceListResolver())->select(
-				lists: [self::segmentList('a')],
-				client: ['segment' => 'public-sector'],
-				productId: '',
-				variantSku: null,
-				quantity: 1,
-				currency: 'EUR',
-				day: new DateTimeImmutable('2027-03-01')
+				source: ['lists' => [self::segmentList('a')], 'client' => ['segment' => 'public-sector']],
+				line: new PriceListLine(productId: '', sku: '', quantity: 1, currency: 'EUR', day: new DateTimeImmutable('2027-03-01'))
 			)
 		);
 	}//end testNothingMatchesWithoutGrounds()

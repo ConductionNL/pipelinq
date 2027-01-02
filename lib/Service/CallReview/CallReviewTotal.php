@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\CallReview;
 
 use OCA\Pipelinq\Kernel\Contracts\CallReviewTotalInterface;
+use Override;
 
 /**
  * Pure rules of a call review (design D3): the total is the weighted mean of
@@ -48,25 +49,20 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
 	 */
+	#[Override]
 	public function totalOf(array $criteria, array $scores): ?float {
 		$byKey = $this->scoresByKey(scores: $scores);
 		$weighted = 0.0;
 		$weights = 0.0;
 		foreach ($criteria as $criterion) {
 			$criterion = (array)$criterion;
-			$key = (string)($criterion['key'] ?? '');
-			if (isset($byKey[$key]) === false) {
-				continue;
-			}
-
-			$score = $byKey[$key];
-			$scale = (int)($criterion['scale'] ?? 5);
-			if ($score < 1 || $score > $scale) {
+			$score = $this->scoreWithinScale(criterion: $criterion, byKey: $byKey);
+			if ($score === null) {
 				continue;
 			}
 
 			$weight = (float)($criterion['weight'] ?? 1);
-			$weighted += ($weight * $score);
+			$weighted += ($weight * (float)$score);
 			$weights += $weight;
 		}
 
@@ -88,6 +84,7 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
+	#[Override]
 	public function statusOf(string $status, array $coachingPoints): string {
 		if ($status !== 'shared' || $coachingPoints === []) {
 			return $status;
@@ -101,6 +98,30 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 
 		return 'agreed';
 	}//end statusOf()
+
+	/**
+	 * The score given for a criterion, or null when it has none or it lies
+	 * outside the criterion's scale (1 up to `scale`, default 5).
+	 *
+	 * @param array<string, mixed> $criterion The criterion: `{key, weight, scale}`.
+	 * @param array<string, int>   $byKey     The scores per criterion key.
+	 *
+	 * @return int|null The score.
+	 */
+	private function scoreWithinScale(array $criterion, array $byKey): ?int {
+		$key = (string)($criterion['key'] ?? '');
+		if (isset($byKey[$key]) === false) {
+			return null;
+		}
+
+		$score = $byKey[$key];
+		$scale = (int)($criterion['scale'] ?? 5);
+		if ($score < 1 || $score > $scale) {
+			return null;
+		}
+
+		return $score;
+	}//end scoreWithinScale()
 
 	/**
 	 * The integer score per criterion key; a later score for a key wins.

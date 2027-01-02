@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\NoteEventServiceInterface;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -76,6 +77,7 @@ class NoteEventService implements NoteEventServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
+	#[Override]
 	public function triggerNoteEvents(string $objectType, string $objectId): void {
 		try {
 			$entityType = self::TYPE_MAP[$objectType] ?? null;
@@ -103,11 +105,7 @@ class NoteEventService implements NoteEventServiceInterface {
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'Failed to trigger note events',
-				[
-					'objectType' => $objectType,
-					'objectId' => $objectId,
-					'exception' => $e->getMessage(),
-				]
+				['objectType' => $objectType, 'objectId' => $objectId, 'exception' => $e->getMessage()]
 			);
 		}//end try
 	}//end triggerNoteEvents()
@@ -123,9 +121,7 @@ class NoteEventService implements NoteEventServiceInterface {
 	private function fetchEntityData(string $entityType, string $objectId): ?array {
 		$settings = $this->settingsService->getSettings();
 		$register = $settings['register'] ?? '';
-		$schemaKey = $entityType . '_schema';
-		$schema = $settings[$schemaKey] ?? '';
-
+		$schema   = $settings[$entityType . '_schema'] ?? '';
 		if ($register === '' || $schema === '') {
 			return null;
 		}
@@ -146,11 +142,7 @@ class NoteEventService implements NoteEventServiceInterface {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Could not read note entity from OpenRegister',
-				[
-					'entityType' => $entityType,
-					'objectId' => $objectId,
-					'exception' => $e->getMessage(),
-				]
+				['entityType' => $entityType, 'objectId' => $objectId, 'exception' => $e->getMessage()]
 			);
 			return null;
 		}//end try

@@ -26,7 +26,7 @@
   - CnDetailPage renders above the section, so the section never repeats it.
   - Inside it two h4 headings keep the two directions apart: "Replies from
   - the customer" over `portalReplies` (what the resident wrote, see
-  - DossierQuestionService::reply and PortalRequestService::addReply) and
+  - DossierQuestionService::reply and the portal reply code) and
   - "Answer to the customer" over the employee's own message. A single
   - "Answer to the customer" frame put the resident's words under the
   - employee's heading (Woo round 5).
@@ -228,13 +228,18 @@ export default {
 		 */
 		questionLabel() {
 			const ticket = this.ticket || {}
-			const date = ticket.occurredAt ? formatDate(ticket.occurredAt, { month: 'long', day: 'numeric' }) : ''
+			const date = ticket.occurredAt
+				? formatDate(ticket.occurredAt, { month: 'long', day: 'numeric' })
+				: ''
 			if (!date) {
 				return t('pipelinq', 'The question')
 			}
 			const how = channelAdverb(ticket.channel)
 			return how
-				? t('pipelinq', 'The question, {date} {channel}', { date, channel: how })
+				? t('pipelinq', 'The question, {date} {channel}', {
+						date,
+						channel: how,
+					})
 				: t('pipelinq', 'The question, {date}', { date })
 		},
 
@@ -356,7 +361,10 @@ export default {
 				const current = await store.fetchObject('ticket', this.objectId)
 				// A ticket that is gone is not saved again.
 				const saved = current
-					? await store.saveObject('ticket', this.answeredTicket(current, wait))
+					? await store.saveObject(
+							'ticket',
+							this.answeredTicket(current, wait),
+						)
 					: null
 				if (!saved) {
 					this.fail()

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,15 +14,30 @@
  *
  * @spec openspec/specs/board-look/spec.md#REQ-BL-001
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-const register = JSON.parse(readFileSync(resolve(root, 'lib/Settings/register.d/99-unify-ticket-supertype.json'), 'utf8'))
+const register = JSON.parse(
+	readFileSync(
+		resolve(root, 'lib/Settings/register.d/99-unify-ticket-supertype.json'),
+		'utf8',
+	),
+)
 const ticket = register.components.schemas.ticket.properties
-const tones = ['default', 'primary', 'success', 'warning', 'error', 'info', 'purple', 'teal']
+const tones = [
+	'default',
+	'primary',
+	'success',
+	'warning',
+	'error',
+	'info',
+	'purple',
+	'teal',
+]
 
 /**
  * A column of the Tickets index page by key.
@@ -32,7 +47,9 @@ const tones = ['default', 'primary', 'success', 'warning', 'error', 'info', 'pur
  */
 function column(key) {
 	const page = manifest.pages.find((p) => p.id === 'Tickets')
-	return page.config.columns.find((c) => (typeof c === 'string' ? c : c.key) === key)
+	return page.config.columns.find(
+		(c) => (typeof c === 'string' ? c : c.key) === key,
+	)
 }
 
 describe('Tickets list Type and Status pills', () => {
@@ -44,11 +61,14 @@ describe('Tickets list Type and Status pills', () => {
 		expect(col.label).toBeTruthy()
 	})
 
-	it.each(['ticketType', 'status'])('%s has a pill tone for every schema value', (key) => {
-		const map = column(key).widgetProps.colorMap
-		expect(Object.keys(map).sort()).toEqual([...ticket[key].enum].sort())
-		Object.values(map).forEach((tone) => expect(tones).toContain(tone))
-	})
+	it.each(['ticketType', 'status'])(
+		'%s has a pill tone for every schema value',
+		(key) => {
+			const map = column(key).widgetProps.colorMap
+			expect(Object.keys(map).sort()).toEqual([...ticket[key].enum].sort())
+			Object.values(map).forEach((tone) => expect(tones).toContain(tone))
+		},
+	)
 
 	it('draws the board tones', () => {
 		expect(column('ticketType').widgetProps.colorMap.request).toBe('primary')

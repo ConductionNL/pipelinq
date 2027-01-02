@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -128,6 +129,7 @@ class SeedTrustConfigurationRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#REQ-MDM-005
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Seed pipelinq trust-tier rows into OpenRegister trust-configuration register (idempotent)';
 	}//end getName()
@@ -141,6 +143,7 @@ class SeedTrustConfigurationRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			$output->warning('OpenRegister not installed — skipping trust-configuration seed.');

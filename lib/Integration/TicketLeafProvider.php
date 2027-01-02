@@ -31,10 +31,12 @@ namespace OCA\Pipelinq\Integration;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -83,12 +85,14 @@ class TicketLeafProvider implements TicketLeafProviderInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param IUserManager $userManager Names the assignee.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserManager $userManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -173,8 +177,8 @@ class TicketLeafProvider implements TicketLeafProviderInterface {
 	 * @return array<string, string>
 	 */
 	private function surfaceIds(): array {
-		$ids = [];
-		foreach (['register', 'client_schema', 'ticket_schema'] as $key) {
+		$ids = ['register' => $this->registerResolver->resolve()];
+		foreach (['client_schema', 'ticket_schema'] as $key) {
 			$ids[$key] = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
 		}
 
@@ -263,9 +267,10 @@ class TicketLeafProvider implements TicketLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/ticket-leaf/spec.md#requirement-a-host-app-can-link-to-one-partys-ticket-list
 	 */
+	#[Override]
 	public function clientIdsOf(string $ref): array {
 		$ref = trim($ref);
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$clientSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($ref === '' || $register === '' || $clientSchema === '') {
 			return [];

@@ -9,10 +9,14 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => `T:${text}`, translatePlural: (_app, one) => one }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (_app, text) => `T:${text}`,
+	translatePlural: (_app, one) => one,
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
 
-const { CELL_FORMATTERS, leadSource } = await import('../../src/services/cellFormatters.js')
+const { CELL_FORMATTERS, leadSource } =
+	await import('../../src/services/cellFormatters.js')
 
 describe('leadSource', () => {
 	it('words the Dutch and the English code of one origin the same', () => {
@@ -38,7 +42,9 @@ describe('leadSource', () => {
 	})
 
 	it('shows other text as typed and empty as empty', () => {
-		expect(leadSource('Netwerkborrel bij de KvK')).toBe('Netwerkborrel bij de KvK')
+		expect(leadSource('Netwerkborrel bij de KvK')).toBe(
+			'Netwerkborrel bij de KvK',
+		)
 		expect(leadSource('')).toBe('')
 		expect(leadSource(null)).toBe('')
 		expect(leadSource(undefined)).toBe('')

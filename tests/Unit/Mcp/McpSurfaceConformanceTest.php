@@ -90,7 +90,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function mergedSchemas(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile()['components']['schemas'];
@@ -154,6 +154,23 @@ class McpSurfaceConformanceTest extends TestCase {
 		$this->assertSame(expected: ['client'], actual: $blocks['contact']['tools']['search']['filters']);
 		$this->assertTrue(condition: $blocks['leadProduct']['tools']['delete']['destructiveHint']);
 	}//end testEverySchemaDeclaresExactlyItsVerbs()
+
+	/**
+	 * Lead and ticket expose derived reads only, and a ticket search can be narrowed to one subtype.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#scenario-lead-and-ticket-schemas-declare-derived-reads-while-writes-stay-curated
+	 */
+	public function testTicketSearchFiltersByItsSubtype(): void {
+		$blocks = $this->mcpBlocks();
+		foreach (['lead', 'ticket'] as $slug) {
+			$this->assertArrayNotHasKey(key: 'create', array: $blocks[$slug]['tools'], message: "$slug has no derived create");
+			$this->assertArrayNotHasKey(key: 'update', array: $blocks[$slug]['tools'], message: "$slug has no derived update");
+		}
+
+		$this->assertSame(expected: ['ticketType', 'status', 'client'], actual: $blocks['ticket']['tools']['search']['filters']);
+	}//end testTicketSearchFiltersByItsSubtype()
 
 	/**
 	 * Reads are read-only and writes are not; every tool declares a reach that follows the read/write split.

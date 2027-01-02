@@ -25,8 +25,11 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
+use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
@@ -250,7 +253,7 @@ class SmsAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
@@ -335,6 +338,12 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('sent', $result['status']);
 		$this->assertSame('twilio', $result['vendor']);
 		$this->assertSame('twilio-sid', $result['externalMessageId']);
+		// The message is persisted with the provider's id and its delivery status.
+		$message = end($this->objectService->saved);
+		$this->assertSame('outbound', $message['direction']);
+		$this->assertSame('twilio-sid', $message['externalMessageId']);
+		$this->assertSame('queued', $message['deliveryStatus']);
+		$this->assertSame('prov-2', $message['providerId']);
 	}//end testSendFailsOverOnTransient()
 
 	/**
@@ -498,7 +507,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->isType('string'),
+			->with($this->isString(),
 				$this->equalTo('sms'),
 				$this->equalTo('keyword-stop'),
 				$this->stringContains('STOP'),
@@ -599,7 +608,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				$this->equalTo('sms'),
 				$this->equalTo('keyword-stop'),
 				$this->stringContains('STOP'),
@@ -680,7 +689,7 @@ class SmsAdapterTest extends TestCase {
 				$this->equalTo('sms'),
 				$this->equalTo('+31699990000'),
 				$this->equalTo('Wie is dit?'),
-				$this->isType('string'),
+				$this->isString(),
 			)
 			->willReturn('cm-1');
 
@@ -964,6 +973,59 @@ class SmsAdapterTest extends TestCase {
 	}//end testSendReusesTheOpenConversation()
 
 	/**
+	 * An SMS send stores the message with its delivery status and answers its id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-send-api-dispatches-and-persists
+	 */
+	public function testASendPersistsTheMessageWithItsDeliveryStatus(): void {
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird', 'priority' => 1]]);
+		$this->providerFactory->expects($this->once())->method('create')->willReturn($this->buildClient('messagebird', 'success', 'mock-sid-1'));
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertNotSame('', $result['messageId']);
+		$messages = array_values(array_filter(
+			$this->objectService->saved,
+			static fn (array $row): bool => ($row['direction'] ?? '') === 'outbound'
+		));
+		$this->assertCount(1, $messages);
+		$stored = $messages[0];
+		$this->assertSame('outbound', $stored['direction']);
+		$this->assertSame('queued', $stored['deliveryStatus']);
+		$this->assertSame('mock-sid-1', $stored['externalMessageId']);
+		$this->assertSame('contact-1', $stored['contactId']);
+		$this->assertSame('Hello', $stored['body']);
+	}//end testASendPersistsTheMessageWithItsDeliveryStatus()
+
+	/**
+	 * A contact moment that cannot be written does not change a send that went out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-audit-failure-never-blocks-the-send
+	 */
+	public function testASendStaysSentWhenItsContactMomentCannotBeWritten(): void {
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio', 'priority' => 1]]);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'sid-1'));
+		$this->contactmoments->expects($this->once())
+			->method('recordOutboundMessage')
+			->with($this->identicalTo('sms'))
+			->willReturn(null);
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertNotSame('', $result['messageId']);
+	}//end testASendStaysSentWhenItsContactMomentCannotBeWritten()
+
+	/**
 	 * Without OpenRegister a send still goes out; the message has no conversation.
 	 *
 	 * @return void
@@ -1048,4 +1110,71 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('received', $absent['status']);
 		$this->assertTrue($absent['unknownSender']);
 	}//end testInboundContactLookupFailuresLeaveTheSenderUnknown()
+
+	/**
+	 * Scenario "A hard-stop budget is reached": a provider whose hard-stop
+	 * budget is spent refuses the send with the budget outcome, and the
+	 * provider client is never built or called.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md
+	 */
+	public function testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider(): void {
+		$provider = ['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird', 'priority' => 1];
+
+		$this->providerRepo->expects($this->once())->method('findByVendor')->with('sms', 'messagebird')->willReturn($provider);
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->expects($this->once())->method('canSend')->willReturn(false);
+		$this->providerFactory->expects($this->never())->method('create');
+
+		$result = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'Hello',
+			'messagebird',
+		);
+
+		$this->assertSame(SmsAdapter::STATUS_BUDGET_EXCEEDED, $result['status']);
+		$this->assertSame('prov-1', $result['providerId']);
+	}//end testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider()
+
+	/**
+	 * A delivery webhook is handed to the cost recorder and answered as received, without ingesting a message.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryWebhookRecordsItsCostInsteadOfIngesting(): void {
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio']);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'ext-1', true));
+		$recorder = $this->createMock(DeliveryCostRecorder::class);
+		$body = 'MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD';
+		$recorder->expects($this->once())->method('recordFromWebhook')
+			->with($this->callback(static fn (DeliveryWebhook $webhook): bool => $webhook->rawBody === $body
+				&& $webhook->providerId === 'prov-1'
+				&& $webhook->route->vendor === 'twilio'
+				&& $webhook->route->channel === 'sms'))->willReturn(['costRecorded' => true]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($recorder) {
+				if ($id === DeliveryCostRecorder::class) {
+					return $recorder;
+				}
+
+				return $this->container->get($id);
+			}
+		);
+		$adapter = new SmsAdapter($container,
+			$this->appConfig,
+			$this->providerRepo,
+			$this->providerFactory,
+			$this->consentService,
+			$this->budgetService,
+			$this->notificationService,
+			$this->logger,
+			new PhoneNormaliser($this->appConfig, $this->logger),
+			new RegisterResolverService($this->appConfig),);
+
+		$this->assertSame(['status' => 'received', 'costRecorded' => true], $adapter->handleInboundWebhook($body, 'sig', 'prov-1'));
+		$this->assertSame([], $this->objectService->saved);
+	}//end testADeliveryWebhookRecordsItsCostInsteadOfIngesting()
 }//end class

@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -278,7 +279,7 @@ class ComplianceServiceTest extends TestCase {
 			$this->logger,
 			$this->signals,
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $this->appConfig, new \Psr\Log\NullLogger())),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
@@ -1107,6 +1108,40 @@ class ComplianceServiceTest extends TestCase {
 		$this->assertFalse($this->service->hasConsentForChannel('c-blank', 'email'));
 		$this->assertFalse($this->service->hasConsentForChannel('c-whim', 'email'));
 	}//end testABlankOrUnknownLawfulBasisPermitsNothing()
+
+	/**
+	 * An "imported" basis does not satisfy consent, and the audit log says imported does not permit marketing sends.
+	 *
+	 * @spec openspec/specs/marketing-compliance/spec.md#scenario-imported-contacts-do-not-satisfy-consent
+	 *
+	 * @return void
+	 */
+	public function testAnImportedBasisIsRefusedAndTheBlockIsLogged(): void {
+		$logs = $this->captureInfoLogs();
+		$this->seedConsent('c-imported', 'email', 'imported');
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-imported', 'email'));
+		$this->assertCount(1, $logs->lines);
+		$this->assertStringContainsString('"imported" does not permit marketing sends', $logs->lines[0][0]);
+		$this->assertSame(['contactId' => 'c-imported', 'channel' => 'email'], $logs->lines[0][1]);
+	}//end testAnImportedBasisIsRefusedAndTheBlockIsLogged()
+
+	/**
+	 * A soft opt-in without the objection in its evidence permits nothing, and the audit log says why.
+	 *
+	 * @spec openspec/specs/marketing-compliance/spec.md#scenario-soft-opt-in-without-evidence-does-not-permit-a-send
+	 *
+	 * @return void
+	 */
+	public function testASoftOptInWithoutTheObjectionIsRefusedAndLogged(): void {
+		$logs = $this->captureInfoLogs();
+		$this->seedConsent('c-soft-bare', 'email', 'soft-opt-in', ['listId' => 'list-updates']);
+
+		$this->assertFalse($this->service->hasConsentForList('c-soft-bare', 'list-updates', 'email'));
+		$this->assertCount(1, $logs->lines);
+		$this->assertStringContainsString('soft opt-in needs the objection recorded', $logs->lines[0][0]);
+		$this->assertSame(['contactId' => 'c-soft-bare', 'channel' => 'email'], $logs->lines[0][1]);
+	}//end testASoftOptInWithoutTheObjectionIsRefusedAndLogged()
 
 	/**
 	 * Without a configured consent schema the default one is read.

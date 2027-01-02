@@ -11,7 +11,7 @@
 	"pages": [
 		{
 			"id": "LoyaltyReporting",
-			"_note": "Board PqLoyalty. A dashboard over the reporting endpoints: the programme filter reads its options from the loyaltyProgramme collection and seeds the first one, the period filter sends `days` (the kpis endpoint reads the last that many days), the tier card draws the bars and the table from GET .../tiers (tier names in rule order) and downloads it with `format=csv`, and the header Download takes the KPIs with `format=csv`. The enrolment card is the library create-form widget: the opt-in is a required checkbox, so no account is created without it (AVG); the enrolment form also keeps its own page (LoyaltyEnrollment).",
+			"_note": "Board PqLoyalty. A dashboard over the reporting endpoints: the programme filter reads its options from the loyaltyProgramme collection and seeds the first one, the period filter sends `days` (the kpis endpoint reads the last that many days), the tier card draws the bars and the table from GET .../tiers (tier names in rule order) and downloads with `format=csv`, and so does the header Download; both get the report engine's csv of the whole loyalty template (every section, the liability included), not a file of their own. The enrolment card is the library create-form widget: the opt-in is a required checkbox, so no account is created without it (AVG); the enrolment form also keeps its own page (LoyaltyEnrollment).",
 			"route": "/loyalty/reporting",
 			"type": "dashboard",
 			"title": "Loyalty programme reporting",
@@ -242,7 +242,7 @@
 							"valueField": "estimatedLiability",
 							"format": {
 								"style": "currency",
-								"currency": "EUR",
+								"currency": "@config.currency",
 								"decimals": 0
 							}
 						}
@@ -417,18 +417,6 @@
 						"sizeToContent": true
 					}
 				]
-			}
-		},
-		{
-			"id": "LoyaltyEnrollment",
-			"route": "/loyalty/enroll",
-			"type": "custom",
-			"title": "Loyalty enrollment",
-			"component": "LoyaltyAccountCreationView",
-			"_note": "Neither an index nor a detail: it is an enrolment form that CREATES a loyalty account against a programme chosen from a second collection (programmeOptions, loaded separately), behind a terms-acceptance gate (termsUrl + canSubmit) that must be satisfied before the write is allowed. The declarative page types render or edit an existing object; none models a create form whose options come from another collection and whose submit is gated on accepting external terms.",
-			"config": {
-				"register": "pipelinq",
-				"schema": "customerLoyaltyAccount"
 			}
 		}
 	]

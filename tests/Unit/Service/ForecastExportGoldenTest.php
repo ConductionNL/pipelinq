@@ -29,6 +29,9 @@ use OCA\Pipelinq\Service\ForecastExportService;
 use OCA\Pipelinq\Service\ForecastService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,18 +42,20 @@ use RuntimeException;
  * compared with ForecastExportGolden.json. Set FORECAST_EXPORT_GOLDEN_RECORD=1
  * to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\ForecastExportService
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01
  */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastExportService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ForecastExportGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ForecastExportGolden.json';
 
@@ -130,12 +135,13 @@ class ForecastExportGoldenTest extends TestCase {
 		];
 
 		$config = ['register' => 'pipelinq', 'forecastSnapshot_schema' => 'forecastSnapshot', ...($case['config'] ?? [])];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$forecast = $this->createMock(originalClassName: ForecastService::class);
+		$forecast = $this->createMock(type: ForecastService::class);
+		$forecast->method('applyOverrides')->willReturnArgument(0);
 		$forecast->method('computeRollUp')->willReturnCallback(
 			static function (string $ownerId, string $periodId, string $level): array {
 				ForecastExportGoldenTest::$calls[] = ['computeRollUp' => [$ownerId, $periodId, $level]];
@@ -210,8 +216,8 @@ class ForecastExportGoldenTest extends TestCase {
 		return new ForecastExportService(
 			appConfig: $appConfig,
 			forecastService: $forecast,
-			reportingService: $this->createMock(originalClassName: ReportingService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			reportingService: $this->createMock(type: ReportingService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $store,
 		);
 	}//end service()

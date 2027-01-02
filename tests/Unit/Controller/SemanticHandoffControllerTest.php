@@ -128,7 +128,7 @@ class SemanticHandoffControllerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -139,7 +139,7 @@ class SemanticHandoffControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				if ($key === 'register') {
@@ -152,7 +152,7 @@ class SemanticHandoffControllerTest extends TestCase {
 
 		// Unconfigured ticket schema id → the controller falls back to the
 		// built-in `ticket` slug, exactly as it does on a fresh install.
-		$ticketService = $this->createMock(TicketService::class);
+		$ticketService = $this->createStub(TicketService::class);
 		$ticketService->method('getSchemaId')->willReturn('');
 
 		$this->container = $container;
@@ -186,14 +186,14 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function withPrivilegedCaller(): void {
-		$privileged = $this->createMock(IGroupManager::class);
+		$privileged = $this->createStub(IGroupManager::class);
 		$privileged->method('isInGroup')->willReturn(true);
 		$this->rebuildControllerWithGroupManager($privileged);
 	}//end withPrivilegedCaller()
 
 	private function rebuildControllerWithGroupManager(IGroupManager $groupManager): void {
 		$this->controller = new SemanticHandoffController(
-			request: ($this->requestMock ?? $this->createMock(originalClassName: IRequest::class)),
+			request: ($this->requestMock ?? $this->createMock(type: IRequest::class)),
 			handoffService: $this->handoffService,
 			handover: new SemanticHandover(
 				handoffService: $this->handoffService,
@@ -202,15 +202,15 @@ class SemanticHandoffControllerTest extends TestCase {
 				ticketService: $this->ticketService,
 				accessPolicy: new ObjectOwnerAccessPolicy(
 					groupManager: $groupManager,
-					appConfig: $this->createMock(originalClassName: IAppConfig::class)
+					appConfig: $this->createMock(type: IAppConfig::class)
 				),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(type: LoggerInterface::class),
 				l10n: $this->l10n(),
 			),
 			appConfig: $this->appConfig,
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $groupManager,
-				appConfig: $this->createMock(originalClassName: IAppConfig::class)
+				appConfig: $this->createMock(type: IAppConfig::class)
 			)),
 		);
 	}//end rebuildControllerWithGroupManager()
@@ -221,7 +221,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -344,7 +344,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 */
 	public function testConvertCarriesTheCaseTypeAndCanKeepTheRequestOpen(): void {
 		$caseType = '0f9c2a1e-5b7d-4c3e-9a8b-1d2e3f4a5b6c';
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => (['caseType' => $caseType, 'keepOpen' => 'true'][$key] ?? $default)
 		);
@@ -376,7 +376,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
 	public function testConvertRefusesAMalformedCaseType(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => (['caseType' => 'not-a-uuid'][$key] ?? $default)
 		);
@@ -634,7 +634,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSendToInvoicingAllowsAPrivilegedGroupMember(): void {
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => ($group === 'sales')
 		);
@@ -734,7 +734,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		return $l10n;
 	}//end l10n()
@@ -748,7 +748,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testConvertCanInformTheCustomerOfTheCaseNumber(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => (['informCustomer' => 'true'][$key] ?? $default)
 		);

@@ -112,7 +112,7 @@ class BookingLinkAppointments {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
-	public function find(string $token, string $ref): array {
+	public function lookup(string $token, string $ref): array {
 		$owner = $this->bookings->owner(token: $token);
 		if ($owner === null) {
 			return ['state' => self::UNKNOWN_LINK];
@@ -135,7 +135,7 @@ class BookingLinkAppointments {
 				'subject' => $entry['subject'],
 			],
 		];
-	}//end find()
+	}//end lookup()
 
 	/**
 	 * Cancel an appointment booked through a link and tell the owner.

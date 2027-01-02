@@ -28,7 +28,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportSchemaFields;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -39,6 +43,18 @@ use RuntimeException;
  *
  * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportSchemaFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ExportSchemaFieldsTest extends TestCase {
 
 	/**
@@ -97,8 +113,6 @@ class ExportSchemaFieldsTest extends TestCase {
 	/**
 	 * A mapper answer that is not a schema with properties gives no fields.
 	 *
-	 * @covers \OCA\Pipelinq\Service\Export\ExportSchemaFields
-	 *
 	 * @return void
 	 */
 	public function testAnAnswerWithoutPropertiesGivesNoFields(): void {
@@ -121,7 +135,7 @@ class ExportSchemaFieldsTest extends TestCase {
 					return $this->answer;
 				}
 			};
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($mapper);
 
 			$this->assertNull(actual: (new ExportSchemaFields(container: $container))->fieldsOf(schemaId: '166'));
@@ -193,15 +207,15 @@ class ExportSchemaFieldsTest extends TestCase {
 	 * @return ExportDataService
 	 */
 	private function service(array $rows, ?array $properties): ExportDataService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '28', 'ticket_schema' => '166'][$key] ?? $default)
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rows);
 
-		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects);
+		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**
@@ -248,8 +262,10 @@ class ExportSchemaFieldsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Db\\SchemaMapper')->willReturn($mapper);
+		$container = $this->createStub(type: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): mixed => $id === 'OCA\\OpenRegister\\Db\\SchemaMapper' ? $mapper : null
+		);
 		return $container;
 	}//end container()
 }//end class

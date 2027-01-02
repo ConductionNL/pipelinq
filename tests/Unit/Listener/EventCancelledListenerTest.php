@@ -29,16 +29,16 @@ use OCA\Pipelinq\Kernel\Contracts\EventEmailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
 use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Listener\EventCancelledListener;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Listener\EventCancelledListener
- */
+#[CoversClass(\OCA\Pipelinq\Listener\EventCancelledListener::class)]
 class EventCancelledListenerTest extends TestCase {
 
 	private const EVENT_SCHEMA = '41';
@@ -68,8 +68,12 @@ class EventCancelledListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new EventCancelledListener(
-			registrations: $this->registrations,
-			mails: $this->mails,
+			container: new FakeContainer(
+				services: [
+					EventRegistrationServiceInterface::class => $this->registrations,
+					EventEmailServiceInterface::class => $this->mails,
+				]
+			),
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->logger,
@@ -145,7 +149,7 @@ class EventCancelledListenerTest extends TestCase {
 	 */
 	public function testTheJobTellsEveryoneWithAPlaceOrWaiting(): void {
 		$event = ['id' => 'event-1', 'title' => 'Webinar', 'signupStatus' => 'cancelled'];
-		$this->registrations->method('event')->with('event-1')->willReturn($event);
+		$this->registrations->expects($this->atLeastOnce())->method('event')->with('event-1')->willReturn($event);
 		$this->registrations->expects(self::exactly(2))->method('registrationsWithStatus')->willReturnCallback(
 			static fn (string $eventId, string $status): array => [
 				'confirmed' => [['id' => 'r-1', 'email' => 'a@example.org'], ['id' => 'r-2', 'email' => 'b@example.org']],

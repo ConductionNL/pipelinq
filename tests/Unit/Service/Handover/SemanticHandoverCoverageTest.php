@@ -32,14 +32,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
-/**
- * @covers \OCA\Pipelinq\Service\Handover\SemanticHandover
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ConfiguredSchemaSlug
- */
+#[CoversClass(\OCA\Pipelinq\Service\Handover\SemanticHandover::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredSchemaSlug::class)]
 class SemanticHandoverCoverageTest extends TestCase {
 	private const CASE_TYPE = '11111111-2222-3333-4444-555555555555';
 
@@ -115,12 +115,28 @@ class SemanticHandoverCoverageTest extends TestCase {
 	}
 
 	public function testInvoiceRefusedWhenNoImplementer(): void {
-		$this->handoff->method('hasImplementer')->with(SemanticHandover::KIND_INVOICE)->willReturn(false);
+		$this->handoff->expects($this->once())->method('hasImplementer')->with(SemanticHandover::KIND_INVOICE)->willReturn(false);
 		$this->handoff->expects($this->never())->method('handoff');
 		$out = $this->make()->invoice('c1', 'u', ['status' => 'active']);
 		$this->assertSame(Http::STATUS_CONFLICT, $out['status']);
 		$this->assertSame(['status' => 'not-available'], $out['body']);
 	}
+
+	/**
+	 * A draft contract is refused with invalid-status before anything is handed off.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#scenario-a-draft-contract-is-not-sent
+	 *
+	 * @return void
+	 */
+	public function testADraftContractIsNotSent(): void {
+		$this->handoff->method('hasImplementer')->willReturn(true);
+		$this->handoff->expects($this->never())->method('handoff');
+		$out = $this->make()->invoice(id: 'c1', uid: 'u', contract: ['status' => 'draft']);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $out['status']);
+		$this->assertSame(expected: 'invalid-status', actual: $out['body']['status']);
+		$this->assertSame(expected: [], actual: $this->store->saves);
+	}//end testADraftContractIsNotSent()
 
 	public function testInvoiceHandoffFailureIsBadGatewayAndSavesNothing(): void {
 		$this->handoff->method('hasImplementer')->willReturn(true);

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\WalkInQueueRebalanceJob;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
 use OCA\Pipelinq\Service\Support\ByteTruncate;
@@ -49,6 +50,7 @@ use OCA\Pipelinq\Service\Support\WithoutSelf;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -181,6 +183,7 @@ class BookingService implements BookingServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param IJobList $jobList The background-job list (member 09 rebalance is deferred to it).
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -190,6 +193,7 @@ class BookingService implements BookingServiceInterface {
 		private LoggerInterface $logger,
 		private IJobList $jobList,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -251,6 +255,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function createBooking(array $data, string $source): string {
 		$fields = $this->requiredBookingFields(data: $data);
 		$draft = array_merge($data, $fields, ['source' => $this->normaliseSource(source: $source)]);
@@ -397,7 +402,7 @@ class BookingService implements BookingServiceInterface {
 	 * @throws RuntimeException When the save answers no id.
 	 */
 	private function saveNewBooking(array $payload, string $failure): string {
-		$uuid = $this->idOf(object: $this->saveBooking(payload: $payload, uuid: null));
+		$uuid = $this->idOf(object: $this->insertBooking(payload: $payload));
 		if ($uuid === '') {
 			throw new RuntimeException($failure);
 		}
@@ -420,7 +425,28 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function getAvailableSlots(string $serviceId, string $date): array {
+		return $this->getPartySlots(serviceId: $serviceId, party: ['date' => $date, 'persons' => 1]);
+	}//end getAvailableSlots()
+
+	/**
+	 * Compute available slots for a party of one or more persons.
+	 *
+	 * The slot grows per extra person; a party above the service's maximum is refused.
+	 *
+	 * @param string                            $serviceId Service UUID/slug.
+	 * @param array{date: string, persons: int} $party     The ISO date `YYYY-MM-DD` and how many persons come.
+	 *
+	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
+	 *
+	 * @throws \InvalidArgumentException When more persons come than the service allows.
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 */
+	#[Override]
+	public function getPartySlots(string $serviceId, array $party): array {
+		$date = $party['date'];
 		if ($serviceId === '' || $this->isValidDate(value: $date) === false) {
 			return [];
 		}
@@ -430,8 +456,10 @@ class BookingService implements BookingServiceInterface {
 			return [];
 		}
 
+		$service['durationMinutes'] = (new PartySlotDuration())->minutes(service: $service, persons: $party['persons']);
+
 		return $this->slotsForResources(service: $service, date: $date);
-	}//end getAvailableSlots()
+	}//end getPartySlots()
 
 	/**
 	 * The Service, when it exists and is offered online.
@@ -526,6 +554,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function confirmBooking(string $bookingId, string $reason): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 		$current = (string)($booking['status'] ?? '');
@@ -569,6 +598,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function rescheduleBooking(string $bookingId, string $newStartAt): string {
 		if ($this->isValidIso(value: $newStartAt) === false) {
 			throw new InvalidArgumentException('newStartAt must be an ISO-8601 timestamp');
@@ -762,43 +792,19 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function cancelBooking(string $bookingId, string $reason, string $cancelledBy): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
-		$current = (string)($booking['status'] ?? '');
 
 		$isCustomerCancel = ($cancelledBy === (string)($booking['customerId'] ?? ''));
-		$targetStatus = 'cancelled-by-business';
-		if ($isCustomerCancel === true) {
-			$targetStatus = 'cancelled-by-customer';
-		}
-
-		$this->assertTransitionAllowed(from: $current, to: $targetStatus);
+		$targetStatus = $this->cancelStatus(isCustomerCancel: $isCustomerCancel);
+		$this->assertTransitionAllowed(from: (string)($booking['status'] ?? ''), to: $targetStatus);
 
 		$service = $this->loadServiceQuiet(serviceId: (string)($booking['serviceId'] ?? ''));
-		$shouldCharge = $this->shouldChargeCancellation(
-			booking: $booking,
-			service: $service,
-			isCustomerCancel: $isCustomerCancel
-		);
+		$shouldCharge = $this->shouldChargeCancellation(booking: $booking, service: $service, isCustomerCancel: $isCustomerCancel);
 		$chargeAmount = $this->cancellationChargeAmount(booking: $booking, service: $service);
 
-		$nowIso = $this->nowIso();
-		$booking['status'] = $targetStatus;
-		$booking['cancellationReason'] = $this->truncate(value: $reason, max: 1000);
-		$booking['cancelledAt'] = $nowIso;
-		$cancelActor = $cancelledBy;
-		if ($cancelActor === '') {
-			$cancelActor = self::ACTOR_SYSTEM;
-		}
-
-		$booking['cancelledBy'] = $cancelActor;
-		$booking['statusHistory'] = $this->appendHistory(
-			history: ($booking['statusHistory'] ?? []),
-			status: $targetStatus,
-			changedAt: $nowIso,
-			reason: $this->truncate(value: $reason, max: 1000)
-		);
-
+		$booking = $this->cancelled(booking: $booking, cancel: ['status' => $targetStatus, 'reason' => $reason, 'by' => $cancelledBy]);
 		$this->saveBooking(payload: $this->stripSelf(payload: $booking), uuid: $bookingId);
 		$this->invalidateAvailability(payload: $booking);
 
@@ -806,6 +812,62 @@ class BookingService implements BookingServiceInterface {
 			$this->chargeCancellationFee(bookingId: $bookingId, amount: $chargeAmount);
 		}
 	}//end cancelBooking()
+
+	/**
+	 * The cancelled status: by the customer when they cancel themselves, else by the business.
+	 *
+	 * @param bool $isCustomerCancel Whether the customer cancels.
+	 *
+	 * @return string
+	 */
+	private function cancelStatus(bool $isCustomerCancel): string {
+		if ($isCustomerCancel === true) {
+			return 'cancelled-by-customer';
+		}
+
+		return 'cancelled-by-business';
+	}//end cancelStatus()
+
+	/**
+	 * The booking marked cancelled: status, reason, moment, actor and a history entry.
+	 *
+	 * @param array<string, mixed>                              $booking The stored booking.
+	 * @param array{status: string, reason: string, by: string} $cancel  The cancellation.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function cancelled(array $booking, array $cancel): array {
+		$nowIso = $this->nowIso();
+		$reason = $this->truncate(value: $cancel['reason'], max: 1000);
+
+		$booking['status'] = $cancel['status'];
+		$booking['cancellationReason'] = $reason;
+		$booking['cancelledAt'] = $nowIso;
+		$booking['cancelledBy'] = $this->cancelActor(cancelledBy: $cancel['by']);
+		$booking['statusHistory'] = $this->appendHistory(
+			history: ($booking['statusHistory'] ?? []),
+			status: $cancel['status'],
+			changedAt: $nowIso,
+			reason: $reason
+		);
+
+		return $booking;
+	}//end cancelled()
+
+	/**
+	 * Who cancelled: the given actor, or the system when none is given.
+	 *
+	 * @param string $cancelledBy The cancelling user id, possibly empty.
+	 *
+	 * @return string
+	 */
+	private function cancelActor(string $cancelledBy): string {
+		if ($cancelledBy === '') {
+			return self::ACTOR_SYSTEM;
+		}
+
+		return $cancelledBy;
+	}//end cancelActor()
 
 	/**
 	 * Mark a booking as a no-show.
@@ -824,6 +886,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function markNoShow(string $bookingId, string $staffUserId): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 		$current = (string)($booking['status'] ?? '');
@@ -865,6 +928,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	public function completeBooking(string $bookingId): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 		$current = (string)($booking['status'] ?? '');
@@ -1416,28 +1480,55 @@ class BookingService implements BookingServiceInterface {
 	}//end saveNoShow()
 
 	/**
-	 * Persist a Booking (create when uuid is null, update otherwise).
+	 * Create a Booking and return the stored object.
 	 *
 	 * @param array<string, mixed> $payload Booking payload.
-	 * @param string|null $uuid UUID for updates.
 	 *
 	 * @return array<string, mixed>|object
 	 */
-	private function saveBooking(array $payload, ?string $uuid): array|object {
+	private function insertBooking(array $payload): array|object {
+		return $this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->bookingSaveOptions(uuid: null)
+		);
+	}//end insertBooking()
+
+	/**
+	 * Update an existing Booking.
+	 *
+	 * @param array<string, mixed> $payload Booking payload.
+	 * @param string $uuid UUID of the Booking to update.
+	 *
+	 * @return void
+	 */
+	private function saveBooking(array $payload, string $uuid): void {
+		$this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->bookingSaveOptions(uuid: $uuid)
+		);
+	}//end saveBooking()
+
+	/**
+	 * Build the save options that target the Booking register and schema.
+	 *
+	 * @param string|null $uuid UUID for updates, null to create.
+	 *
+	 * @return ObjectSaveOptions
+	 *
+	 * @throws RuntimeException When the register or schema is not configured.
+	 */
+	private function bookingSaveOptions(?string $uuid): ObjectSaveOptions {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::BOOKING_SCHEMA_KEY);
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('Booking register/schema not configured');
 		}
 
-		return $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $uuid
-			)
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			uuid: $uuid
 		);
-	}//end saveBooking()
+	}//end bookingSaveOptions()
 
 	/**
 	 * Invalidate AvailabilityCache rows for every resource the booking touches.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,8 +46,8 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-function translate (_app, text, vars = {}) {
-  return text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
+function translate(_app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
 }
 globalThis.t = translate
 

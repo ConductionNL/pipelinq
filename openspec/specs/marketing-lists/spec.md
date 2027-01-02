@@ -68,8 +68,8 @@ A public subscribe SHALL create a subscription in state `pending`, never `confir
 Confirmation SHALL require a token whose signature verifies and whose nonce matches the digest stored on the subscription. The subscription SHALL store only the digest, never the token. A token that is malformed, expired, wrongly signed or already used SHALL leave the subscription untouched. On success the subscription SHALL move to `confirmed`, the stored digest SHALL be cleared so the link cannot be replayed, and a consent record SHALL be written for that contact, channel and list.
 
 #### Scenario: A valid token confirms the subscription and writes consent
+@e2e exclude covered by SubscriptionServiceTest::testConfirmMovesToConfirmedAndWritesConsent and ListPublicControllerTest::testSuccessfulConfirmIsNotCounted (phpunit): confirming a pending subscription's token sets it confirmed with confirmedAt and writes one list consent with lawful basis consent and source double-opt-in; the confirm page answers 200 naming the list Nieuwsbrief.
 
-@e2e exclude the confirmation link arrives by mail and the CI instance sends none, and nothing in the product mints that link for an authenticated caller — only the subscriber's own mail carries it, which is the whole point of double opt-in. A browser run can create the pending subscription and can watch a forged token be refused, but it cannot hold a valid one. Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testConfirmMovesToConfirmedAndWritesConsent, testSubscribeCreatesPendingAndMailsOneLink, testSubscribeStoresADigestNotTheToken) and tests/Unit/Service/ListTokenServiceTest.php (testConfirmTokenRoundTrip).
 
 - **GIVEN** a subscription in state `pending` whose confirmation link has not been used
 - **WHEN** the confirm endpoint receives that link
@@ -85,12 +85,13 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 - **AND** the rejected attempt SHALL be registered with the throttler
 
 #### Scenario: A confirmation link cannot be used twice
+@e2e exclude covered by SubscriptionServiceTest::testConfirmationLinkCannotBeSpentTwice (phpunit): the second use of the same token answers invalid and only one consent record is ever written; ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt asserts an invalid answer is page status 410
 
-@e2e exclude replaying a link needs a valid link first, and the only copy is in the mail the CI instance never sends (see the scenario above). Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testConfirmationLinkCannotBeSpentTwice, testConfirmRefusesAWrongNonceEvenWhenWellSigned).
 
 - **GIVEN** a subscription already confirmed through its link
 - **WHEN** the same link is opened again
 - **THEN** the response SHALL be 410 and nothing about the subscription SHALL change
+@e2e exclude covered by SubscriptionServiceTest::testConfirmationLinkCannotBeSpentTwice and ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt (phpunit): the second use of a spent link answers invalid and writes no second consent, and the endpoint answers an invalid link with 410 (mutation-checked: removing both the digest and the state guards turns the first red, the 410 mapping turns the second red)
 
 ### Requirement: A Pending Subscription Never Receives a Blast
 
@@ -98,12 +99,12 @@ When a blast names a mailing list as its audience, the recipients SHALL be exact
 
 #### Scenario: Only confirmed subscribers are queued
 
-@e2e exclude queueing a blast dispatches through `OCA\OpenConnector\Service\SourceService`, and the CI instance does not install openconnector — .github/workflows/code-quality.yml pins `additional-apps` to openregister only — so no browser run reaches a send. Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testOnlyConfirmedMembersReachABlast, testConfirmedMemberWithWithdrawnConsentIsSkipped) and tests/Unit/Service/BlastServiceTest.php (testSendBlastQueuesCompliantSkipsNonCompliant).
 
 - **GIVEN** a mailing list holding one confirmed, one pending and one unsubscribed subscription
 - **WHEN** a blast targeting that list is sent
 - **THEN** exactly one delivery SHALL be queued, for the confirmed subscriber
 - **AND** the send summary SHALL report the other two as skipped for want of consent
+@e2e exclude covered by SubscriptionServiceTest::testOnlyConfirmedMembersReachABlast (phpunit): of one confirmed, one pending, one unsubscribed and one bounced membership only the confirmed contact is in the blast audience and the other three are listed as skipped (mutation-checked on the state filter); the test reads the audience, not the queued deliveries, and has a bounced row the scenario does not
 
 ### Requirement: Unsubscribe Is First Party and Takes One Click
 
@@ -177,7 +178,6 @@ Every public list endpoint SHALL be reachable without a session, SHALL carry an 
 
 #### Scenario: A rejected token is counted
 
-@e2e exclude the counting side is `IThrottler::registerAttempt()`, which writes to Nextcloud's bruteforce table and renders nowhere; a browser run can observe the 410 but not the counter, and driving the throttler to its own limit inside an e2e run would poison the shared CI IP for every later spec. Asserted by tests/Unit/Controller/ListPublicControllerTest.php (testConfirmRejectedTokenRegistersAttempt, testUnsubscribeRejectedTokenRegistersAttempt).
 
 - **WHEN** any public list endpoint receives a token that does not verify
 - **THEN** the attempt SHALL be registered with the throttler for the caller address
@@ -193,7 +193,7 @@ Every public list endpoint SHALL be reachable without a session, SHALL carry an 
 The mailing list's Subscribers table SHALL fit the width of its card, with its heads drawn as labels and a small filter
 button on the card's ground, and SHALL show the "Subscribers" heading once.
 
-#### Scenario: Board PqMailingList
+#### Scenario: Board PqMailingList subscribers table fits
 
 - **WHEN** a user opens a mailing list with six subscribers at a 1440px viewport
 - **THEN** every column, Bevestigd included, sits inside the Subscribers card
@@ -257,7 +257,8 @@ The mailing list page's header line SHALL read the count of confirmed subscriber
 
 The mailing list page's Overview tab SHALL head the list details with their title, "Lijstgegevens" in Dutch.
 
-#### Scenario: Board PqMailingList
+#### Scenario: Board PqMailingList details card title
+@e2e exclude covered by tests/vitest/mailingListPage.spec.js 'heads the Overview tab with the Lijstgegevens title' (vitest): the mailing list's Overview tab shows the 'List details' card title (nl 'Lijstgegevens')
 
 - **WHEN** a user opens a mailing list
 - **THEN** the Overview tab reads "Lijstgegevens" above the sender, reply and sign-up fields

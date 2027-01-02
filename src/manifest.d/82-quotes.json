@@ -1,4 +1,13 @@
 {
+	"menu": [
+		{
+			"id": "Quotes",
+			"label": "Quotes",
+			"icon": "FileDocumentEditOutline",
+			"route": "Quotes",
+			"order": 42
+		}
+	],
 	"pages": [
 		{
 			"id": "Quotes",
@@ -30,6 +39,22 @@
 						"labelField": "name"
 					},
 					{
+						"key": "subtotal",
+						"label": "Subtotal",
+						"formatter": "objectCurrency",
+						"formatterOptions": {
+							"decimals": 2
+						}
+					},
+					{
+						"key": "total",
+						"label": "Total",
+						"formatter": "objectCurrency",
+						"formatterOptions": {
+							"decimals": 2
+						}
+					},
+					{
 						"key": "status",
 						"label": "Status",
 						"widget": "badge",
@@ -45,12 +70,8 @@
 						}
 					},
 					{
-						"key": "total",
-						"label": "Total",
-						"formatter": "objectCurrency",
-						"formatterOptions": {
-							"decimals": 2
-						}
+						"key": "sentAt",
+						"label": "Sent on"
 					},
 					{
 						"key": "expiresAt",
@@ -84,7 +105,30 @@
 							"status": "accepted"
 						},
 						"showCount": true
+					},
+					{
+						"label": "Rejected",
+						"filter": {
+							"status": "rejected"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Expired",
+						"filter": {
+							"status": "expired"
+						},
+						"showCount": true
 					}
+				],
+				"addLabel": "New quote",
+				"includeFields": [
+					"title",
+					"client",
+					"contact",
+					"lead",
+					"vatRate",
+					"lines"
 				],
 				"showViewAction": false,
 				"actions": [
@@ -201,7 +245,11 @@
 						"type": "navigate",
 						"label": "Back to the lead",
 						"icon": "TrendingUp",
-						"target": "/leads/@object.lead"
+						"target": "/leads/@object.lead",
+						"visibleWhen": {
+							"field": "lead",
+							"op": "notEmpty"
+						}
 					},
 					{
 						"id": "quote-pdf",
@@ -214,6 +262,97 @@
 							"field": "available",
 							"op": "eq",
 							"value": true
+						}
+					},
+					{
+						"id": "new-version",
+						"type": "api-call",
+						"label": "New version",
+						"icon": "ContentCopy",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/quotes/@objectId/versions",
+						"successMessage": "New version made.",
+						"openResponse": "url",
+						"refresh": false,
+						"visibleWhen": {
+							"field": "status",
+							"op": "neq",
+							"value": "draft"
+						}
+					},
+					{
+						"id": "open-request",
+						"type": "navigate",
+						"label": "Open the request",
+						"icon": "TicketOutline",
+						"target": "/tickets/@object.request",
+						"visibleWhen": {
+							"field": "request",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "copy-lead-products",
+						"type": "api-call",
+						"label": "Copy the lead's products",
+						"icon": "ContentCopy",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/quotes/@objectId/lead-lines",
+						"successMessage": "The lead's products are on the quote.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "status",
+									"op": "eq",
+									"value": "draft"
+								},
+								{
+									"endpoint": "/apps/pipelinq/api/quotes/@objectId/lead-lines",
+									"field": "available",
+									"op": "eq",
+									"value": true
+								}
+							]
+						}
+					},
+					{
+						"id": "delete-quote",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"variant": "error",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/salesQuote/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete quote",
+						"confirmMessage": "The quote and its lines are deleted. This cannot be undone.",
+						"confirmLabel": "Delete",
+						"successMessage": "Quote deleted.",
+						"onSuccessRoute": "Quotes",
+						"visibleWhen": {
+							"field": "status",
+							"op": "neq",
+							"value": "accepted"
+						}
+					},
+					{
+						"id": "delete-accepted-quote",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"variant": "error",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/salesQuote/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete quote",
+						"confirmMessage": "This quote has been accepted. Deleting it will not affect the linked lead value. The quote and its lines are deleted. This cannot be undone.",
+						"confirmLabel": "Delete",
+						"successMessage": "Quote deleted.",
+						"onSuccessRoute": "Quotes",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "accepted"
 						}
 					}
 				],
@@ -296,6 +435,9 @@
 							},
 							"sortable": true,
 							"filterable": true,
+							"reorder": {
+								"field": "sortOrder"
+							},
 							"columns": [
 								{
 									"key": "name",
@@ -344,6 +486,12 @@
 							],
 							"allowCreate": true,
 							"allowEdit": true,
+							"editableWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "draft"
+							},
+							"lockedNote": "This quote is sent and cannot be edited. Create a new version to make changes.",
 							"addLabel": "Add product",
 							"limit": 50,
 							"emptyText": "No lines yet. Add a product from the catalogue or a line of your own.",
@@ -370,8 +518,26 @@
 									"currencyField": "currency"
 								},
 								{
-									"label": "VAT {vatRate}%",
+									"label": "VAT {vatLabel}",
 									"path": "vatAmount",
+									"format": "currency",
+									"currencyField": "currency"
+								},
+								{
+									"label": "Of which {vatBreakdown.0.rate}%",
+									"path": "vatBreakdown.0.amount",
+									"format": "currency",
+									"currencyField": "currency"
+								},
+								{
+									"label": "Of which {vatBreakdown.1.rate}%",
+									"path": "vatBreakdown.1.amount",
+									"format": "currency",
+									"currencyField": "currency"
+								},
+								{
+									"label": "Of which {vatBreakdown.2.rate}%",
+									"path": "vatBreakdown.2.amount",
 									"format": "currency",
 									"currencyField": "currency"
 								},
@@ -541,15 +707,52 @@
 									"label": "Convert to order",
 									"icon": "FileDocumentOutline",
 									"method": "POST",
-									"url": "/apps/openregister/api/objects/@objectId/transition",
-									"payload": {
-										"action": "toOrder"
-									},
+									"url": "/apps/pipelinq/api/quotes/@objectId/request",
 									"visibleWhen": {
 										"field": "status",
 										"value": "accepted"
 									},
-									"successMessage": "The quote is now an order."
+									"successMessage": "The quote is now an order. A request was made for it."
+								},
+								{
+									"id": "quote-open-request",
+									"type": "navigate",
+									"label": "Open the request",
+									"icon": "TicketOutline",
+									"target": "/tickets/@object.request",
+									"visibleWhen": {
+										"field": "request",
+										"op": "notEmpty"
+									}
+								},
+								{
+									"id": "quote-to-order-again",
+									"type": "api-call",
+									"label": "Convert again",
+									"icon": "FileDocumentOutline",
+									"method": "POST",
+									"url": "/apps/pipelinq/api/quotes/@objectId/request",
+									"payload": {
+										"force": true
+									},
+									"confirm": true,
+									"confirmTitle": "This quote has already been converted",
+									"confirmMessage": "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.",
+									"confirmLabel": "Make another request",
+									"successMessage": "A second request was made for the quote.",
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "status",
+												"op": "eq",
+												"value": "ordered"
+											},
+											{
+												"field": "request",
+												"op": "notEmpty"
+											}
+										]
+									}
 								}
 							],
 							"footnote": "Convert to order is available once the client accepts the quote."

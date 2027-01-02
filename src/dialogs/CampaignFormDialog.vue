@@ -116,19 +116,12 @@
 		</div>
 
 		<template #actions>
-			<NcButton @click="close()">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				data-testid="campaign-form-save"
-				:disabled="saving || loading || !form.name"
-				@click="save">
-				<template v-if="saving" #icon>
-					<NcLoadingIcon :size="20" />
-				</template>
-				{{ t('pipelinq', 'Save') }}
-			</NcButton>
+			<DialogSaveActions
+				saveTestid="campaign-form-save"
+				:saving="saving"
+				:blocked="loading || !form.name"
+				@cancel="close()"
+				@save="save" />
 		</template>
 	</CnDialog>
 </template>
@@ -139,7 +132,6 @@ import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import {
-	NcButton,
 	NcDateTimePickerNative,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -147,6 +139,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import DialogSaveActions from '../components/DialogSaveActions.vue'
 import { fetchCampaignVocabularies, saveCampaign } from '../services/campaignsApi.js'
 import hostedFormDialogMixin from './hostedFormDialogMixin.js'
 
@@ -166,7 +159,6 @@ function blankForm() {
 export default {
 	name: 'CampaignFormDialog',
 	components: {
-		NcButton,
 		NcDateTimePickerNative,
 		CnDialog,
 		NcLoadingIcon,
@@ -174,6 +166,7 @@ export default {
 		NcSelect,
 		NcTextArea,
 		NcTextField,
+		DialogSaveActions,
 	},
 
 	mixins: [hostedFormDialogMixin],

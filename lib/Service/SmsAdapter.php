@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SmsAdapterInterface;
 use OCA\Pipelinq\Service\Provider\InboundWebhookDelivery;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
@@ -46,6 +47,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -95,18 +97,6 @@ class SmsAdapter implements SmsAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug (in the pipelinq register; the
-	 * client-management register may also expose it under a
-	 * different namespace).
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Outcome label — sent successfully.
 	 */
 	public const STATUS_SENT = 'sent';
@@ -143,6 +133,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @param NotificationService $notificationService Admin notifications.
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhoneNormaliser $phoneNormaliser Normalises an inbound sender to E.164.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -156,6 +147,7 @@ class SmsAdapter implements SmsAdapterInterface {
 		private NotificationService $notificationService,
 		private LoggerInterface $logger,
 		private PhoneNormaliser $phoneNormaliser,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -400,6 +392,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[Override]
 	public function handleInboundWebhook(string $rawBody, string $signature, string $providerId): array {
 		// A PublicPage with no user: the provider lookup is a read without RBAC; after the
 		// signature check every write runs as the messaging service account.
@@ -418,8 +411,48 @@ class SmsAdapter implements SmsAdapterInterface {
 			return ['status' => 'invalidSignature'];
 		}
 
-		return $this->ingestVerifiedDelivery(delivery: $delivery);
+		return $this->costOrIngest(delivery: $delivery, vendor: $client->getVendor());
 	}//end handleInboundWebhook()
+
+
+	/**
+	 * Answer a delivery webhook by recording its cost; any other body is ingested as an inbound message.
+	 *
+	 * @param InboundWebhookDelivery $delivery The verified delivery.
+	 * @param string                 $vendor   Vendor key of the provider.
+	 *
+	 * @return array<string, mixed> Outcome envelope.
+	 */
+	private function costOrIngest(InboundWebhookDelivery $delivery, string $vendor): array {
+		$route = new MessageRoute(vendor: $vendor, channel: 'sms');
+		$cost = $this->costRecorder()?->recordFromWebhook(
+			webhook: new DeliveryWebhook(rawBody: $delivery->rawBody, providerId: $delivery->providerId, route: $route)
+		);
+		if ($cost !== null) {
+			return ['status' => 'received'] + $cost;
+		}
+
+		return $this->ingestVerifiedDelivery(delivery: $delivery);
+	}//end costOrIngest()
+
+	/**
+	 * The recorder of delivery-webhook costs, or null when the container has none.
+	 *
+	 * @return DeliveryCostRecorder|null The recorder.
+	 */
+	private function costRecorder(): ?DeliveryCostRecorder {
+		try {
+			$recorder = $this->container->get(DeliveryCostRecorder::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (($recorder instanceof DeliveryCostRecorder) === false) {
+			return null;
+		}
+
+		return $recorder;
+	}//end costRecorder()
 
 	/**
 	 * Whether a delivery carries a valid signature for its vendor client; an
@@ -482,9 +515,7 @@ class SmsAdapter implements SmsAdapterInterface {
 		$conversationId = '';
 		if ($unknownSender === false) {
 			$conversationId = $this->findOrOpenConversation(
-				contactId: $contactId,
-				providerId: $providerId,
-				channel: 'sms',
+				identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'sms'],
 				scope: self::LOOKUP_SCOPE,
 			);
 		}
@@ -644,9 +675,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 */
 	private function failedMessagePayload(SmsSendFailure $failure): array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $failure->message->contactId,
-			providerId: $failure->providerId,
-			channel: 'sms',
+			identity: ['contactId' => $failure->message->contactId, 'providerId' => $failure->providerId, 'channel' => 'sms'],
 		);
 
 		return ['contactId' => $failure->message->contactId, 'conversationId' => $conversationId]
@@ -719,9 +748,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	private function persistOutbound(SmsProviderAttempt $attempt, string $externalMessageId): ?array {
 		$contactId = $attempt->run->message->contactId;
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $contactId,
-			providerId: $attempt->providerId,
-			channel: 'sms',
+			identity: ['contactId' => $contactId, 'providerId' => $attempt->providerId, 'channel' => 'sms'],
 		);
 
 		return $this->persistMessage(
@@ -792,11 +819,7 @@ class SmsAdapter implements SmsAdapterInterface {
 			return null;
 		}
 
-		$row = $this->toArray(value: $found);
-		$isOwnInbound = ((string)($row['contactId'] ?? '') === $contactId
-			&& (string)($row['channel'] ?? '') === 'sms'
-			&& (string)($row['direction'] ?? '') === 'inbound');
-		if ($isOwnInbound === false) {
+		if ($this->isOwnInbound(row: $this->toArray(value: $found), contactId: $contactId) === false) {
 			return null;
 		}
 
@@ -804,60 +827,20 @@ class SmsAdapter implements SmsAdapterInterface {
 	}//end verifiedInbound()
 
 	/**
-	 * Look up the open conversation for (contact, provider, channel)
-	 * or open a new one.
+	 * Whether a stored message is an inbound SMS of this contact.
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $providerId Provider UUID.
-	 * @param string $channel Channel.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup (LOOKUP_SCOPE from the webhook); the open runs as the caller.
+	 * @param array<string, mixed> $row       The stored message.
+	 * @param string               $contactId Contact UUID.
 	 *
-	 * @return string Conversation UUID.
+	 * @return bool True for this contact's own inbound SMS.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
-	private function findOrOpenConversation(string $contactId, string $providerId, string $channel, array $scope = []): string {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return '';
-		}
-
-		$schema = $this->resolveSchemaSlug(key: 'conversation_schema', default: self::DEFAULT_CONVERSATION_SCHEMA_SLUG);
-		$conversation = ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => $channel, 'status' => 'open'];
-		$existingId = $this->findOpenConversation(objectService: $objectService, conversation: $conversation, schema: $schema, scope: $scope);
-		if ($existingId !== null) {
-			return $existingId;
-		}
-
-		return $this->openConversation(objectService: $objectService, conversation: $conversation, schema: $schema);
-	}//end findOrOpenConversation()
-
-	/**
-	 * The id of the first open conversation matching the identity, or null when there is none.
-	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param array<string, string> $conversation The contact, provider, channel and open status.
-	 * @param string $schema The conversation schema slug.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup.
-	 *
-	 * @return string|null The conversation id, or null when none is open.
-	 */
-	private function findOpenConversation(object $objectService, array $conversation, string $schema, array $scope): string|null {
-		try {
-			$rows = $objectService->findAll(
-				config: ['filters' => $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema]],
-				_rbac: ($scope['_rbac'] ?? true),
-				_multitenancy: ($scope['_multitenancy'] ?? true),
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('SmsAdapter.findOrOpenConversation: findAll failed', ['exception' => $e->getMessage()]);
-			$rows = [];
-		}
-
-		if (is_array($rows) === true && $rows !== []) {
-			return $this->extractId(payload: $this->toArray(value: $rows[0]));
-		}
-
-		return null;
-	}//end findOpenConversation()
+	private function isOwnInbound(array $row, string $contactId): bool {
+		return (string)($row['contactId'] ?? '') === $contactId
+			&& (string)($row['channel'] ?? '') === 'sms'
+			&& (string)($row['direction'] ?? '') === 'inbound';
+	}//end isOwnInbound()
 
 	/**
 	 * Open a new conversation stamped with the inbound time, returning its id or '' when the save fails.
@@ -867,8 +850,10 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @param string $schema The conversation schema slug.
 	 *
 	 * @return string The new conversation id.
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	private function openConversation(object $objectService, array $conversation, string $schema): string {
+	protected function openConversation(object $objectService, array $conversation, string $schema): string {
 		try {
 			$object = $conversation + ['lastInboundAt' => $this->nowIso()];
 			$saved = $objectService->saveObject(

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/queue/spec.md#requirement-the-queue-list-picks-rows-up-in-the-row
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'
@@ -16,11 +17,20 @@ import { applyMenuModules } from '../../src/utils/menuModules.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
-	.filter((name) => name.endsWith('.json')).sort()
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+	.filter((name) => name.endsWith('.json'))
+	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
-const built = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, applyMenuModules(readJson('src', 'menu-layout.simple.json'), []))
+const built = buildProfiledManifest(
+	buildManifest,
+	readJson('src', 'manifest.json'),
+	fragments,
+	applyMenuModules(readJson('src', 'menu-layout.simple.json'), []),
+)
 const simple = built.pages.find((page) => page.id === 'Queue').config
 
 describe('the queue rows (PqQueue)', () => {

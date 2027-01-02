@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * Pipelinq TicketHandlerNameListener.
+ *
+ * Keeps the first name of a ticket's handler on the ticket, so the client
+ * portal can say who handles it without the handler's user id leaving the
+ * server.
+ *
+ * @category Listener
+ * @package  OCA\Pipelinq\Listener
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Listener;
+
+use OCP\IAppConfig;
+use Override;
+
+/**
+ * Writes `handlerName`, the first word of the assignee's display name, on
+ * every ticket save, in memory before the save (like TicketStatusChangesListener).
+ * An assignee that is no Nextcloud user (an agent), or no assignee, leaves it
+ * empty. The user id itself is never copied.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+ */
+class TicketHandlerNameListener extends TicketSaveListener {
+
+	/**
+	 * The ticket property that holds the handler's first name.
+	 *
+	 * @var string
+	 */
+	public const FIELD = 'handlerName';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig    $appConfig The app configuration (the ticket schema id).
+	 * @param AssigneeNames $names     Resolves the assignee to a display name.
+	 */
+	public function __construct(
+		private readonly IAppConfig $appConfig,
+		private readonly AssigneeNames $names,
+	) {
+	}//end __construct()
+
+	/**
+	 * Set `handlerName` when it differs from what the ticket holds.
+	 *
+	 * @param ObjectSave $save The ticket being saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+	 */
+	#[Override]
+	protected function record(ObjectSave $save): void {
+		$ticket = $save->object;
+		$name   = $this->firstName(assignee: ($ticket['assignee'] ?? null));
+		$stored = '';
+		if (is_string($ticket[self::FIELD] ?? null) === true) {
+			$stored = $ticket[self::FIELD];
+		}
+
+		if ($name === $stored) {
+			return;
+		}
+
+		$save->merge(fields: [self::FIELD => $name]);
+	}//end record()
+
+	/**
+	 * The first word of the assignee's display name, or '' when there is none.
+	 *
+	 * @param mixed $assignee The ticket's assignee (a Nextcloud uid, or an agent).
+	 *
+	 * @return string The first name.
+	 */
+	private function firstName(mixed $assignee): string {
+		$display = $this->names->displayName(assignee: $assignee);
+		if ($display === '') {
+			return '';
+		}
+
+		$words = preg_split('/\s+/', $display);
+		if ($words === false) {
+			return $display;
+		}
+
+		return $words[0];
+	}//end firstName()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
+}//end class

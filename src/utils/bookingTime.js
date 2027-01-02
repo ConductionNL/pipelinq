@@ -37,7 +37,11 @@ export function timeOfDay(value) {
 	if (date === null) {
 		return ''
 	}
-	return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0')
+	return (
+		String(date.getHours()).padStart(2, '0')
+		+ ':'
+		+ String(date.getMinutes()).padStart(2, '0')
+	)
 }
 
 /**
@@ -55,7 +59,9 @@ export function timeRange(start, end) {
 		return ''
 	}
 	const to = timeOfDay(end)
-	return to === '' ? from : t('pipelinq', '{start} to {end}', { start: from, end: to })
+	return to === ''
+		? from
+		: t('pipelinq', '{start} to {end}', { start: from, end: to })
 }
 
 /**
@@ -75,6 +81,10 @@ export function slotLabel(start, end, locale) {
 	if (date === null) {
 		return ''
 	}
-	const day = new Intl.DateTimeFormat(locale || getLanguage(), { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
+	const day = new Intl.DateTimeFormat(locale || getLanguage(), {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	}).format(date)
 	return day.charAt(0).toUpperCase() + day.slice(1) + ', ' + timeRange(start, end)
 }

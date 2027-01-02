@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Resolves the configured OpenRegister register id for the Pipelinq app.
@@ -58,7 +59,7 @@ class RegisterResolverService implements RegisterResolverServiceInterface {
 	/**
 	 * Request-scoped memoisation of resolved register ids, keyed by logical name.
 	 *
-	 * Empty until first resolution. Cleared explicitly via {@see flush()}.
+	 * Holds only non-empty ids, so an unconfigured app is read again.
 	 *
 	 * @var array<string, string>
 	 */
@@ -77,7 +78,8 @@ class RegisterResolverService implements RegisterResolverServiceInterface {
 	/**
 	 * Resolve the OpenRegister register id for a consumer domain.
 	 *
-	 * The result is memoised per logical name for the lifetime of the request.
+	 * A configured register id is memoised per logical name for the lifetime of
+	 * the request; an empty answer is read again on the next call.
 	 * Every logical name currently maps to the same instance-scoped `register`
 	 * app-config value, so behaviour is identical to a direct read of that key.
 	 *
@@ -91,6 +93,7 @@ class RegisterResolverService implements RegisterResolverServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pipelinq-or-register-resolver/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function resolve(string $logicalName = 'default'): string {
 		if (array_key_exists($logicalName, $this->cache) === true) {
 			return $this->cache[$logicalName];
@@ -102,7 +105,11 @@ class RegisterResolverService implements RegisterResolverServiceInterface {
 			''
 		);
 
-		$this->cache[$logicalName] = $registerId;
+		// An empty answer is not remembered: the install writes the setting only
+		// after the register import, and a later step of the same run must see it.
+		if ($registerId !== '') {
+			$this->cache[$logicalName] = $registerId;
+		}
 
 		return $registerId;
 	}//end resolve()

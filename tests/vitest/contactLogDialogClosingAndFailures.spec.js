@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/contact-log-dialog/spec.md#requirement-a-contact-moment-is-logged-from-the-ticket-in-its-own-dialog
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -26,12 +27,39 @@ vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => stor
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
-	NcSelect: { name: 'NcSelect', props: ['modelValue', 'options'], emits: ['update:modelValue', 'search'], render: () => h('div') },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	},
+	NcSelect: {
+		name: 'NcSelect',
+		props: ['modelValue', 'options'],
+		emits: ['update:modelValue', 'search'],
+		render: () => h('div'),
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDurationField: { name: 'CnDurationField', props: ['modelValue'], emits: ['update:modelValue'], render: () => h('div') },
-	CnDialog: { name: 'CnDialog', props: ['name', 'eyebrow', 'subtitle', 'width'], emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDurationField: {
+		name: 'CnDurationField',
+		props: ['modelValue'],
+		emits: ['update:modelValue'],
+		render: () => h('div'),
+	},
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'eyebrow', 'subtitle', 'width'],
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 
 const { default: Dialog } = await import('../../src/dialogs/ContactLogDialog.vue')
@@ -42,7 +70,9 @@ const { default: Dialog } = await import('../../src/dialogs/ContactLogDialog.vue
  * @return {Promise<object>} The wrapper.
  */
 async function open() {
-	const w = mount(Dialog, { global: { mocks: { $route: { params: { id: 't-1' } } } } })
+	const w = mount(Dialog, {
+		global: { mocks: { $route: { params: { id: 't-1' } } } },
+	})
 	await flushPromises()
 	return w
 }
@@ -81,7 +111,9 @@ describe('ContactLogDialog closing and failures', () => {
 
 	it('names only the contact moment for a ticket without a reference', async () => {
 		const w = await open()
-		expect(w.findComponent({ name: 'CnDialog' }).props('eyebrow')).toBe('Contact moment')
+		expect(w.findComponent({ name: 'CnDialog' }).props('eyebrow')).toBe(
+			'Contact moment',
+		)
 		expect(w.find('[data-testid="contact-log-parent"] strong').text()).toBe('')
 	})
 
@@ -90,10 +122,14 @@ describe('ContactLogDialog closing and failures', () => {
 		store.getError.mockReturnValue({ status: 422, message: 'invalid' })
 		const w = await open()
 		await saveWith(w, 'Called back')
-		expect(w.find('.contact-log__error[role="alert"]').text()).toBe('The contact moment is not saved. Try again.')
+		expect(w.find('.contact-log__error[role="alert"]').text()).toBe(
+			'The contact moment is not saved. Try again.',
+		)
 		expect(w.emitted('close')).toBeUndefined()
 		expect(bus.emit).not.toHaveBeenCalled()
-		expect(w.find('[data-testid="contact-log-save"]').attributes('disabled')).toBeUndefined()
+		expect(
+			w.find('[data-testid="contact-log-save"]').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('says the session ended instead of the generic error', async () => {
@@ -101,7 +137,9 @@ describe('ContactLogDialog closing and failures', () => {
 		store.getError.mockReturnValue({ status: 401, message: 'unauthorised' })
 		const w = await open()
 		await saveWith(w, 'Called back')
-		expect(w.find('[data-testid="contact-log-session-ended"]').text()).toBe('Your session has ended. Log in again in a new tab, then press Save here.')
+		expect(w.find('[data-testid="contact-log-session-ended"]').text()).toBe(
+			'Your session has ended. Log in again in a new tab, then press Save here.',
+		)
 		expect(w.findAll('.contact-log__error')).toHaveLength(1)
 		expect(w.emitted('close')).toBeUndefined()
 	})

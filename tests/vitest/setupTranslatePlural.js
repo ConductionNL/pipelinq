@@ -26,7 +26,9 @@ import { config } from '@vue/test-utils'
 function translatePlural(app, one, other, count, vars = {}) {
 	return String(count === 1 ? one : other)
 		.replace('%n', String(count))
-		.replace(/\{(\w+)\}/g, (whole, key) => (key in vars ? String(vars[key]) : whole))
+		.replace(/\{(\w+)\}/g, (whole, key) =>
+			key in vars ? String(vars[key]) : whole,
+		)
 }
 
 if (typeof globalThis.n !== 'function') {

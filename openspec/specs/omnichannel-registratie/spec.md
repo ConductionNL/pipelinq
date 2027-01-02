@@ -8,8 +8,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/partial spec — channel-specific metadata form adaptations not yet built as separate UI surface; covered by contactmomenten UI tests
-
 Omnichannel registratie enables KCC agents to register contact moments from any communication channel (telefoon, e-mail, balie, chat, social media, brief) using a unified data model. Regardless of channel, every contact produces a consistent contactmoment record that can be linked to a client and zaak. **54% of klantinteractie-tenders** (28/52) explicitly require omnichannel contact registration with channel-specific metadata.
 
 **Standards**: VNG Klantinteracties (`Contactmoment`, `Kanaal`), Schema.org (`InteractionCounter`, `CommunicateAction`)
@@ -115,6 +113,7 @@ The system MUST support automatically linking contactmomenten to clients and cas
 - AND the agent MUST be able to change the client if needed
 
 #### Scenario: Auto-suggest cases for linking
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 - GIVEN an agent is registering a contact for client "Jan de Vries" who has 3 open zaken
 - WHEN the agent clicks the "Koppel aan zaak" field
 - THEN the system MUST display the 3 open zaken as suggestions (queried from Procest if installed)
@@ -154,6 +153,7 @@ The system MUST define a contactmoment schema in the Pipelinq register for struc
 **Feature tier**: MVP
 
 #### Scenario: Contactmoment schema definition
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 - GIVEN the Pipelinq register in OpenRegister
 - THEN a `contactmoment` schema MUST be defined with the following properties:
   - `timestamp` (datetime, required): when the contact occurred
@@ -179,6 +179,7 @@ The system MUST define a contactmoment schema in the Pipelinq register for struc
 - AND the relationship MUST be stored as array references on both entities
 
 #### Scenario: VNG Klantinteracties alignment
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the VNG Klantinteracties API standard
 - THEN the contactmoment schema MUST be mappable to the VNG `Contactmoment` entity
 - AND the kanaal values MUST align with VNG `Kanaal` enum values
@@ -397,6 +398,7 @@ The system MUST provide integration hooks for KCC-specific workflows and externa
 - AND the chat history MUST be stored as a linked file or inline in the toelichting field
 
 #### Scenario: Webhook for external channel integration
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN an external channel system (e.g., a website chatbot or social media management tool)
 - WHEN the external system sends a POST request to `/api/pipelinq/contactmomenten/webhook`
 - THEN the system MUST validate the payload against the contactmoment schema

@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Forecast\CategoryOverride;
 use OCA\Pipelinq\Service\Support\FindAllAsArrays;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastService implements ForecastServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use FindAllAsArrays;
@@ -81,6 +83,23 @@ class ForecastService implements ForecastServiceInterface {
 	public function computeRollUp(string $ownerId, string $periodId, string $level): array {
 		return $this->rollUpFor(scope: ['owner_id' => $ownerId, 'period_id' => $periodId, 'level' => $level]);
 	}//end computeRollUp()
+
+	/**
+	 * Apply the scope's latest commit and best-case overrides to presented figures.
+	 *
+	 * The figures keep `original_commit` / `original_best_case`; the override id and
+	 * reason are filled in only when an override exists.
+	 *
+	 * @param array<string, mixed> $figures The figures, with commit and best_case.
+	 * @param array{owner_id: string, period_id: string, level: string} $scope The owner, fiscal period and hierarchy level.
+	 *
+	 * @return array<string, mixed> The figures with the overrides applied.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-02
+	 */
+	public function applyOverrides(array $figures, array $scope): array {
+		return $this->withOverrides(rollUp: $figures, scope: $scope);
+	}//end applyOverrides()
 
 	/**
 	 * The override-applied roll-up of one owner, period and level.
@@ -190,13 +209,25 @@ class ForecastService implements ForecastServiceInterface {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-007-01, REQ-FRC-007-02
 	 */
 	public function computeAccuracyScore(?float $weekOneCommit, ?float $actualClosedWon, bool $periodClosed): ?float {
-		if ($periodClosed === false || $weekOneCommit === null || $actualClosedWon === null || $actualClosedWon === 0.0) {
+		if ($periodClosed === false || $this->isScorable(weekOneCommit: $weekOneCommit, actualClosedWon: $actualClosedWon) === false) {
 			return null;
 		}
 
 		$score = 1.0 - (abs($weekOneCommit - $actualClosedWon) / $actualClosedWon);
 		return round($score, 4);
 	}//end computeAccuracyScore()
+
+	/**
+	 * Whether both inputs exist and the actual total is non-zero.
+	 *
+	 * @param float|null $weekOneCommit   The week-1 commit snapshot.
+	 * @param float|null $actualClosedWon The actual closed_won total.
+	 *
+	 * @return bool True when an accuracy score can be computed.
+	 */
+	private function isScorable(?float $weekOneCommit, ?float $actualClosedWon): bool {
+		return ($weekOneCommit !== null && $actualClosedWon !== null && $actualClosedWon !== 0.0);
+	}//end isScorable()
 
 	/**
 	 * Average a set of accuracy scores (e.g. team = average of rep accuracies).
@@ -213,7 +244,7 @@ class ForecastService implements ForecastServiceInterface {
 			return null;
 		}
 
-		return round(array_sum($values) / count($values), 4);
+		return round((float)array_sum($values) / (float)count($values), 4);
 	}//end averageAccuracy()
 
 	/**
@@ -235,7 +266,7 @@ class ForecastService implements ForecastServiceInterface {
 		}
 
 		$window = array_slice($values, 0, 4);
-		return round(array_sum($window) / 4, 4);
+		return round((float)array_sum($window) / 4.0, 4);
 	}//end computeTrailingQuartersAccuracy()
 
 	/**
@@ -333,7 +364,7 @@ class ForecastService implements ForecastServiceInterface {
 	 * @return array<int, array<string, mixed>> The matching objects as arrays.
 	 */
 	private function findObjects(string $schemaKey, array $query): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];

@@ -32,8 +32,11 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\Contracts\QuestionAnsweredNoticeInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
+use OCA\Pipelinq\Listener\Support\QuietWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,13 +52,17 @@ class QuestionAnsweredListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapServiceInterface       $schemaMap Tells a ticket from any other object.
-	 * @param QuestionAnsweredNoticeInterface $notice    Writes the resident's message.
-	 * @param LoggerInterface        $logger    Records a notice that failed.
+	 * The notice (with OpenRegister's object service behind it) is resolved
+	 * from the container only for a ticket update: this listener runs on every
+	 * object update of every app.
+	 *
+	 * @param SchemaMapServiceInterface $schemaMap Tells a ticket from any other object.
+	 * @param ContainerInterface        $container Resolves the notice that writes the resident's message.
+	 * @param LoggerInterface           $logger    Records a notice that failed.
 	 */
 	public function __construct(
 		private readonly SchemaMapServiceInterface $schemaMap,
-		private readonly QuestionAnsweredNoticeInterface $notice,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -69,24 +76,40 @@ class QuestionAnsweredListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
 	 */
+	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatedEvent === false) {
+		// A question a resync marks answered was answered elsewhere; the resident is not told again.
+		if ($event instanceof ObjectUpdatedEvent === false || (new QuietWrite())->silences(event: $event) === true) {
 			return;
 		}
 
 		try {
-			$old = $event->getOldObject();
-			$new = $event->getNewObject();
-			if ($old === null || $this->schemaMap->resolveEntityType(schemaId: (string)$new->getSchema()) !== 'ticket') {
-				return;
-			}
-
-			$after = $new->getObject();
-			if ($this->notice->isAnswered(before: $old->getObject(), after: $after) === true) {
-				$this->notice->tell(ticket: $after, ticketId: (string)$new->getUuid());
-			}
+			$this->noticeIfAnswered(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('QuestionAnsweredListener: the answer notice was skipped', ['error' => $e->getMessage()]);
 		}
 	}//end handle()
+
+	/**
+	 * Tell the resident when a ticket update answered their question.
+	 *
+	 * @param ObjectUpdatedEvent $event The update.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
+	 */
+	private function noticeIfAnswered(ObjectUpdatedEvent $event): void {
+		$old = $event->getOldObject();
+		$new = $event->getNewObject();
+		if ($old === null || $this->schemaMap->resolveEntityType(schemaId: (string)$new->getSchema()) !== 'ticket') {
+			return;
+		}
+
+		$after  = $new->getObject();
+		$notice = $this->container->get(QuestionAnsweredNoticeInterface::class);
+		if ($notice->isAnswered(before: $old->getObject(), after: $after) === true) {
+			$notice->tell(ticket: $after, ticketId: (string)$new->getUuid());
+		}
+	}//end noticeIfAnswered()
 }//end class

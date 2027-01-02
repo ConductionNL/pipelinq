@@ -25,6 +25,7 @@ use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
@@ -244,8 +245,8 @@ class BlastServiceTest extends TestCase {
 	 * @return BlastService
 	 */
 	private function buildService(ContainerInterface $container, IAppConfig $appConfig): BlastService {
-		$mailTransportService = new MailTransportService($container, $appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()));
-		return new BlastService($container, $appConfig, $this->segmentService, $mailTransportService, $this->logger);
+		$mailTransportService = new MailTransportService($container, $appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)), new RegisterResolverService($appConfig));
+		return new BlastService($container, $appConfig, $this->segmentService, $mailTransportService, $this->logger, new RegisterResolverService(appConfig: $appConfig));
 	}//end buildService()
 
 	/**
@@ -312,6 +313,23 @@ class BlastServiceTest extends TestCase {
 	}//end testVariantForIsDeterministicPerContact()
 
 	/**
+	 * A contact lands in variant B exactly when its bucket (crc32 of the id, modulo 100)
+	 * is strictly below the split, so the boundary decides and the same contact never flips.
+	 *
+	 * Buckets: contact-40 is 0, contact-55 is 10, contact-143 is 99.
+	 *
+	 * @return void
+	 */
+	public function testVariantForFollowsTheBucketAgainstTheSplit(): void {
+		$this->assertSame('B', $this->service->variantFor('contact-40', 1));
+		$this->assertSame('A', $this->service->variantFor('contact-55', 10));
+		$this->assertSame('B', $this->service->variantFor('contact-55', 11));
+		$this->assertSame('A', $this->service->variantFor('contact-143', 99));
+		$this->assertSame('B', $this->service->variantFor('contact-143', 100));
+		$this->assertSame('A', $this->service->variantFor('contact-143', 50));
+	}//end testVariantForFollowsTheBucketAgainstTheSplit()
+
+	/**
 	 * variantFor approximates the requested split percentage across a
 	 * large synthetic contact-id population (the spec demands ~2,000/4,000
 	 * per variant at 50%; we permit a 10-point tolerance to stay
@@ -376,6 +394,8 @@ class BlastServiceTest extends TestCase {
 	 * unavailable — fail-closed default (no recipient is treated as
 	 * having lawful basis).
 	 *
+	 * @spec openspec/specs/marketing-compliance/spec.md#scenario-send-blocked-with-missing-consent-list
+	 *
 	 * @return void
 	 */
 	public function testSendBlastFailsClosedWhenComplianceUnavailable(): void {
@@ -398,6 +418,7 @@ class BlastServiceTest extends TestCase {
 		$this->assertSame('skipped-no-consent', $summary['status']);
 		$this->assertSame(0, $summary['queued']);
 		$this->assertSame(1, $summary['skippedNoConsent']);
+		$this->assertSame('draft', $this->objectService->store['blast-1']['status'], 'a blocked send leaves the Blast in draft');
 	}//end testSendBlastFailsClosedWhenComplianceUnavailable()
 
 	/**
@@ -622,6 +643,27 @@ class BlastServiceTest extends TestCase {
 		$this->assertSame('Q4 Gemeente — Variant B (override)', $child['name']);
 		$this->assertSame('blast-parent2', $child['abVariantOf']);
 	}//end testCreateAbVariantHonoursOverrides()
+
+	/**
+	 * A parent read back without a uuid is still named as the variant's parent, by the id it was asked by.
+	 *
+	 * @return void
+	 */
+	public function testCreateAbVariantNamesParentByRequestedIdWhenItHasNoUuid(): void {
+		$this->objectService->store['blast-parent3'] = [
+			'name' => 'Q1 Gemeente',
+			'segmentId' => 'seg-3',
+			'templateId' => 'tmpl-3',
+		];
+
+		$childId = $this->service->createAbVariant('blast-parent3', []);
+		$this->assertNotSame('', $childId);
+
+		$child = end($this->objectService->saved);
+		$this->assertSame('blast-parent3', $child['abVariantOf']);
+		$this->assertSame('Q1 Gemeente (Variant B)', $child['name']);
+		$this->assertSame('draft', $child['status']);
+	}//end testCreateAbVariantNamesParentByRequestedIdWhenItHasNoUuid()
 
 	/**
 	 * Slice 09 — sendBlast with a wired ComplianceService queues compliant
@@ -1043,8 +1085,8 @@ class BlastServiceTest extends TestCase {
 
 		// Use a throttle-counting subclass to assert the rate-limit hook
 		// is invoked between batches without sleeping the test.
-		$mailTransportService = new MailTransportService($this->container, $this->appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()));
-		$service = new class($this->container, $this->appConfig, $this->segmentService, $mailTransportService, $this->logger) extends BlastService {
+		$mailTransportService = new MailTransportService($this->container, $this->appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)), new RegisterResolverService($this->appConfig));
+		$service = new class($this->container, $this->appConfig, $this->segmentService, $mailTransportService, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * @var integer

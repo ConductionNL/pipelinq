@@ -39,7 +39,8 @@
                     "title": {
                         "type": "string",
                         "title": "Title",
-                        "maxLength": 255
+                        "maxLength": 255,
+                        "description": "The name of the scorecard, shown when a reviewer picks one."
                     },
                     "criteria": {
                         "type": "array",
@@ -53,33 +54,39 @@
                             "properties": {
                                 "key": {
                                     "type": "string",
-                                    "title": "Key"
+                                    "title": "Key",
+                                    "description": "A short stable identifier of the criterion; scores refer to it."
                                 },
                                 "label": {
                                     "type": "string",
-                                    "title": "Label"
+                                    "title": "Label",
+                                    "description": "The criterion as the reviewer reads it."
                                 },
                                 "weight": {
                                     "type": "number",
                                     "title": "Weight",
                                     "minimum": 0,
-                                    "default": 1
+                                    "default": 1,
+                                    "description": "How much this criterion counts in the weighted total."
                                 },
                                 "scale": {
                                     "type": "integer",
                                     "title": "Scale",
                                     "minimum": 1,
                                     "maximum": 5,
-                                    "default": 5
+                                    "default": 5,
+                                    "description": "The highest score a reviewer can give on this criterion."
                                 }
                             }
-                        }
+                        },
+                        "description": "What a call is scored on, each with a weight and a scale."
                     },
                     "isActive": {
                         "type": "boolean",
                         "title": "Active",
                         "default": true,
-                        "facetable": true
+                        "facetable": true,
+                        "description": "An inactive scorecard cannot be picked for a new review."
                     }
                 }
             },
@@ -136,7 +143,8 @@
                             "update": [
                                 "pipelinq-call-review"
                             ]
-                        }
+                        },
+                        "description": "The recorded call this review is about."
                     },
                     "scorecard": {
                         "type": "string",
@@ -147,7 +155,8 @@
                             "update": [
                                 "pipelinq-call-review"
                             ]
-                        }
+                        },
+                        "description": "The scorecard the call is scored against."
                     },
                     "agent": {
                         "type": "string",
@@ -157,7 +166,8 @@
                             "update": [
                                 "pipelinq-call-review"
                             ]
-                        }
+                        },
+                        "description": "The agent whose call is reviewed."
                     },
                     "reviewer": {
                         "type": "string",
@@ -167,7 +177,8 @@
                             "update": [
                                 "pipelinq-call-review"
                             ]
-                        }
+                        },
+                        "description": "The member of the call review group who wrote the review."
                     },
                     "scores": {
                         "type": "array",
@@ -186,25 +197,30 @@
                             "properties": {
                                 "key": {
                                     "type": "string",
-                                    "title": "Key"
+                                    "title": "Key",
+                                    "description": "The criterion this score is for."
                                 },
                                 "score": {
                                     "type": "integer",
                                     "title": "Score",
                                     "minimum": 1,
-                                    "maximum": 5
+                                    "maximum": 5,
+                                    "description": "The score given, within the scale of the criterion."
                                 },
                                 "remark": {
                                     "type": "string",
-                                    "title": "Remark"
+                                    "title": "Remark",
+                                    "description": "Why the reviewer gave this score."
                                 }
                             }
-                        }
+                        },
+                        "description": "The score given per criterion of the scorecard."
                     },
                     "total": {
                         "type": "number",
                         "title": "Total",
-                        "readOnly": true
+                        "readOnly": true,
+                        "description": "The weighted total of the scores. Set when the review is saved."
                     },
                     "coachingPoints": {
                         "type": "array",
@@ -217,15 +233,18 @@
                             "properties": {
                                 "text": {
                                     "type": "string",
-                                    "title": "Coaching point"
+                                    "title": "Coaching point",
+                                    "description": "What the agent is asked to work on."
                                 },
                                 "agreedAt": {
                                     "type": "string",
                                     "format": "date-time",
-                                    "title": "Agreed at"
+                                    "title": "Agreed at",
+                                    "description": "When the agent agreed to this coaching point."
                                 }
                             }
-                        }
+                        },
+                        "description": "What the agent is asked to work on after this call."
                     },
                     "status": {
                         "type": "string",
@@ -236,7 +255,8 @@
                             "agreed"
                         ],
                         "default": "draft",
-                        "facetable": true
+                        "facetable": true,
+                        "description": "Where the review stands: draft, shared with the agent, or agreed."
                     }
                 }
             }

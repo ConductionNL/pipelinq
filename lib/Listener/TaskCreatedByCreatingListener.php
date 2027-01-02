@@ -34,6 +34,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Sets `createdBy` on a task that is being created without one.
@@ -68,19 +69,19 @@ class TaskCreatedByCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/user-fields/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;
 		}
 
-		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		$entity = $event->getObject();
-		if ($taskSchema === '' || (string)$entity->getSchema() !== $taskSchema) {
+		if ($this->isTask(schema: (string)$entity->getSchema()) === false) {
 			return;
 		}
 
 		$task = array_merge($entity->getObject(), $event->getModifiedData());
-		if (is_string($task['createdBy'] ?? null) === true && $task['createdBy'] !== '') {
+		if (self::hasCreator(task: $task) === true) {
 			return;
 		}
 
@@ -92,4 +93,28 @@ class TaskCreatedByCreatingListener implements IEventListener {
 		// Merge, never replace: another listener may already have modified the data.
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['createdBy' => $user->getUID()]));
 	}//end handle()
+
+	/**
+	 * Whether a schema id is the configured task schema.
+	 *
+	 * @param string $schema The object's schema id.
+	 *
+	 * @return bool True when the task schema is set up and matches.
+	 */
+	private function isTask(string $schema): bool {
+		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
+
+		return $taskSchema !== '' && $schema === $taskSchema;
+	}//end isTask()
+
+	/**
+	 * Whether the task already names who created it.
+	 *
+	 * @param array<string, mixed> $task The task data being saved.
+	 *
+	 * @return bool True when `createdBy` is a non-empty string.
+	 */
+	private static function hasCreator(array $task): bool {
+		return is_string($task['createdBy'] ?? null) === true && $task['createdBy'] !== '';
+	}//end hasCreator()
 }//end class

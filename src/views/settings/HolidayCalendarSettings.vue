@@ -8,7 +8,9 @@
 	<CnSettingsSection
 		class="holiday-calendar"
 		:name="t('pipelinq', 'Holiday calendar')"
-		:description="t('pipelinq', 'Deadlines skip these days, as they skip the weekend.')">
+		:description="
+			t('pipelinq', 'Deadlines skip these days, as they skip the weekend.')
+		">
 		<template #actions>
 			<NcButton variant="secondary" :disabled="adding" @click="startAdding">
 				{{ t('pipelinq', 'Add closing day') }}
@@ -50,7 +52,12 @@
 
 		<NcLoadingIcon v-if="loading" :size="24" />
 		<p v-else-if="days.length === 0" class="holiday-calendar__empty">
-			{{ t('pipelinq', 'No holidays or closing days in the coming twelve months.') }}
+			{{
+				t(
+					'pipelinq',
+					'No holidays or closing days in the coming twelve months.',
+				)
+			}}
 		</p>
 		<ul v-else class="holiday-calendar__list">
 			<li
@@ -82,7 +89,14 @@
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDateTimePickerNative, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcDateTimePickerNative,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import AddRowActions from '../../components/settings/AddRowActions.vue'
 import {
 	addOwnDay,
@@ -137,7 +151,10 @@ export default {
 		/** @return {Array<{id: string, label: string}>} The national calendars. */
 		calendarOptions() {
 			return [
-				{ id: 'nl-feestdagen-rijksoverheid', label: t('pipelinq', 'The Netherlands, official holidays') },
+				{
+					id: 'nl-feestdagen-rijksoverheid',
+					label: t('pipelinq', 'The Netherlands, official holidays'),
+				},
 				{ id: 'none', label: t('pipelinq', 'None') },
 			]
 		},
@@ -152,11 +169,16 @@ export default {
 		async fetchDays() {
 			this.loading = true
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/settings/holidays'))
+				const { data } = await axios.get(
+					generateUrl('/apps/pipelinq/api/settings/holidays'),
+				)
 				this.calendar = data.calendar || 'none'
 				this.days = Array.isArray(data.days) ? data.days : []
 			} catch {
-				this.error = t('pipelinq', 'The holiday calendar could not be loaded.')
+				this.error = t(
+					'pipelinq',
+					'The holiday calendar could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -168,7 +190,11 @@ export default {
 		 */
 		formatDay(date) {
 			const [y, m, d] = date.split('-').map(Number)
-			return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+			return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			})
 		},
 
 		/**
@@ -176,7 +202,9 @@ export default {
 		 * @return {string}
 		 */
 		kindLabel(kind) {
-			return kind === 'own' ? t('pipelinq', 'own closing day') : t('pipelinq', 'national')
+			return kind === 'own'
+				? t('pipelinq', 'own closing day')
+				: t('pipelinq', 'national')
 		},
 
 		startAdding() {
@@ -199,7 +227,10 @@ export default {
 		/** Add the closing day in the add row. */
 		async saveNew() {
 			if (!this.addForm.date || !this.addForm.name.trim()) return
-			const value = addOwnDay(this.overrides, { date: isoDay(new Date(this.addForm.date)), name: this.addForm.name })
+			const value = addOwnDay(this.overrides, {
+				date: isoDay(new Date(this.addForm.date)),
+				name: this.addForm.name,
+			})
 			if (await this.store({ [OVERRIDES_KEY]: value })) {
 				this.overrides = value
 				this.adding = false
@@ -213,7 +244,14 @@ export default {
 		 * @param {{date: string, name: string}} day The day.
 		 */
 		async remove(day) {
-			if (!confirm(t('pipelinq', 'Remove the closing day "{name}"?', { name: day.name }))) return
+			if (
+				!confirm(
+					t('pipelinq', 'Remove the closing day "{name}"?', {
+						name: day.name,
+					}),
+				)
+			)
+				return
 			const value = removeOwnDay(this.overrides, day)
 			if (await this.store({ [OVERRIDES_KEY]: value })) {
 				this.overrides = value
@@ -239,7 +277,10 @@ export default {
 				this.$emit('saved', data)
 				return true
 			} catch {
-				this.error = t('pipelinq', 'The holiday calendar could not be saved.')
+				this.error = t(
+					'pipelinq',
+					'The holiday calendar could not be saved.',
+				)
 				return false
 			} finally {
 				this.saving = false

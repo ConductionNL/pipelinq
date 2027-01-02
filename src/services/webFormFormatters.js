@@ -66,20 +66,55 @@ function destinationName(schema, fixed) {
  * @return {string} The destination, or '' when the form names none.
  */
 export function webFormDestination(value, row) {
-	const writes = Array.isArray(row?.writes) && row.writes.length > 0
-		? row.writes.filter((write) => write && write.schema)
-		: [{ schema: value?.schema, mapping: row?.mapping }].filter((write) => write.schema)
+	const writes = formWrites(value, row)
 	if (writes.length === 0) {
 		return ''
 	}
+	const fixed =
+		row?.mapping?.fixed
+		?? writes.map((write) => write.mapping?.fixed).find(Boolean)
+		?? {}
+	const names = writes
+		.map((write) =>
+			destinationName(String(write.schema), write.mapping?.fixed ?? fixed),
+		)
+		.join(' + ')
+	return names + fixedSuffix(fixed)
+}
 
-	const fixed = row?.mapping?.fixed ?? writes.map((write) => write.mapping?.fixed).find(Boolean) ?? {}
-	let text = writes.map((write) => destinationName(String(write.schema), write.mapping?.fixed ?? fixed)).join(' + ')
+/**
+ * The writes of a form that name a schema: its `writes`, else its one destination.
+ *
+ * @param {unknown} value The form's `destination` ({register, schema}).
+ * @param {object} row The form.
+ * @return {Array<{schema: string, mapping: object}>} The writes.
+ */
+function formWrites(value, row) {
+	if (Array.isArray(row?.writes) && row.writes.length > 0) {
+		return row.writes.filter((write) => write && write.schema)
+	}
+	return [{ schema: value?.schema, mapping: row?.mapping }].filter(
+		(write) => write.schema,
+	)
+}
+
+/**
+ * The ", category X, channel Y" tail of a destination.
+ *
+ * @param {{category?: unknown, channel?: unknown}} fixed The fixed values.
+ * @return {string} The tail, or ''.
+ */
+function fixedSuffix(fixed) {
+	let text = ''
 	if (fixed.category) {
-		text += t('pipelinq', ', category {category}', { category: String(fixed.category) })
+		text += t('pipelinq', ', category {category}', {
+			category: String(fixed.category),
+		})
 	}
 	if (fixed.channel) {
-		text += t('pipelinq', ', channel {channel}', { channel: String(fixed.channel) })
+		text += t('pipelinq', ', channel {channel}', {
+			channel: String(fixed.channel),
+		})
 	}
 	return text
 }
@@ -131,7 +166,9 @@ export function webFormSubmissions(_value, row) {
 	if (overview === null) {
 		return '…'
 	}
-	return t('pipelinq', '{count} this month', { count: Number(overview.submissionsThisMonth) || 0 })
+	return t('pipelinq', '{count} this month', {
+		count: Number(overview.submissionsThisMonth) || 0,
+	})
 }
 
 /** The formatters for the Intake forms list. */

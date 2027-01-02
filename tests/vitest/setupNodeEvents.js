@@ -18,7 +18,7 @@ import events from 'node:events'
 
 const setMaxListeners = events.setMaxListeners
 
-events.setMaxListeners = function(n, ...eventTargets) {
+events.setMaxListeners = function (n, ...eventTargets) {
 	try {
 		return setMaxListeners.call(this, n, ...eventTargets)
 	} catch (error) {

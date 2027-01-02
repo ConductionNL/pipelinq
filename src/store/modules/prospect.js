@@ -24,8 +24,7 @@ function prospectsUrl(refresh) {
  * @return {void}
  */
 function showRefusal(store, data) {
-	store.error =
-		data.message || data.error || 'Failed to fetch prospects'
+	store.error = data.message || data.error || 'Failed to fetch prospects'
 	store.prospects = []
 	store.total = 0
 }

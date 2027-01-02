@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,11 +8,17 @@
  *
  * @spec openspec/specs/brp-lookup/spec.md
  */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const layout = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+		'utf8',
+	),
+)
 
 /**
  * Every object in the layout with the given id.
@@ -36,7 +42,9 @@ describe('the werkplek Who is it card', () => {
 		const cards = widgetsWithId('simple-call-who')
 		expect(cards.length).toBeGreaterThan(0)
 		for (const card of cards) {
-			const lookup = card.content.actions.find((action) => action.label === 'Look up in the BRP')
+			const lookup = card.content.actions.find(
+				(action) => action.label === 'Look up in the BRP',
+			)
 			expect(lookup).toBeDefined()
 			expect(lookup.variant).toBe('tonal')
 		}

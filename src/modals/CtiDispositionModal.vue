@@ -14,13 +14,22 @@
 	<CnDialog
 		:name="t('pipelinq', 'Call outcome')"
 		:eyebrow="eyebrow"
-		:subtitle="t('pipelinq', 'The call has ended. Record what came of it for the next conversation.')"
+		:subtitle="
+			t(
+				'pipelinq',
+				'The call has ended. Record what came of it for the next conversation.',
+			)
+		"
 		width="form"
 		data-testid="cti-disposition-dialog"
 		@closing="$emit('close')">
 		<form class="cti-disposition" @submit.prevent="submit">
 			<div class="cti-disposition__field">
-				<label for="cti-disposition-subject" class="cti-disposition__label">{{ t('pipelinq', 'Subject') }}</label>
+				<label
+					for="cti-disposition-subject"
+					class="cti-disposition__label"
+					>{{ t('pipelinq', 'Subject') }}</label
+				>
 				<NcTextField
 					id="cti-disposition-subject"
 					v-model="form.subject"
@@ -31,7 +40,9 @@
 					data-testid="cti-disposition-subject"
 					@blur="subjectTouched = true" />
 			</div>
-			<fieldset class="cti-disposition__outcomes" data-testid="cti-disposition-outcome">
+			<fieldset
+				class="cti-disposition__outcomes"
+				data-testid="cti-disposition-outcome">
 				<legend>{{ t('pipelinq', 'Outcome') }}</legend>
 				<NcCheckboxRadioSwitch
 					v-for="option in outcomeOptions"
@@ -43,8 +54,15 @@
 					{{ option.label }}
 				</NcCheckboxRadioSwitch>
 			</fieldset>
-			<div v-if="form.outcome === 'escalated' && queueOptions.length > 0" class="cti-disposition__queue">
-				<label for="cti-disposition-queue" class="cti-disposition__label">{{ t('pipelinq', 'Escalation queue') }}<span class="cti-disposition__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+			<div
+				v-if="form.outcome === 'escalated' && queueOptions.length > 0"
+				class="cti-disposition__queue">
+				<label for="cti-disposition-queue" class="cti-disposition__label"
+					>{{ t('pipelinq', 'Escalation queue')
+					}}<span class="cti-disposition__optional"
+						>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+					></label
+				>
 				<NcSelect
 					v-model="form.queue"
 					inputId="cti-disposition-queue"
@@ -55,11 +73,21 @@
 					:reduce="(o) => o.value"
 					data-testid="cti-disposition-queue" />
 				<p class="cti-disposition__hint">
-					{{ t('pipelinq', 'Only shown when the outcome is Escalated. The ticket goes to this queue.') }}
+					{{
+						t(
+							'pipelinq',
+							'Only shown when the outcome is Escalated. The ticket goes to this queue.',
+						)
+					}}
 				</p>
 			</div>
 			<div class="cti-disposition__field">
-				<label for="cti-disposition-notes" class="cti-disposition__label">{{ t('pipelinq', 'Notes') }}<span class="cti-disposition__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-disposition-notes" class="cti-disposition__label"
+					>{{ t('pipelinq', 'Notes')
+					}}<span class="cti-disposition__optional"
+						>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+					></label
+				>
 				<NcTextArea
 					id="cti-disposition-notes"
 					v-model="form.notes"
@@ -68,7 +96,10 @@
 					rows="3"
 					data-testid="cti-disposition-notes" />
 			</div>
-			<dl v-if="facts.length > 0" class="cti-disposition__facts" data-testid="cti-disposition-facts">
+			<dl
+				v-if="facts.length > 0"
+				class="cti-disposition__facts"
+				data-testid="cti-disposition-facts">
 				<template v-for="fact in facts" :key="fact.label">
 					<dt>{{ fact.label }}</dt>
 					<dd>
@@ -201,7 +232,9 @@ export default {
 	computed: {
 		/** @return {string} "Call · 06 41 22 87 90". */
 		eyebrow() {
-			return [t('pipelinq', 'Conversation'), readablePhone(this.number)].filter(Boolean).join(' · ')
+			return [t('pipelinq', 'Conversation'), readablePhone(this.number)]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -223,14 +256,21 @@ export default {
 		facts() {
 			const facts = []
 			if (this.clientName) {
-				facts.push({ label: t('pipelinq', 'Client'), value: this.clientName })
+				facts.push({
+					label: t('pipelinq', 'Client'),
+					value: this.clientName,
+				})
 			}
 			const length = callLength(this.durationSeconds)
 			if (length) {
 				facts.push({ label: t('pipelinq', 'Duration'), value: length })
 			}
 			if (this.recordedAs) {
-				facts.push({ label: t('pipelinq', 'Recorded as'), value: this.recordedAs, href: this.recordedHref || undefined })
+				facts.push({
+					label: t('pipelinq', 'Recorded as'),
+					value: this.recordedAs,
+					href: this.recordedHref || undefined,
+				})
 			}
 			return facts
 		},

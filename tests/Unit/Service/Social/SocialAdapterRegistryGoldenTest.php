@@ -34,24 +34,25 @@ use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use OCA\Pipelinq\Service\Social\ThreadsAdapter;
 use OCA\Pipelinq\Service\Social\XAdapter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Asks the registry about every network it knows and one it does not, and
  * compares the answers with SocialAdapterRegistryGolden.json. Set
  * SOCIAL_REGISTRY_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\Social\SocialAdapterRegistry
- * @covers \OCA\Pipelinq\Service\Social\IndependentNetworkAdapters
- * @covers \OCA\Pipelinq\Service\Social\MetaNetworkAdapters
- * @uses   \OCA\Pipelinq\Service\Social\BlueskyAdapter
- * @uses   \OCA\Pipelinq\Service\Social\FacebookPageAdapter
- * @uses   \OCA\Pipelinq\Service\Social\InstagramBusinessAdapter
- * @uses   \OCA\Pipelinq\Service\Social\LinkedInAdapter
- * @uses   \OCA\Pipelinq\Service\Social\MastodonAdapter
- * @uses   \OCA\Pipelinq\Service\Social\ThreadsAdapter
- * @uses   \OCA\Pipelinq\Service\Social\XAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialAdapterRegistry::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\IndependentNetworkAdapters::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\MetaNetworkAdapters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\BlueskyAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\LinkedInAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\MastodonAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\ThreadsAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\XAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
 class SocialAdapterRegistryGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/SocialAdapterRegistryGolden.json';
@@ -62,7 +63,7 @@ class SocialAdapterRegistryGoldenTest extends TestCase {
 	 * @return SocialAdapterRegistry
 	 */
 	private function registry(): SocialAdapterRegistry {
-		$gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
+		$gateway = $this->createMock(type: SocialBrokerGateway::class);
 		$gateway->method('readiness')->willReturnCallback(
 			static fn (string $brokerProvider): array => ['state' => 'state-of-' . $brokerProvider, 'reason' => 'reason-of-' . $brokerProvider]
 		);

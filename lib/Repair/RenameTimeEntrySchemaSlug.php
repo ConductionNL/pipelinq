@@ -53,6 +53,7 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Repair\Support\InPlaceSchemaSlugRename;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Renames the time-entry schema slug in place, ahead of the register import.
@@ -99,6 +100,7 @@ class RenameTimeEntrySchemaSlug extends InPlaceSchemaSlugRename implements IRepa
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Namespace the pipelinq time-entry schema slug';
 	}//end getName()

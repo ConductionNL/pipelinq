@@ -79,7 +79,9 @@
 					<span
 						v-if="messages(account)"
 						class="social-accounts__messages"
-						:data-testid="'social-account-messages-' + accountId(account)">
+						:data-testid="
+							'social-account-messages-' + accountId(account)
+						">
 						{{ messagesLabel(account) }}
 					</span>
 					<span
@@ -121,7 +123,11 @@ import {
 	startBrokerConnection,
 } from '../../services/socialApi.js'
 import { networkIcon } from '../../services/socialNetworkIcons.js'
-import { accountStatusChip, messagingLine, networkLimits } from '../../services/socialNetworks.js'
+import {
+	accountStatusChip,
+	messagingLine,
+	networkLimits,
+} from '../../services/socialNetworks.js'
 
 export default {
 	name: 'SocialAccountsView',
@@ -195,7 +201,11 @@ export default {
 			const labels = {
 				receiving: t('pipelinq', 'Messages: receiving'),
 				relink: t('pipelinq', 'Messages: reconnect needed'),
-				paused: t('pipelinq', 'Messages: paused, the read budget is used up'),
+				paused: t(
+					'pipelinq',
+					'Messages: paused, the read budget is used up',
+				),
+
 				retrying: t('pipelinq', 'Messages: not reachable, trying again'),
 				waiting: t('pipelinq', 'Messages: waiting on Meta'),
 			}

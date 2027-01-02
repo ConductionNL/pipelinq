@@ -39,7 +39,7 @@ class MergeMoveTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepsWhatItIsGiven(): void {
-		$record = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$record = $this->createStub(type: ObjectEntityInterface::class);
 		$move = new MergeMove(record: $record, fromUuid: 'from-1', intoUuid: 'into-1');
 
 		$this->assertSame(expected: [$record, 'from-1', 'into-1'], actual: [$move->record, $move->fromUuid, $move->intoUuid]);

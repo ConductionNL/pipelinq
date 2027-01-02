@@ -57,12 +57,14 @@ use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\PosObjectReadWrite;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -102,6 +104,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
  */
 class PosBookkeepingService implements PosBookkeepingServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use PosObjectReadWrite;
 	use InjectedObjectService;
@@ -190,6 +193,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[Override]
 	public function generateZReport(string $reportDate, ?string $terminalId = null): array {
 		if ($this->isValidDate(value: $reportDate) === false) {
 			throw new OCSBadRequestException('reportDate moet in YYYY-MM-DD formaat zijn.');
@@ -220,20 +224,63 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @return array<string, mixed> The Z-report object.
 	 */
 	private function buildZReport(ZReportScope $scope, array $aggregate): array {
+		return array_merge(
+			[
+				'reference' => $this->zReportReference(scope: $scope),
+				'reportDate' => $scope->reportDate,
+				'terminalId' => $scope->terminalId,
+			],
+			$this->zReportTotals(aggregate: $aggregate),
+			$this->zReportState(aggregate: $aggregate)
+		);
+	}//end buildZReport()
+
+	/**
+	 * The state a Z-report starts in: draft without transactions, ready with, and pending in the bookkeeping.
+	 *
+	 * @param array<string, mixed> $aggregate The aggregated totals.
+	 *
+	 * @return array<string, mixed> The creation and settlement moments and the statuses.
+	 */
+	private function zReportState(array $aggregate): array {
 		$status = 'draft';
 		if ($aggregate['transactionCount'] > 0) {
 			$status = 'ready';
 		}
 
+		return [
+			'createdAt' => $this->now(),
+			'settledAt' => $aggregate['settledAt'],
+			'status' => $status,
+			'bookkeepingStatus' => 'pending',
+		];
+	}//end zReportState()
+
+	/**
+	 * The reference of a Z-report: the date, plus the terminal when the report is for one.
+	 *
+	 * @param ZReportScope $scope The report date and terminal filter.
+	 *
+	 * @return string The reference.
+	 */
+	private function zReportReference(ZReportScope $scope): string {
 		$reference = 'Z-' . $scope->reportDate;
 		if ($scope->hasTerminal() === true) {
 			$reference .= '-' . strtoupper((string) $scope->terminalId);
 		}
 
+		return $reference;
+	}//end zReportReference()
+
+	/**
+	 * The totals a Z-report carries over from the day's aggregate.
+	 *
+	 * @param array<string, mixed> $aggregate The aggregated totals.
+	 *
+	 * @return array<string, mixed> The transactions, amounts and breakdowns.
+	 */
+	private function zReportTotals(array $aggregate): array {
 		return [
-			'reference' => $reference,
-			'reportDate' => $scope->reportDate,
-			'terminalId' => $scope->terminalId,
 			'transactionIds' => $aggregate['transactionIds'],
 			'transactionCount' => $aggregate['transactionCount'],
 			'subtotal' => $aggregate['subtotal'],
@@ -242,12 +289,8 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 			'totalTax' => $aggregate['totalTax'],
 			'total' => $aggregate['total'],
 			'paymentMethodBreakdown' => $aggregate['paymentMethodBreakdown'],
-			'createdAt' => $this->now(),
-			'settledAt' => $aggregate['settledAt'],
-			'status' => $status,
-			'bookkeepingStatus' => 'pending',
 		];
-	}//end buildZReport()
+	}//end zReportTotals()
 
 	/**
 	 * Log that a Z-report was generated.
@@ -437,6 +480,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
 	 */
+	#[Override]
 	public function shouldDispatch(): bool {
 		return $this->integrations->shillinq()['installed'] === true;
 	}//end shouldDispatch()
@@ -470,6 +514,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[Override]
 	public function raiseJournalEntry(string $zReportId, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -497,6 +542,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[Override]
 	public function dispatchRaise(array $zReport, ?string $idempotencyKey = null): array {
 		if ($idempotencyKey === null || $idempotencyKey === '') {
 			$idempotencyKey = $this->computeIdempotencyKey(zReport: $zReport);
@@ -607,23 +653,8 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 		$zReport['bookkeepingAttempts'] = $attempts;
 
 		if ($attempts >= $this->maxAttempts()) {
-			$zReport['bookkeepingStatus'] = 'failed';
-
-			$saved = $this->saveZReport(zReport: $zReport);
-
-			$this->sendAlertEmail(
-				subject: 'POS bookkeeping: journaalpost raise naar shillinq permanent gefaald',
-				body: 'Z-report ' . ((string)($zReport['reference'] ?? ($zReport['id'] ?? '')))
-					. ' kon na ' . $attempts . ' pogingen niet naar shillinq worden geraised.'
-			);
-
-			$this->logger->warning(
-				'Pipelinq: POS-day journal raise max-retries exhausted',
-				['zReportId' => (string)($zReport['id'] ?? ''), 'attempts' => $attempts]
-			);
-
-			return $saved;
-		}//end if
+			return $this->giveUpRaise(zReport: $zReport, attempts: $attempts);
+		}
 
 		$zReport['bookkeepingStatus'] = 'pending';
 
@@ -636,6 +667,33 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 
 		return $saved;
 	}//end onRaiseFailure()
+
+	/**
+	 * Mark the Z-report's raise as failed for good, alert by email and log it.
+	 *
+	 * @param array<string, mixed> $zReport  The Z-report with its attempts counted.
+	 * @param int                  $attempts The attempts made.
+	 *
+	 * @return array<string, mixed> The saved Z-report.
+	 */
+	private function giveUpRaise(array $zReport, int $attempts): array {
+		$zReport['bookkeepingStatus'] = 'failed';
+
+		$saved = $this->saveZReport(zReport: $zReport);
+
+		$this->sendAlertEmail(
+			subject: 'POS bookkeeping: journaalpost raise naar shillinq permanent gefaald',
+			body: 'Z-report ' . ((string)($zReport['reference'] ?? ($zReport['id'] ?? '')))
+				. ' kon na ' . $attempts . ' pogingen niet naar shillinq worden geraised.'
+		);
+
+		$this->logger->warning(
+			'Pipelinq: POS-day journal raise max-retries exhausted',
+			['zReportId' => (string)($zReport['id'] ?? ''), 'attempts' => $attempts]
+		);
+
+		return $saved;
+	}//end giveUpRaise()
 
 	/**
 	 * Save a Z-report under its own id.
@@ -679,21 +737,33 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 			'time' => $this->now(),
 			'subject' => (string)($zReport['reference'] ?? $zReportId),
 			'datacontenttype' => 'application/json',
-			'data' => [
-				'idempotencyKey' => $idempotencyKey,
-				'zReportId' => $zReportId,
-				'reference' => (string)($zReport['reference'] ?? ''),
-				'postingDate' => (string)($zReport['reportDate'] ?? ''),
-				'terminalId' => (string)($zReport['terminalId'] ?? ''),
-				'currency' => 'EUR',
-				'subtotal' => (float)($zReport['subtotal'] ?? 0),
-				'totalTax' => (float)($zReport['totalTax'] ?? 0),
-				'total' => (float)($zReport['total'] ?? 0),
-				'taxBreakdown' => (array)($zReport['taxBreakdown'] ?? []),
-				'transactionCount' => (int)($zReport['transactionCount'] ?? 0),
-			],
+			'data' => $this->raiseData(zReport: $zReport, keys: ['idempotencyKey' => $idempotencyKey, 'zReportId' => $zReportId]),
 		];
 	}//end buildRaisePayload()
+
+	/**
+	 * The data block of the journal raise event.
+	 *
+	 * @param array<string, mixed>                              $zReport The Z-report.
+	 * @param array{idempotencyKey: string, zReportId: string} $keys    The idempotency key and the Z-report id.
+	 *
+	 * @return array<string, mixed> The data block.
+	 */
+	private function raiseData(array $zReport, array $keys): array {
+		return [
+			'idempotencyKey' => $keys['idempotencyKey'],
+			'zReportId' => $keys['zReportId'],
+			'reference' => (string)($zReport['reference'] ?? ''),
+			'postingDate' => (string)($zReport['reportDate'] ?? ''),
+			'terminalId' => (string)($zReport['terminalId'] ?? ''),
+			'currency' => 'EUR',
+			'subtotal' => (float)($zReport['subtotal'] ?? 0),
+			'totalTax' => (float)($zReport['totalTax'] ?? 0),
+			'total' => (float)($zReport['total'] ?? 0),
+			'taxBreakdown' => (array)($zReport['taxBreakdown'] ?? []),
+			'transactionCount' => (int)($zReport['transactionCount'] ?? 0),
+		];
+	}//end raiseData()
 
 	/**
 	 * Emit the pipelinq.PosZReport.submitted CloudEvent on Z-report generation.
@@ -898,7 +968,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @throws OCSNotFoundException When the register or schema is not configured.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
@@ -941,29 +1011,17 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @return string|null The greater timestamp, or null when both are empty.
 	 */
 	private function maxIso(?string $left, ?string $right): ?string {
-		$l = $left;
-		if ($left === null || $left === '') {
-			$l = null;
+		// An empty value sorts before every timestamp, so it only wins when both are empty.
+		$greater = (string)$left;
+		if (strcmp($greater, (string)$right) < 0) {
+			$greater = (string)$right;
 		}
 
-		$r = $right;
-		if ($right === null || $right === '') {
-			$r = null;
+		if ($greater === '') {
+			return null;
 		}
 
-		if ($l === null) {
-			return $r;
-		}
-
-		if ($r === null) {
-			return $l;
-		}
-
-		if (strcmp($l, $r) >= 0) {
-			return $l;
-		}
-
-		return $r;
+		return $greater;
 	}//end maxIso()
 
 	/**

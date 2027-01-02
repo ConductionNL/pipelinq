@@ -16,7 +16,9 @@
                   "description": "A closed stage a lead leaves the path through (such as lost): the lead page's stage strip leaves it off unless the lead is in it."
                 }
               }
-            }
+            },
+            "title": "Stages",
+            "description": "Ordered list of CRM stage rules mapped onto Deck stacks (schema:ItemListElement)"
           }
         }
       }

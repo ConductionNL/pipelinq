@@ -29,6 +29,7 @@ PqIncomingCall draws a card the agent acts on.
 - THEN the agent's card calls `POST /api/cti/screen-pop` with the caller's phone number
 - AND the card names that contact with a button that opens their page
 - AND the contactmoment is created and, once the agent opens the contact, linked to it (see REQ-CTI-003)
+@e2e exclude covered by tests/vitest/incomingCallCard.spec.js 'a call with one match' (vitest): 'looks the caller up by the number of the call, once' asserts screenPop is called with +31612345678 and the card names Sanne de Vries; 'opens the client and links the call to them' asserts the open button links the call's contact moment (ticket call-1) to the client and routes to her page
 
 #### Scenario: Multiple contact matches show chooser modal
 
@@ -47,6 +48,7 @@ PqIncomingCall draws a card the agent acts on.
 - THEN the system displays a new contact intake form pre-filled with the caller's E.164 normalised number
 - AND on submission, a new contact is created and the agent is routed to its page
 - AND the contactmoment is linked to the newly created contact
+@e2e exclude covered by tests/vitest/incomingCallCard.spec.js 'stores the new contact, links the call with the notes and opens them' (vitest): New contact opens the intake form with e164 +31612345678, submitting saves the contact, links the call's contact moment (ticket call-1) to it and routes to its page
 
 #### Scenario: Screen-pop delay allows agent to hear greeting
 
@@ -88,6 +90,8 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 - THEN the system MUST produce E.164 format: `+31612345678`
 - AND the original raw number is preserved in the contactmoment
 
+@e2e exclude covered by PhoneNormaliserTest::testNationalNumberWithSpacesKeepsTheRawInput (phpunit): with the default country NL, 06 1234 5678 gives +31612345678 and the raw input comes back as given; making the national branch drop the country code fails it.
+
 #### Scenario: International format number normalised correctly
 
 - GIVEN a phone number arrives in international format with country code: `+33 1 42 68 53 00` (France)
@@ -95,12 +99,16 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 - THEN the system MUST produce E.164 format: `+33142685300`
 - AND the country code is preserved in the normalised number (not forced to org's default)
 
+@e2e exclude covered by PhoneNormaliserTest::testInternationalNumberKeepsItsOwnCountryCode (phpunit): +33 1 42 68 53 00 gives +33142685300 under the NL default, so the French code is kept; forcing the default code fails it.
+
 #### Scenario: E.164 number passes through unchanged
 
 - GIVEN a phone number already in E.164 format: `+31612345678`
 - WHEN the lookup service normalises the number
 - THEN the system returns the same E.164 number unchanged
 - AND the original is still preserved for forensics
+
+@e2e exclude covered by PhoneNormaliserTest::testE164PassesThrough (phpunit): +31612345678 gives the same number as `e164` and as `raw`; reading the leading + as a national number fails it.
 
 #### Scenario: Invalid or unparseable numbers are logged
 
@@ -115,7 +123,6 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 
 ### Requirement: Click-to-Dial Outbound (REQ-CTI-003)
 
-@e2e exclude origination is an outbound call to a PBX the CI instance does not provision, and the phone icon only shows for an agent with a configured platform and an extension reported in `ctiAgentPresence`. The icon is `src/components/CtiClickToDialButton.vue`, mounted beside the phone number of the client contact strip (`ContactLinks`) and on each phone row of the Channels tab (`ContactChannelsSection`), and asserted by tests/vitest/clickToDialBesidePhone.spec.js; the line it reads is asserted by tests/Unit/Service/Cti/DialLineReaderTest.php, and the adapter dispatch by tests/Unit/Service/CtiAdapterRegistryTest.php (testBuiltInsRegistered, testGetThrowsForUnknown, testCustomAdapterCanBeRegistered).
 
 Phone number fields throughout Pipelinq MUST support one-click call initiation.
 
@@ -143,6 +150,7 @@ Phone number fields throughout Pipelinq MUST support one-click call initiation.
 - AND the agent sees a confirmation message: "Call initiated — your extension will ring momentarily"
 
 #### Scenario: Click-to-dial forbidden if agent is on a call
+@e2e exclude covered by tests/vitest/clickToDialBesidePhone.spec.js 'is disabled while the agent is on a call and places none' (vitest): with the line busy the click-to-dial button is disabled, labelled 'Cannot initiate call while on another call', and dial() places no call
 
 - GIVEN the agent's presence state in `cti_agent_presence` is `on-call` or `wrap-up`
 - WHEN the agent clicks the phone icon
@@ -549,13 +557,17 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 - GIVEN the queues "Vergunningen, tweede lijn" (group `zuiddrecht-tweede-lijn-vergunningen`) and "Belastingen, tweede lijn"
 - WHEN an agent closes a call as Escalated and chooses "Vergunningen, tweede lijn"
 - THEN a `followUpTask` is created with `assigneeGroupId` `zuiddrecht-tweede-lijn-vergunningen`
+@e2e exclude covered by EscalationQueuesTest::testAnEscalatedCallGoesToTheChosenQueuesGroup (phpunit): an escalated call closed with queue vergunningen creates a followUpTask whose assigneeGroupId is zuiddrecht-tweede-lijn-vergunningen
 
 #### Scenario: An unknown queue is refused
+@e2e exclude covered by EscalationQueuesTest::testAnUnknownQueueIsRefused (phpunit): an escalated disposition with queue nope throws InvalidArgumentException before any task is saved; CtiControllerTest::testDispositionMapsInvalidArgumentTo400 asserts the controller turns that into a 400 with the message
 - GIVEN the same queues
 - WHEN a disposition arrives with outcome `escalated` and queue `nope`
 - THEN the endpoint answers 400 and creates no task
+@e2e exclude covered by CtiDispositionServiceCoverageTest::testAnUnknownEscalationQueueIsRefused and CtiControllerTest::testDispositionMapsInvalidArgumentTo400 (phpunit): an escalation to queue nope throws 'Unknown escalation queue: nope' before the ticket service or any save is touched, and the controller answers that exception with 400 and its message (each mutation-checked); the two are separate tests, not one chain
 
 #### Scenario: The dialog lists the queues
+@e2e exclude covered by EscalationQueuesTest::testListsTheConfiguredQueues (phpunit), incomingCallCard.spec.js 'hands the wrap-up the escalation queues to choose from' and ctiDispositionModalForm.spec.js 'offers the queue only for an escalated call with queues to pick' (vitest): the configured queues are listed with their labels, the card hands them to the wrap-up dialog, and the dialog offers them in the 'Escalation queue (optional)' select (Dutch 'Escalatiewachtrij (optioneel)') once Escalated is picked; these are three separate tests, not one chain.
 - GIVEN the queues above
 - WHEN the wrap-up dialog opens and the agent picks Escalated
 - THEN "Escalatiewachtrij (optioneel)" lists both queues by label

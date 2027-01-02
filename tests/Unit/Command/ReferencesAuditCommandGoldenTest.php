@@ -27,6 +27,7 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Runs pipelinq:references:audit over read-only and write runs: the exit code,
@@ -36,10 +37,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * unavailable object service and failing writes. Compared with
  * ReferencesAuditCommandGolden.json; set GOLDEN_RECORD=1 to rewrite it, then
  * run once more without it.
- *
- * @covers \OCA\Pipelinq\Command\ReferencesAuditCommand
- * @covers \OCA\Pipelinq\Command\ReferencesAuditRun
  */
+#[CoversClass(\OCA\Pipelinq\Command\ReferencesAuditCommand::class)]
+#[CoversClass(\OCA\Pipelinq\Command\ReferencesAuditRun::class)]
 class ReferencesAuditCommandGoldenTest extends TestCase {
 	use ComparesGolden;
 
@@ -125,7 +125,7 @@ class ReferencesAuditCommandGoldenTest extends TestCase {
 	private function runCase(array $case, bool $write): array {
 		$this->calls = [];
 		$service = $this->objectService(case: $case);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($case, $service): object {
 				if (($case['noService'] ?? false) === true) {

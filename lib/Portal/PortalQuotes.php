@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Portal;
  * Board zuidwaard/PtQuoteAccept: the quotes a client was sent, read in the
  * portal, and `acceptQuote` on a sent one: three statements ticked and the
  * client's name as a signature. Scoped by the client the portal account
- * names (`clientRef`), so a client reads and accepts only their own quotes;
+ * names (`clientId`), so a client reads and accepts only their own quotes;
  * pipelinq's receiver checks that again from the signed assertion.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
@@ -42,6 +42,18 @@ final class PortalQuotes {
 	public const COLLECTION = 'myQuotes';
 
 	/**
+	 * What every signing action shares: posted, on the client's own quote row.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const SIGNING_BASE = [
+		'method' => 'POST',
+		'attachTo' => ['app' => 'pipelinq', 'schema' => 'salesQuote', 'collection' => self::COLLECTION],
+		'rowField' => 'quote',
+		'scopeClaim' => 'clientId',
+	];
+
+	/**
 	 * The statements the client ticks, by field, in the words on the form;
 	 * stored in these words on the accepted quote.
 	 *
@@ -52,6 +64,14 @@ final class PortalQuotes {
 		'statementTerms' => 'Ik ga akkoord met de algemene voorwaarden.',
 		'statementPayment' => 'Ik ga akkoord met de betaaltermijnen in de offerte.',
 	];
+
+	/**
+	 * The one statement the client ticks when signing in the portal, in the
+	 * words of portaliq's sign dialog (board conduction/PtContractSign).
+	 *
+	 * @var string
+	 */
+	public const SIGN_STATEMENT = 'Ik heb dit document gelezen en ik onderteken het.';
 
 	/**
 	 * The lines collection id.
@@ -82,6 +102,40 @@ final class PortalQuotes {
 	];
 
 	/**
+	 * The fields the quote's detail card shows, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DETAIL_FIELDS = [
+		'number',
+		'title',
+		'version',
+		'sentAt',
+		'expiresAt',
+		'paymentTerm',
+		'subtotal',
+		'vatAmount',
+		'total',
+		'status',
+		'acceptedAt',
+		'acceptedName',
+	];
+
+	/**
+	 * What the client reads for each quote status.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STATUS_LABELS = [
+		'draft' => 'In voorbereiding',
+		'sent' => 'Wacht op jouw akkoord',
+		'accepted' => 'Akkoord gegeven',
+		'rejected' => 'Afgewezen',
+		'expired' => 'Verlopen',
+		'ordered' => 'In opdracht',
+	];
+
+	/**
 	 * The client's quotes.
 	 *
 	 * @return array<string, mixed> The collection declaration.
@@ -89,12 +143,26 @@ final class PortalQuotes {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
 	 */
 	public static function collection(): array {
+		return self::identity() + [
+			'columns' => self::columns(),
+			'detail' => self::detail(),
+			'fieldConfigs' => self::fieldConfigs(),
+			'defaultSort' => ['field' => 'sentAt', 'direction' => 'desc'],
+		];
+	}//end collection()
+
+	/**
+	 * What the quotes collection reads and how it is scoped to the client.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function identity(): array {
 		return [
 			'id' => self::COLLECTION,
 			'register' => 'pipelinq',
 			'schema' => 'salesQuote',
 			'scopeField' => 'client',
-			'scopeClaim' => 'clientRef',
+			'scopeClaim' => 'clientId',
 			// A quote reaches the client once it is sent: never a draft
 			// (portaliq reads a list filter as one of its values, as OpenRegister does).
 			'filter' => ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']],
@@ -105,52 +173,56 @@ final class PortalQuotes {
 			// Portaliq writes the first time the client opens a quote, so
 			// the lead and quote pages read "door de klant geopend op ...".
 			'openedAtField' => 'openedAt',
-			'columns' => [
-				['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
-				['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],
-				['field' => 'sentAt', 'label' => 'Verstuurd', 'render' => 'date'],
-				['field' => 'expiresAt', 'label' => 'Geldig tot', 'render' => 'date'],
-				['field' => 'total', 'label' => 'Totaal', 'render' => 'currency'],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
-			],
-			'detail' => [
-				'layout' => 'card',
-				'fields' => [
-					'number',
-					'title',
-					'version',
-					'sentAt',
-					'expiresAt',
-					'paymentTerm',
-					'subtotal',
-					'vatAmount',
-					'total',
-					'status',
-					'acceptedAt',
-					'acceptedName',
-				],
-			],
-			'fieldConfigs' => [
-				'status' => [
-					'valueLabels' => [
-						'draft' => 'In voorbereiding',
-						'sent' => 'Wacht op jouw akkoord',
-						'accepted' => 'Akkoord gegeven',
-						'rejected' => 'Afgewezen',
-						'expired' => 'Verlopen',
-						'ordered' => 'In opdracht',
-					],
-				],
-				'version' => ['label' => 'Versie'],
-				'paymentTerm' => ['label' => 'Betaling'],
-				'subtotal' => ['label' => 'Subtotaal', 'format' => 'eur'],
-				'vatAmount' => ['label' => 'Btw', 'format' => 'eur'],
-				'acceptedAt' => ['label' => 'Akkoord gegeven op'],
-				'acceptedName' => ['label' => 'Akkoord gegeven door'],
-			],
-			'defaultSort' => ['field' => 'sentAt', 'direction' => 'desc'],
 		];
-	}//end collection()
+	}//end identity()
+
+	/**
+	 * The table columns.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function columns(): array {
+		return [
+			['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
+			['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],
+			['field' => 'sentAt', 'label' => 'Verstuurd', 'render' => 'date'],
+			['field' => 'expiresAt', 'label' => 'Geldig tot', 'render' => 'date'],
+			['field' => 'total', 'label' => 'Totaal', 'render' => 'currency'],
+			['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
+		];
+	}//end columns()
+
+	/**
+	 * The detail card.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function detail(): array {
+		return [
+			'layout' => 'card',
+			'fields' => self::DETAIL_FIELDS,
+		];
+	}//end detail()
+
+	/**
+	 * Field labels and formats.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function fieldConfigs(): array {
+		return [
+			'status' => [
+				'valueLabels' => self::STATUS_LABELS,
+			],
+			'version' => ['label' => 'Versie'],
+			'paymentTerm' => ['label' => 'Betaling'],
+			'subtotal' => ['label' => 'Subtotaal', 'format' => 'eur'],
+			'vatAmount' => ['label' => 'Btw', 'format' => 'eur'],
+			'acceptedAt' => ['label' => 'Akkoord gegeven op'],
+			'acceptedName' => ['label' => 'Akkoord gegeven door'],
+		];
+	}//end fieldConfigs()
+
 
 	/**
 	 * The lines of the client's quotes, read through their quote's client
@@ -166,7 +238,7 @@ final class PortalQuotes {
 			'register' => 'pipelinq',
 			'schema' => 'salesQuoteLine',
 			'scopeField' => 'quote',
-			'scopeClaim' => 'clientRef',
+			'scopeClaim' => 'clientId',
 			'via' => [
 				'register' => 'pipelinq',
 				'schema' => 'salesQuote',
@@ -263,7 +335,7 @@ final class PortalQuotes {
 			'rowField' => 'quote',
 			// Only a quote that waits for the client; portaliq refuses it elsewhere.
 			'rowWhen' => ['field' => 'status', 'in' => ['sent']],
-			'scopeClaim' => 'clientRef',
+			'scopeClaim' => 'clientId',
 			'fields' => ['quote', ...array_keys(self::STATEMENTS), 'acceptedName'],
 			'requiredFields' => [...array_keys(self::STATEMENTS), 'acceptedName'],
 			'fieldConfigs' => $fieldConfigs,
@@ -271,4 +343,48 @@ final class PortalQuotes {
 			'successMessage' => 'Bedankt voor je akkoord. We bellen je voor een montagedatum.',
 		];
 	}//end acceptAction()
+	/**
+	 * The portal's signing contract on a quote: `sign`, `decline` and
+	 * `viewDocument` (portaliq docs/operations/signing-a-document.md). The
+	 * client reads the quote's PDF in the dialog, ticks that they read and sign
+	 * it, or declines with a reason (board conduction/PtContractSign).
+	 *
+	 * @return array<int, array<string, mixed>> The three endpoint row actions.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	public static function signingActions(): array {
+		return [
+			self::signingAction(id: 'sign', label: 'Ondertekenen') + [
+				'fields' => ['quote', 'consent'],
+				'requiredFields' => ['consent'],
+			],
+			self::signingAction(id: 'decline', label: 'Weigeren') + [
+				'fields' => ['quote', 'reason'],
+				'requiredFields' => ['reason'],
+			],
+			self::signingAction(id: 'viewDocument', label: 'Document bekijken') + ['fields' => ['quote']],
+		];
+	}//end signingActions()
+
+	/**
+	 * A signing action without its fields. `sign` and `decline` show on a sent
+	 * quote only; `viewDocument` (the `document` endpoint) has no rowWhen, so a
+	 * signed contract stays readable.
+	 *
+	 * @param string $id    The action id.
+	 * @param string $label The button label.
+	 *
+	 * @return array<string, mixed> The action without its fields.
+	 */
+	private static function signingAction(string $id, string $label): array {
+		$action = self::SIGNING_BASE;
+		$path   = 'document';
+		if ($id !== 'viewDocument') {
+			$action['rowWhen'] = ['field' => 'status', 'in' => ['sent']];
+			$path = $id;
+		}
+
+		return $action + ['id' => $id, 'label' => $label, 'endpoint' => '/index.php/apps/pipelinq/api/portal/quotes/'.$path];
+	}//end signingAction()
 }//end class

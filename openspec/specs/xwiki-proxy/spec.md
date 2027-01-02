@@ -52,3 +52,95 @@ produced the rows.
 - WHEN the proxy receives `GET /api/xwiki/search?q=klacht&space=Kennisbank`
 - THEN the proxy MUST return only results whose `space` equals "Kennisbank"
 
+### Requirement: The proxy lists the pages of a space
+
+`GET /api/xwiki/pages?space=&limit=&offset=` SHALL return the pages of one xWiki space
+from the xWiki REST API (`/rest/wikis/xwiki/spaces/<space>/pages`) as
+`{results, total, limit, offset}`. `limit` SHALL be clamped to 1..100 and `offset` to
+0 or more. Without a configured xWiki base URL, or without a space, the envelope SHALL
+be empty rather than an error. Synced from the archived change `xwiki-integration`
+(built in `XWikiController::pages` / `XWikiService::getPages`).
+
+#### Scenario: Pages of a space are listed
+
+@e2e exclude backend proxy contract, no page of its own: tests/Unit/Controller/XWikiControllerTest.php and tests/Unit/Service/XWikiServiceTest.php (with the XWikiSearchGolden and XWikiPageStatusGolden fixtures) cover it; the pages that consume it are covered by tests/e2e/xwiki-integration.spec.ts.
+
+- **GIVEN** the xWiki app provides a base URL
+- **WHEN** a user calls `GET /api/xwiki/pages?space=Klantcontact&limit=10`
+- **THEN** the proxy SHALL return the page summaries of space `Klantcontact`
+- **AND** the envelope SHALL carry `limit` 10 and `offset` 0.
+
+#### Scenario: No space or no base URL gives an empty list
+
+@e2e exclude backend proxy contract, no page of its own: tests/Unit/Controller/XWikiControllerTest.php and tests/Unit/Service/XWikiServiceTest.php (with the XWikiSearchGolden and XWikiPageStatusGolden fixtures) cover it; the pages that consume it are covered by tests/e2e/xwiki-integration.spec.ts.
+
+- **GIVEN** no xWiki base URL is available, or the request names no space
+- **WHEN** a user calls `GET /api/xwiki/pages`
+- **THEN** the proxy SHALL return `{results: [], total: 0}` with HTTP 200.
+
+### Requirement: The proxy returns one page's content, sanitised
+
+`GET /api/xwiki/page/{wiki}/{page}` SHALL return `{id, title, content, url, modified,
+space}` for one page, `wiki` defaulting to `xwiki`. The page's rendered HTML SHALL be
+sanitised before it is returned: `<script>` and `<style>` elements, `on*` event
+handler attributes and `javascript:` URLs in `href`/`src` are removed. The controller
+SHALL sanitise the content again before responding. Synced from the archived change
+`xwiki-integration`.
+
+#### Scenario: Script and event handlers are stripped
+
+@e2e exclude backend proxy contract, no page of its own: tests/Unit/Controller/XWikiControllerTest.php and tests/Unit/Service/XWikiServiceTest.php (with the XWikiSearchGolden and XWikiPageStatusGolden fixtures) cover it; the pages that consume it are covered by tests/e2e/xwiki-integration.spec.ts.
+
+- **GIVEN** an xWiki page whose content holds `<script>`, an `onclick` attribute and a
+  `javascript:` link
+- **WHEN** the page is fetched through the proxy
+- **THEN** the returned `content` SHALL hold none of them
+- **AND** the `javascript:` link SHALL be replaced by `#`.
+
+### Requirement: The proxy reports xWiki availability
+
+`GET /api/xwiki/status` SHALL return `{available, version, baseUrl, source}`. With no
+base URL `available` SHALL be false and `source` `unconfigured`; otherwise the proxy
+SHALL probe `<base>/rest` (short timeout), read the version from it, and report
+`source` `xwiki-app` when the base URL came from the xWiki app's `SettingsManager`.
+The xWiki base URL SHALL come only from the xWiki app; pipelinq SHALL hold no typed
+fallback URL. Synced from the archived change `xwiki-integration`, without its
+per-user token authentication and its admin base-URL setting, which were not built.
+
+#### Scenario: Unconfigured xWiki reports unavailable
+
+@e2e exclude backend proxy contract, no page of its own: tests/Unit/Controller/XWikiControllerTest.php and tests/Unit/Service/XWikiServiceTest.php (with the XWikiSearchGolden and XWikiPageStatusGolden fixtures) cover it; the pages that consume it are covered by tests/e2e/xwiki-integration.spec.ts.
+
+- **GIVEN** the xWiki app is not installed
+- **WHEN** a user calls `GET /api/xwiki/status`
+- **THEN** the response SHALL be `available: false`, `source: unconfigured`.
+
+### Requirement: Proxy responses are cached for the configured TTL
+
+Search, page-list and page responses SHALL be cached in the distributed cache, keyed on
+their parameters, for `xwiki_cache_ttl` seconds (admin setting, default 300; a value
+of 0 or less falls back to 300). Synced from the archived change `xwiki-integration`.
+
+#### Scenario: A repeated search is served from the cache
+
+@e2e exclude backend proxy contract, no page of its own: tests/Unit/Controller/XWikiControllerTest.php and tests/Unit/Service/XWikiServiceTest.php (with the XWikiSearchGolden and XWikiPageStatusGolden fixtures) cover it; the pages that consume it are covered by tests/e2e/xwiki-integration.spec.ts.
+
+- **GIVEN** a search for `paspoort` was answered less than `xwiki_cache_ttl` seconds ago
+- **WHEN** the same search is made again
+- **THEN** the proxy SHALL answer from the cache without contacting xWiki.
+
+### Requirement: A failing proxy call answers with an empty envelope
+
+When a proxy call fails, the controller SHALL log a warning and answer HTTP 200 with an
+empty payload carrying `error: "unavailable"` (search and pages: an empty result
+envelope; page: empty fields; status: `available: false`, `source: error`), so a
+widget shows its unavailable state instead of an error. Synced from the archived
+change `xwiki-integration`.
+
+#### Scenario: xWiki down gives the unavailable envelope
+
+@e2e exclude backend proxy contract, no page of its own: tests/Unit/Controller/XWikiControllerTest.php and tests/Unit/Service/XWikiServiceTest.php (with the XWikiSearchGolden and XWikiPageStatusGolden fixtures) cover it; the pages that consume it are covered by tests/e2e/xwiki-integration.spec.ts.
+
+- **GIVEN** the xWiki server does not answer
+- **WHEN** a user calls `GET /api/xwiki/search?q=paspoort`
+- **THEN** the response SHALL be HTTP 200 with `results: []` and `error: "unavailable"`.

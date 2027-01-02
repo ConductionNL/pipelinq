@@ -31,7 +31,9 @@ export function parseOverrides(raw) {
 	if (typeof raw !== 'string' || raw.trim() === '') return {}
 	try {
 		const parsed = JSON.parse(raw)
-		return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+		return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+			? parsed
+			: {}
 	} catch {
 		return {}
 	}
@@ -46,7 +48,9 @@ export function parseOverrides(raw) {
  */
 export function addOwnDay(raw, day) {
 	const overrides = parseOverrides(raw)
-	const own = Array.isArray(overrides[ALL_CALENDARS]) ? overrides[ALL_CALENDARS] : []
+	const own = Array.isArray(overrides[ALL_CALENDARS])
+		? overrides[ALL_CALENDARS]
+		: []
 	const entry = { date: day.date, name: day.name.trim() }
 	if (!own.some((e) => e.date === entry.date && e.name === entry.name)) {
 		own.push(entry)
@@ -64,7 +68,9 @@ export function addOwnDay(raw, day) {
  */
 export function removeOwnDay(raw, day) {
 	const overrides = parseOverrides(raw)
-	const own = (Array.isArray(overrides[ALL_CALENDARS]) ? overrides[ALL_CALENDARS] : []).filter(
+	const own = (
+		Array.isArray(overrides[ALL_CALENDARS]) ? overrides[ALL_CALENDARS] : []
+	).filter(
 		(e) => !(sameDay(e.date, day.date) && (e.name || '') === (day.name || '')),
 	)
 	return JSON.stringify({ ...overrides, [ALL_CALENDARS]: own })

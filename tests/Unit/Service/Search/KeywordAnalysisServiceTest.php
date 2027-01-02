@@ -23,12 +23,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Search;
 use OCA\Pipelinq\Service\Search\ExpectedCtrCurve;
 use OCA\Pipelinq\Service\Search\KeywordAnalysisService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\KeywordAnalysisService
- * @uses \OCA\Pipelinq\Service\Search\ExpectedCtrCurve
- * @uses \OCA\Pipelinq\Service\Search\QueryContest
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordAnalysisService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\ExpectedCtrCurve::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\QueryContest::class)]
 class KeywordAnalysisServiceTest extends TestCase {
 
 	/**
@@ -269,7 +269,11 @@ class KeywordAnalysisServiceTest extends TestCase {
 			$this->row('woo', '/b', 0, 50, 30.0),
 		];
 
-		$this->assertSame([], $this->analysis->cannibalisation(rows: $rows, minImpressions: 100, minPageShare: 0.20));
+		// Materiality 0: the 5 percent page costs a little click-through, so
+		// only the share floor keeps this query out.
+		$this->assertSame(expected: [], actual: $this->analysis->cannibalisation(rows: $rows, minImpressions: 100, minPageShare: 0.20, materiality: 0.0));
+		$atItsShare = $this->analysis->cannibalisation(rows: $rows, minImpressions: 100, minPageShare: 0.05, materiality: 0.0);
+		$this->assertCount(expectedCount: 1, haystack: $atItsShare);
 	}//end testASecondPageBelowTheShareFloorIsNotAFinding()
 
 	/**

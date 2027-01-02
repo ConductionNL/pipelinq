@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Asserts the schema lifecycle and notification annotations are well-formed.
@@ -123,10 +124,9 @@ class RegisterAnnotationsTest extends TestCase {
 	 * @param string $name The schema name.
 	 * @param array<string, mixed> $schema The schema definition.
 	 *
-	 * @dataProvider lifecycleSchemaProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('lifecycleSchemaProvider')]
 	public function testLifecycleAnnotationIsWellFormed(string $name, array $schema): void {
 		$lifecycle = self::annotation(schema: $schema, key: 'x-openregister-lifecycle');
 		$this->assertIsArray(actual: $lifecycle, message: "Schema {$name} lifecycle must be an array.");
@@ -249,7 +249,7 @@ class RegisterAnnotationsTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'Expected at least one transition notification.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'Expected at least one transition notification.');
 	}//end testNotificationActionKeysResolveToTransitionNames()
 
 	/**
@@ -363,7 +363,7 @@ class RegisterAnnotationsTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'Expected at least one calculation annotation.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'Expected at least one calculation annotation.');
 	}//end testCalculationAnnotationsAreWellFormed()
 
 	/**
@@ -493,7 +493,7 @@ class RegisterAnnotationsTest extends TestCase {
 			$checked++;
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'Expected at least one archival annotation.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'Expected at least one archival annotation.');
 	}//end testArchivalAnnotationsAreWellFormed()
 
 	/**

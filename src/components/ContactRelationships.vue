@@ -223,11 +223,15 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import RemoveRelationshipDialog from '../dialogs/RemoveRelationshipDialog.vue'
-import { editedRelationshipPair, linkedEntityName, newRelationshipPair, relationshipKind } from '../services/relationshipPayloads.js'
+import {
+	editedRelationshipPair,
+	linkedEntityName,
+	newRelationshipPair,
+	relationshipKind,
+} from '../services/relationshipPayloads.js'
 import { parseRelationshipTypes } from '../services/relationshipTypes.js'
 import { useObjectStore } from '../store/modules/object.js'
 import { useSettingsStore } from '../store/modules/settings.js'
-
 
 export default {
 	name: 'ContactRelationships',
@@ -306,7 +310,9 @@ export default {
 		 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
 		 */
 		relationshipTypes() {
-			return parseRelationshipTypes(useSettingsStore().config?.relationship_types)
+			return parseRelationshipTypes(
+				useSettingsStore().config?.relationship_types,
+			)
 		},
 
 		/**
@@ -402,7 +408,10 @@ export default {
 		 */
 		async loadEntityName(entityId, entityType) {
 			const type = entityType === 'client' ? 'client' : 'contact'
-			this.entityNameCache[entityId] = await linkedEntityName(this.objectStore, { id: entityId, type })
+			this.entityNameCache[entityId] = await linkedEntityName(
+				this.objectStore,
+				{ id: entityId, type },
+			)
 		},
 
 		getEntityName(entityId) {
@@ -439,9 +448,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-contacts-ui/tasks.md#task-13
 		 */
 		onTypeSelect(typeValue) {
-			const typeObj = this.relationshipTypes.find(
-				(t) => t.value === typeValue,
-			)
+			const typeObj = this.relationshipTypes.find((t) => t.value === typeValue)
 			if (typeObj) {
 				this.addForm._inverse = typeObj.inverse
 				this.addForm._category = typeObj.category
@@ -561,9 +568,7 @@ export default {
 			const toEntityOption = this.entityOptions.find(
 				(e) => e.id === this.addForm.toContact,
 			)
-			return toEntityOption
-				? toEntityOption.entityType
-				: 'contact'
+			return toEntityOption ? toEntityOption.entityType : 'contact'
 		},
 
 		/**

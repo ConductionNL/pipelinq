@@ -9,7 +9,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { refundApprover, refundLimitFrom } from '../../src/services/posRefundLimit.js'
+import {
+	refundApprover,
+	refundLimitFrom,
+} from '../../src/services/posRefundLimit.js'
 
 describe('refundLimitFrom', () => {
 	it('reads euros, with a dot or a comma', () => {

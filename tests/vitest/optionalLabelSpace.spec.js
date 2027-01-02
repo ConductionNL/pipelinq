@@ -32,7 +32,9 @@ function vueFiles(dir) {
 
 describe('an optional field label', () => {
 	it('does not start its "(optional)" span with a plain space the compiler strips', () => {
-		const offenders = vueFiles(SRC).filter((file) => /__optional"> \{\{/.test(fs.readFileSync(file, 'utf8')))
+		const offenders = vueFiles(SRC).filter((file) =>
+			/__optional"> \{\{/.test(fs.readFileSync(file, 'utf8')),
+		)
 		expect(offenders.map((file) => path.relative(SRC, file))).toEqual([])
 	})
 })

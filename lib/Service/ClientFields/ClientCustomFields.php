@@ -26,12 +26,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\ClientFields;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
+
 /**
  * Pure rules: no storage, no OpenRegister.
  *
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 class ClientCustomFields {
+
+	/**
+	 * The app config the list and the client schema are read from.
+	 *
+	 * @var string
+	 */
+	public const APP = AppIdentity::APP_ID;
 
 	/**
 	 * The app-config key holding the fields as JSON.
@@ -91,17 +100,14 @@ class ClientCustomFields {
 		}
 
 		$fields = [];
-		foreach ($decoded as $row) {
-			if (is_array($row) === false || $this->refusal(data: $row) !== null) {
+		foreach (array_filter($decoded, 'is_array') as $row) {
+			if ($this->refusal(data: $row) !== null) {
 				continue;
 			}
 
-			$field = $this->normalise(data: $row);
-			if (is_string($row['key'] ?? null) === true && $row['key'] !== '') {
-				$field['key'] = $row['key'];
-			}
-
-			$fields[] = $field;
+			// The key it was stored under is kept when it is a non-empty string.
+			$storedKey = array_filter(['key' => ($row['key'] ?? null)], static fn (mixed $key): bool => is_string($key) === true && $key !== '');
+			$fields[]  = array_merge($this->normalise(data: $row), $storedKey);
 		}
 
 		return $fields;
@@ -141,8 +147,7 @@ class ClientCustomFields {
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function refusal(array $data): ?string {
-		$label = trim((string) ($data['label'] ?? ''));
-		if ($label === '' || mb_strlen($label) > self::MAX_LABEL || $this->keyOf(label: $label) === '') {
+		if ($this->labelIsValid(label: trim((string) ($data['label'] ?? ''))) === false) {
 			return 'Give the field a label of at most 80 characters with at least one letter.';
 		}
 
@@ -161,6 +166,17 @@ class ClientCustomFields {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether a label is short enough and yields a key.
+	 *
+	 * @param string $label The trimmed label.
+	 *
+	 * @return bool True when the label is acceptable.
+	 */
+	private function labelIsValid(string $label): bool {
+		return $label !== '' && mb_strlen($label) <= self::MAX_LABEL && $this->keyOf(label: $label) !== '';
+	}//end labelIsValid()
 
 	/**
 	 * The field as stored: label, key from the label, type, and the type's details.
@@ -297,20 +313,36 @@ class ClientCustomFields {
 
 		$seen = [];
 		foreach ($options as $option) {
-			if (mb_strlen($option) > self::MAX_OPTION) {
-				return 'An option has at most 80 characters.';
+			$refusal = $this->optionRefusal(option: $option, seen: $seen);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
-			$lower = mb_strtolower($option);
-			if (isset($seen[$lower]) === true) {
-				return 'Each option may appear only once.';
-			}
-
-			$seen[$lower] = true;
+			$seen[mb_strtolower($option)] = true;
 		}
 
 		return null;
 	}//end optionsRefusal()
+
+	/**
+	 * Why one option of a choice is refused: too long, or already given (case ignored); or null.
+	 *
+	 * @param string              $option The option.
+	 * @param array<string, true> $seen   The options before it, lower-cased.
+	 *
+	 * @return string|null
+	 */
+	private function optionRefusal(string $option, array $seen): ?string {
+		if (mb_strlen($option) > self::MAX_OPTION) {
+			return 'An option has at most 80 characters.';
+		}
+
+		if (isset($seen[mb_strtolower($option)]) === true) {
+			return 'Each option may appear only once.';
+		}
+
+		return null;
+	}//end optionRefusal()
 
 	/**
 	 * Whether a value is absent or empty text.

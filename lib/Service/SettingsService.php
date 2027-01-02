@@ -35,19 +35,13 @@ use OCA\Pipelinq\Service\Note\NoteTemplates;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use Override;
 use Psr\Log\LoggerInterface;
-use UnexpectedValueException;
 
 /**
  * Service for managing Pipelinq settings.
  *
  * @spec openspec/changes/archive/2026-06-14-migrate-kennisbank-to-xwiki-leaf/tasks.md#task-1.2
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `RelationshipTypes::isStorable()`,
- *  `QuoteSettings::refusal()` and `PipelineValueDropAlert::isValidThreshold()`
- *  are pure predicates over the written data. They are statics on those
- *  classes so the rule and the service that depends on it cannot drift, and
- *  there is no state an injected instance could hold.
  */
 class SettingsService implements SettingsServiceInterface {
 	private const CONFIG_KEYS = [
@@ -188,7 +182,6 @@ class SettingsService implements SettingsServiceInterface {
 		'programmeTask_schema',
 		'programmeTeamMember_schema',
 		'programmeWorkItem_schema',
-		'programmeCycle_schema',
 		'programmeEstimate_schema',
 		'estimationScale_schema',
 		// Where a programme's progress figure comes from by default, with a
@@ -465,6 +458,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 	 */
+	#[Override]
 	public function getSettings(): array {
 		$config = [];
 		foreach (self::CONFIG_KEYS as $key) {
@@ -505,12 +499,9 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
+	#[Override]
 	public function updateSettings(array $data): array {
 		(new SettingsValueGuard())->refuse(data: $data);
-		$this->refuseMalformedRelationshipTypes(data: $data);
-		$this->refuseMalformedNoteTemplates(data: $data);
-		$this->refuseBrokenQuoteSettings(data: $data);
-		$this->refuseADropThresholdOutOfRange(data: $data);
 
 		$this->writePlainKeys(data: $data, keys: self::CONFIG_KEYS);
 		$this->writePlainKeys(data: $data, keys: array_keys(array: self::TUNABLE_DEFAULTS));
@@ -560,101 +551,6 @@ class SettingsService implements SettingsServiceInterface {
 	}//end writeSecretKeys()
 
 	/**
-	 * Refuse a relationship-type list that is not a JSON list of types with a
-	 * value, so the stored list stays as it was.
-	 *
-	 * @param array $data The settings data being written.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the list is malformed.
-	 *
-	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
-	 */
-	private function refuseMalformedRelationshipTypes(array $data): void {
-		if (isset($data[RelationshipTypes::CONFIG_KEY]) === false) {
-			return;
-		}
-
-		if (RelationshipTypes::isStorable(raw: (string) $data[RelationshipTypes::CONFIG_KEY]) === true) {
-			return;
-		}
-
-		throw new UnexpectedValueException('The relationship types are not a list of types with a value');
-	}//end refuseMalformedRelationshipTypes()
-
-	/**
-	 * Refuse a note-template list that is not a JSON list of complete templates,
-	 * so the stored list stays as it was. An empty value (the shipped list) passes.
-	 *
-	 * @param array $data The settings data being written.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the list is malformed.
-	 *
-	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
-	 */
-	private function refuseMalformedNoteTemplates(array $data): void {
-		if (isset($data[NoteTemplates::CONFIG_KEY]) === false || trim((string) $data[NoteTemplates::CONFIG_KEY]) === '') {
-			return;
-		}
-
-		if (NoteTemplates::isStorable(raw: (string) $data[NoteTemplates::CONFIG_KEY]) === true) {
-			return;
-		}
-
-		throw new UnexpectedValueException('The note templates are not a list of templates with a name, a text and a known kind');
-	}//end refuseMalformedNoteTemplates()
-
-	/**
-	 * Refuse quote settings that would break quotes (a number format without
-	 * the year and counter once each, days outside 1 to 365, an unknown VAT
-	 * class, a folder that is not a folder in Files), so the stored value
-	 * stays as it was.
-	 *
-	 * @param array $data The settings data being written.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When a quote setting cannot be stored.
-	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
-	 */
-	private function refuseBrokenQuoteSettings(array $data): void {
-		$reason = QuoteSettings::refusal(data: $data);
-		if ($reason === null) {
-			return;
-		}
-
-		throw new UnexpectedValueException($reason);
-	}//end refuseBrokenQuoteSettings()
-
-	/**
-	 * Refuse a pipeline value drop threshold that is not empty and not a whole
-	 * number from 1 to 100, so the stored threshold stays as it was.
-	 *
-	 * @param array $data The settings data being written.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the threshold is out of range.
-	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
-	 */
-	private function refuseADropThresholdOutOfRange(array $data): void {
-		if (isset($data[PipelineValueDropAlert::CONFIG_KEY]) === false) {
-			return;
-		}
-
-		if (PipelineValueDropAlert::isValidThreshold(value: (string) $data[PipelineValueDropAlert::CONFIG_KEY]) === true) {
-			return;
-		}
-
-		throw new UnexpectedValueException('Enter a number from 1 to 100, or leave it empty');
-	}//end refuseADropThresholdOutOfRange()
-
-	/**
 	 * Load settings by importing the register JSON via ConfigurationService.
 	 * Delegates to SettingsLoadService.
 	 *
@@ -666,6 +562,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec                                        openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-16
 	 * @spec                                        openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 */
+	#[Override]
 	public function loadSettings(bool $force = false): array {
 		$result = $this->settingsLoadService->loadSettings(force: $force);
 
@@ -684,6 +581,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function createDefaultPipelines(): void {
 		$this->pipelineService->createDefaultPipelines();
 	}//end createDefaultPipelines()
@@ -696,6 +594,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/skill-routing/spec.md
 	 */
+	#[Override]
 	public function createDefaultSkills(): void {
 		$this->skillService->createDefaultSkills();
 	}//end createDefaultSkills()
@@ -708,6 +607,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array The user settings as key-boolean pairs.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-15
 	 */
+	#[Override]
 	public function getUserSettings(string $userId): array {
 		$settings = [];
 		foreach (self::USER_SETTING_DEFAULTS as $key => $default) {
@@ -731,6 +631,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array The updated user settings.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-17
 	 */
+	#[Override]
 	public function updateUserSettings(string $userId, array $data): array {
 		foreach (array_keys(array: self::USER_SETTING_DEFAULTS) as $key) {
 			if (array_key_exists(key: $key, array: $data) === true) {

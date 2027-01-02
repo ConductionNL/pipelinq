@@ -4,8 +4,8 @@
  * Pipelinq ProgrammeController.
  *
  * What a programme page asks for: the work under it, how far along it is and
- * where that figure came from, the act that links a piece of work, and the act
- * that closes a cycle.
+ * where that figure came from, the act that links a piece of work, and the
+ * chart of a cycle (a planninq iteration, which planninq closes).
  *
  * The progress route ALWAYS names its mode, including when it cannot compute
  * one. A percentage with no provenance cannot be argued with, and somebody
@@ -60,7 +60,7 @@ class ProgrammeController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param ProgrammePortfolioServiceInterface $portfolio Work items and progress.
 	 * @param ProgrammeEstimationServiceInterface $estimation Scales, estimates and cycles.
-	 * @param ObjectServiceInterface $objectService Reads one programme or cycle.
+	 * @param ObjectServiceInterface $objectService Reads one programme or cycle (a planninq iteration).
 	 * @param IAppManager $appManager Answers which apps this instance has.
 	 */
 	public function __construct(
@@ -161,36 +161,12 @@ class ProgrammeController extends Controller {
 	}//end progress()
 
 	/**
-	 * Close a cycle, writing its versioned snapshot.
-	 *
-	 * @param string $cycleId The cycle's uuid.
-	 *
-	 * @return JSONResponse The cycle, or the refusal.
-	 *
-	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-cycle-shall-snapshot-its-progress-when-it-closes-req-prj-006
-	 */
-	#[NoAdminRequired]
-	public function closeCycle(string $cycleId): JSONResponse {
-		$cycle = $this->readObject(id: $cycleId);
-		if ($cycle === null) {
-			return new JSONResponse(['error' => 'You may not read this cycle.'], 403);
-		}
-
-		return $this->respond(
-			result: $this->estimation->closeCycle(
-				cycle: $cycle,
-				tasks: $this->portfolio->read(
-					schemaKey: 'programmeTask_schema',
-					filters: ['cycle' => trim($cycleId)],
-				),
-			)
-		);
-	}//end closeCycle()
-
-	/**
 	 * What a cycle's chart reads, and the live figures beside it.
 	 *
-	 * @param string $cycleId The cycle's uuid.
+	 * A cycle is a planninq iteration, read with the caller's rights; without
+	 * planninq, or without access, it does not resolve and the answer is 403.
+	 *
+	 * @param string $cycleId The iteration's uuid.
 	 *
 	 * @return JSONResponse The chart and the live figures.
 	 *

@@ -23,12 +23,12 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The drop notification reads as the board draws it and opens the pipeline.
- *
- * @covers \OCA\Pipelinq\Notification\Notifier
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierPipelineValueDropTest extends TestCase {
 
 	/**
@@ -41,13 +41,14 @@ class NotifierPipelineValueDropTest extends TestCase {
 	/**
 	 * Prepare the drop notification in a language.
 	 *
-	 * @param string $language The translator's language code.
+	 * @param string                $language  The translator's language code.
+	 * @param array<string, string> $catalogue Translations the translator looks up first.
 	 *
 	 * @return void
 	 */
-	private function prepare(string $language): void {
+	private function prepare(string $language, array $catalogue = []): void {
 		$this->calls = [];
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createStub(type: INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn('pipeline_value_drop');
 		$notification->method('getSubjectParameters')->willReturn(['percent' => 23, 'from' => 412000, 'to' => 317000]);
@@ -62,14 +63,14 @@ class NotifierPipelineValueDropTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(
-			callback: static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array) $parameters)
+			callback: static fn (string $text, array|string $parameters = []): string => vsprintf(($catalogue[$text] ?? $text), (array) $parameters)
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createStub(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img.svg');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
@@ -102,4 +103,27 @@ class NotifierPipelineValueDropTest extends TestCase {
 
 		$this->assertStringContainsString(needle: '(from 412.000 to 317.000 euro)', haystack: $this->calls['setParsedSubject'][0]);
 	}//end testDutchGroupsThousandsWithADot()
+
+	/**
+	 * With the shipped Dutch catalogue the notification reads word for word as the board's sample.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+	 */
+	public function testDutchReadsAsTheBoardsSample(): void {
+		$nl = json_decode(
+			(string) file_get_contents(__DIR__ . '/../../../l10n/nl.json'),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+		$this->prepare(language: 'nl', catalogue: $nl['translations']);
+
+		$this->assertSame(
+			expected: ['Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro).'],
+			actual: $this->calls['setParsedSubject']
+		);
+		$this->assertSame(expected: ['https://cloud/apps/pipelinq/pipeline'], actual: $this->calls['setLink']);
+	}//end testDutchReadsAsTheBoardsSample()
 }//end class

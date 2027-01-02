@@ -37,7 +37,10 @@ describe('webpack pinia alias', () => {
 		const alias = productionConfig().resolve.alias.pinia$
 		const pkgPath = require.resolve('pinia/package.json')
 		const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
-		const entry = typeof pkg.exports['.'] === 'string' ? pkg.exports['.'] : pkg.exports['.'].default || pkg.exports['.'].import
+		const entry =
+			typeof pkg.exports['.'] === 'string'
+				? pkg.exports['.']
+				: pkg.exports['.'].default || pkg.exports['.'].import
 
 		expect(existsSync(alias)).toBe(true)
 		expect(alias).toBe(resolve(dirname(pkgPath), entry))

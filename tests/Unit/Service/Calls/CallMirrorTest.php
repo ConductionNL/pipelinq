@@ -24,6 +24,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/FakeObjectStore.php';
 
@@ -35,19 +38,21 @@ require_once __DIR__ . '/FakeObjectStore.php';
  * against the `mirroredCall` schema as the import composes it, with a control
  * the schema refuses.
  *
- * @covers \OCA\Pipelinq\Service\Calls\CallMirror
- * @covers \OCA\Pipelinq\Service\Calls\CallerResolver
- * @covers \OCA\Pipelinq\Service\Calls\MirroredCallRow
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\Calls\ElsewhereResolver
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallMirror::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallerResolver::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Calls\MirroredCallRow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Calls\ElsewhereResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallMirrorTest extends TestCase {
 	/**
 	 * A fixed "now".
@@ -100,12 +105,12 @@ class CallMirrorTest extends TestCase {
 	 * @return CallMirror The mirror.
 	 */
 	private function mirror(): CallMirror {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->store]]);
 		$logger = new NullLogger();
 
 		return new CallMirror(
@@ -115,6 +120,7 @@ class CallMirrorTest extends TestCase {
 			new MirroredCallRow(),
 			$this->world->account,
 			$logger,
+			$this->installedApps(),
 		);
 	}//end mirror()
 
@@ -166,7 +172,7 @@ class CallMirrorTest extends TestCase {
 	 * @return object The schema as a JSON Schema object.
 	 */
 	private function schema(): object {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$schema = ($register['components']['schemas']['mirroredCall'] ?? null);
@@ -336,14 +342,14 @@ class CallMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingStoreIsNotPassedOn(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister is not installed'));
 		$logger = new NullLogger();
-		$mirror = new CallMirror($appConfig, $container, new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger), new MirroredCallRow(), $this->world->account, $logger);
+		$mirror = new CallMirror($appConfig, $container, new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger), new MirroredCallRow(), $this->world->account, $logger, $this->installedApps());
 
 		$this->assertNull($mirror->mirror(call: $this->call()));
 		$this->assertSame(0, $mirror->purgeExpired(now: self::NOW));
@@ -461,7 +467,7 @@ class CallMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchemaGrantsOnlyTheBackgroundServiceGroup(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$schemas = (new ConfigFileLoaderService($appManager))->loadConfigurationFile()['components']['schemas'];
 		$group = \OCA\Pipelinq\Service\BackgroundServiceAccount::GROUP;
@@ -508,12 +514,11 @@ class CallMirrorTest extends TestCase {
 	 * @param array<string, mixed> $overrides The hostile fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider hostileEvents
 	 */
+	#[DataProvider('hostileEvents')]
 	public function testAHostileEventStaysInsideTheRealSchema(array $overrides): void {
 		$this->seedParties();
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$fragment = (new ConfigFileLoaderService($appManager))->loadConfigurationFile()['components']['schemas']['mirroredCall'];
 		$schema = json_decode((string)json_encode(array_merge(array_intersect_key($fragment, array_flip(['type', 'required', 'properties'])), ['additionalProperties' => false])));
@@ -536,6 +541,20 @@ class CallMirrorTest extends TestCase {
 
 		$this->assertStringNotContainsString('123456782', (string)json_encode($row), 'No citizen service number is stored.');
 	}//end testAHostileEventStaysInsideTheRealSchema()
+
+	/**
+	 * A moment shaped like ISO 8601 that is no real moment is stored as no moment.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrealMomentIsStoredEmpty(): void {
+		$this->seedParties();
+
+		$id = $this->mirror()->mirror(call: $this->call(['at' => '2026-13-45T99:99:99Z']), now: self::NOW);
+
+		$this->assertIsString($id);
+		$this->assertSame('', $this->store->rows[$id]['at']);
+	}//end testAnUnrealMomentIsStoredEmpty()
 
 	/**
 	 * The mirror's own bounds are the schema's: a change on one side turns this red.
@@ -678,17 +697,24 @@ class CallMirrorTest extends TestCase {
 			}
 		};
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		$logger   = new NullLogger();
 		$resolver = new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger);
-		$mirror   = new CallMirror($appConfig, $container, $resolver, new MirroredCallRow(), $this->world->account, $logger);
+		$mirror   = new CallMirror($appConfig, $container, $resolver, new MirroredCallRow(), $this->world->account, $logger, $this->installedApps());
 
 		$this->assertSame(1, $mirror->purgeExpired(now: self::NOW));
 		$this->assertSame(['entity-1'], $objects->deleted);
 	}//end testRetentionReadsEntityRowsAndSkipsUnreadableOnes()
+
+	private function installedApps(): \OCP\App\IAppManager {
+		$apps = $this->createStub(\OCP\App\IAppManager::class);
+		$apps->method('isInstalled')->willReturn(true);
+
+		return $apps;
+	}//end installedApps()
 }//end class

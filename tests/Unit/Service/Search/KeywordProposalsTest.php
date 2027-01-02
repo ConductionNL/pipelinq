@@ -26,10 +26,10 @@ use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\KeywordProposals
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordProposals::class)]
 class KeywordProposalsTest extends TestCase {
 
 	/**
@@ -150,12 +150,11 @@ class KeywordProposalsTest extends TestCase {
 	/**
 	 * An unusable floor uses the default for every analysis that takes one.
 	 *
-	 * @dataProvider unusableFloors
-	 *
 	 * @param string $configured The stored floor.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unusableFloors')]
 	public function testAnUnusableFloorUsesTheDefault(string $configured): void {
 		$this->appConfig->method('getValueString')->willReturn($configured);
 		$default = KeywordAnalysisService::DEFAULT_MIN_IMPRESSIONS;

@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ActivityItemNormalizer;
 use OCA\Pipelinq\Service\ActivityTimelineReader;
 use OCA\Pipelinq\Service\ActivityTimelineService;
 use OCA\Pipelinq\Service\NotesService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IDateTimeFormatter;
@@ -38,22 +39,24 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Leaf-linked meetings are read through on the timeline, once each, and a failing leaf is left out.
- *
- * @covers \OCA\Pipelinq\Service\ActivityTimelineService
- * @covers \OCA\Pipelinq\Service\ActivityTimelineReader
- * @covers \OCA\Pipelinq\Service\ActivityItemNormalizer
- * @uses \OCA\Pipelinq\Service\DateBounds
- * @uses \OCA\Pipelinq\Service\PageRequest
- * @uses \OCA\Pipelinq\Service\TimelineEntity
- * @uses \OCA\Pipelinq\Service\TimelineFilter
- * @uses \OCA\Pipelinq\Service\TimelinePages
- * @uses \OCA\Pipelinq\Service\TimelineRun
- * @uses \OCA\Pipelinq\Service\TimelineSource
- * @uses \OCA\Pipelinq\Service\ActivityOrigin
  */
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineReader::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ActivityItemNormalizer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DateBounds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PageRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelinePages::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineSource::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityOrigin::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineLeafEventsTest extends TestCase {
 
 	/**
@@ -117,6 +120,7 @@ class ActivityTimelineLeafEventsTest extends TestCase {
 				userManager: $this->createMock(IUserManager::class),
 				dateTimeFormatter: $this->createMock(IDateTimeFormatter::class)
 			),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

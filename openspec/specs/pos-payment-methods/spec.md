@@ -33,12 +33,14 @@ this endpoint, and SHALL word its hint by the provider's type.
 - WHEN the cashier opens the payment-method dropdown on a transaction
 - THEN the dropdown offers "CCV: Card"
 - AND choosing it shows "The customer pays at the CCV card terminal."
+@e2e exclude covered by tests/vitest/paymentMethodSelector.spec.js 'reads the cashier-readable methods, not the admin-only provider list' and 'words the hint by provider type' (vitest): the dropdown reads the cashier endpoint (never the admin provider list) and offers 'CCV: Card'; choosing ccv:card shows 'The customer pays at the CCV card terminal.'
 
 #### Scenario: An inactive provider is not offered
 
 - GIVEN Stripe is configured but not active
 - WHEN the cashier opens the dropdown
 - THEN no Stripe method is offered
+@e2e exclude covered by PosPaymentServiceTest::testListPaymentMethodsNamesTheMethodsOfActiveProvidersOnly (phpunit): with CCV active and Stripe inactive the cashier's method list holds only CCV methods
 
 ### Requirement: A payment is reversed only with a reason
 
@@ -46,6 +48,7 @@ this endpoint, and SHALL word its hint by the provider's type.
 provider is asked, because the reason is written to the reversal and read back in the tax audit trail.
 
 #### Scenario: No reason
+@e2e exclude covered by PosPaymentServiceTest::testRefundRequiresAReason and PosPaymentControllerTest::testRefundWithoutAReasonMaps422 (phpunit): a blank reason is refused with 'A reason is required to reverse a payment' before the transaction is even read, so nothing is reversed, and the controller answers that as 422 with the sentence
 
 - GIVEN a manager reverses a settled payment
 - WHEN the reason is empty

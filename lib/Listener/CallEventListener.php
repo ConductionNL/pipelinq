@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -87,6 +88,7 @@ class CallEventListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false) {
 			return;

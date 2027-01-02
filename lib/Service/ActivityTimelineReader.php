@@ -173,20 +173,32 @@ class ActivityTimelineReader {
 			return null;
 		}
 
-		if (method_exists($item, 'getObject') === true) {
-			$value = $item->getObject();
-			if (is_array($value) === true) {
-				// Promote id/uuid into the object payload if missing.
-				if (isset($value['id']) === false && method_exists($item, 'getUuid') === true) {
-					$value['id'] = $item->getUuid();
-				}
+		return self::objectData(item: $item) ?? (array)$item;
+	}//end normaliseResultItem()
 
-				return $value;
-			}
+	/**
+	 * The object data of an entity, with its uuid promoted to `id` when the data has none.
+	 *
+	 * @param object $item The entity.
+	 *
+	 * @return array<string, mixed>|null The data, or null when the entity has no array object data.
+	 */
+	private static function objectData(object $item): ?array {
+		if (method_exists($item, 'getObject') === false) {
+			return null;
 		}
 
-		return (array)$item;
-	}//end normaliseResultItem()
+		$value = $item->getObject();
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		if (isset($value['id']) === false && method_exists($item, 'getUuid') === true) {
+			$value['id'] = $item->getUuid();
+		}
+
+		return $value;
+	}//end objectData()
 
 	/**
 	 * The notes on a record.

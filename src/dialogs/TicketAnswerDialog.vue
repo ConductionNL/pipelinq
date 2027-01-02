@@ -136,7 +136,8 @@ export default {
 			}
 			const store = useObjectStore()
 			try {
-				this.ticket = (await store.fetchObject('ticket', this.ticketId)) || null
+				this.ticket =
+					(await store.fetchObject('ticket', this.ticketId)) || null
 				const clientId = this.ticket?.client
 				if (typeof clientId === 'string' && clientId !== '') {
 					const client = await store.fetchObject('client', clientId)

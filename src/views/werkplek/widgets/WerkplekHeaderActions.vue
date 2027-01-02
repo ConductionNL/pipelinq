@@ -17,7 +17,10 @@
 				<TimerOutline :size="16" aria-hidden="true" />
 				{{ elapsed }}
 			</span>
-			<NcButton variant="primary" data-testid="werkplek-call-end" @click="endCall">
+			<NcButton
+				variant="primary"
+				data-testid="werkplek-call-end"
+				@click="endCall">
 				<template #icon>
 					<PhoneHangup :size="20" />
 				</template>
@@ -71,7 +74,7 @@ async function callerFromAddress(params) {
  * @return {(object|null)} The client it matched, or null.
  */
 function clientMatch(result) {
-	return (result && Array.isArray(result.matches))
+	return result && Array.isArray(result.matches)
 		? result.matches.find((m) => m && m._matchType === 'client') || null
 		: null
 }
@@ -84,7 +87,10 @@ function callerOf(match) {
 	if (!match) {
 		return { clientId: '', clientName: '' }
 	}
-	return { clientId: String(match.id || match.uuid || ''), clientName: String(match.name || '') }
+	return {
+		clientId: String(match.id || match.uuid || ''),
+		clientName: String(match.name || ''),
+	}
 }
 
 export default {
@@ -126,10 +132,18 @@ export default {
 		 * @spec openspec/specs/kcc-werkplek/spec.md
 		 */
 		elapsed() {
-			const started = Date.parse((this.workspace && this.workspace.callStartedAt) || '')
-			const seconds = Number.isNaN(started) ? 0 : Math.max(0, Math.floor((this.now - started) / 1000))
+			const started = Date.parse(
+				(this.workspace && this.workspace.callStartedAt) || '',
+			)
+			const seconds = Number.isNaN(started)
+				? 0
+				: Math.max(0, Math.floor((this.now - started) / 1000))
 			const minutes = Math.floor(seconds / 60)
-			return String(minutes).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
+			return (
+				String(minutes).padStart(2, '0')
+				+ ':'
+				+ String(seconds % 60).padStart(2, '0')
+			)
 		},
 	},
 
@@ -162,10 +176,21 @@ export default {
 		 * @spec openspec/specs/kcc-werkplek/spec.md
 		 */
 		async startCallFromAddress() {
-			const caller = await callerFromAddress(new URLSearchParams(window.location.search))
+			const caller = await callerFromAddress(
+				new URLSearchParams(window.location.search),
+			)
 			if (caller.clientId !== '') {
-				this.writeWorkspace({ selectedClient: caller.clientId, callActive: true, callIdentified: true, callStartedAt: new Date().toISOString() })
-				this.writeWorkspace({ selectedClientName: caller.clientName || await this.clientNameOf(caller.clientId) })
+				this.writeWorkspace({
+					selectedClient: caller.clientId,
+					callActive: true,
+					callIdentified: true,
+					callStartedAt: new Date().toISOString(),
+				})
+				this.writeWorkspace({
+					selectedClientName:
+						caller.clientName
+						|| (await this.clientNameOf(caller.clientId)),
+				})
 			}
 		},
 
@@ -191,7 +216,11 @@ export default {
 		 * @spec openspec/specs/kcc-werkplek/spec.md
 		 */
 		endCall() {
-			this.writeWorkspace({ callActive: false, callIdentified: false, callStartedAt: '' })
+			this.writeWorkspace({
+				callActive: false,
+				callIdentified: false,
+				callStartedAt: '',
+			})
 		},
 
 		/**
@@ -235,9 +264,10 @@ export default {
 		async fetchAvailability() {
 			const path = '/apps/pipelinq/api/kcc-werkplek/state'
 			try {
-				const shared = typeof this.cnDescriptionSourceRead === 'function'
-					? this.cnDescriptionSourceRead(path)
-					: null
+				const shared =
+					typeof this.cnDescriptionSourceRead === 'function'
+						? this.cnDescriptionSourceRead(path)
+						: null
 				const data = shared
 					? await shared
 					: (await axios.get(generateUrl(path))).data

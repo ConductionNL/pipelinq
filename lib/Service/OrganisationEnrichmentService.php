@@ -30,7 +30,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrganisationEnrichmentServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -39,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/client-management/spec.md
  */
 class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInterface {
+	use ResolvesRegister;
 
 	/**
 	 * The most organisations one request looks up.
@@ -100,6 +103,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[Override]
 	public function propose(array $clientIds): array {
 		$proposals = [];
 		$notFound = [];
@@ -192,6 +196,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[Override]
 	public function apply(array $changes): array {
 		$updated = 0;
 		foreach ($this->changesByClient(changes: $changes) as $clientId => $fields) {
@@ -244,7 +249,12 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 		$data = array_merge($client, $fields);
 		unset($data['@self']);
 
-		[$register, $schema] = $this->config();
+		$config = $this->config();
+		if ($config === null) {
+			return 0;
+		}
+
+		[$register, $schema] = $config;
 		$this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $clientId)
@@ -281,13 +291,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	private function lookUp(array $client): ?array {
 		$kvkNumber = trim((string)($client['kvkNumber'] ?? ''));
 		if ($kvkNumber !== '') {
-			foreach ($this->kvk->companyByNumber(kvkNumber: $kvkNumber) as $row) {
-				if ((string)($row['kvkNummer'] ?? '') === $kvkNumber) {
-					return $row;
-				}
-			}
-
-			return null;
+			return $this->lookUpByNumber(kvkNumber: $kvkNumber);
 		}
 
 		$name = trim((string)($client['name'] ?? ''));
@@ -295,6 +299,34 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
+		return $this->lookUpByName(name: $name);
+	}//end lookUp()
+
+	/**
+	 * The KVK row whose number is exactly the given one, or null.
+	 *
+	 * @param string $kvkNumber The KVK number.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function lookUpByNumber(string $kvkNumber): ?array {
+		foreach ($this->kvk->companyByNumber(kvkNumber: $kvkNumber) as $row) {
+			if ((string)($row['kvkNummer'] ?? '') === $kvkNumber) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end lookUpByNumber()
+
+	/**
+	 * The KVK row whose name equals the given one (case-insensitive), or null.
+	 *
+	 * @param string $name The company name.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function lookUpByName(string $name): ?array {
 		foreach ($this->kvk->searchByName(name: $name) as $row) {
 			if (mb_strtolower(trim((string)($row['naam'] ?? ''))) === mb_strtolower($name)) {
 				return $row;
@@ -302,7 +334,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 		}
 
 		return null;
-	}//end lookUp()
+	}//end lookUpByName()
 
 	/**
 	 * A client by id, as the caller may read it, or null.
@@ -316,7 +348,24 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
-		[$register, $schema] = $this->config();
+		$config = $this->config();
+		if ($config === null) {
+			return null;
+		}
+
+		return $this->findClientData(clientId: $clientId, config: $config);
+	}//end readClient()
+
+	/**
+	 * Read one client object as an array; null when it is missing, unreadable or not an array.
+	 *
+	 * @param string            $clientId The client id.
+	 * @param array<int, mixed> $config   The register and schema.
+	 *
+	 * @return array<string, mixed>|null The client data.
+	 */
+	private function findClientData(string $clientId, array $config): ?array {
+		[$register, $schema] = $config;
 		try {
 			$object = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (\Throwable $e) {
@@ -324,27 +373,27 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
-		if ($object === null) {
-			return null;
-		}
-
-		$data = $object->jsonSerialize();
+		$data = $object?->jsonSerialize();
 		if (is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end readClient()
+	}//end findClientData()
 
 	/**
-	 * The register and client schema ids.
+	 * The register and client schema ids, or null when either is not configured.
 	 *
-	 * @return array{0: string, 1: string} Register and schema.
+	 * @return array{0: string, 1: string}|null Register and schema.
 	 */
-	private function config(): array {
-		return [
-			$this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-			$this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', ''),
-		];
+	private function config(): ?array {
+		$register = $this->resolvedRegisterId();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($register === '' || $schema === '') {
+			$this->logger->debug('Pipelinq: register or client schema not configured, organisation enrichment skipped');
+			return null;
+		}
+
+		return [$register, $schema];
 	}//end config()
 }//end class

@@ -257,6 +257,13 @@
 								"noticePeriodDays",
 								"cancellationReason",
 								"renewalLeadOutcome",
+								"responseTimeHours",
+								"availability",
+								"paymentTermDays",
+								"pageCount",
+								"signers",
+								"preparedByName",
+								"preparedAt",
 								"notes"
 							],
 							"overrides": {
@@ -704,6 +711,20 @@
 							"field": "canSend",
 							"op": "eq",
 							"value": true
+						}
+					},
+					{
+						"id": "offer-for-signing",
+						"type": "api-call",
+						"label": "Offer for signing",
+						"icon": "FileSign",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/contracts/@objectId/offer-signature",
+						"successMessage": "The client can now sign this contract in the portal.",
+						"visibleWhen": {
+							"field": "signatureStatus",
+							"op": "neq",
+							"value": "awaiting"
 						}
 					},
 					{

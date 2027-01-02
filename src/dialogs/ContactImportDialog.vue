@@ -2,7 +2,12 @@
 	<CnDialog
 		:name="t('pipelinq', 'Import from Nextcloud Contacts')"
 		:eyebrow="t('pipelinq', 'Contacts · import')"
-		:subtitle="t('pipelinq', 'Choose people from your address books to add as a contact')"
+		:subtitle="
+			t(
+				'pipelinq',
+				'Choose people from your address books to add as a contact',
+			)
+		"
 		size="normal"
 		width="form"
 		:noClose="importing"
@@ -24,7 +29,15 @@
 
 			<template v-else-if="results.length > 0">
 				<p class="import-dialog__count">
-					{{ n('pipelinq', '%n card in your Nextcloud address books matches "{query}"', '%n cards in your Nextcloud address books match "{query}"', results.length, { query }) }}
+					{{
+						n(
+							'pipelinq',
+							'%n card in your Nextcloud address books matches "{query}"',
+							'%n cards in your Nextcloud address books match "{query}"',
+							results.length,
+							{ query },
+						)
+					}}
 				</p>
 				<ul class="import-dialog__results">
 					<li
@@ -32,10 +45,16 @@
 						:key="contact.uid"
 						class="import-result"
 						:class="{ 'import-result--selected': isSelected(contact) }">
-						<span class="import-result__initials" aria-hidden="true">{{ initialsOf(contact.name || t('pipelinq', 'Unknown')) }}</span>
+						<span class="import-result__initials" aria-hidden="true">{{
+							initialsOf(contact.name || t('pipelinq', 'Unknown'))
+						}}</span>
 						<div class="import-result__info">
-							<span class="import-result__name">{{ contact.name || t('pipelinq', 'Unknown') }}</span>
-							<span class="import-result__meta">{{ metaLine(contact) }}</span>
+							<span class="import-result__name">{{
+								contact.name || t('pipelinq', 'Unknown')
+							}}</span>
+							<span class="import-result__meta">{{
+								metaLine(contact)
+							}}</span>
 						</div>
 						<span
 							v-if="contact.alreadyLinked"
@@ -58,15 +77,18 @@
 				</ul>
 			</template>
 
-			<p
-				v-else-if="query.length >= 2"
-				class="import-dialog__count">
+			<p v-else-if="query.length >= 2" class="import-dialog__count">
 				{{ t('pipelinq', 'No contacts found') }}
 			</p>
 
 			<p class="import-dialog__note" data-testid="import-dialog-note">
 				<InformationOutline :size="18" class="import-dialog__note-icon" />
-				{{ t('pipelinq', 'Importing creates a contact in Pipelinq and links it to the card, so later changes go both ways. Type at least 2 characters to search your Nextcloud contacts.') }}
+				{{
+					t(
+						'pipelinq',
+						'Importing creates a contact in Pipelinq and links it to the card, so later changes go both ways. Type at least 2 characters to search your Nextcloud contacts.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -81,7 +103,14 @@
 				<template #icon>
 					<AccountPlusOutline :size="20" />
 				</template>
-				{{ n('pipelinq', 'Import %n contact', 'Import %n contacts', selected.length) }}
+				{{
+					n(
+						'pipelinq',
+						'Import %n contact',
+						'Import %n contacts',
+						selected.length,
+					)
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>

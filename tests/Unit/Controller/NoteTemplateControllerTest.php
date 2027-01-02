@@ -33,14 +33,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A CRM user gets the templates for the record kind asked for; anyone else a 403.
- *
- * @covers \OCA\Pipelinq\Controller\NoteTemplateController
- * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
- * @uses   \OCA\Pipelinq\Service\Note\NoteTemplates
  */
+#[CoversClass(\OCA\Pipelinq\Controller\NoteTemplateController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmUserGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Note\NoteTemplates::class)]
 class NoteTemplateControllerTest extends TestCase {
 
 	/**
@@ -51,19 +52,19 @@ class NoteTemplateControllerTest extends TestCase {
 	 * @return NoteTemplateController The controller.
 	 */
 	private function controller(bool $privileged): NoteTemplateController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
 		return new NoteTemplateController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			templates: new NoteTemplates(appConfig: $appConfig),
 			guard: new CrmUserGuard(userSession: $session, policy: $policy),
 		);

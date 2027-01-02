@@ -25,23 +25,21 @@ case (`ost_help_topic_form`, form types U for user, O for organisation, A for as
 L1 for a list item).
 
 #### Scenario: A field is added without a release
+@e2e exclude covered by tests/vitest/clientCustomFields.spec.js 'offers every added single-value property in schema order, typed, and nothing pipelinq ships' (vitest): a property added to the client schema, such as a text field contractNumber, is offered on the client form with its type and label, and none of the properties the app itself ships is offered as an added one; no schema file is read from the app. The test uses the client schema, which holds the organisation records, and does not name vestigingsnummer.
 - **GIVEN** an administrator who needs "vestigingsnummer" on organisations
 - **WHEN** they add it to the organisation field set as a text field
 - **THEN** it is offered on organisation records, and no schema file was edited to
   allow it
-- @e2e exclude an administered declaration; covered by PHPUnit on `PartyLeafProvider::describe()`
 
 #### Scenario: A typed field is validated as its type
 - **GIVEN** a field declared as a date
 - **WHEN** a value that is not a date is written
 - **THEN** the write is refused by OpenRegister's validation, not by an app-side
   check of pipelinq's
-- @e2e exclude OpenRegister's own validation; covered by the register import
 
 #### Scenario: Identity stays on the Contact
 - **WHEN** a party's name, e-mail and phone are read
 - **THEN** they resolve from the Nextcloud Contact, and no field set declares them
-- @e2e exclude no field set declares an identity field; covered by PHPUnit on the panel shape
 
 ### Requirement: An indicator SHALL be a declared vocabulary with dated values (REQ-PFI-002)
 
@@ -59,11 +57,12 @@ Candidate C-parties-and-contacts-9 (`parties-and-contacts.tsv:8`), relevance `mu
 passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 
 #### Scenario: The source of a flag is recorded
+@e2e exclude covered by PartyIndicatorServiceTest::testTheSourceOfAFlagIsRecorded (phpunit): an overleden value from brp-lookup and an agressie-registratie value from kcc-supervisor each resolve with their own source.
 - **GIVEN** an "overleden" value set from a BRP lookup and an
   "agressie-registratie" value set by a KCC supervisor
 - **WHEN** both are read
 - **THEN** each names the source that set it
-- @e2e exclude covered by PHPUnit on `PartyIndicatorService::resolve()`
+@e2e exclude covered by PartyIndicatorServiceTest::testTheSourceOfAFlagIsRecorded (phpunit)
 
 #### Scenario: A lifted indicator stops applying on its own date
 - **GIVEN** an indicator value with a `validUntil` of yesterday
@@ -72,11 +71,11 @@ passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: A new concern needs no schema change
+@e2e exclude covered by PartyIndicatorModelTest::testANewConcernNeedsNoPartyProperty (phpunit): a concern is a partyIndicator record held through a partyIndicatorValue (party, indicator, validFrom required) and the client and contact schemas carry no indicator property
 - **GIVEN** an organisation that needs "bewindvoering"
 - **WHEN** an administrator declares it as an indicator
 - **THEN** values can be set against it, and no property was added to the party
   schema
-- @e2e exclude a declaration, not a surface; covered by PHPUnit on the vocabulary read
 
 ### Requirement: A party's indicators SHALL resolve live on every surface showing that party (REQ-PFI-003)
 
@@ -90,18 +89,16 @@ an indicator lifted today SHALL stop showing everywhere at once.
 - **GIVEN** a case opened in 2025 for a party
 - **WHEN** an "overleden" indicator is set on that party today
 - **THEN** the case surface shows it on the next read
-- @e2e exclude covered by PHPUnit on the live resolution
 
 #### Scenario: A lifted flag leaves every surface at once
 - **GIVEN** a party with an indicator shown on twenty cases
 - **WHEN** the indicator value is ended
 - **THEN** none of the twenty shows it on the next read, and no sweep ran
-- @e2e exclude covered by PHPUnit on the dated value
 
 #### Scenario: No copies exist to go stale
+@e2e exclude covered by PartyIndicatorModelTest::testIndicatorValuesExistOnlyAsTheValueSchema (phpunit): no schema other than partyIndicatorValue holds an indicator with a validity date, and no schema stores a copy of party indicators
 - **WHEN** the register is inspected for stored indicator values
 - **THEN** they exist only as `partyIndicatorValue` against a party
-- @e2e exclude a storage assertion; covered by the register fragment and PHPUnit
 
 ### Requirement: pipelinq SHALL answer whether an indicator blocks an act, and SHALL NOT intercept it (REQ-PFI-004)
 
@@ -155,7 +152,6 @@ carrying parent, path and cycle and depth guards, and `HasObjectManagerAttribute
 - **GIVEN** a customer organisation with three regional offices
 - **WHEN** each office is given its own "vestigingsnummer"
 - **THEN** the three values are held per node, and the parent keeps its own
-- @e2e exclude covered by PHPUnit on the tree service
 
 #### Scenario: A cycle is refused on the write
 - **GIVEN** organisation A with child B
@@ -164,11 +160,11 @@ carrying parent, path and cycle and depth guards, and `HasObjectManagerAttribute
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: Moving a node moves its subtree
+@e2e exclude covered by PartyOrganisationTreeServiceTest::testMovingANodeMovesItsSubtree (phpunit): setParent writes the node and its descendant in one move (moved 2) with the new paths /other/child and /other/child/grandchild
 - **GIVEN** a node with two descendants
 - **WHEN** the node is given a new parent
 - **THEN** all three paths are updated in one act, and no descendant points at a
   parent that no longer holds it
-- @e2e exclude covered by PHPUnit on `PartyOrganisationTreeService::setParent()`
 
 ### Requirement: A merge SHALL survive field values and SHALL union indicators (REQ-PFI-006)
 
@@ -184,7 +180,6 @@ prevent. The merge SHALL stay reversible, indicators included.
 - **GIVEN** two party records for one person, one carrying "overleden"
 - **WHEN** they are merged
 - **THEN** the merged party carries "overleden"
-- @e2e exclude covered by PHPUnit on `PartyIndicatorService::unionForMerge()`
 
 #### Scenario: Field values still follow trust tiers
 - **GIVEN** the same two records with different values for one custom field

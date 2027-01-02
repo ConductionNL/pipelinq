@@ -29,12 +29,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\SessionUser
- * @covers \OCA\Pipelinq\Lifecycle\ForecastAccess
- * @uses   \OCA\Pipelinq\Service\ForecastSnapshotQuery
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\SessionUser::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ForecastAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastSnapshotQuery::class)]
 class SessionAndForecastAccessTest extends TestCase {
 
 	/**
@@ -137,7 +137,7 @@ class SessionAndForecastAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedReadIsLogged(): void {
-		$this->policy->method('canRead')->with('ann', 'company', null)->willReturn(false);
+		$this->policy->expects($this->once())->method('canRead')->with('ann', 'company', null)->willReturn(false);
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with('Pipelinq: forecast read denied', ['uid' => 'ann', 'forecastLevel' => 'company', 'ownerId' => null]);

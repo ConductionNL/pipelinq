@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,6 +48,7 @@ use RuntimeException;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastOverrideService {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use ConfiguredObjectFind;
@@ -91,6 +93,19 @@ class ForecastOverrideService {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
 	public function validatePayload(array $payload): ?string {
+		return ($this->identityRefusal(payload: $payload) ?? $this->choiceRefusal(payload: $payload) ?? $this->amountRefusal(payload: $payload));
+	}//end validatePayload()
+
+	/**
+	 * The refusal for a missing period or override owner, or null.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 *
+	 * @return string|null An error message, or null when valid.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
+	 */
+	private function identityRefusal(array $payload): ?string {
 		if (trim((string)($payload['period_id'] ?? '')) === '') {
 			return 'period_id is required.';
 		}
@@ -99,6 +114,19 @@ class ForecastOverrideService {
 			return 'override_owner_id is required.';
 		}
 
+		return null;
+	}//end identityRefusal()
+
+	/**
+	 * The refusal for an unknown level or category, or null.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 *
+	 * @return string|null An error message, or null when valid.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
+	 */
+	private function choiceRefusal(array $payload): ?string {
 		if (in_array((string)($payload['level'] ?? ''), ['rep', 'team', 'division'], true) === false) {
 			return 'A valid level (rep, team, division) is required.';
 		}
@@ -107,6 +135,19 @@ class ForecastOverrideService {
 			return 'A valid category (commit, best_case) is required.';
 		}
 
+		return null;
+	}//end choiceRefusal()
+
+	/**
+	 * The refusal for a negative or non-numeric amount or a too-short reason, or null.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 *
+	 * @return string|null An error message, or null when valid.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
+	 */
+	private function amountRefusal(array $payload): ?string {
 		$amount = $payload['override_amount'] ?? null;
 		if (is_numeric($amount) === false || (float)$amount < 0) {
 			return 'override_amount must be a non-negative number.';
@@ -117,7 +158,7 @@ class ForecastOverrideService {
 		}
 
 		return null;
-	}//end validatePayload()
+	}//end amountRefusal()
 
 	/**
 	 * Create and persist an override.
@@ -133,25 +174,15 @@ class ForecastOverrideService {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
 	public function createOverride(array $payload, string $managerId): array {
-		$periodId = (string)$payload['period_id'];
 		$ownerId = (string)$payload['override_owner_id'];
-		$level = (string)$payload['level'];
-		$category = (string)$payload['category'];
-
-		$rollUp = $this->forecastService->computeRollUp(ownerId: $ownerId, periodId: $periodId, level: $level);
-		$originalKey = 'original_best_case';
-		if ($category === 'commit') {
-			$originalKey = 'original_commit';
-		}
-
-		$original = (float)($rollUp[$originalKey] ?? 0);
+		$original = $this->originalAmount(payload: $payload);
 
 		$override = [
-			'period_id' => $periodId,
+			'period_id' => (string)$payload['period_id'],
 			'owner_id' => $managerId,
 			'override_owner_id' => $ownerId,
-			'level' => $level,
-			'category' => $category,
+			'level' => (string)$payload['level'],
+			'category' => (string)$payload['category'],
 			'override_amount' => (float)$payload['override_amount'],
 			'original_amount' => $original,
 			'reason' => trim((string)$payload['reason']),
@@ -161,6 +192,27 @@ class ForecastOverrideService {
 
 		return $this->persist(override: $override);
 	}//end createOverride()
+
+	/**
+	 * The calculated amount of the payload's category, from the current roll-up.
+	 *
+	 * @param array<string, mixed> $payload The validated request payload.
+	 *
+	 * @return float The calculated commit or best-case amount.
+	 */
+	private function originalAmount(array $payload): float {
+		$rollUp = $this->forecastService->computeRollUp(
+			ownerId: (string)$payload['override_owner_id'],
+			periodId: (string)$payload['period_id'],
+			level: (string)$payload['level']
+		);
+		$originalKey = 'original_best_case';
+		if ((string)$payload['category'] === 'commit') {
+			$originalKey = 'original_commit';
+		}
+
+		return (float)($rollUp[$originalKey] ?? 0);
+	}//end originalAmount()
 
 	/**
 	 * Fetch an override by id.
@@ -235,7 +287,7 @@ class ForecastOverrideService {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'forecastOverride_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

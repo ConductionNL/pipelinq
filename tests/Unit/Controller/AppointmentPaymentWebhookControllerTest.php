@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,6 +39,8 @@ use RuntimeException;
 /**
  * Tests for AppointmentPaymentWebhookController.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\AppointmentPaymentWebhookController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\RequestBody::class)]
 class AppointmentPaymentWebhookControllerTest extends TestCase {
 
 	/**
@@ -80,10 +84,10 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->deposit = $this->createMock(originalClassName: AppointmentDepositService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->deposit = $this->createMock(type: AppointmentDepositService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
@@ -290,10 +294,10 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 			'handler fails' => ['{"bookingId":"b-3","status":"paid"}', null, new \RuntimeException('db down'), [200, ['ok' => true, 'outcome' => 'deferred']], [['warning', 'AppointmentPaymentWebhookController: callback handler failed', ['booking' => 'b-3']]], [['b-3', 'paid']]],
 		];
 		foreach ($cases as $name => [$body, $signature, $outcome, $answer, $logs, $calls]) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getHeader')->willReturn($signature ?? hash_hmac('sha256', $body, $secret));
 			$request->method('getRemoteAddress')->willReturn('10.0.0.1');
-			$deposit = $this->createMock(AppointmentDepositService::class);
+			$deposit = $this->createStub(AppointmentDepositService::class);
 			$seen = [];
 			$deposit->method('handlePaymentCallback')->willReturnCallback(
 				static function (string $bookingId, string $status) use ($outcome, &$seen): string {
@@ -306,7 +310,7 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 				}
 			);
 			$lines = [];
-			$logger = $this->createMock(LoggerInterface::class);
+			$logger = $this->createStub(LoggerInterface::class);
 			$logger->method('warning')->willReturnCallback(
 				static function (string $message, array $context = []) use (&$lines): void {
 					$lines[] = ['warning', $message, $context];
@@ -327,9 +331,6 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 	/**
 	 * The real controller reads its raw body through RequestBody: with no php://input in a
 	 * test run, the request parameters as JSON.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\AppointmentPaymentWebhookController
-	 * @uses   \OCA\Pipelinq\Controller\RequestBody
 	 *
 	 * @return void
 	 */

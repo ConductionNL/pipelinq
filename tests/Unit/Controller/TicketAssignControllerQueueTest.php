@@ -30,14 +30,14 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The oldest open, unassigned ticket is taken; closed, assigned and id-less
  * rows are passed over; an unreadable queue or ticket is a 404, and an
  * unconfigured ticket store a 503.
- *
- * @covers \OCA\Pipelinq\Controller\TicketAssignController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\TicketAssignController::class)]
 class TicketAssignControllerQueueTest extends TestCase {
 
 	/**
@@ -73,9 +73,9 @@ class TicketAssignControllerQueueTest extends TestCase {
 		$this->tickets->method('getSchemaId')->willReturn('40');
 		$this->tickets->method('getObjectService')->willReturn($this->objects);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('bob');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new TicketAssignController($this->createMock(IRequest::class), $this->tickets, $session);

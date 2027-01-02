@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\Export;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\CronExpressionHelperInterface;
+use Override;
 
 /**
  * Validates and describes 5-field UNIX cron expressions and @-shortcuts.
@@ -216,12 +217,25 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 			return 'hourly';
 		}
 
+		return $this->fixedTimeShape(minute: $minute, hour: $hour, dow: $dow);
+	}//end shapeOf()
+
+	/**
+	 * The daily/weekly preview shape of a schedule that fires at a fixed time.
+	 *
+	 * @param string $minute The minute field.
+	 * @param string $hour   The hour field.
+	 * @param string $dow    The day-of-week field.
+	 *
+	 * @return string|null A key of DESCRIPTIONS, or null when the time is not fixed.
+	 */
+	private function fixedTimeShape(string $minute, string $hour, string $dow): ?string {
 		if (ctype_digit($minute) === false || ctype_digit($hour) === false) {
 			return null;
 		}
 
 		return (self::DAY_OF_WEEK_SHAPES[$dow] ?? null);
-	}//end shapeOf()
+	}//end fixedTimeShape()
 
 	/**
 	 * Whether a cron expression matches a given minute.
@@ -237,6 +251,7 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-01
 	 */
+	#[Override]
 	public function isDue(string $expression, \DateTimeInterface $when): bool {
 		$fields = $this->fieldsOf(expression: $expression);
 		if ($fields === null) {
@@ -263,6 +278,7 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 	 *
 	 * @spec openspec/specs/bi-export-board/spec.md#requirement-a-job-shows-its-last-run-and-its-next-run
 	 */
+	#[Override]
 	public function nextRunAfter(string $expression, \DateTimeInterface $from, int $horizonDays=400): ?DateTimeImmutable {
 		$fields = $this->fieldsOf(expression: $expression);
 		if ($fields === null) {

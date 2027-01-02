@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ClientIdentifierServiceInterface;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -75,6 +76,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.1
 	 */
+	#[Override]
 	public function validateFormat(string $scheme, string $value): ?string {
 		return $this->format->validateFormat(scheme: $scheme, value: $value);
 	}//end validateFormat()
@@ -88,6 +90,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.1
 	 */
+	#[Override]
 	public function problemsIn(mixed $identifiers): array {
 		return $this->format->problemsIn(identifiers: $identifiers);
 	}//end problemsIn()
@@ -101,6 +104,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.2
 	 */
+	#[Override]
 	public function checkKvk(string $value): array {
 		return $this->checks->checkKvk(value: $value);
 	}//end checkKvk()
@@ -114,6 +118,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[Override]
 	public function kvkFacts(string $value): array {
 		return $this->checks->kvkFacts(value: $value);
 	}//end kvkFacts()
@@ -127,6 +132,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.3
 	 */
+	#[Override]
 	public function checkVat(string $value): array {
 		return $this->checks->checkVat(value: $value);
 	}//end checkVat()
@@ -140,6 +146,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.4
 	 */
+	#[Override]
 	public function canAccessClient(string $clientId): bool {
 		return isset($this->store->read(clientId: $clientId)['data']) === true;
 	}//end canAccessClient()
@@ -159,6 +166,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.4
 	 */
+	#[Override]
 	public function check(string $clientId, string $scheme, string $value): array {
 		if (in_array($scheme, self::CHECKABLE, true) === false) {
 			return ['status' => 400, 'message' => $this->l10n->t('Only a KvK number and a VAT number can be checked against a register.')];
@@ -176,22 +184,33 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 			return ['status' => 404, 'message' => $this->l10n->t('This client has no such number.')];
 		}
 
-		$outcome = $this->checks->checkScheme(scheme: $scheme, value: $number);
-		$checked = array_merge($identifiers[$index], $outcome);
+		$checked = $this->withOutcome(
+			identifier: $identifiers[$index],
+			outcome: $this->checks->checkScheme(scheme: $scheme, value: $number)
+		);
+
+		$identifiers[$index] = $checked;
+		$refusal = $this->store->write(clientId: $clientId, data: ['identifiers' => $identifiers] + $client['data']);
+
+		return $refusal ?? ['status' => 200, 'identifier' => $checked];
+	}//end check()
+
+	/**
+	 * The identifier with a register outcome applied; a stale validity date is dropped.
+	 *
+	 * @param array<string, mixed> $identifier The stored identifier.
+	 * @param array<string, mixed> $outcome    What the register answered.
+	 *
+	 * @return array<string, mixed> The checked identifier.
+	 */
+	private function withOutcome(array $identifier, array $outcome): array {
+		$checked = array_merge($identifier, $outcome);
 		if (isset($outcome['validUntil']) === false) {
 			unset($checked['validUntil']);
 		}
 
-		$identifiers[$index] = $checked;
-		$data = $client['data'];
-		$data['identifiers'] = $identifiers;
-		$refusal = $this->store->write(clientId: $clientId, data: $data);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return ['status' => 200, 'identifier' => $checked];
-	}//end check()
+		return $checked;
+	}//end withOutcome()
 
 	/**
 	 * The position of an identifier in the list, or null.

@@ -32,12 +32,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
 use OCA\Pipelinq\Util\RequiredObjectService;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -88,6 +90,7 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param AvailabilityServiceInterface $availabilityService Member 02 — invalidation target.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -95,6 +98,7 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 		private IAppConfig $appConfig,
 		private AvailabilityServiceInterface $availabilityService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -112,6 +116,7 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		$resources = $this->activeResourcesOrNull();
 		if ($resources === null || $resources === []) {
@@ -297,7 +302,7 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		return $this->registerResolver->resolve();
 	}//end registerSlug()
 
 	/**

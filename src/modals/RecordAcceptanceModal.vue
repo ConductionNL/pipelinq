@@ -19,11 +19,20 @@
 				{{ t('pipelinq', 'Loading the quote') }}
 			</p>
 			<p v-else-if="!quote && !done" data-testid="acceptance-no-quote">
-				{{ t('pipelinq', 'This lead has no sent quote that waits for the client.') }}
+				{{
+					t(
+						'pipelinq',
+						'This lead has no sent quote that waits for the client.',
+					)
+				}}
 			</p>
 			<template v-else-if="!done">
 				<p data-testid="acceptance-quote">
-					{{ t('pipelinq', 'The client accepts quote {number}.', { number: quote.number || quote.title || '' }) }}
+					{{
+						t('pipelinq', 'The client accepts quote {number}.', {
+							number: quote.number || quote.title || '',
+						})
+					}}
 				</p>
 				<NcTextField
 					v-model="name"
@@ -31,7 +40,11 @@
 					data-testid="acceptance-name" />
 			</template>
 			<p v-else role="status" data-testid="acceptance-done">
-				{{ t('pipelinq', 'Quote {number} is accepted.', { number: quote.number || quote.title || '' }) }}
+				{{
+					t('pipelinq', 'Quote {number} is accepted.', {
+						number: quote.number || quote.title || '',
+					})
+				}}
 			</p>
 			<p v-if="error" class="acceptance-modal__error" role="alert">
 				{{ error }}
@@ -57,20 +70,13 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { emit } from '@nextcloud/event-bus'
 import { NcButton, NcTextField } from '@nextcloud/vue'
+import leadModalMixin from '../mixins/leadModalMixin.js'
 import { fetchWaitingQuote, recordAcceptance } from '../services/quoteAcceptance.js'
 
 export default {
 	name: 'RecordAcceptanceModal',
 	components: { CnDialog, NcButton, NcTextField },
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
-
+	mixins: [leadModalMixin],
 	emits: ['close'],
 
 	data() {
@@ -82,19 +88,6 @@ export default {
 			done: false,
 			error: '',
 		}
-	},
-
-	computed: {
-		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? (this.$route?.params?.id || '') : ''
-		},
 	},
 
 	async mounted() {

@@ -26,12 +26,28 @@
 		<NcNoteCard v-else-if="loadError" type="error">
 			{{ loadError }}
 		</NcNoteCard>
-		<NcNoteCard v-else-if="!flow" type="warning" data-testid="routing-rules-missing">
-			{{ t('pipelinq', 'The routing flow is not installed yet. Re-import the register configuration, then open this page again.') }}
+		<NcNoteCard
+			v-else-if="!flow"
+			type="warning"
+			data-testid="routing-rules-missing">
+			{{
+				t(
+					'pipelinq',
+					'The routing flow is not installed yet. Re-import the register configuration, then open this page again.',
+				)
+			}}
 		</NcNoteCard>
 		<template v-else>
-			<NcNoteCard v-if="!flow.enabled" type="info" data-testid="routing-rules-off">
-				{{ t('pipelinq', 'Routing is off. New tickets land in the Queue without a category. Saving the rules switches routing on.') }}
+			<NcNoteCard
+				v-if="!flow.enabled"
+				type="info"
+				data-testid="routing-rules-off">
+				{{
+					t(
+						'pipelinq',
+						'Routing is off. New tickets land in the Queue without a category. Saving the rules switches routing on.',
+					)
+				}}
 			</NcNoteCard>
 
 			<p v-if="rows.length === 0" class="routing-rules__empty">
@@ -42,14 +58,18 @@
 				:key="index"
 				class="routing-rules__row"
 				data-testid="routing-rule">
-				<legend>{{ t('pipelinq', 'Rule {number}', { number: index + 1 }) }}</legend>
+				<legend>
+					{{ t('pipelinq', 'Rule {number}', { number: index + 1 }) }}
+				</legend>
 				<div class="routing-rules__fields">
 					<NcSelect
 						:modelValue="row.channel || null"
 						:options="channels"
 						:inputLabel="t('pipelinq', 'Channel')"
 						:placeholder="t('pipelinq', 'Any channel')"
-						@update:modelValue="update(index, 'channel', $event || '')" />
+						@update:modelValue="
+							update(index, 'channel', $event || '')
+						" />
 					<NcTextField
 						:modelValue="row.fromAddress"
 						:label="t('pipelinq', 'Sender address')"
@@ -65,7 +85,9 @@
 					<NcTextField
 						:modelValue="row.clientSegment"
 						:label="t('pipelinq', 'Client segment')"
-						@update:modelValue="update(index, 'clientSegment', $event)" />
+						@update:modelValue="
+							update(index, 'clientSegment', $event)
+						" />
 					<NcTextField
 						:modelValue="row.category"
 						:label="t('pipelinq', 'Sets category')"
@@ -75,7 +97,9 @@
 						:options="priorities"
 						:inputLabel="t('pipelinq', 'Sets priority')"
 						:clearable="false"
-						@update:modelValue="update(index, 'priority', $event || 'normal')" />
+						@update:modelValue="
+							update(index, 'priority', $event || 'normal')
+						" />
 				</div>
 				<div class="routing-rules__actions">
 					<NcButton
@@ -97,13 +121,24 @@
 			</fieldset>
 
 			<p class="routing-rules__hint">
-				{{ t('pipelinq', 'Everything else gets no category and normal priority.') }}
+				{{
+					t(
+						'pipelinq',
+						'Everything else gets no category and normal priority.',
+					)
+				}}
 			</p>
 
-			<NcNoteCard v-for="problem in problemTexts" :key="problem" type="warning">
+			<NcNoteCard
+				v-for="problem in problemTexts"
+				:key="problem"
+				type="warning">
 				{{ problem }}
 			</NcNoteCard>
-			<NcNoteCard v-if="saveError" type="error" data-testid="routing-rules-refused">
+			<NcNoteCard
+				v-if="saveError"
+				type="error"
+				data-testid="routing-rules-refused">
 				{{ saveError }}
 			</NcNoteCard>
 			<NcNoteCard v-if="saved" type="success">
@@ -119,7 +154,11 @@
 					:disabled="saving || problems.length > 0"
 					data-testid="routing-rules-save"
 					@click="save">
-					{{ flow.enabled ? t('pipelinq', 'Save routing rules') : t('pipelinq', 'Save rules and switch routing on') }}
+					{{
+						flow.enabled
+							? t('pipelinq', 'Save routing rules')
+							: t('pipelinq', 'Save rules and switch routing on')
+					}}
 				</NcButton>
 			</div>
 		</template>
@@ -202,9 +241,17 @@ export default {
 		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		problemTexts() {
-			return this.problems.map(({ row, problem }) => (problem === 'no-condition'
-				? t('pipelinq', 'Rule {number} has no condition, so it would match every ticket. Fill in at least one field.', { number: row })
-				: t('pipelinq', 'Rule {number} sets no category.', { number: row })))
+			return this.problems.map(({ row, problem }) =>
+				problem === 'no-condition'
+					? t(
+							'pipelinq',
+							'Rule {number} has no condition, so it would match every ticket. Fill in at least one field.',
+							{ number: row },
+						)
+					: t('pipelinq', 'Rule {number} sets no category.', {
+							number: row,
+						}),
+			)
 		},
 	},
 
@@ -238,7 +285,9 @@ export default {
 			this.loading = true
 			this.loadError = ''
 			try {
-				const { data } = await axios.get(this.flowUrl(), { params: { app: FLOW_APP, limit: 200 } })
+				const { data } = await axios.get(this.flowUrl(), {
+					params: { app: FLOW_APP, limit: 200 },
+				})
 				this.flow = findRoutingFlow(data?.results)
 				this.rows = this.flow ? rowsFromTable(tableOf(this.flow)) : []
 			} catch {
@@ -260,7 +309,9 @@ export default {
 		 */
 		update(index, key, value) {
 			this.saved = false
-			this.rows = this.rows.map((row, at) => (at === index ? { ...row, [key]: value } : row))
+			this.rows = this.rows.map((row, at) =>
+				at === index ? { ...row, [key]: value } : row,
+			)
 		},
 
 		/**
@@ -344,14 +395,25 @@ export default {
 				await this.makeEditable(id)
 				// Adopting and publishing do not switch a flow on in OpenRegister;
 				// saving the rules does, as the section says.
-				const { data } = await axios.put(this.flowUrl(`/${id}`), { nodes: nodesWithRows(this.flow, this.rows), enabled: true })
+				const { data } = await axios.put(this.flowUrl(`/${id}`), {
+					nodes: nodesWithRows(this.flow, this.rows),
+					enabled: true,
+				})
 				await axios.post(this.flowUrl(`/${id}/publish`))
-				this.flow = { ...this.flow, ...(data && typeof data === 'object' ? data : {}), enabled: true, lifecycleStatus: PUBLISHED }
+				this.flow = {
+					...this.flow,
+					...(data && typeof data === 'object' ? data : {}),
+					enabled: true,
+					lifecycleStatus: PUBLISHED,
+				}
 				this.rows = rowsFromTable(tableOf(this.flow))
 				this.saved = true
 			} catch (error) {
 				const body = error?.response?.data
-				this.saveError = body?.error || body?.message || t('pipelinq', 'Could not save the routing rules.')
+				this.saveError =
+					body?.error
+					|| body?.message
+					|| t('pipelinq', 'Could not save the routing rules.')
 			} finally {
 				this.saving = false
 			}
@@ -364,7 +426,8 @@ export default {
 .routing-rules__row {
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
-	padding: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 3);
+	padding: calc(var(--default-grid-baseline) * 2)
+		calc(var(--default-grid-baseline) * 3);
 	margin-bottom: calc(var(--default-grid-baseline) * 3);
 }
 

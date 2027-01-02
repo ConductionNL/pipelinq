@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -28,19 +29,23 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Listing, lookup and vendor selection of channel providers, including every
  * path where OpenRegister is absent or a read fails.
  *
- * @covers \OCA\Pipelinq\Service\ChannelProviderRepository
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  *
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ChannelProviderRepository::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ChannelProviderRepositoryCoverageTest extends TestCase {
 
 	/**
@@ -93,7 +98,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new ChannelProviderRepository($container, $appConfig, $this->logger);
+		return new ChannelProviderRepository($container, $appConfig, $this->logger, new RegisterResolverService($appConfig));
 	}//end repository()
 
 	/**
@@ -128,6 +133,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 			)
 			->willReturn(
 				[
+					['id' => 'late', 'priority' => 200, 'vendor' => 'twilio'],
 					['id' => 'no-priority', 'vendor' => 'twilio'],
 					$this->entity(['id' => 'low', 'priority' => 5, 'active' => true, 'vendor' => 'messagebird']),
 					['id' => 'off', 'priority' => 1, 'active' => false, 'vendor' => 'twilio'],
@@ -137,7 +143,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 
 		$rows = $this->repository()->listActive(kind: 'sms');
 
-		$this->assertSame(['low', 'mid', 'no-priority'], array_column($rows, 'id'));
+		$this->assertSame(['low', 'mid', 'no-priority', 'late'], array_column($rows, 'id'));
 	}//end testListActiveSortsByPriorityAndDropsInactiveRows()
 
 	/**
@@ -198,7 +204,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 	public function testAnEmptyIdIsNeverLookedUp(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$repository = new ChannelProviderRepository($container, $this->createMock(IAppConfig::class), $this->logger);
+		$repository = new ChannelProviderRepository($container, $this->createMock(IAppConfig::class), $this->logger, new RegisterResolverService($this->createMock(IAppConfig::class)));
 
 		$this->assertNull($repository->findById(id: ''));
 		$this->assertNull($repository->findByIdForWebhook(id: ''));

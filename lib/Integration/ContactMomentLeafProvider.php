@@ -47,6 +47,7 @@ use OCA\Pipelinq\Kernel\Contracts\ContactMomentLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PartyIndicatorServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -107,6 +108,7 @@ class ContactMomentLeafProvider implements ContactMomentLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
 	 */
+	#[Override]
 	public function list(string $hostId, int $limit = self::DEFAULT_LIMIT, string $partyId = ''): array {
 		return $this->listed(hostId: trim($hostId), page: ['limit' => max(1, min($limit, self::MAX_LIMIT)), 'partyId' => $partyId]);
 	}//end list()
@@ -196,6 +198,7 @@ class ContactMomentLeafProvider implements ContactMomentLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
 	 */
+	#[Override]
 	public function create(string $hostId, array $payload): array {
 		$hostId = trim($hostId);
 		// The read guard is the write guard: a caller who may not see the host
@@ -429,15 +432,7 @@ class ContactMomentLeafProvider implements ContactMomentLeafProviderInterface {
 	 * @return array<string, mixed> The leaf row.
 	 */
 	private function present(mixed $row, string $hostId = ''): array {
-		$data = [];
-		if (is_array($row) === true) {
-			$data = $row;
-		} elseif (($row instanceof \JsonSerializable) === true) {
-			$serialised = $row->jsonSerialize();
-			if (is_array($serialised) === true) {
-				$data = $serialised;
-			}
-		}
+		$data = $this->asArray(row: $row);
 
 		// A case the reader may not see is counted, not named. The permission
 		// question is OpenRegister's, asked once per other case.
@@ -462,4 +457,23 @@ class ContactMomentLeafProvider implements ContactMomentLeafProviderInterface {
 			'alsoOnHiddenCount' => $marker['hiddenCount'],
 		];
 	}//end present()
+
+	/**
+	 * A stored row as a plain array: an array as it is, a serialisable entity through its payload, anything else empty.
+	 *
+	 * @param mixed $row The stored row.
+	 *
+	 * @return array<string, mixed> The row data.
+	 */
+	private function asArray(mixed $row): array {
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		if (($row instanceof \JsonSerializable) === true && is_array($row->jsonSerialize()) === true) {
+			return $row->jsonSerialize();
+		}
+
+		return [];
+	}//end asArray()
 }//end class

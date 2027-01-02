@@ -33,7 +33,6 @@ use OCA\Pipelinq\Service\EmailSyncService;
 use OCA\Pipelinq\Service\SyncedEmail;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Tests for EmailSyncService.
@@ -55,21 +54,13 @@ class EmailSyncServiceTest extends TestCase {
 	private IConfig $config;
 
 	/**
-	 * Mock logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private LoggerInterface $logger;
-
-	/**
 	 * Set up the test.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->service = new EmailSyncService(config: $this->config, logger: $this->logger);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->service = new EmailSyncService(config: $this->config);
 	}//end setUp()
 
 	/**
@@ -98,7 +89,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSyncAccountsReturnsStoredIds(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user1', 'pipelinq', 'email_sync_accounts', '[]')
 			->willReturn('[1,2,3]');
 
@@ -123,7 +115,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSyncAccountsReturnsEmptyWhenNotSet(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user1', 'pipelinq', 'email_sync_accounts', '[]')
 			->willReturn('[]');
 
@@ -137,7 +130,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsSyncEnabledReturnsTrueWhenEnabled(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user1', 'pipelinq', 'email_sync_enabled', 'false')
 			->willReturn('true');
 
@@ -150,7 +144,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsSyncEnabledReturnsFalseWhenDisabled(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user1', 'pipelinq', 'email_sync_enabled', 'false')
 			->willReturn('false');
 
@@ -163,7 +158,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsSyncEnabledDefaultsToFalse(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user2', 'pipelinq', 'email_sync_enabled', 'false')
 			->willReturn('false');
 
@@ -215,7 +211,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetLastSyncTimeReturnsStoredValue(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user1', 'pipelinq', 'email_sync_last', '')
 			->willReturn('2026-01-01T12:00:00+00:00');
 
@@ -229,7 +226,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetLastSyncTimeReturnsNullWhenEmpty(): void {
-		$this->config->method('getUserValue')
+		$this->config->expects($this->once())
+			->method('getUserValue')
 			->with('user1', 'pipelinq', 'email_sync_last', '')
 			->willReturn('');
 

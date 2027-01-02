@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "description": "lead-management scenarios 19 and 44: a sort on a lead's priority follows its rank, urgent > high > normal > low, not the alphabet. OpenRegister's x-enum-ranked (openregister#15306) orders by the position in the enum, lowest first. Ordering only: no value a record may hold changes."
+  },
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "properties": {
+          "priority": {
+            "x-enum-ranked": true
+          }
+        }
+      }
+    }
+  }
+}

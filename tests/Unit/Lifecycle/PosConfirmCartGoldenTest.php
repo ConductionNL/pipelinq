@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,14 +47,14 @@ class PosConfirmCartGoldenTest extends TestCase {
 	 */
 	private function outcome(array $given): array {
 		$calls     = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use (&$calls, $given): string {
 				$calls[] = ['config', $key];
 				return $given['config'][$key] ?? $default;
 			}
 		);
-		$policy = $this->createMock(PosAccessPolicy::class);
+		$policy = $this->createStub(PosAccessPolicy::class);
 		$policy->method('canAccessTransaction')->willReturnCallback(
 			function (array $object, string $userId) use (&$calls, $given): bool {
 				$calls[] = ['access', $userId];
@@ -93,14 +94,14 @@ class PosConfirmCartGoldenTest extends TestCase {
 			}
 		};
 		$mapper    = new ConfirmGuardFakeSchemaMapper($given['mapper']);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$calls, $objects, $mapper) {
 				$calls[] = ['container', $id];
 				return $id === SchemaMapper::class ? $mapper : $objects;
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['warning', 'error', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use (&$calls, $level): void {
@@ -109,7 +110,7 @@ class PosConfirmCartGoldenTest extends TestCase {
 			);
 		}
 
-		$guard  = new PosTransactionConfirmGuard(policy: $policy, container: $container, appConfig: $appConfig, logger: $logger);
+		$guard  = new PosTransactionConfirmGuard(policy: $policy, container: $container, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$result = $guard->check(object: $given['object'], action: 'confirm', userId: 'kassa-1');
 		return ['allowed' => $result->isAllowed(), 'message' => $result->getMessage(), 'calls' => $calls, 'queries' => $objects->seen];
 	}//end outcome()

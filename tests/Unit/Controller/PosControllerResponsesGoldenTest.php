@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every outcome of requireUserId() and run() in each POS controller.
@@ -67,9 +68,8 @@ class PosControllerResponsesGoldenTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider loginProvider
 	 */
+	#[DataProvider('loginProvider')]
 	public function testLoginCheck(string $class): void {
 		$response = $this->call(controller: $this->controller(class: $class, user: false), method: 'requireUserId', args: []);
 		$this->assertInstanceOf(JSONResponse::class, $response);
@@ -111,9 +111,8 @@ class PosControllerResponsesGoldenTest extends TestCase {
 	 * @param int                     $status   The success status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runProvider
 	 */
+	#[DataProvider('runProvider')]
 	public function testRunOutcomes(string $class, array $extra, callable $envelope, int $status): void {
 		$controller = $this->controller(class: $class, user: true);
 		$response = $this->call(controller: $controller, method: 'run', args: array_merge([static fn (): array => ['id' => 7], 'open'], $extra));
@@ -169,11 +168,11 @@ class PosControllerResponsesGoldenTest extends TestCase {
 		$reflection = new ReflectionClass($class);
 		$controller = $reflection->newInstanceWithoutConstructor();
 
-		$session = $this->createMock(IUserSession::class);
-		$account = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$account = $this->createStub(IUser::class);
 		$account->method('getUID')->willReturn('cashier-1');
 		$session->method('getUser')->willReturn($user === true ? $account : null);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 
 		foreach (['userSession' => $session, 'l10n' => $l10n, 'logger' => $logger ?? $this->createMock(LoggerInterface::class)] as $name => $value) {

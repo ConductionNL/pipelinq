@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SlaAttainmentServiceInterface;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -97,6 +98,7 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[Override]
 	public function compute(array $params): array {
 		$bucket = self::validOption(params: $params, key: 'bucket');
 		$groupBy = self::validOption(params: $params, key: 'groupBy');
@@ -456,12 +458,9 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 * @return array{tracked: array<string, array<string, mixed>>, policies: array<string, array<string, mixed>>, clients: array<string, string>}
 	 */
 	private function buildGroupingContext(string $groupBy, array $trackedRows): array {
-		$tracked = [];
-		foreach ($trackedRows as $row) {
-			if (($row['id'] ?? '') !== '') {
-				$tracked[(string)$row['id']] = $row;
-			}
-		}
+		// Tracked rows by id; a row without one is left out, a repeated id keeps the last row.
+		$withId  = array_values(array_filter($trackedRows, static fn (array $row): bool => ($row['id'] ?? '') !== ''));
+		$tracked = array_combine(array_map(static fn (array $row): string => (string)$row['id'], $withId), $withId);
 
 		$policies = [];
 		if (in_array($groupBy, ['policy', 'tier'], true) === true) {
@@ -571,13 +570,8 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 * @return array{byTarget: array<string, int>, policyId: string}|null Null when filtered out or not fully-met-in-range.
 	 */
 	private function evaluateTrackedObjectRow(mixed $row, array $context): ?array {
-		$array = $this->normalise(row: $row);
-		$slaStatus = $array['slaStatus'] ?? null;
-		if (is_array($slaStatus) === false) {
-			return null;
-		}
-
-		if ($context['policyFilter'] !== '' && (string)($slaStatus['policyId'] ?? '') !== $context['policyFilter']) {
+		$slaStatus = $this->filteredSlaStatus(row: $row, policyFilter: $context['policyFilter']);
+		if ($slaStatus === null) {
 			return null;
 		}
 
@@ -591,6 +585,27 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 			'policyId' => (string)($slaStatus['policyId'] ?? ''),
 		];
 	}//end evaluateTrackedObjectRow()
+
+	/**
+	 * A tracked-object row's slaStatus, or null when it has none or it belongs to another policy than the filter.
+	 *
+	 * @param mixed  $row          Raw row.
+	 * @param string $policyFilter The policy id to keep, or '' for every policy.
+	 *
+	 * @return array<string, mixed>|null The slaStatus.
+	 */
+	private function filteredSlaStatus(mixed $row, string $policyFilter): ?array {
+		$slaStatus = $this->normalise(row: $row)['slaStatus'] ?? null;
+		if (is_array($slaStatus) === false) {
+			return null;
+		}
+
+		if ($policyFilter !== '' && (string)($slaStatus['policyId'] ?? '') !== $policyFilter) {
+			return null;
+		}
+
+		return $slaStatus;
+	}//end filteredSlaStatus()
 
 	/**
 	 * Evaluate every SLA target on a tracked object.
@@ -670,22 +685,31 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$object = $row->getObject();
-			if (is_array($object) === true) {
-				return $object;
-			}
-		}
-
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$json = $row->jsonSerialize();
-			if (is_array($json) === true) {
-				return $json;
-			}
-
+		if (is_object($row) === false) {
 			return [];
 		}
 
-		return [];
+		return ($this->methodArray(row: $row, method: 'getObject') ?? $this->methodArray(row: $row, method: 'jsonSerialize') ?? []);
 	}//end normalise()
+
+	/**
+	 * Call a method of a row object and keep the result when it is an array.
+	 *
+	 * @param object $row    The OR row or entity.
+	 * @param string $method The method to call when the row has it.
+	 *
+	 * @return array<string, mixed>|null The array, or null.
+	 */
+	private function methodArray(object $row, string $method): ?array {
+		if (method_exists($row, $method) === false) {
+			return null;
+		}
+
+		$value = $row->$method();
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end methodArray()
 }//end class

@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\AppInfo\Application;
+use Override;
 
 /**
  * Resolves the background service account and runs background writes as it.
@@ -59,6 +60,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 * @return string The key.
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
+	#[Override]
 	protected function configKey(): string {
 		return self::CONFIG_KEY;
 	}//end configKey()
@@ -69,6 +71,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 * @return string The group id.
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
+	#[Override]
 	public function group(): string {
 		return self::GROUP;
 	}//end group()
@@ -84,6 +87,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 * @throws ServiceAccountUnavailableException Always.
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
+	#[Override]
 	protected function refuse(string $userId, string $reason): never {
 		$this->logger->warning(
 			'Pipelinq: no usable background service account, so calls are not mirrored and old mirrored calls are not removed',

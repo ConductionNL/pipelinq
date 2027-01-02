@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * Covers, from openspec/changes/archive/2026-11-28-screen-pop-incoming-call:
  *   REQ-CTI-012 "An install without telephony shows no card"
  */
+
 import { expect, test } from '@playwright/test'
 import { APP_LOAD_BUDGET_MS, openApp } from './helpers/pipelinq.ts'
 
@@ -39,15 +40,24 @@ test.describe('incoming-call card without telephony', () => {
 		// The page says as it loads whether a screen pop can be on. When it
 		// cannot, the card does not ask; when it can, it asks once.
 		const settings = await page.evaluate(() => {
-			const element = document.getElementById('initial-state-pipelinq-settings')
-			return element ? JSON.parse(atob(element.getAttribute('value') || '')) : null
+			const element = document.getElementById(
+				'initial-state-pipelinq-settings',
+			)
+			return element
+				? JSON.parse(atob(element.getAttribute('value') || ''))
+				: null
 		})
 		expect(typeof settings?.screenPopPossible).toBe('boolean')
 		if (settings.screenPopPossible === false) {
 			await page.waitForTimeout(2_000)
-			expect(asked, 'the card asked although the page said no screen pop').toEqual([])
+			expect(
+				asked,
+				'the card asked although the page said no screen pop',
+			).toEqual([])
 		} else {
-			await expect.poll(() => asked.length, { timeout: 15_000 }).toBeGreaterThan(0)
+			await expect
+				.poll(() => asked.length, { timeout: 15_000 })
+				.toBeGreaterThan(0)
 			expect(asked).toEqual([200])
 		}
 		await expect(page.locator('[data-testid="incoming-call-card"]')).toHaveCount(

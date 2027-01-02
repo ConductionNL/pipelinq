@@ -57,6 +57,7 @@ use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -224,6 +225,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move pipelinq data from the Dutch columns to the English ones';
 	}//end getName()
@@ -239,6 +241,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$tables = $this->shardTables();
 		if ($tables === []) {

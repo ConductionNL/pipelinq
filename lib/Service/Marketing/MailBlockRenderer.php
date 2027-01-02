@@ -380,7 +380,7 @@ class MailBlockRenderer {
 					return $match[1];
 				}
 
-				return '<a href="'.$this->escape(value: $href).'" style="color:inherit;">'.$match[1].'</a>';
+				return '<a href="'.$this->linkAttribute(href: $href).'" style="color:inherit;">'.$match[1].'</a>';
 			},
 			$html
 		);
@@ -422,7 +422,7 @@ class MailBlockRenderer {
 
 		$href = trim((string)($props['href'] ?? ''));
 		if ($this->isLink(url: $href, schemes: ['https', 'http']) === true) {
-			$img = '<a href="'.$this->escape(value: $href).'">'.$img.'</a>';
+			$img = '<a href="'.$this->linkAttribute(href: $href).'">'.$img.'</a>';
 		}
 
 		return [$img, $alt];
@@ -448,7 +448,8 @@ class MailBlockRenderer {
 		return [
 			'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
 			.'<td style="border-radius:4px;background:'.$background.';">'
-			.'<a href="'.$this->escape(value: $href).'" style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:bold;">'
+			.'<a href="'.$this->linkAttribute(href: $href).'"'
+			.' style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:bold;">'
 			.$this->escape(value: $label).'</a></td></tr></table>',
 			$label.': '.$href,
 		];
@@ -523,6 +524,22 @@ class MailBlockRenderer {
 
 		return $fallback;
 	}//end color()
+
+	/**
+	 * An href value for a link whose scheme isLink() has already checked.
+	 *
+	 * Callers only reach this for http, https or mailto urls, so the scheme is
+	 * no longer user-controlled (the one thing psalm's url-scheme taint tracks).
+	 *
+	 * @param string $href The checked url.
+	 *
+	 * @return string The escaped url.
+	 *
+	 * @psalm-taint-escape url_scheme
+	 */
+	private function linkAttribute(string $href): string {
+		return $this->escape(value: $href);
+	}//end linkAttribute()
 
 	/**
 	 * HTML-escape a value for a mail body, the way ArticleService does.

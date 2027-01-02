@@ -29,13 +29,13 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The listing carries the party's indicators; an outbound moment to an
  * unblocked party is filed with its outcome, summary and given time.
- *
- * @covers \OCA\Pipelinq\Integration\ContactMomentLeafProvider
  */
+#[CoversClass(\OCA\Pipelinq\Integration\ContactMomentLeafProvider::class)]
 class ContactMomentLeafProviderEdgesTest extends TestCase {
 
 	/**
@@ -58,8 +58,8 @@ class ContactMomentLeafProviderEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('find')->willReturn($this->createMock(ObjectEntityInterface::class));
+		$objects = $this->createStub(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($this->createStub(ObjectEntityInterface::class));
 		$this->tickets = $this->createMock(TicketService::class);
 		$this->tickets->method('getObjectService')->willReturn($objects);
 		$this->indicators = $this->createMock(PartyIndicatorService::class);
@@ -71,15 +71,15 @@ class ContactMomentLeafProviderEdgesTest extends TestCase {
 	 * @return ContactMomentLeafProvider
 	 */
 	private function provider(): ContactMomentLeafProvider {
-		$filing = $this->createMock(ContactMomentFilingService::class);
+		$filing = $this->createStub(ContactMomentFilingService::class);
 		$filing->method('sharedMarker')->willReturn(['shared' => false, 'alsoOnCases' => [], 'hiddenCount' => 0]);
 		$filing->method('primaryOf')->willReturnCallback(static fn (array $moment): string => (string)($moment['primaryCaseReference'] ?? ''));
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ContactMomentLeafProvider($this->tickets, $filing, $this->indicators, $session, $this->createMock(LoggerInterface::class));
+		return new ContactMomentLeafProvider($this->tickets, $filing, $this->indicators, $session, $this->createStub(LoggerInterface::class));
 	}//end provider()
 
 	/**
@@ -88,7 +88,7 @@ class ContactMomentLeafProviderEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListingCarriesThePartysIndicators(): void {
-		$this->tickets->method('findByType')->willReturn([]);
+		$this->tickets->expects($this->once())->method('findByType')->willReturn([]);
 		$this->indicators->expects($this->once())->method('resolve')->with('p-1')->willReturn([['label' => 'Agressie']]);
 
 		$answer = $this->provider()->list(hostId: 'case-1', partyId: ' p-1 ');

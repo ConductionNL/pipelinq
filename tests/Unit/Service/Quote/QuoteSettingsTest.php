@@ -26,13 +26,13 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Defaults, stored values, bad stored values falling back, the number and
  * folder tokens, the next-number preview and the refusals.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteSettings
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
 final class QuoteSettingsTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ final class QuoteSettingsTest extends TestCase {
 	 * @return QuoteSettings The settings.
 	 */
 	private function settings(): QuoteSettings {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => (string) ($this->store[$key] ?? $default)
 		);

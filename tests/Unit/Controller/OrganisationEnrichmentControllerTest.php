@@ -28,6 +28,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/client-management/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Controller\OrganisationEnrichmentController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 class OrganisationEnrichmentControllerTest extends TestCase {
 	/**
 	 * A controller for a signed-in user.
@@ -46,10 +50,10 @@ class OrganisationEnrichmentControllerTest extends TestCase {
 	 * @return OrganisationEnrichmentController The controller.
 	 */
 	private function controller(OrganisationEnrichmentService $service, bool $privileged, mixed $param): OrganisationEnrichmentController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturn($param);
 		$user = $this->createConfiguredMock(IUser::class, ['getUID' => 'pieter']);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new OrganisationEnrichmentController(
@@ -106,9 +110,6 @@ class OrganisationEnrichmentControllerTest extends TestCase {
 
 	/**
 	 * The accepted changes reach the service and its answer is returned; no list is a 400.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\OrganisationEnrichmentController
-	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
 	 *
 	 * @return void
 	 */

@@ -23,9 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ProspectDiscoveryServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\ProspectLens;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -77,22 +79,65 @@ class ProspectController extends Controller {
 			return new JSONResponse(['error' => 'invalid_limit'], Http::STATUS_BAD_REQUEST);
 		}
 
+		// A lens of the list (`good-fit`, `new`); empty keeps every prospect.
+		$lens = (string)$this->request->getParam(key: 'lens', default: '');
+
+		return $this->discover(query: ['refresh' => $refresh, 'limit' => (int)$limit, 'lens' => $lens]);
+	}//end index()
+
+	/**
+	 * Run the discovery and answer with its results, a 400 for its own error or a 503 when it is down.
+	 *
+	 * @param array{refresh: bool, limit: int, lens: string} $query The cache bypass, how many prospects (0 for all), and the lens.
+	 *
+	 * @return JSONResponse The prospect results.
+	 */
+	private function discover(array $query): JSONResponse {
 		try {
-			$result = $this->discoveryService->discover(refresh: $refresh, limit: (int)$limit);
+			$result = $this->discoveryService->discover(refresh: $query['refresh'], limit: self::fetchLimit(query: $query));
 
 			if (isset($result['error']) === true) {
 				return new JSONResponse(data: $result, statusCode: 400);
 			}
 
+			if ($query['lens'] !== '') {
+				$lens   = new ProspectLens(lens: $query['lens'], now: new DateTimeImmutable());
+				$result = $lens->narrow(result: $result, limit: $query['limit']);
+			}
+
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: [
-					'error' => 'api_unavailable',
-					'message' => $this->l10n->t('Prospect discovery service is currently unavailable.'),
-				],
-				statusCode: 503
-			);
+			return $this->unavailable();
 		}//end try
-	}//end index()
+	}//end discover()
+
+	/**
+	 * How many prospects discovery is asked for: all of them under a lens, so the lens counts beyond the first page.
+	 *
+	 * @param array{refresh: bool, limit: int, lens: string} $query The query.
+	 *
+	 * @return int
+	 */
+	private static function fetchLimit(array $query): int {
+		if ($query['lens'] !== '') {
+			return 0;
+		}
+
+		return $query['limit'];
+	}//end fetchLimit()
+
+	/**
+	 * The 503 answer for a discovery service that is down.
+	 *
+	 * @return JSONResponse The error and its translated message.
+	 */
+	private function unavailable(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'api_unavailable',
+				'message' => $this->l10n->t('Prospect discovery service is currently unavailable.'),
+			],
+			statusCode: 503
+		);
+	}//end unavailable()
 }//end class

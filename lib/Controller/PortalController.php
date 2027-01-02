@@ -32,13 +32,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\ManageLinkSigner;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
-use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\EntityIdOf;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
@@ -47,11 +46,9 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -77,28 +74,11 @@ use RuntimeException;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class PortalController extends Controller {
+	use \OCA\Pipelinq\Service\Support\PortalCustomerUpsert;
 	use EntityIdOf;
 	use NullablePayloadToArray;
 	use ConfiguredRegisterId;
-	use Base64UrlDecode;
 	use AppointmentServiceLookup;
-
-	/**
-	 * Signing-key app-config key (per-instance HMAC secret, ADR-005).
-	 *
-	 * Lazily minted by the controller the first time a link is signed; reused
-	 * across signs so a link issued today still verifies tomorrow.
-	 *
-	 * @var string
-	 */
-	private const SIGNING_KEY_CONFIG = 'appointment_portal_signing_key';
-
-	/**
-	 * Signed link expiry (30 days as per design.md).
-	 *
-	 * @var int
-	 */
-	private const LINK_TTL_DAYS = 30;
 
 	/**
 	 * Maximum length for free-form text fields submitted by anonymous users.
@@ -117,9 +97,9 @@ class PortalController extends Controller {
 	 * @param ContainerInterface $container The DI container (OpenRegister lookup).
 	 * @param IAppManager $appManager The app manager (OR-availability guard).
 	 * @param IURLGenerator $urlGenerator The URL generator (signed deep-links).
-	 * @param ITimeFactory $time The time factory (signed-link expiry).
-	 * @param ISecureRandom $secureRandom The CSPRNG (signing-key minting).
+	 * @param ManageLinkSigner $linkSigner Signs and opens the booking manage links.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -129,9 +109,9 @@ class PortalController extends Controller {
 		private ContainerInterface $container,
 		private IAppManager $appManager,
 		private IURLGenerator $urlGenerator,
-		private ITimeFactory $time,
-		private ISecureRandom $secureRandom,
+		private ManageLinkSigner $linkSigner,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -161,7 +141,7 @@ class PortalController extends Controller {
 	/**
 	 * GET /portal/availability — query free slots for a service on a date.
 	 *
-	 * Query parameters: `serviceId` (UUID/slug), `date` (`YYYY-MM-DD`).
+	 * Query parameters: `serviceId` (UUID/slug), `date` (`YYYY-MM-DD`), optional `persons` (default 1).
 	 *
 	 * @return JSONResponse The free slots (200) or 400 on missing/invalid input.
 	 *
@@ -183,9 +163,27 @@ class PortalController extends Controller {
 			return new JSONResponse(['error' => 'date must be YYYY-MM-DD'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$slots = $this->bookingService->getAvailableSlots(serviceId: $serviceId, date: $date);
-		return new JSONResponse(['slots' => $slots], Http::STATUS_OK);
+		return $this->partySlots(serviceId: $serviceId, date: $date);
 	}//end availability()
+
+	/**
+	 * The free slots for the party asked for, or 400 when the party is too large.
+	 *
+	 * @param string $serviceId Service UUID/slug.
+	 * @param string $date      ISO date `YYYY-MM-DD`.
+	 *
+	 * @return JSONResponse The slots (200) or 400 naming the maximum.
+	 */
+	private function partySlots(string $serviceId, string $date): JSONResponse {
+		$persons = max(1, (int)$this->request->getParam('persons', 1));
+		try {
+			$slots = $this->bookingService->getPartySlots(serviceId: $serviceId, party: ['date' => $date, 'persons' => $persons]);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(['slots' => $slots], Http::STATUS_OK);
+	}//end partySlots()
 
 	/**
 	 * POST /portal/book — create a booking from anonymous portal input.
@@ -291,7 +289,7 @@ class PortalController extends Controller {
 			return 0;
 		}
 
-		return (int)round($depositAmount * 100);
+		return (int)round($depositAmount * 100.0);
 	}//end depositCents()
 
 	/**
@@ -565,21 +563,8 @@ class PortalController extends Controller {
 	 * @throws RuntimeException If OpenRegister is unavailable.
 	 */
 	private function createBookingFromPortal(array $params): array {
-		$service = $this->loadService(serviceId: $params['serviceId']);
-		if ($service === null) {
-			throw new InvalidArgumentException('Unknown service');
-		}
-
-		if (($service['bookableOnline'] ?? false) !== true) {
-			throw new InvalidArgumentException('Service is not bookable online');
-		}
-
-		$duration = (int)($service['durationMinutes'] ?? 0);
-		if ($duration <= 0) {
-			throw new InvalidArgumentException('Service duration is not configured');
-		}
-
-		$endAt = $this->computeEndAt(startAt: $params['startAt'], durationMinutes: $duration);
+		$service = $this->bookableService(serviceId: $params['serviceId']);
+		$endAt = $this->computeEndAt(startAt: $params['startAt'], durationMinutes: (int)$service['durationMinutes']);
 
 		$customerId = $this->upsertCustomer(
 			customer: ['name' => $params['customerName'], 'email' => $params['email'], 'phone' => $params['phone']]
@@ -596,6 +581,44 @@ class PortalController extends Controller {
 			source: 'portal'
 		);
 
+		return $this->bookingAnswer(bookingId: $bookingId, service: $service);
+	}//end createBookingFromPortal()
+
+	/**
+	 * Load a service and refuse one that cannot be booked online.
+	 *
+	 * @param string $serviceId The service id.
+	 *
+	 * @return array<string,mixed> The service, with a positive duration.
+	 *
+	 * @throws InvalidArgumentException If the service is unknown, not bookable online or has no duration.
+	 */
+	private function bookableService(string $serviceId): array {
+		$service = $this->loadService(serviceId: $serviceId);
+		if ($service === null) {
+			throw new InvalidArgumentException('Unknown service');
+		}
+
+		if (($service['bookableOnline'] ?? false) !== true) {
+			throw new InvalidArgumentException('Service is not bookable online');
+		}
+
+		if ((int)($service['durationMinutes'] ?? 0) <= 0) {
+			throw new InvalidArgumentException('Service duration is not configured');
+		}
+
+		return $service;
+	}//end bookableService()
+
+	/**
+	 * What the portal is told about a new booking.
+	 *
+	 * @param string              $bookingId The new booking id.
+	 * @param array<string,mixed> $service   The booked service.
+	 *
+	 * @return array{bookingId: string, requiresDeposit: bool, depositAmount: float, currency: string, serviceName: string}
+	 */
+	private function bookingAnswer(string $bookingId, array $service): array {
 		return [
 			'bookingId' => $bookingId,
 			'requiresDeposit' => (bool)($service['requiresDeposit'] ?? false),
@@ -603,7 +626,7 @@ class PortalController extends Controller {
 			'currency' => (string)($service['currency'] ?? 'EUR'),
 			'serviceName' => (string)($service['name'] ?? 'appointment'),
 		];
-	}//end createBookingFromPortal()
+	}//end bookingAnswer()
 
 	/**
 	 * List Services with `bookableOnline: true` from OpenRegister.
@@ -784,156 +807,6 @@ class PortalController extends Controller {
 	}//end publicBooking()
 
 	/**
-	 * Upsert a customer contact by email.
-	 *
-	 * Looks up an existing contact by email; mints one when missing. Returns
-	 * the contact UUID, which the BookingService stores on the Booking.
-	 *
-	 * @param array{name: string, email: string, phone: string} $customer Display name, email (the lookup key) and optional phone.
-	 *
-	 * @return string The contact UUID (empty when the schema is unconfigured).
-	 *
-	 * @throws RuntimeException If OpenRegister is unavailable.
-	 */
-	private function upsertCustomer(array $customer): string {
-		$email = $customer['email'];
-		$register = $this->registerId();
-		$schema = $this->schemaId(key: 'contact_schema');
-		if ($register === '' || $schema === '') {
-			// Without a customer mirror the booking still records the email
-			// verbatim via the customerId field as a fallback. The BookingService
-			// does not require a real OR entity, only a non-empty id token.
-			return $this->emailToken(email: $email);
-		}
-
-		$where = ['register' => $register, 'schema' => $schema];
-		$id = $this->findCustomerId(where: $where, email: $email);
-		if ($id !== '') {
-			return $id;
-		}
-
-		$object = $this->customerObject(customer: $customer);
-		return $this->createCustomer(object: $object, where: $where);
-	}//end upsertCustomer()
-
-	/**
-	 * The id token that stands in for a customer contact: the email itself.
-	 *
-	 * @param string $email The customer's email.
-	 *
-	 * @return string
-	 */
-	private function emailToken(string $email): string {
-		return ('email:' . substr($email, 0, 240));
-	}//end emailToken()
-
-	/**
-	 * The id of the contact with this email, or '' when none is found or the lookup fails.
-	 *
-	 * @param array{register: string, schema: string} $where The register id and contact schema id.
-	 * @param string                                  $email Lookup key.
-	 *
-	 * @return string
-	 */
-	private function findCustomerId(array $where, string $email): string {
-		try {
-			$rows = $this->getObjectService()->findAll(
-				config: [
-					'filters' => $where + ['email' => $email],
-					'limit' => 1,
-				]
-			);
-			return $this->firstCustomerId(rows: $rows);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq portal: customer lookup failed');
-		}//end try
-
-		return '';
-	}//end findCustomerId()
-
-	/**
-	 * The id of the first found contact, or '' when there is none.
-	 *
-	 * @param mixed $rows The findAll answer.
-	 *
-	 * @return string
-	 */
-	private function firstCustomerId(mixed $rows): string {
-		$results = ($rows['results'] ?? $rows);
-		if (is_array($results) === false || $results === []) {
-			return '';
-		}
-
-		$existing = $this->toArray(object: $results[0]);
-		if ($existing === null) {
-			return '';
-		}
-
-		return $this->idOf(object: $existing);
-	}//end firstCustomerId()
-
-	/**
-	 * The contact object minted for a new portal customer.
-	 *
-	 * @param array{name: string, email: string, phone: string} $customer Display name, email and optional phone.
-	 *
-	 * @return array<string, string>
-	 */
-	private function customerObject(array $customer): array {
-		return [
-			'name' => substr($customer['name'], 0, 255),
-			'email' => $customer['email'],
-			'phone' => substr($customer['phone'], 0, 64),
-			'source' => 'portal',
-		];
-	}//end customerObject()
-
-	/**
-	 * Save a new contact and return its id, or the email token when that fails.
-	 *
-	 * @param array<string, string>                   $object The contact object.
-	 * @param array{register: string, schema: string} $where  The register id and contact schema id.
-	 *
-	 * @return string
-	 *
-	 * @throws RuntimeException If OpenRegister is unavailable.
-	 */
-	private function createCustomer(array $object, array $where): string {
-		try {
-			$saved = $this->getObjectService()->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $where['register'], schema: $where['schema']))
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq portal: customer save failed');
-			return $this->emailToken(email: $object['email']);
-		}
-
-		$id = $this->savedCustomerId(saved: $saved);
-		if ($id === '') {
-			return $this->emailToken(email: $object['email']);
-		}
-
-		return $id;
-	}//end createCustomer()
-
-	/**
-	 * The id of a saved contact, or '' when the save answered nothing usable.
-	 *
-	 * @param mixed $saved The saveObject answer.
-	 *
-	 * @return string
-	 */
-	private function savedCustomerId(mixed $saved): string {
-		$data = $this->toArray(object: $saved);
-		if ($data === null) {
-			return '';
-		}
-
-		return $this->idOf(object: $data);
-	}//end savedCustomerId()
-
-	/**
 	 * Compute endAt = startAt + durationMinutes.
 	 *
 	 * @param string $startAt ISO-8601 timestamp.
@@ -973,7 +846,7 @@ class PortalController extends Controller {
 	}//end buildManageLinks()
 
 	/**
-	 * Sign a manage-deep-link with HMAC-SHA256 and the configured TTL.
+	 * Sign a manage-deep-link; see {@see ManageLinkSigner::signLink()}.
 	 *
 	 * @param string $bookingId Booking UUID embedded in the payload.
 	 * @param string $action `reschedule` or `cancel`.
@@ -984,27 +857,11 @@ class PortalController extends Controller {
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function signLink(string $bookingId, string $action, string $customerId = ''): string {
-		$issuedAt = $this->time->getTime();
-		$expiresAt = ($issuedAt + (self::LINK_TTL_DAYS * 24 * 3600));
-
-		$payload = [
-			'bookingId' => $bookingId,
-			'action' => $action,
-			'customerId' => $customerId,
-			'issuedAt' => $issuedAt,
-			'expiresAt' => $expiresAt,
-		];
-
-		$encoded = $this->base64UrlEncode(data: (string)json_encode($payload));
-		$signature = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
-		return ($encoded . '.' . $signature);
+		return $this->linkSigner->signLink(bookingId: $bookingId, action: $action, customerId: $customerId);
 	}//end signLink()
 
 	/**
-	 * Validate a signed link issued by {@see signLink()}.
-	 *
-	 * Returns the decoded payload on success, or the string sentinel
-	 * `'expired'` / `'invalid'` the caller maps to 410.
+	 * Validate a signed link; see {@see ManageLinkSigner::openSignedLink()}.
 	 *
 	 * @param string $token The presented token.
 	 *
@@ -1013,44 +870,8 @@ class PortalController extends Controller {
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function openSignedLink(string $token): array|string {
-		$encoded = $this->verifiedLinkBody(token: $token);
-		if ($encoded === null) {
-			return 'invalid';
-		}
-
-		$decoded = json_decode((string)$this->base64UrlDecode(data: $encoded), true);
-		if (is_array($decoded) === false || isset($decoded['expiresAt']) === false) {
-			return 'invalid';
-		}
-
-		if ((int)$decoded['expiresAt'] < $this->time->getTime()) {
-			return 'expired';
-		}
-
-		return $decoded;
+		return $this->linkSigner->openSignedLink(token: $token);
 	}//end openSignedLink()
-
-	/**
-	 * The encoded payload of a token whose shape and signature check out.
-	 *
-	 * @param string $token The presented token.
-	 *
-	 * @return string|null The encoded payload, or null when the token is malformed or forged.
-	 */
-	private function verifiedLinkBody(string $token): ?string {
-		$parts = explode('.', $token);
-		if (count($parts) !== 2) {
-			return null;
-		}
-
-		[$encoded, $signature] = $parts;
-		$expected = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
-		if (hash_equals($expected, $signature) === false) {
-			return null;
-		}
-
-		return $encoded;
-	}//end verifiedLinkBody()
 
 	/**
 	 * Validate a signed link bound to a specific booking id.
@@ -1103,32 +924,6 @@ class PortalController extends Controller {
 
 		return (string)($data['customerId'] ?? '');
 	}//end lookupCustomerForBooking()
-
-	/**
-	 * Resolve (or lazily mint) the per-instance HMAC signing key.
-	 *
-	 * @return string The signing key.
-	 */
-	private function signingKey(): string {
-		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, '');
-		if ($key === '') {
-			$key = $this->secureRandom->generate(64, ISecureRandom::CHAR_ALPHANUMERIC);
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, $key, false, true);
-		}
-
-		return $key;
-	}//end signingKey()
-
-	/**
-	 * Base64url-encode (RFC 4648 §5, no padding).
-	 *
-	 * @param string $data The raw data.
-	 *
-	 * @return string The encoded string.
-	 */
-	private function base64UrlEncode(string $data): string {
-		return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
-	}//end base64UrlEncode()
 
 	/**
 	 * Resolve the OpenRegister ObjectService via the DI container.

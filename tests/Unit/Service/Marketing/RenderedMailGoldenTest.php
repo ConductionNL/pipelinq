@@ -27,10 +27,14 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,27 +45,29 @@ use ReflectionMethod;
  * Renders fixed templates for fixed deliveries and compares every field of
  * the resulting mail with RenderedMailGolden.json. Set
  * RENDERED_MAIL_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\MailTransportService
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\RenderedMail
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\MailContent
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses   \OCA\Pipelinq\Service\ArticleService
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses   \OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer
- * @uses   \OCA\Pipelinq\Service\Marketing\RecipientNameReader
- * @uses   \OCA\Pipelinq\Service\Marketing\PortaliqArticleStore
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\MailTransportService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ArticleService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\PortaliqArticleStore::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportRow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RenderedMailGoldenTest extends TestCase {
 	use \OCA\Pipelinq\Tests\Unit\Support\PortaliqArticleFixture;
 
@@ -101,22 +107,23 @@ class RenderedMailGoldenTest extends TestCase {
 	 * @return MailTransportService
 	 */
 	private function service(): MailTransportService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $default
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 
 		return new MailTransportService(
 			container: $container,
 			appConfig: $appConfig,
-			mailer: $this->createMock(originalClassName: IMailer::class),
+			mailer: $this->createMock(type: IMailer::class),
 			articleService: $this->portaliqArticleService(),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,
 			addressRenderer: new PhysicalAddressRenderer(),
-			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger()),
+			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

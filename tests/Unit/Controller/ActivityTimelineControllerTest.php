@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Happy path plus at least one
  *  contract-relevant failure path for each of the three endpoints.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ActivityTimelineController::class)]
 class ActivityTimelineControllerTest extends TestCase {
 	/**
 	 * The request double.
@@ -114,7 +116,7 @@ class ActivityTimelineControllerTest extends TestCase {
 	 * @return ActivityTimelineController
 	 */
 	private function buildController(): ActivityTimelineController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -141,7 +143,7 @@ class ActivityTimelineControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -491,7 +493,7 @@ class ActivityTimelineControllerTest extends TestCase {
 			)
 			->willReturn(false);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -520,8 +522,6 @@ class ActivityTimelineControllerTest extends TestCase {
 	/**
 	 * The worklog endpoints answer 404 for an absent entity and never reach the service.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\ActivityTimelineController
-	 *
 	 * @return void
 	 */
 	public function testWorklogEndpointsAnswerNotFoundForAnAbsentEntity(): void {
@@ -540,8 +540,6 @@ class ActivityTimelineControllerTest extends TestCase {
 	/**
 	 * A worklog read that throws maps to a static 500.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\ActivityTimelineController
-	 *
 	 * @return void
 	 */
 	public function testGetWorklogMapsServiceFailureToAStaticServerError(): void {
@@ -558,8 +556,6 @@ class ActivityTimelineControllerTest extends TestCase {
 
 	/**
 	 * An entity object is serialised before the policy decides on its attributes.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\ActivityTimelineController
 	 *
 	 * @return void
 	 */
@@ -587,7 +583,7 @@ class ActivityTimelineControllerTest extends TestCase {
 				};
 			}//end find()
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
 		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
 		$policy->expects($this->once())->method('mayAccess')

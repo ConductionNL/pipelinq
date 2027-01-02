@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
  */
+
 import { describe, expect, it, vi } from 'vitest'
 import mixin from '../../src/mixins/createDialogMixin.js'
 
@@ -13,7 +14,7 @@ import mixin from '../../src/mixins/createDialogMixin.js'
  * @param {object|undefined} router The host's router.
  * @return {object} A host with the mixin bound and a spied `$emit`.
  */
-function host (router) {
+function host(router) {
 	const vm = { ...mixin.data(), $emit: vi.fn(), $router: router }
 	vm.goToDetail = mixin.methods.goToDetail.bind(vm)
 	return vm
@@ -29,7 +30,10 @@ describe('createDialogMixin', () => {
 		const vm = host(router)
 		vm.goToDetail('LeadDetail', 'l-1')
 		expect(vm.$emit).toHaveBeenCalledWith('close')
-		expect(router.push).toHaveBeenCalledWith({ name: 'LeadDetail', params: { id: 'l-1' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'LeadDetail',
+			params: { id: 'l-1' },
+		})
 	})
 
 	it('swallows a rejected navigation', async () => {

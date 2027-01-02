@@ -41,7 +41,11 @@
 				</p>
 				<div v-else class="letter-modal__fields">
 					<div class="letter-modal__field">
-						<label for="letter-modal-template" class="letter-modal__label">{{ t('pipelinq', 'Template') }}</label>
+						<label
+							for="letter-modal-template"
+							class="letter-modal__label"
+							>{{ t('pipelinq', 'Template') }}</label
+						>
 						<NcSelect
 							v-model="templateId"
 							inputId="letter-modal-template"
@@ -52,11 +56,22 @@
 							label="label"
 							data-testid="letter-template" />
 						<p class="letter-modal__hint">
-							{{ n('pipelinq', 'Templates come from filinq; %n is shared with pipelinq.', 'Templates come from filinq; %n are shared with pipelinq.', templates.length) }}
+							{{
+								n(
+									'pipelinq',
+									'Templates come from filinq; %n is shared with pipelinq.',
+									'Templates come from filinq; %n are shared with pipelinq.',
+									templates.length,
+								)
+							}}
 						</p>
 					</div>
 					<div v-if="ticketOptions.length > 0" class="letter-modal__field">
-						<label for="letter-modal-about" class="letter-modal__label">{{ t('pipelinq', 'About') }}</label>
+						<label
+							for="letter-modal-about"
+							class="letter-modal__label"
+							>{{ t('pipelinq', 'About') }}</label
+						>
 						<NcSelect
 							v-model="aboutTicketId"
 							inputId="letter-modal-about"
@@ -67,8 +82,15 @@
 							label="label"
 							data-testid="letter-about" />
 					</div>
-					<div v-if="contactOptions.length > 0" class="letter-modal__field">
-						<label for="letter-modal-contact" class="letter-modal__label">{{ t('pipelinq', 'Contact person') }}<span class="letter-modal__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+					<div
+						v-if="contactOptions.length > 0"
+						class="letter-modal__field">
+						<label for="letter-modal-contact" class="letter-modal__label"
+							>{{ t('pipelinq', 'Contact person')
+							}}<span class="letter-modal__optional"
+								>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+							></label
+						>
 						<NcSelect
 							v-model="contactId"
 							inputId="letter-modal-contact"
@@ -80,9 +102,14 @@
 							data-testid="letter-contact" />
 					</div>
 				</div>
-				<div v-if="templateId" class="letter-modal__review" data-testid="letter-review">
+				<div
+					v-if="templateId"
+					class="letter-modal__review"
+					data-testid="letter-review">
 					<div class="letter-modal__preview" data-testid="letter-preview">
-						<span class="letter-modal__preview-label">{{ t('pipelinq', 'Preview') }}</span>
+						<span class="letter-modal__preview-label">{{
+							t('pipelinq', 'Preview')
+						}}</span>
 						<p v-if="previewing" class="letter-modal__hint">
 							{{ t('pipelinq', 'Loading preview') }}
 						</p>
@@ -90,16 +117,25 @@
 							{{ previewError }}
 						</p>
 						<!-- eslint-disable-next-line vue/no-v-html -- previewHtml comes from letterPreviewBody(), which sanitises through DOMPurify -->
-						<div v-else class="letter-modal__letter" v-html="previewHtml" />
+						<div
+							v-else
+							class="letter-modal__letter"
+							v-html="previewHtml" />
 					</div>
 					<div class="letter-modal__filled">
 						<h3 class="letter-modal__filled-title">
 							{{ t('pipelinq', 'Filled in for you') }}
 						</h3>
-						<dl v-if="fields.length > 0" class="letter-modal__filled-list" data-testid="letter-fields">
+						<dl
+							v-if="fields.length > 0"
+							class="letter-modal__filled-list"
+							data-testid="letter-fields">
 							<template v-for="field in fields" :key="field.label">
 								<dt>{{ field.label }}</dt>
-								<dd :class="{ 'letter-modal__missing': !field.filled }">
+								<dd
+									:class="{
+										'letter-modal__missing': !field.filled,
+									}">
 									{{ fieldText(field) }}
 								</dd>
 							</template>
@@ -115,7 +151,11 @@
 							{{ checkLine }}
 						</div>
 						<div class="letter-modal__field">
-							<label for="letter-modal-channel" class="letter-modal__label">{{ t('pipelinq', 'Send as') }}</label>
+							<label
+								for="letter-modal-channel"
+								class="letter-modal__label"
+								>{{ t('pipelinq', 'Send as') }}</label
+							>
 							<NcSelect
 								v-model="channel"
 								inputId="letter-modal-channel"
@@ -127,7 +167,13 @@
 								label="label"
 								data-testid="letter-channel" />
 							<p v-if="clientName" class="letter-modal__hint">
-								{{ t('pipelinq', 'The letter is saved with {client} and appears on their timeline as an outgoing contact moment.', { client: clientName }) }}
+								{{
+									t(
+										'pipelinq',
+										'The letter is saved with {client} and appears on their timeline as an outgoing contact moment.',
+										{ client: clientName },
+									)
+								}}
 							</p>
 						</div>
 					</div>
@@ -288,7 +334,9 @@ export default {
 		 */
 		/** @return {string} "Sanne de Vries · letter". */
 		eyebrow() {
-			return [this.clientName, t('pipelinq', 'letter')].filter(Boolean).join(' · ')
+			return [this.clientName, t('pipelinq', 'letter')]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/** @return {Array<{value: string, label: string}>} The client's tickets the letter can be about. */
@@ -324,10 +372,19 @@ export default {
 		 */
 		checkLine() {
 			if (this.complete) {
-				return this.n('pipelinq', 'The %n field is filled in, nothing missing', 'All %n fields filled in, nothing missing', this.fields.length)
+				return this.n(
+					'pipelinq',
+					'The %n field is filled in, nothing missing',
+					'All %n fields filled in, nothing missing',
+					this.fields.length,
+				)
 			}
-			const empty = this.fields.filter((field) => !field.filled).map((field) => field.label)
-			return t('pipelinq', 'Still empty: {fields}', { fields: empty.join(', ') })
+			const empty = this.fields
+				.filter((field) => !field.filled)
+				.map((field) => field.label)
+			return t('pipelinq', 'Still empty: {fields}', {
+				fields: empty.join(', '),
+			})
 		},
 
 		/**
@@ -336,7 +393,13 @@ export default {
 		 * @spec openspec/specs/client-letters/spec.md#requirement-a-letter-reads-the-clients-appointment
 		 */
 		previewKey() {
-			return [this.templateId, this.resolvedClientId, this.contactId, this.resolvedTicketId || this.aboutTicketId, this.appointmentId].join('|')
+			return [
+				this.templateId,
+				this.resolvedClientId,
+				this.contactId,
+				this.resolvedTicketId || this.aboutTicketId,
+				this.appointmentId,
+			].join('|')
 		},
 	},
 
@@ -438,7 +501,9 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadClientContext(store, ticketId) {
-			const client = await store.fetchObject('client', this.resolvedClientId).catch(() => null)
+			const client = await store
+				.fetchObject('client', this.resolvedClientId)
+				.catch(() => null)
 			this.clientName = client?.name || ''
 			if (!ticketId) {
 				await this.loadClientTickets(store)
@@ -458,10 +523,13 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadClientTickets(store) {
-			this.tickets = (await store.fetchCollection('ticket', {
-				client: this.resolvedClientId,
-				_limit: 50,
-			}).catch(() => [])) || []
+			this.tickets =
+				(await store
+					.fetchCollection('ticket', {
+						client: this.resolvedClientId,
+						_limit: 50,
+					})
+					.catch(() => [])) || []
 			if (this.tickets.length > 0) {
 				this.aboutTicketId = this.tickets[0].id
 			}
@@ -476,15 +544,22 @@ export default {
 		 */
 		async loadAppointment(store) {
 			const ticketId = this.resolvedTicketId || this.aboutTicketId || ''
-			const bookings = (await store.fetchCollection('appointmentBooking', {
-				customerId: this.resolvedClientId,
-				_limit: 200,
-			}).catch(() => [])) || []
+			const bookings =
+				(await store
+					.fetchCollection('appointmentBooking', {
+						customerId: this.resolvedClientId,
+						_limit: 200,
+					})
+					.catch(() => [])) || []
 			if (ticketId) {
-				bookings.push(...((await store.fetchCollection('appointmentBooking', {
-					ticket: ticketId,
-					_limit: 50,
-				}).catch(() => [])) || []))
+				bookings.push(
+					...((await store
+						.fetchCollection('appointmentBooking', {
+							ticket: ticketId,
+							_limit: 50,
+						})
+						.catch(() => [])) || []),
+				)
 			}
 			this.appointmentId = nextAppointment(bookings, ticketId)?.id || null
 		},
@@ -521,7 +596,9 @@ export default {
 		 */
 		fieldText(field) {
 			if (!field.filled) {
-				return [t('pipelinq', 'Not filled in'), field.source].filter(Boolean).join(', ')
+				return [t('pipelinq', 'Not filled in'), field.source]
+					.filter(Boolean)
+					.join(', ')
 			}
 			return [field.value, field.source].filter(Boolean).join(', ')
 		},
@@ -542,7 +619,10 @@ export default {
 			this.previewing = true
 			this.previewError = ''
 			try {
-				const preview = await previewLetter(this.resolvedClientId, this.previewOptions())
+				const preview = await previewLetter(
+					this.resolvedClientId,
+					this.previewOptions(),
+				)
 				if (request !== this.previewRequest) return
 				this.previewHtml = letterPreviewBody(preview.html)
 				this.fields = preview.fields
@@ -551,7 +631,10 @@ export default {
 				if (request !== this.previewRequest) return
 				this.previewHtml = ''
 				this.fields = []
-				this.previewError = t('pipelinq', 'The preview could not be made. You can still make the letter.')
+				this.previewError = t(
+					'pipelinq',
+					'The preview could not be made. You can still make the letter.',
+				)
 			} finally {
 				if (request === this.previewRequest) this.previewing = false
 			}
@@ -561,7 +644,9 @@ export default {
 		 * @return {boolean} Whether there is a template, a client and filinq to preview with.
 		 */
 		canPreview() {
-			return Boolean(this.templateId && this.resolvedClientId && this.available)
+			return Boolean(
+				this.templateId && this.resolvedClientId && this.available,
+			)
 		},
 
 		/**
@@ -583,7 +668,10 @@ export default {
 		 */
 		async download() {
 			if (!this.canMake) return
-			await this.produceLetter({ ...this.previewOptions(), downloadOnly: true }, () => {})
+			await this.produceLetter(
+				{ ...this.previewOptions(), downloadOnly: true },
+				() => {},
+			)
 		},
 
 		/**

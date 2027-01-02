@@ -12,7 +12,6 @@ Enforces lawful-basis consent and anti-spam rules before a marketing blast can b
 ## Requirements
 ### Requirement: Blast Cannot Send Without Lawful Basis
 
-@e2e exclude the preflight runs inside ComplianceService against a whole segment's ConsentRecords and returns a machine-readable missing-contacts list to the caller; the send it gates dispatches through openconnector, which the CI instance does not install (.github/workflows/code-quality.yml pins `additional-apps` to openregister only), so no browser run can reach the blocked-send state. Asserted by tests/Unit/Service/ComplianceServiceTest.php (testCheckSegmentComplianceMissingContacts, testCheckSegmentComplianceAllCompliant, testHasConsentForChannelImportedNotSatisfying, testPreflightBlastReturnsValidWhenAllChecksPass, testHasConsentForListConfirmedSubscription, testHasConsentForListWithdrawn, testSoftOptInBasisSatisfiesConsentOnlyWithEvidence, testListScopeAndChannelScopeDoNotLeakIntoEachOther, testWithdrawalScopedToAListLeavesTheChannelRecordAlone), tests/Unit/Service/BlastServiceTest.php (testSendBlastQueuesCompliantSkipsNonCompliant, testSendBlastFailsClosedWhenComplianceUnavailable) and tests/Integration/BlastWorkflowTest.php (testAllCompliantSegmentQueuesAllMembers).
 
 A Blast SHALL NOT be sent to any Contact that lacks a ConsentRecord for the
 target channel with lawful-basis set. The system SHALL block the send and
@@ -27,6 +26,8 @@ that permits a send.
 
 #### Scenario: Send blocked with missing consent list
 
+@e2e exclude covered by ComplianceServiceTest::testCheckSegmentComplianceMissingContacts and BlastServiceTest::testSendBlastFailsClosedWhenComplianceUnavailable (phpunit): members without an email ConsentRecord are listed in missingConsent with compliant false, and a send with a recipient lacking consent is skipped, queues nothing and leaves the Blast in draft; the two are separate tests, not one chain.
+
 - **GIVEN** a Segment matching 1,000 Contacts of which 12 have no ConsentRecord for the email channel
 - **WHEN** compliance is checked for a send
 - **THEN** `ComplianceService.checkSegmentCompliance()` SHALL report the 12 missing contact IDs and `compliant: false`
@@ -38,6 +39,8 @@ that permits a send.
 - **WHEN** compliance is checked
 - **THEN** lawful-basis "imported" SHALL NOT satisfy consent gating
 - **AND** the audit log SHALL note that "imported" does not permit marketing sends
+
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testAnImportedBasisIsRefusedAndTheBlockIsLogged (phpunit): an "imported" ConsentRecord gives no consent and the audit log line says "imported" does not permit marketing sends; testCheckSegmentComplianceMissingContacts reports the imported contact as missing consent
 
 #### Scenario: A list-scoped record does not open the channel
 
@@ -68,11 +71,13 @@ shows what sends.
 - **WHEN** `ComplianceService.validateTemplate()` runs
 - **THEN** it SHALL return an error requiring the `{{unsubscribe_link}}` token and the template SHALL NOT be persisted
 
+
 #### Scenario: Save rejected if physical address missing
 
 - **GIVEN** a CampaignTemplate with channel = "email" containing `{{unsubscribe_link}}` but an empty `footerOverride`, with or without an address token in the body
 - **WHEN** `validateTemplate()` runs
 - **THEN** it SHALL return a CAN-SPAM physical-address error
+
 
 #### Scenario: The physical address renders where the template marks it
 
@@ -104,11 +109,15 @@ for that contact to be skipped.
 - **THEN** the ConsentRecord SHALL have `withdrawnAt` set and `withdrawnReason = "user-unsubscribed"`
 - **AND** queued BlastDelivery rows for that Contact SHALL be transitioned to "unsubscribed-before-send"
 
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testRecordConsentWithdrawalUpdatesRecordAndTransitionsDeliveries (phpunit): the ConsentRecord gets withdrawnAt and withdrawnReason user-unsubscribed, and the contact's queued BlastDelivery becomes unsubscribed-before-send (sent rows and other contacts untouched)
+
 #### Scenario: hasConsentForChannel reflects withdrawal
 
 - **GIVEN** a Contact whose email ConsentRecord has `withdrawnAt` set
 - **WHEN** `hasConsentForChannel(contactId, "email")` is called
 - **THEN** it SHALL return false
+
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testHasConsentForChannelWithdrawnConsent (phpunit): an email ConsentRecord with withdrawnAt set makes hasConsentForChannel() return false
 
 ### Requirement: Soft Opt-In Is Only Consent With the Objection Recorded
 
@@ -116,17 +125,19 @@ A ConsentRecord with lawful basis `soft-opt-in` SHALL carry evidence stating tha
 
 #### Scenario: Soft opt-in without evidence does not permit a send
 
-@e2e exclude the claim is about what `ComplianceService::hasConsentForList()` RETURNS for a stored ConsentRecord whose evidence is absent; nothing renders a consent verdict and the send it gates dispatches through openconnector, which the CI instance does not install. Asserted by tests/Unit/Service/ComplianceServiceTest.php (testSoftOptInBasisSatisfiesConsentOnlyWithEvidence).
 
 - **GIVEN** a ConsentRecord with lawful basis `soft-opt-in` and no `evidence.objectionOffered`
 - **WHEN** consent is checked for that contact and list
 - **THEN** it SHALL return false
 - **AND** the audit log SHALL note that soft opt-in needs the objection recorded
 
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testASoftOptInWithoutTheObjectionIsRefusedAndLogged (phpunit): a soft-opt-in record without evidence.objectionOffered gives no list consent and the audit log line says soft opt-in needs the objection recorded
+
 #### Scenario: Soft opt-in with evidence permits a send
 
-@e2e exclude same verdict, same absence of a rendered surface; the browser-observable half of this requirement is the import refusal, which tests/e2e/spec-coverage/marketing-lists.spec.ts covers ("an import without the objection recorded is refused", "an import with the objection recorded lands as confirmed"). Asserted by tests/Unit/Service/ComplianceServiceTest.php (testSoftOptInBasisSatisfiesConsentOnlyWithEvidence).
 
 - **GIVEN** a ConsentRecord with lawful basis `soft-opt-in` whose evidence records the objection offered and its date
 - **WHEN** consent is checked for that contact and list
 - **THEN** it SHALL return true
+
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testSoftOptInBasisSatisfiesConsentOnlyWithEvidence (phpunit): a soft-opt-in record whose evidence records objectionOffered and its date gives list consent (true)

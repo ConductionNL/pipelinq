@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,8 +19,14 @@ const section = manifest.pages
 
 describe('routing suggestions on the ticket page', () => {
 	it('hides on a contact moment and shows on a request', () => {
-		expect(evaluateVisibleWhenLocal(section.visibleWhen, { ticketType: 'interaction' })).toBe(false)
-		expect(evaluateVisibleWhenLocal(section.visibleWhen, { ticketType: 'request' })).toBe(true)
+		expect(
+			evaluateVisibleWhenLocal(section.visibleWhen, {
+				ticketType: 'interaction',
+			}),
+		).toBe(false)
+		expect(
+			evaluateVisibleWhenLocal(section.visibleWhen, { ticketType: 'request' }),
+		).toBe(true)
 		expect(evaluateVisibleWhenLocal(section.visibleWhen, {})).toBe(true)
 	})
 })

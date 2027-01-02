@@ -8,7 +8,9 @@
 		:name="t('pipelinq', 'Print Receipt')"
 		size="normal"
 		@closing="$emit('close')">
-		<ReceiptModalBody v-bind="receiptBody" @update:selectedTemplate="selectTemplate">
+		<ReceiptModalBody
+			v-bind="receiptBody"
+			@update:selectedTemplate="selectTemplate">
 			<p v-if="printerDevice" class="receipt-modal__device">
 				{{ t('pipelinq', 'Configured printer:') }}
 				<strong>{{ printerDevice }}</strong>
@@ -71,19 +73,25 @@ export default {
 			try {
 				const { ok, data } = await this.postReceipt('print')
 				if (!ok) {
-					this.showReceiptError(data.error || t('pipelinq', 'Error printing receipt: {error}', { error: '' }))
+					this.showReceiptError(
+						data.error
+							|| t('pipelinq', 'Error printing receipt: {error}', {
+								error: '',
+							}),
+					)
 					return
 				}
-				this.printerDevice = (data.receipt && data.receipt.printerDevice) || ''
+				this.printerDevice =
+					(data.receipt && data.receipt.printerDevice) || ''
 				this.showReceiptSuccess(t('pipelinq', 'Receipt sent to printer'))
 				this.$emit('printed', data.receipt)
 				this.closeAfterReceipt()
 			} catch (e) {
-				this.showReceiptError(t(
-					'pipelinq',
-					'Error printing receipt: {error}',
-					{ error: e.message },
-				))
+				this.showReceiptError(
+					t('pipelinq', 'Error printing receipt: {error}', {
+						error: e.message,
+					}),
+				)
 			} finally {
 				this.printing = false
 			}

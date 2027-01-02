@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * @e2e ticket-leaf::a-new-request
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -31,7 +32,10 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/pipelinq'
  *
  * @return The stored ticket.
  */
-async function createTicket(page: Page, data: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function createTicket(
+	page: Page,
+	data: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
 	const res = await page.evaluate(
 		async ({ url, data }) => {
 			const r = await fetch(url, {
@@ -39,7 +43,9 @@ async function createTicket(page: Page, data: Record<string, unknown>): Promise<
 				headers: {
 					'Content-Type': 'application/json',
 					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: JSON.stringify(data),
 			})
@@ -53,15 +59,27 @@ async function createTicket(page: Page, data: Record<string, unknown>): Promise<
 
 test.describe('ticket-leaf', () => {
 	// @e2e ticket-leaf::a-new-request
-	test('a new request and complaint are numbered PQ-<year>-<nnnn>, each its own, and a given reference is kept', async ({ page }) => {
+	test('a new request and complaint are numbered PQ-<year>-<nnnn>, each its own, and a given reference is kept', async ({
+		page,
+	}) => {
 		await openApp(page)
 		const year = new Date().getFullYear()
 
-		const request = await createTicket(page, { title: `E2E request ${STAMP}`, ticketType: 'request', status: 'new' })
-		const complaint = await createTicket(page, { title: `E2E complaint ${STAMP}`, ticketType: 'complaint', status: 'new' })
+		const request = await createTicket(page, {
+			title: `E2E request ${STAMP}`,
+			ticketType: 'request',
+			status: 'new',
+		})
+		const complaint = await createTicket(page, {
+			title: `E2E complaint ${STAMP}`,
+			ticketType: 'complaint',
+			status: 'new',
+		})
 
 		expect(String(request.reference)).toMatch(new RegExp(`^PQ-${year}-\\d{4}$`))
-		expect(String(complaint.reference)).toMatch(new RegExp(`^PQ-${year}-\\d{4}$`))
+		expect(String(complaint.reference)).toMatch(
+			new RegExp(`^PQ-${year}-\\d{4}$`),
+		)
 		expect(complaint.reference).not.toBe(request.reference)
 
 		const kept = await createTicket(page, {

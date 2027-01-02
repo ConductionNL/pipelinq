@@ -132,18 +132,7 @@ class UplListParser {
 	private function columns(array $header): array {
 		$found = ['name' => null, 'uri' => null, 'audience' => []];
 		foreach ($header as $index => $cell) {
-			$key = strtolower((string)preg_replace('/[^a-zA-Z]/', '', (string)$cell));
-			if ($found['name'] === null && in_array($key, self::NAME_HEADERS, true) === true) {
-				$found['name'] = $index;
-			}
-
-			if ($found['uri'] === null && in_array($key, self::URI_HEADERS, true) === true) {
-				$found['uri'] = $index;
-			}
-
-			if (isset(self::AUDIENCE_HEADERS[$key]) === true) {
-				$found['audience'][self::AUDIENCE_HEADERS[$key]] = $index;
-			}
+			$found = $this->withColumn(found: $found, key: strtolower((string)preg_replace('/[^a-zA-Z]/', '', (string)$cell)), index: $index);
 		}
 
 		if ($found['name'] === null || $found['uri'] === null) {
@@ -152,6 +141,33 @@ class UplListParser {
 
 		return $found;
 	}//end columns()
+
+	/**
+	 * The columns found so far, with this header cell taken as the name, URI or an audience column.
+	 *
+	 * The first name and URI column win; a later audience column of the same kind replaces an earlier one.
+	 *
+	 * @param array{name: int|null, uri: int|null, audience: array<string, int>} $found The columns found so far.
+	 * @param string                                                             $key   The cell, letters only, lower-cased.
+	 * @param int                                                                $index The cell's column index.
+	 *
+	 * @return array{name: int|null, uri: int|null, audience: array<string, int>} The columns found.
+	 */
+	private function withColumn(array $found, string $key, int $index): array {
+		if ($found['name'] === null && in_array($key, self::NAME_HEADERS, true) === true) {
+			$found['name'] = $index;
+		}
+
+		if ($found['uri'] === null && in_array($key, self::URI_HEADERS, true) === true) {
+			$found['uri'] = $index;
+		}
+
+		if (isset(self::AUDIENCE_HEADERS[$key]) === true) {
+			$found['audience'][self::AUDIENCE_HEADERS[$key]] = $index;
+		}
+
+		return $found;
+	}//end withColumn()
 
 	/**
 	 * One product row, or null when it has no name or no http(s) URI.

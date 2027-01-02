@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * the way in. What these tests assert is unchanged and must stay unchanged: a
  * user who has not memorised a URL can still open the loyalty report.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -12,7 +12,12 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Manage sign-ups')"
-		:subtitle="t('pipelinq', 'Send the list\'s confirmation link, or take a member off the list.')"
+		:subtitle="
+			t(
+				'pipelinq',
+				'Send the list\'s confirmation link, or take a member off the list.',
+			)
+		"
 		width="form"
 		data-testid="list-signups-dialog"
 		@closing="$emit('close')">
@@ -21,13 +26,19 @@
 				{{ message }}
 			</NcNoteCard>
 
-			<form class="list-signups__add" data-testid="list-signups-add" @submit.prevent="invite">
+			<form
+				class="list-signups__add"
+				data-testid="list-signups-add"
+				@submit.prevent="invite">
 				<NcTextField
 					v-model="email"
 					type="email"
 					:label="t('pipelinq', 'Email address')"
 					:disabled="busy" />
-				<NcButton type="submit" variant="primary" :disabled="busy || email.trim() === ''">
+				<NcButton
+					type="submit"
+					variant="primary"
+					:disabled="busy || email.trim() === ''">
 					{{ t('pipelinq', 'Send confirmation link') }}
 				</NcButton>
 			</form>
@@ -40,12 +51,20 @@
 					v-for="row in subscriptions"
 					:key="row.id || row.email"
 					class="list-signups__row">
-					<span class="list-signups__who">{{ row.name || row.email }}</span>
-					<span class="list-signups__state">{{ stateLabel(row.state) }}</span>
+					<span class="list-signups__who">{{
+						row.name || row.email
+					}}</span>
+					<span class="list-signups__state">{{
+						stateLabel(row.state)
+					}}</span>
 					<NcButton
 						variant="tertiary"
 						:disabled="busy || !canRemove(row)"
-						:aria-label="t('pipelinq', 'Take {who} off this list', { who: row.name || row.email })"
+						:aria-label="
+							t('pipelinq', 'Take {who} off this list', {
+								who: row.name || row.email,
+							})
+						"
 						data-testid="list-signups-remove"
 						@click="remove(row)">
 						{{ t('pipelinq', 'Remove') }}
@@ -93,7 +112,10 @@ export default {
 		 * @return {boolean}
 		 */
 		canRemove(row) {
-			return Boolean(row && row.contactId) && ['confirmed', 'pending'].includes(row.state)
+			return (
+				Boolean(row && row.contactId)
+				&& ['confirmed', 'pending'].includes(row.state)
+			)
 		},
 
 		/**
@@ -103,12 +125,16 @@ export default {
 		 * @return {string}
 		 */
 		stateLabel(state) {
-			return {
-				pending: this.t('pipelinq', 'Waiting for confirmation'),
-				confirmed: this.t('pipelinq', 'Confirmed'),
-				unsubscribed: this.t('pipelinq', 'Unsubscribed'),
-				bounced: this.t('pipelinq', 'Undeliverable'),
-			}[state] || state || '—'
+			return (
+				{
+					pending: this.t('pipelinq', 'Waiting for confirmation'),
+					confirmed: this.t('pipelinq', 'Confirmed'),
+					unsubscribed: this.t('pipelinq', 'Unsubscribed'),
+					bounced: this.t('pipelinq', 'Undeliverable'),
+				}[state]
+				|| state
+				|| '—'
+			)
 		},
 
 		/**
@@ -121,12 +147,19 @@ export default {
 			this.busy = true
 			try {
 				await inviteToList(this.listId, email)
-				this.message = this.t('pipelinq', 'A confirmation link went to {email}.', { email })
+				this.message = this.t(
+					'pipelinq',
+					'A confirmation link went to {email}.',
+					{ email },
+				)
 				this.messageType = 'success'
 				this.email = ''
 				this.$emit('changed')
 			} catch {
-				this.message = this.t('pipelinq', 'No link was sent. Check the address, and that the list takes sign-ups.')
+				this.message = this.t(
+					'pipelinq',
+					'No link was sent. Check the address, and that the list takes sign-ups.',
+				)
 				this.messageType = 'error'
 			} finally {
 				this.busy = false
@@ -142,12 +175,21 @@ export default {
 		async remove(row) {
 			this.busy = true
 			try {
-				await unsubscribeContact(row.contactId, this.listId, 'Removed from the list by a colleague')
-				this.message = this.t('pipelinq', '{who} is off this list.', { who: row.name || row.email })
+				await unsubscribeContact(
+					row.contactId,
+					this.listId,
+					'Removed from the list by a colleague',
+				)
+				this.message = this.t('pipelinq', '{who} is off this list.', {
+					who: row.name || row.email,
+				})
 				this.messageType = 'success'
 				this.$emit('changed')
 			} catch {
-				this.message = this.t('pipelinq', 'The member could not be taken off the list.')
+				this.message = this.t(
+					'pipelinq',
+					'The member could not be taken off the list.',
+				)
 				this.messageType = 'error'
 			} finally {
 				this.busy = false

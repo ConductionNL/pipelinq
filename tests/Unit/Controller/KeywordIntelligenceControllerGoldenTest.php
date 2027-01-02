@@ -37,6 +37,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every action of KeywordIntelligenceController over the session, privilege,
@@ -46,15 +49,15 @@ use UnexpectedValueException;
  * autowiring from the leaf doubles only. Compared with
  * KeywordIntelligenceControllerGolden.json; set GOLDEN_RECORD=1 to rewrite
  * it, then run once more without it.
- *
- * @covers \OCA\Pipelinq\Controller\KeywordIntelligenceController
- * @covers \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @covers \OCA\Pipelinq\Service\Search\KeywordProposals
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
- * @uses   \OCA\Pipelinq\Service\Search\KeywordAnalysisService
- * @uses   \OCA\Pipelinq\Service\Search\ExpectedCtrCurve
- * @uses \OCA\Pipelinq\Service\Search\QueryContest
  */
+#[CoversClass(\OCA\Pipelinq\Controller\KeywordIntelligenceController::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordProposals::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\KeywordAnalysisService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\ExpectedCtrCurve::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\QueryContest::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	use ComparesGolden;
 
@@ -158,13 +161,13 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	private function runCase(array $case): array {
 		$this->trace = [];
 		$params = ($case['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($case): string {
 				$this->trace[] = ['getValueString' => [$app, $key, $default]];
@@ -208,11 +211,11 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	private function session(?string $uid): IUserSession {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()
@@ -223,7 +226,7 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy
 	 */
 	private function policy(): ObjectOwnerAccessPolicy {
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(
 			function (string $uid): bool {
 				$this->trace[] = ['isPrivileged' => $uid];
@@ -239,7 +242,7 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	 * @return SearchQueryReportService
 	 */
 	private function report(): SearchQueryReportService {
-		$report = $this->createMock(SearchQueryReportService::class);
+		$report = $this->createStub(SearchQueryReportService::class);
 		$report->method('rows')->willReturnCallback(
 			function (?string $from = null, ?string $to = null, ?string $property = null): array {
 				$this->trace[] = ['rows' => [$from, $to, $property]];
@@ -263,7 +266,7 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	 * @return SiteContentCrawler
 	 */
 	private function crawler(array $case): SiteContentCrawler {
-		$crawler = $this->createMock(SiteContentCrawler::class);
+		$crawler = $this->createStub(SiteContentCrawler::class);
 		$crawler->method('crawl')->willReturnCallback(
 			function (array $rows) use ($case): array {
 				$this->trace[] = ['crawl' => count($rows)];
@@ -285,7 +288,7 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	 * @return KeywordTargetService
 	 */
 	private function targets(array $case): KeywordTargetService {
-		$targets = $this->createMock(KeywordTargetService::class);
+		$targets = $this->createStub(KeywordTargetService::class);
 		$targets->method('confirmedTerms')->willReturnCallback(
 			function (): array {
 				$this->trace[] = ['confirmedTerms' => true];

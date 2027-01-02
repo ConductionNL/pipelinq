@@ -27,14 +27,15 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The merged register (monolith plus every register.d fragment) lists each
  * schema the app's example data puts in the `pipelinq` register.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class ExampleSetRegisterMembershipTest extends TestCase {
 
 	/**
@@ -43,7 +44,7 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function mergedRegister(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
@@ -73,6 +74,19 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 	}//end testTheTicketSchemaIsAMemberOfThePipelinqRegister()
 
 	/**
+	 * The contract schema is a member of the pipelinq register, so the contract pages, the portal's
+	 * clientContracts collection and a set's contracts find it there.
+	 *
+	 * @return void
+	 */
+	public function testTheContractSchemaIsAMemberOfThePipelinqRegister(): void {
+		$register = $this->mergedRegister();
+
+		self::assertArrayHasKey(key: 'salesContract', array: $register['components']['schemas']);
+		self::assertContains(needle: 'salesContract', haystack: self::members(register: $register));
+	}//end testTheContractSchemaIsAMemberOfThePipelinqRegister()
+
+	/**
 	 * The programme schemas are members of the register the programme pages read.
 	 *
 	 * @return void
@@ -87,7 +101,6 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 			'programmeWorkItem',
 			'estimationScale',
 			'programmeEstimate',
-			'programmeCycle',
 		];
 		foreach ($programme as $schema) {
 			self::assertContains(
@@ -108,6 +121,7 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 			'zuiddrecht' => ['zuiddrecht'],
 			'kvk' => ['kvk'],
 			'frankendesk' => ['frankendesk'],
+			'conduction' => ['conduction'],
 		];
 	}//end exampleSets()
 

@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\ContactReport\ReportCalendar;
 use OCA\Pipelinq\Service\Document\PdfDocument;
 use OCA\Pipelinq\Service\Document\XlsxWorkbook;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Builds the contact report's figures from the contact moments, every one
@@ -97,6 +98,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-lists-the-top-10-subjects
 	 */
+	#[Override]
 	public function topSubjects(string $from, string $to, ContactReportFilter $filter): array {
 		return ['subjects' => $this->rankedSubjects(moments: $this->moments->between(from: $from, to: $to, filter: $filter))];
 	}//end topSubjects()
@@ -116,6 +118,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-shows-occupancy-per-employee-and-hour
 	 */
+	#[Override]
 	public function occupancy(string $from, string $to, ContactReportFilter $filter): array {
 		$busy = [];
 		foreach ($this->moments->between(from: $from, to: $to, filter: $filter) as $moment) {
@@ -145,6 +148,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-forecasts-the-coming-week
 	 */
+	#[Override]
 	public function forecast(ContactReportFilter $filter): array {
 		$today = $this->clock->now()->setTime(0, 0);
 		$yesterday = $today->modify('-1 day');
@@ -173,6 +177,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
+	#[Override]
 	public function workbook(string $from, string $to, ContactReportFilter $filter): string {
 		$moments = $this->moments->between(from: $from, to: $to, filter: $filter);
 		$contacts = [['Date', 'Channel', 'Employee', 'Subject', 'Outcome', 'Duration (seconds)']];
@@ -207,6 +212,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
+	#[Override]
 	public function document(string $from, string $to, ContactReportFilter $filter): string {
 		$moments = $this->moments->between(from: $from, to: $to, filter: $filter);
 		$subjects = [];
@@ -341,32 +347,41 @@ class ContactReportService implements ContactReportServiceInterface {
 	 */
 	private function forecastFrom(float $average, DateTimeImmutable $today): array {
 		$days = [];
-		$total = 0;
 		$weekdays = 0;
 		for ($i = 1; $i <= self::FORECAST_DAYS; $i++) {
 			$day = $today->modify('+'.$i.' days');
-			$open = $this->calendar->isOpen(day: $day);
-			$expected = 0;
-			if ($open === true) {
-				$expected = (int)round($average);
-			}
-
+			$days[] = $this->forecastDay(day: $day, average: $average);
 			if ((int)$day->format('N') <= 5) {
 				$weekdays++;
 			}
-
-			$days[] = ['date' => $day->format('Y-m-d'), 'weekday' => $day->format('l'), 'open' => $open, 'expected' => $expected];
-			$total += $expected;
 		}
 
 		return [
 			'enoughHistory' => true,
 			'dailyAverage' => round($average, 1),
 			'days' => $days,
-			'total' => $total,
+			'total' => array_sum(array_column($days, 'expected')),
 			'normalWeekTotal' => (int)round($average) * $weekdays,
 		];
 	}//end forecastFrom()
+
+	/**
+	 * One forecast day: the average when the business is open, else nothing.
+	 *
+	 * @param DateTimeImmutable $day     The day.
+	 * @param float             $average The average per open day.
+	 *
+	 * @return array<string, mixed> The date, weekday, whether it is open and the expected contacts.
+	 */
+	private function forecastDay(DateTimeImmutable $day, float $average): array {
+		$open = $this->calendar->isOpen(day: $day);
+		$expected = 0;
+		if ($open === true) {
+			$expected = (int)round($average);
+		}
+
+		return ['date' => $day->format('Y-m-d'), 'weekday' => $day->format('l'), 'open' => $open, 'expected' => $expected];
+	}//end forecastDay()
 
 	/**
 	 * The summary rows: the period, the filters and the headline figures.
@@ -431,7 +446,7 @@ class ContactReportService implements ContactReportServiceInterface {
 		}
 
 		$resolved = count(array_filter($moments, static fn (array $moment): bool => $moment['outcome'] === 'resolved'));
-		return round(($resolved / count($moments)) * 100, 1);
+		return round(((float)$resolved / (float)count($moments)) * 100.0, 1);
 	}//end firstTimeRate()
 
 	/**

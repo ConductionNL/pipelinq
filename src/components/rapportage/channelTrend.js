@@ -39,5 +39,9 @@ export function trendSeries(trend, categories, label) {
 			name: label(channel),
 			data: categories.map((period) => (perPeriod || {})[period] ?? 0),
 		}))
-		.sort((a, b) => b.data.reduce((sum, n) => sum + n, 0) - a.data.reduce((sum, n) => sum + n, 0))
+		.sort(
+			(a, b) =>
+				b.data.reduce((sum, n) => sum + n, 0)
+				- a.data.reduce((sum, n) => sum + n, 0),
+		)
 }

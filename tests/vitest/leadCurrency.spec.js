@@ -47,6 +47,20 @@ describe('lead currency helpers', () => {
 		expect(ratesFromRows([{ currency: 'DOLLAR', rate: '1' }]).error).toBe('code')
 		expect(ratesFromRows([{ currency: 'USD', rate: '0' }]).error).toBe('rate')
 	})
+
+	it('refuses a rate that is not a number or is half-filled, and trims typed rates', () => {
+		expect(ratesFromRows([{ currency: 'USD', rate: 'abc' }]).error).toBe('rate')
+		expect(ratesFromRows([{ currency: 'USD', rate: 'Infinity' }]).error).toBe(
+			'rate',
+		)
+		expect(ratesFromRows([{ currency: 'USD', rate: '' }]).error).toBe('rate')
+		expect(ratesFromRows([{ currency: '', rate: '1.5' }]).error).toBe('code')
+		expect(ratesFromRows([{ currency: '', rate: '  ' }]).error).toBe('')
+		expect(ratesFromRows([{ currency: 'USD', rate: ' 1.5 ' }])).toEqual({
+			rates: { USD: 1.5 },
+			error: '',
+		})
+	})
 })
 
 describe('the screens use them', () => {
@@ -62,9 +76,12 @@ describe('the screens use them', () => {
 		expect(settings).toContain('exchange_rates: rates')
 	})
 
-	it('the leads list shows the currency next to the value', () => {
+	it('the leads list shows the currency with the value', () => {
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const columns = manifest.pages.find((p) => p.id === 'Leads').config.columns
-		expect(columns.indexOf('currency')).toBe(columns.indexOf('value') + 1)
+		// The board draws the amount with its own currency in one cell.
+		expect(columns.find((column) => column.key === 'value')).toMatchObject({
+			formatter: 'objectCurrency',
+		})
 	})
 })

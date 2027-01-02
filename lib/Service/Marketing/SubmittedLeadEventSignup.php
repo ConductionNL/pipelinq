@@ -78,38 +78,61 @@ class SubmittedLeadEventSignup {
 	 */
 	public function registerFor(string $leadId, array $lead): void {
 		$campaignId = trim((string)($lead['campaignId'] ?? ''));
-		$email = strtolower(trim((string)($lead['submitterEmail'] ?? '')));
-		if ($campaignId === '' || $email === '') {
+		$person     = $this->personOf(leadId: $leadId, lead: $lead);
+		if ($campaignId === '' || $person['email'] === '') {
 			return;
 		}
 
 		try {
-			$campaignEvent = $this->registrations->eventForCampaign(campaignId: $campaignId);
-			if ($campaignEvent === null) {
-				return;
-			}
-
-			$person = [
-				'name' => trim((string)($lead['submitterName'] ?? '')),
-				'email' => $email,
-				'contact' => trim((string)($lead['contact'] ?? '')),
-				'lead' => $leadId,
-				'source' => 'web-form',
-			];
-			$outcome = $this->registrations->register(event: $campaignEvent, person: $person);
-			if ($outcome->status === EventRegistrationOutcome::CLOSED) {
-				$this->mails?->sendClosed(event: $campaignEvent, person: $person);
-				return;
-			}
-
-			$this->mailConfirmation(campaignEvent: $campaignEvent, outcome: $outcome);
+			$this->signUp(campaignId: $campaignId, person: $person);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: landing page sign-up could not be registered for the event',
 				['lead' => $leadId, 'reason' => $e->getMessage()]
 			);
-		}//end try
+		}
 	}//end registerFor()
+
+	/**
+	 * The person a landing page sign-up stands for.
+	 *
+	 * @param string               $leadId The stored lead's id.
+	 * @param array<string, mixed> $lead   The stored lead.
+	 *
+	 * @return array{name: string, email: string, contact: string, lead: string, source: string} The person.
+	 */
+	private function personOf(string $leadId, array $lead): array {
+		return [
+			'name'    => trim((string)($lead['submitterName'] ?? '')),
+			'email'   => strtolower(trim((string)($lead['submitterEmail'] ?? ''))),
+			'contact' => trim((string)($lead['contact'] ?? '')),
+			'lead'    => $leadId,
+			'source'  => 'web-form',
+		];
+	}//end personOf()
+
+	/**
+	 * Register the person for the campaign's event, mailing the closed notice or the confirmation.
+	 *
+	 * @param string               $campaignId The campaign.
+	 * @param array<string, string> $person     The person.
+	 *
+	 * @return void
+	 */
+	private function signUp(string $campaignId, array $person): void {
+		$campaignEvent = $this->registrations->eventForCampaign(campaignId: $campaignId);
+		if ($campaignEvent === null) {
+			return;
+		}
+
+		$outcome = $this->registrations->register(event: $campaignEvent, person: $person);
+		if ($outcome->status === EventRegistrationOutcome::CLOSED) {
+			$this->mails?->sendClosed(event: $campaignEvent, person: $person);
+			return;
+		}
+
+		$this->mailConfirmation(campaignEvent: $campaignEvent, outcome: $outcome);
+	}//end signUp()
 
 	/**
 	 * Mail the person the confirmation of a new registration or waiting-list place.

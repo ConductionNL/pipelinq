@@ -490,7 +490,7 @@
                 "createdAt": { "type": "string", "format": "date-time", "title": "Sent at", "description": "When the customer sent the reply." }
               }
             },
-            "x-notes": "Written by PortalRequestService::addReply() only."
+            "x-notes": "Written by the portal reply code only."
           },
           "portalAnswers": {
             "type": "array",

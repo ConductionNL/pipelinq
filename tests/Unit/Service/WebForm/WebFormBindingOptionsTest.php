@@ -60,7 +60,7 @@ class WebFormBindingOptionsTest extends TestCase {
 	 * @return WebFormBindingOptions The options.
 	 */
 	private function options(bool $formsInstalled = true, bool $withMapper = true): WebFormBindingOptions {
-		$reader = $this->createMock(originalClassName: FormsQuestionReader::class);
+		$reader = $this->createMock(type: FormsQuestionReader::class);
 		$reader->method('available')->willReturn($formsInstalled);
 		$reader->method('questions')->willReturnCallback(
 			static function (int $formId): array {
@@ -83,7 +83,7 @@ class WebFormBindingOptionsTest extends TestCase {
 					'description' => ['type' => 'string', 'title' => 'Description'],
 					'title' => ['type' => 'string', 'title' => 'Subject'],
 					'reference' => ['type' => 'string', 'title' => 'Reference', 'readOnly' => true],
-					'reporterEmail' => ['type' => 'string'],
+					'reporterEmail' => ['type' => 'string', 'required' => true],
 				];
 			}//end getProperties()
 
@@ -134,7 +134,7 @@ class WebFormBindingOptionsTest extends TestCase {
 		$container = new FakeContainer(services: $services);
 		$check = new WebFormBindingCheck(
 			container: $container,
-			finder: $this->createMock(originalClassName: WebFormFinder::class),
+			finder: $this->createMock(type: WebFormFinder::class),
 			questions: $reader
 		);
 
@@ -173,7 +173,7 @@ class WebFormBindingOptionsTest extends TestCase {
 	}//end testNoFormsMeansNoQuestions()
 
 	/**
-	 * The destination's properties, required first, read-only ones left out, a title for each.
+	 * The destination's properties, required first (listed or flagged on the property), read-only ones left out, a title for each.
 	 *
 	 * @return void
 	 *
@@ -183,8 +183,8 @@ class WebFormBindingOptionsTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['name' => 'title', 'title' => 'Subject', 'required' => true],
+				['name' => 'reporterEmail', 'title' => 'reporterEmail', 'required' => true],
 				['name' => 'description', 'title' => 'Description', 'required' => false],
-				['name' => 'reporterEmail', 'title' => 'reporterEmail', 'required' => false],
 			],
 			actual: $this->options()->properties(schemaRef: 'ticket')
 		);

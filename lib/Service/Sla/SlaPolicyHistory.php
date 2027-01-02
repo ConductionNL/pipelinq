@@ -51,14 +51,41 @@ final class SlaPolicyHistory {
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
 	 */
 	public function changes(array $before, array $after): array {
-		$changes = [];
+		return array_merge(
+			self::nameChanges(before: $before, after: $after),
+			self::targetChanges(before: $before, after: $after),
+			self::stepChanges(before: $before, after: $after)
+		);
+	}//end changes()
 
+	/**
+	 * The name change, if any.
+	 *
+	 * @param array<string, mixed> $before The stored policy.
+	 * @param array<string, mixed> $after  The submitted policy.
+	 *
+	 * @return list<array{field: string, from: string, to: string}>
+	 */
+	private static function nameChanges(array $before, array $after): array {
 		$oldName = self::text(value: ($before['name'] ?? ''));
 		$newName = self::text(value: ($after['name'] ?? $oldName));
-		if ($oldName !== $newName) {
-			$changes[] = ['field' => 'name', 'from' => $oldName, 'to' => $newName];
+		if ($oldName === $newName) {
+			return [];
 		}
 
+		return [['field' => 'name', 'from' => $oldName, 'to' => $newName]];
+	}//end nameChanges()
+
+	/**
+	 * Each target duration that differs, by its kind.
+	 *
+	 * @param array<string, mixed> $before The stored policy.
+	 * @param array<string, mixed> $after  The submitted policy.
+	 *
+	 * @return list<array{field: string, from: string, to: string}>
+	 */
+	private static function targetChanges(array $before, array $after): array {
+		$changes    = [];
 		$oldTargets = self::targets(policy: $before);
 		$newTargets = self::targets(policy: $after);
 		foreach (array_keys($oldTargets + $newTargets) as $kind) {
@@ -69,6 +96,19 @@ final class SlaPolicyHistory {
 			}
 		}
 
+		return $changes;
+	}//end targetChanges()
+
+	/**
+	 * Each escalation step removed, then each added.
+	 *
+	 * @param array<string, mixed> $before The stored policy.
+	 * @param array<string, mixed> $after  The submitted policy.
+	 *
+	 * @return list<array{field: string, from: string, to: string}>
+	 */
+	private static function stepChanges(array $before, array $after): array {
+		$changes  = [];
 		$oldSteps = self::steps(policy: $before);
 		$newSteps = self::steps(policy: $after);
 		foreach (array_diff($oldSteps, $newSteps) as $step) {
@@ -80,7 +120,7 @@ final class SlaPolicyHistory {
 		}
 
 		return $changes;
-	}//end changes()
+	}//end stepChanges()
 
 	/**
 	 * The stored history with one entry appended for this save, the newest

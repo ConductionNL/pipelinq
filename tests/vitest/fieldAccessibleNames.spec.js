@@ -22,10 +22,21 @@ import { join, relative, resolve } from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = resolve(__dirname, '../..')
-const TEXT_FIELDS = new Set(['NcTextField', 'NcTextArea', 'NcInputField', 'NcPasswordField', 'NcDateTimePickerNative', 'NcActionInput'])
+const TEXT_FIELDS = new Set([
+	'NcTextField',
+	'NcTextArea',
+	'NcInputField',
+	'NcPasswordField',
+	'NcDateTimePickerNative',
+	'NcActionInput',
+])
 const SELECTS = new Set(['NcSelect', 'NcSelectUsers', 'NcSelectTags'])
 
-const pascal = (name) => name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()).replace(/^[a-z]/, (c) => c.toUpperCase())
+function pascal(name) {
+	return name
+		.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+		.replace(/^[a-z]/, (c) => c.toUpperCase())
+}
 const camel = (name) => name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
 const blank = (block) => block.replace(/[^\n]/g, ' ')
 
@@ -52,7 +63,7 @@ function startTags(source) {
 			const c = template[end]
 			if (quote) {
 				if (c === quote) quote = null
-			} else if (c === '"' || c === '\'') {
+			} else if (c === '"' || c === "'") {
 				quote = c
 			} else if (c === '>') {
 				break
@@ -65,7 +76,11 @@ function startTags(source) {
 		while ((a = attr.exec(raw))) {
 			attrs[camel(a[1].replace(/^(:|v-bind:)/, ''))] = a[2] ?? a[3] ?? true
 		}
-		tags.push({ name: match[1].includes('-') ? pascal(match[1]) : match[1], line: template.slice(0, match.index).split('\n').length, attrs })
+		tags.push({
+			name: match[1].includes('-') ? pascal(match[1]) : match[1],
+			line: template.slice(0, match.index).split('\n').length,
+			attrs,
+		})
 	}
 	return tags
 }
@@ -81,18 +96,25 @@ const text = (value) => String(value).trim()
  */
 export function namelessFields(source) {
 	const tags = startTags(source)
-	const labelled = new Set(tags.filter((t) => t.name === 'label' && t.attrs.for).map((t) => text(t.attrs.for)))
+	const labelled = new Set(
+		tags
+			.filter((t) => t.name === 'label' && t.attrs.for)
+			.map((t) => text(t.attrs.for)),
+	)
 	const hasLabelFor = (id) => id !== undefined && labelled.has(text(id))
-	return tags.filter(({ name, attrs }) => {
-		const outside = isOn(attrs.labelOutside)
-		if (SELECTS.has(name)) {
-			if (attrs.ariaLabelCombobox || (attrs.inputLabel && !outside)) return false
-			return !(outside && hasLabelFor(attrs.inputId))
-		}
-		if (!TEXT_FIELDS.has(name) || !outside) return false
-		if (attrs.ariaLabel || attrs.ariaLabelledby) return false
-		return !hasLabelFor(attrs.id ?? attrs.inputId)
-	}).map(({ line, name }) => ({ line, name }))
+	return tags
+		.filter(({ name, attrs }) => {
+			const outside = isOn(attrs.labelOutside)
+			if (SELECTS.has(name)) {
+				if (attrs.ariaLabelCombobox || (attrs.inputLabel && !outside))
+					return false
+				return !(outside && hasLabelFor(attrs.inputId))
+			}
+			if (!TEXT_FIELDS.has(name) || !outside) return false
+			if (attrs.ariaLabel || attrs.ariaLabelledby) return false
+			return !hasLabelFor(attrs.id ?? attrs.inputId)
+		})
+		.map(({ line, name }) => ({ line, name }))
 }
 
 /**
@@ -111,40 +133,77 @@ function vueFiles(dir) {
 
 describe('the field scan', () => {
 	it('flags a labelOutside field with only its own label', () => {
-		expect(namelessFields('<template><NcTextField :label="t(\'pipelinq\', \'Name\')" labelOutside /></template>')).toHaveLength(1)
+		expect(
+			namelessFields(
+				"<template><NcTextField :label=\"t('pipelinq', 'Name')\" labelOutside /></template>",
+			),
+		).toHaveLength(1)
 	})
 
 	it('accepts a labelOutside field with an aria-label', () => {
-		expect(namelessFields('<template><nc-text-area label-outside :aria-label="t(\'pipelinq\', \'Notes\')" /></template>')).toEqual([])
+		expect(
+			namelessFields(
+				"<template><nc-text-area label-outside :aria-label=\"t('pipelinq', 'Notes')\" /></template>",
+			),
+		).toEqual([])
 	})
 
 	it('accepts a labelOutside field tied to a label', () => {
-		expect(namelessFields('<template><label for="x-name">Name</label><NcTextField id="x-name" labelOutside /></template>')).toEqual([])
+		expect(
+			namelessFields(
+				'<template><label for="x-name">Name</label><NcTextField id="x-name" labelOutside /></template>',
+			),
+		).toEqual([])
 	})
 
 	it('flags a label that points at another field', () => {
-		expect(namelessFields('<template><label for="x-other">Name</label><NcTextField id="x-name" labelOutside /></template>')).toHaveLength(1)
+		expect(
+			namelessFields(
+				'<template><label for="x-other">Name</label><NcTextField id="x-name" labelOutside /></template>',
+			),
+		).toHaveLength(1)
 	})
 
 	it('flags a select whose inputLabel is dropped by labelOutside', () => {
-		expect(namelessFields('<template><NcSelect inputLabel="Queue" :labelOutside="true" /></template>')).toHaveLength(1)
+		expect(
+			namelessFields(
+				'<template><NcSelect inputLabel="Queue" :labelOutside="true" /></template>',
+			),
+		).toHaveLength(1)
 	})
 
 	it('accepts a select with ariaLabelCombobox, a visible inputLabel or a label for its inputId', () => {
-		expect(namelessFields('<template><NcSelect aria-label-combobox="Queue" labelOutside /></template>')).toEqual([])
-		expect(namelessFields('<template><NcSelect :input-label="t(\'pipelinq\', \'Queue\')" /></template>')).toEqual([])
-		expect(namelessFields('<template><label for="q">Queue</label><NcSelect input-label="Queue" input-id="q" labelOutside /></template>')).toEqual([])
+		expect(
+			namelessFields(
+				'<template><NcSelect aria-label-combobox="Queue" labelOutside /></template>',
+			),
+		).toEqual([])
+		expect(
+			namelessFields(
+				"<template><NcSelect :input-label=\"t('pipelinq', 'Queue')\" /></template>",
+			),
+		).toEqual([])
+		expect(
+			namelessFields(
+				'<template><label for="q">Queue</label><NcSelect input-label="Queue" input-id="q" labelOutside /></template>',
+			),
+		).toEqual([])
 	})
 
 	it('flags a select with no name at all', () => {
-		expect(namelessFields('<template><NcSelect :options="options" /></template>')).toHaveLength(1)
+		expect(
+			namelessFields('<template><NcSelect :options="options" /></template>'),
+		).toHaveLength(1)
 	})
 })
 
 describe('every field in src has an accessible name', () => {
 	it('finds no nameless field', () => {
 		const nameless = vueFiles(join(ROOT, 'src')).flatMap((file) =>
-			namelessFields(readFileSync(file, 'utf8')).map(({ line, name }) => `${relative(ROOT, file)}:${line} ${name}`))
+			namelessFields(readFileSync(file, 'utf8')).map(
+				({ line, name }) => `${relative(ROOT, file)}:${line} ${name}`,
+			),
+		)
 		expect(nameless).toEqual([])
 	})
 })

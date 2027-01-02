@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -59,28 +60,29 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return array{0: AppointmentDepositService, 1: BookingService}
 	 */
 	private function buildService(?BookingService $bookingService = null): array {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				return ($this->appConfigStore[$key] ?? $default);
 			}
 		);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('linkToOCSRouteAbsolute')
 			->willReturn('https://nc.example/index.php/apps/pipelinq/api/appointment-payment-webhook');
 
-		$bookingService = ($bookingService ?? $this->createMock(originalClassName: BookingService::class));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$bookingService = ($bookingService ?? $this->createMock(type: BookingService::class));
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$service = new AppointmentDepositService(
 			container: $container,
 			appConfig: $appConfig,
 			urlGenerator: $urlGenerator,
 			bookingService: $bookingService,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return [$service, $bookingService];
@@ -252,7 +254,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandlePaymentCallbackConfirmsOnPaidStatus(): void {
-		$booking = $this->createMock(originalClassName: BookingService::class);
+		$booking = $this->createMock(type: BookingService::class);
 		$booking->expects($this->once())
 			->method('confirmBooking')
 			->with($this->equalTo(value: 'b-1'),
@@ -273,7 +275,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandlePaymentCallbackLeavesBookingPendingOnFailure(): void {
-		$booking = $this->createMock(originalClassName: BookingService::class);
+		$booking = $this->createMock(type: BookingService::class);
 		$booking->expects($this->never())->method('confirmBooking');
 
 		[$service] = $this->buildService(bookingService: $booking);
@@ -293,7 +295,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandlePaymentCallbackReturnsUnchangedWhenConfirmThrows(): void {
-		$booking = $this->createMock(originalClassName: BookingService::class);
+		$booking = $this->createMock(type: BookingService::class);
 		$booking->method('confirmBooking')->willThrowException(new RuntimeException('OR down'));
 
 		[$service] = $this->buildService(bookingService: $booking);
@@ -354,7 +356,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReleaseExpiredDepositCancelsAsSystem(): void {
-		$booking = $this->createMock(originalClassName: BookingService::class);
+		$booking = $this->createMock(type: BookingService::class);
 		$booking->expects($this->once())
 			->method('cancelBooking')
 			->with($this->equalTo(value: 'b-1'),
@@ -374,7 +376,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReleaseExpiredDepositSwallowsCancelExceptions(): void {
-		$booking = $this->createMock(originalClassName: BookingService::class);
+		$booking = $this->createMock(type: BookingService::class);
 		$booking->method('cancelBooking')->willThrowException(new RuntimeException('OR down'));
 
 		[$service] = $this->buildService(bookingService: $booking);
@@ -390,7 +392,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReleaseExpiredDepositNoopOnEmptyId(): void {
-		$booking = $this->createMock(originalClassName: BookingService::class);
+		$booking = $this->createMock(type: BookingService::class);
 		$booking->expects($this->never())->method('cancelBooking');
 
 		[$service] = $this->buildService(bookingService: $booking);

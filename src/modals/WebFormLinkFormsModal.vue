@@ -25,11 +25,21 @@
 		@closing="$emit('close')">
 		<NcLoadingIcon v-if="loading" />
 		<p v-else-if="formsForms.length === 0" class="web-form-link__empty">
-			{{ t('pipelinq', 'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.') }}
+			{{
+				t(
+					'pipelinq',
+					'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.',
+				)
+			}}
 		</p>
 		<div v-else class="web-form-link">
 			<p class="web-form-link__intro">
-				{{ t('pipelinq', 'The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.') }}
+				{{
+					t(
+						'pipelinq',
+						'The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.',
+					)
+				}}
 			</p>
 			<NcSelect
 				:modelValue="formsForm"
@@ -44,7 +54,9 @@
 				:clearable="false"
 				label="label"
 				@update:modelValue="destination = $event" />
-			<NcTextField v-model="title" :label="t('pipelinq', 'Name in pipelinq')" />
+			<NcTextField
+				v-model="title"
+				:label="t('pipelinq', 'Name in pipelinq')" />
 			<NcTextField v-model="key" :label="t('pipelinq', 'Key')" />
 		</div>
 	</CnDialog>
@@ -54,7 +66,13 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
-import { createWebForm, DESTINATIONS, draftWebForm, keyFromTitle, readFormsForms } from '../utils/webFormLink.js'
+import {
+	createWebForm,
+	DESTINATIONS,
+	draftWebForm,
+	keyFromTitle,
+	readFormsForms,
+} from '../utils/webFormLink.js'
 import { refusalText } from '../utils/webFormPublish.js'
 
 export default {
@@ -77,12 +95,20 @@ export default {
 	computed: {
 		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form */
 		destinations() {
-			return DESTINATIONS.map((entry) => ({ id: entry.id, label: entry.label() }))
+			return DESTINATIONS.map((entry) => ({
+				id: entry.id,
+				label: entry.label(),
+			}))
 		},
 
 		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form */
 		canCreate() {
-			return this.formsForm !== null && this.title.trim() !== '' && keyFromTitle(this.key) !== '' && !this.creating
+			return (
+				this.formsForm !== null
+				&& this.title.trim() !== ''
+				&& keyFromTitle(this.key) !== ''
+				&& !this.creating
+			)
 		},
 	},
 
@@ -129,12 +155,14 @@ export default {
 			this.error = ''
 			this.creating = true
 			try {
-				const page = await createWebForm(draftWebForm({
-					formsForm: this.formsForm,
-					ticketType: this.destination.id,
-					title: this.title,
-					key: this.key,
-				}))
+				const page = await createWebForm(
+					draftWebForm({
+						formsForm: this.formsForm,
+						ticketType: this.destination.id,
+						title: this.title,
+						key: this.key,
+					}),
+				)
 				this.$emit('close')
 				window.location.assign(page)
 			} catch (error) {

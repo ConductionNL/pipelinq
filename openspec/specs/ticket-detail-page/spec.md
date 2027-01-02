@@ -30,6 +30,7 @@ The ticket's edit dialog MUST draw Description as a three-line text field and th
 - GIVEN ticket PQ-2026-0417 with a two-sentence description
 - WHEN Pieter opens Edit
 - THEN Title spans the dialog, the whole description shows in a three-line field under it, and "Message to the customer" is a two-line field
+@e2e exclude covered by tests/vitest/ticketEditTextFields.spec.js 'keeps the title a single line across both columns, above the description' and 'draws Omschrijving three lines and Bericht aan de klant two lines high' (vitest): title is full width and ordered above the description, description has 3 rows and customerMessage 2
 
 ### Requirement: The ticket edit dialog names the ticket
 
@@ -48,27 +49,24 @@ the ticket lifecycle, sent to OpenRegister's transition endpoint. The full
 structure MUST keep the ticket page as it was.
 
 #### Scenario: A new request
-@e2e exclude Asserted in tests/vitest/simpleTicketPage.spec.js with the library's own stage resolver against the schema's lifecycle; the e2e instance runs on the full structure.
 - **GIVEN** the simple structure and a request with status `new`
 - **WHEN** a handler opens the ticket
 - **THEN** the primary button MUST read "In behandeling nemen"
 - **AND** choosing it MUST post the transition `start`
 
 #### Scenario: A request in progress
-@e2e exclude Asserted in tests/vitest/simpleTicketPage.spec.js; the dialog's body is the existing CustomerReplySection.
 - **GIVEN** the simple structure and a request with status `in_progress`
 - **WHEN** a handler chooses "Beantwoorden"
 - **THEN** a dialog MUST open with the answer text area and both save buttons
 - **AND** closing it MUST make the page read the ticket again
 
 #### Scenario: A finished ticket
-@e2e exclude Asserted in tests/vitest/simpleTicketPage.spec.js for every final status and every ticket type.
+@e2e exclude covered by tests/vitest/simpleTicketPage.spec.js 'names the next step from the status' and 'offer each ticket type its own way to finish' (vitest): on every final status of the ticket lifecycle the built simple page has no primary action and no visible status transition
 - **GIVEN** the simple structure and a ticket in a final status
 - **WHEN** a handler opens the ticket
 - **THEN** the page MUST show no primary button and no status action
 
 #### Scenario: The full structure
-@e2e exclude An equality between the built page and the manifest page, asserted in tests/vitest/simpleTicketPage.spec.js; the existing e2e suite runs on the full structure.
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** the ticket page MUST equal the page in `src/manifest.json`
@@ -79,7 +77,6 @@ contact moment, each only on a status its transition can leave. No action on
 the page may be limited to administrators by the page.
 
 #### Scenario: A complaint in progress
-@e2e exclude Asserted in tests/vitest/simpleTicketPage.spec.js by evaluating each action's condition with the library's evaluator.
 - **GIVEN** the simple structure and a complaint with status `in_progress`
 - **WHEN** a handler opens the menu
 - **THEN** the group Afronden MUST offer Oplossen and Afwijzen
@@ -91,7 +88,7 @@ and the employee's answers as one thread, oldest first, without a reply box. A
 contact moment MUST show no thread.
 
 #### Scenario: Replies and answers in one thread
-@e2e exclude Asserted in tests/vitest/simpleTicketPage.spec.js on the merge and on the mounted section.
+@e2e exclude covered by tests/vitest/simpleTicketPage.spec.js 'puts replies and answers in one thread, oldest first' and 'draws the thread from the ticket the page holds, and nothing for a contact moment' (vitest): ticketConversation orders reply, answer, reply by moment, and the mounted TicketConversationSection renders the thread with no textarea
 - **GIVEN** a request with two portal replies and one answer between them
 - **WHEN** a handler opens the ticket in the simple structure
 - **THEN** the thread MUST show reply, answer, reply in that order
@@ -106,7 +103,7 @@ the ticket has (`assignee`, `client`, `slaDeadline`, `portalReplies`); an item i
 done when its field holds a value. A finished ticket MUST show no card.
 
 #### Scenario: A new ticket without a handler
-@e2e exclude Asserted in tests/vitest/simpleTicketPage.spec.js with the library's own resolver on tickets of every status.
+@e2e exclude covered by tests/vitest/simpleTicketPage.spec.js 'ticks what the ticket already holds and leaves the rest to the button' (vitest): a new request with a client and no assignee gets the 'What now? Step 1: new' card with 'The customer is known' done, 'A handler is assigned' open, and Take on (ticket-start) as its button
 - **GIVEN** a new request with a customer and no handler
 - **WHEN** a handler opens it in the simple structure
 - **THEN** the card MUST be titled for step 1

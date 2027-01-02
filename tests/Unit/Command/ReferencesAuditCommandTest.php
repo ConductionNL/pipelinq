@@ -28,6 +28,7 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The audit reports, and only ever writes an unambiguous match.
@@ -35,10 +36,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * A wrong cross-app link is worse than an empty one: an empty reference is
  * visibly absent, a wrong one silently attributes one record to another. Every
  * test below pins one refusal.
- *
- * @covers \OCA\Pipelinq\Command\ReferencesAuditCommand
- * @covers \OCA\Pipelinq\Command\ReferencesAuditRun
  */
+#[CoversClass(\OCA\Pipelinq\Command\ReferencesAuditCommand::class)]
+#[CoversClass(\OCA\Pipelinq\Command\ReferencesAuditRun::class)]
 class ReferencesAuditCommandTest extends TestCase {
 	/**
 	 * Writes the fake ObjectService received, so a test can assert that a
@@ -140,7 +140,7 @@ class ReferencesAuditCommandTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new CommandTester(new ReferencesAuditCommand($container));

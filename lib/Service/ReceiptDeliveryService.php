@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReceiptDeliveryServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -46,6 +47,7 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -91,6 +93,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @param IL10N $l10n The localization service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ReceiptService $receiptService,
@@ -101,6 +104,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		private IL10N $l10n,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -119,6 +123,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#4.1
 	 */
+	#[Override]
 	public function preview(string $transactionId, ?string $templateId = null, string $userId = ''): array {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -163,27 +168,15 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md#requirement-a-transaction-page-shows-its-receipt-history
 	 */
+	#[Override]
 	public function receiptLog(string $transactionId, string $userId): array {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
 
-		$prints = [];
-		$mails = [];
-		foreach ($this->loadLogs(transactionId: $transactionId) as $log) {
-			if ((string)($log['status'] ?? 'success') === 'failed') {
-				continue;
-			}
-
-			if ((string)($log['action'] ?? '') === 'email') {
-				$mails[] = $log;
-				continue;
-			}
-
-			$prints[] = $log;
-		}
-
-		$print = $this->newestLog(logs: $prints);
-		$mail = $this->newestLog(logs: $mails);
+		$history = new ReceiptLogHistory();
+		[$prints, $mails] = $history->successful(logs: $this->loadLogs(transactionId: $transactionId));
+		$print  = $history->newest(logs: $prints);
+		$mail   = $history->newest(logs: $mails);
 		$layout = 'receipt';
 		if ($this->receiptService->isInvoiceTransaction(transaction: $transaction) === true) {
 			$layout = 'invoice';
@@ -199,24 +192,6 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			'invoiceThreshold' => ReceiptService::INVOICE_THRESHOLD_EUR,
 		];
 	}//end receiptLog()
-
-	/**
-	 * The newest of some receipt log entries, by printedAt.
-	 *
-	 * @param array<int, array<string, mixed>> $logs The entries.
-	 *
-	 * @return array<string, mixed> The newest entry, or [] for none.
-	 */
-	private function newestLog(array $logs): array {
-		$newest = [];
-		foreach ($logs as $log) {
-			if (strcmp((string)($log['printedAt'] ?? ''), (string)($newest['printedAt'] ?? '')) > 0) {
-				$newest = $log;
-			}
-		}
-
-		return $newest;
-	}//end newestLog()
 
 	/**
 	 * The receipt log entries of a transaction.
@@ -272,6 +247,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
+	#[Override]
 	public function emailReceipt(
 		string $transactionId,
 		?string $templateId,
@@ -391,6 +367,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
+	#[Override]
 	public function printReceipt(string $transactionId, ?string $templateId, string $userId): array {
 		$transaction = $this->loadReceiptableTransaction(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -411,12 +388,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		$transaction = $action->transaction;
 		$template = $action->template;
 		$bytes = $this->receiptService->renderEscPos(transaction: $transaction, template: $template);
-		$device = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_host', '');
-		$port = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_port', '9100');
-		$target = '';
-		if ($device !== '') {
-			$target = $device . ':' . $port;
-		}
+		$target = $this->printerTarget();
 
 		$logId = $this->writeLog(
 			action: $action,
@@ -436,6 +408,20 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			'logId' => $logId,
 		];
 	}//end printFor()
+
+	/**
+	 * The configured receipt printer as host:port, or '' when none is set.
+	 *
+	 * @return string The printer target.
+	 */
+	private function printerTarget(): string {
+		$device = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_host', '');
+		if ($device === '') {
+			return '';
+		}
+
+		return $device . ':' . $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_port', '9100');
+	}//end printerTarget()
 
 	/**
 	 * Resolve and validate the customer recipient for an email receipt.
@@ -540,29 +526,36 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			return $transaction;
 		}
 
-		$number = $this->invoiceSequence->next();
-		$transaction['invoiceNumber'] = $number;
+		$transaction['invoiceNumber'] = $this->invoiceSequence->next();
+		$this->persistInvoiceNumber(transaction: $transaction, id: $id);
 
-		// Persist the allocated number on the transaction so reprints are stable.
+		return $transaction;
+	}//end ensureInvoiceNumber()
+
+	/**
+	 * Persist the allocated invoice number on the transaction so reprints are stable.
+	 *
+	 * A failure is logged, never thrown: the receipt still prints with the number.
+	 *
+	 * @param array<string, mixed> $transaction The transaction carrying its new invoiceNumber.
+	 * @param string               $id          The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function persistInvoiceNumber(array $transaction, string $id): void {
 		try {
 			[$register, $schema] = $this->resolveSchema(schemaKey: 'posTransaction_schema');
-			$id = (string)($transaction['id'] ?? $transaction['uuid'] ?? '');
 			// Never persist the embedded lines or @self envelope.
 			$persist = $transaction;
 			unset($persist['lines'], $persist['@self']);
 			$this->getObjectService()->saveObject(
 				object: $persist,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq: failed to persist invoice number', ['exception' => $e->getMessage()]);
 		}//end try
-
-		return $transaction;
-	}//end ensureInvoiceNumber()
+	}//end persistInvoiceNumber()
 
 	/**
 	 * Whether a given invoice number was previously issued by the server for
@@ -621,22 +614,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
 	private function writeLog(ReceiptAction $action, array $fields): string {
-		$transaction = $action->transaction;
-		$template = $action->template;
-		$status = $fields['status'];
-		unset($fields['status']);
-		$log = array_merge(
-			[
-				'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
-				'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
-				'action' => $action->action,
-				'status' => $status,
-				'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
-				'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			$fields,
-			['actor' => $action->userId]
-		);
+		$log = $this->logEntry(action: $action, fields: $fields);
 
 		try {
 			[$register, $schema] = $this->resolveSchema(schemaKey: 'receiptPrintLog_schema');
@@ -653,6 +631,29 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			return '';
 		}//end try
 	}//end writeLog()
+
+	/**
+	 * The receiptPrintLog entry of an action: its own fields, the given ones, then the actor.
+	 *
+	 * @param ReceiptAction        $action The action.
+	 * @param array<string, mixed> $fields The status then the action-specific fields.
+	 *
+	 * @return array<string, mixed> The log entry.
+	 */
+	private function logEntry(ReceiptAction $action, array $fields): array {
+		$transaction = $action->transaction;
+		$entry       = [
+			'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
+			'template' => (string)($action->template['id'] ?? $action->template['uuid'] ?? ''),
+			'action' => $action->action,
+			'status' => $fields['status'],
+			'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
+			'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+		];
+		unset($fields['status']);
+
+		return array_merge($entry, $fields, ['actor' => $action->userId]);
+	}//end logEntry()
 
 	/**
 	 * Load a transaction (with its lines) scoped to this app's register.
@@ -800,7 +801,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @throws OCSNotFoundException If the register or schema is not configured.
 	 */
 	private function resolveSchema(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));

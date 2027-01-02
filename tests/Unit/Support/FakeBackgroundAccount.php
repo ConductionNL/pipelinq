@@ -222,6 +222,6 @@ class FakeBackgroundAccount {
 	 * @return mixed The stub.
 	 */
 	private function mock(string $class): mixed {
-		return $this->test->getMockBuilder($class)->disableOriginalConstructor()->getMock();
+		return (fn (): object => $this->createStub(type: $class))->call($this->test);
 	}//end mock()
 }//end class

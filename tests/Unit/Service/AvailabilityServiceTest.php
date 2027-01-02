@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
@@ -69,9 +70,9 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return array{0: AvailabilityService, 1: ObjectServiceInterface}
 	 */
 	private function buildService(?ObjectServiceInterface $objectService = null): array {
-		$objectService = ($objectService ?? $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$objectService = ($objectService ?? $this->createMock(type: ObjectServiceInterface::class));
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -85,15 +86,15 @@ class AvailabilityServiceTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$service = new AvailabilityService(
 			appConfig: $appConfig,
 			cacheFactory: $cacheFactory,
 			logger: $logger,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return [$service, $objectService];
 	}//end buildService()
@@ -131,7 +132,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testComputeAvailabilityReturnsFreeSlotsWhenResourceIsAvailable(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::RESOURCE_SARAH));
 		$object->method('findAll')->willReturn([]);
 
@@ -160,7 +161,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testComputeAvailabilityExcludesBookedTimes(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: static function (mixed $id): ?ObjectEntityInterface {
 				if ($id === 'res-sarah') {
@@ -204,12 +205,37 @@ class AvailabilityServiceTest extends TestCase {
 	}//end testComputeAvailabilityExcludesBookedTimes()
 
 	/**
+	 * A 09:00-12:00 day offers a 45-minute service only on 15-minute starts
+	 * where the whole 45 minutes fit before closing.
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md#scenario-slots-are-15-minute-aligned
+	 *
+	 * @return void
+	 */
+	public function testSlotsAreFifteenMinuteAlignedAndFitBeforeClosing(): void {
+		$object = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('find')->willReturn(self::entity(self::RESOURCE_SARAH));
+		$object->method('findAll')->willReturn([]);
+
+		[$service] = $this->buildService(objectService: $object);
+
+		// 2026-06-02 is a Tuesday: Sarah works 09:00-12:00.
+		$slots = $service->computeAvailability(resourceId: 'res-sarah', date: '2026-06-02', serviceDurationMinutes: 45);
+
+		$this->assertSame(
+			expected: ['09:00', '09:15', '09:30', '09:45', '10:00', '10:15', '10:30', '10:45', '11:00', '11:15'],
+			actual: array_column($slots, 'startTime')
+		);
+		$this->assertSame(expected: '12:00', actual: $slots[(count($slots) - 1)]['endTime']);
+	}//end testSlotsAreFifteenMinuteAlignedAndFitBeforeClosing()
+
+	/**
 	 * A vacation entry blocks the whole day — no slots are returned.
 	 *
 	 * @return void
 	 */
 	public function testComputeAvailabilityExcludesVacationDates(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::RESOURCE_SARAH));
 		$object->method('findAll')->willReturn([]);
 
@@ -260,7 +286,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuffersAreAppliedAroundBookings(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: static function (mixed $id): ?ObjectEntityInterface {
 				if ($id === 'res-sarah') {
@@ -321,7 +347,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetOrComputeCacheReturnsFreshEntry(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$freshIso = (new DateTimeImmutable('+12 hours', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:sP');
 		$genIso = (new DateTimeImmutable('-1 hour', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:sP');
 
@@ -358,7 +384,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetOrComputeCacheReturnsStaleEntryFlagged(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$oldIso = (new DateTimeImmutable('-25 hours', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:sP');
 		$genIso = (new DateTimeImmutable('-26 hours', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:sP');
 
@@ -393,7 +419,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetOrComputeCachePersistsOnMiss(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::RESOURCE_SARAH));
 		$object->method('findAll')->willReturn([]);
 		$object->expects($this->once())->method('saveObject')->willReturn(self::entity(['id' => 'new']));
@@ -409,12 +435,43 @@ class AvailabilityServiceTest extends TestCase {
 	}//end testGetOrComputeCachePersistsOnMiss()
 
 	/**
+	 * A computed day is stored as a cache record holding its free blocks and expiring 24 hours after it was generated.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredCacheRecordHoldsTheFreeBlocksAndExpiresAfter24Hours(): void {
+		$saved  = [];
+		$object = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('find')->willReturn(self::entity(row: self::RESOURCE_SARAH));
+		$object->method('findAll')->willReturn([]);
+		$object->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $entry) use (&$saved): ObjectEntity {
+				$saved = $entry;
+				return self::entity(row: ['id' => 'new']);
+			}
+		);
+
+		[$service] = $this->buildService(objectService: $object);
+
+		$result = $service->getOrComputeCache(resourceId: 'res-sarah', date: '2026-06-01', serviceDurationMinutes: 30);
+
+		$this->assertSame(expected: 86400, actual: AvailabilityService::CACHE_TTL_SECONDS);
+		$this->assertSame(expected: 'res-sarah', actual: $saved['resourceId']);
+		$this->assertSame(expected: '2026-06-01', actual: $saved['date']);
+		$this->assertSame(expected: $result['freeBlocks'], actual: $saved['freeBlocks']);
+		$this->assertSame(
+			expected: AvailabilityService::CACHE_TTL_SECONDS,
+			actual: (strtotime($saved['expiresAt']) - strtotime($saved['generatedAt']))
+		);
+	}//end testTheStoredCacheRecordHoldsTheFreeBlocksAndExpiresAfter24Hours()
+
+	/**
 	 * Calendar seam: when a provider is registered, its blocks are honoured.
 	 *
 	 * @return void
 	 */
 	public function testCalendarProviderBlocksAreMerged(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::RESOURCE_SARAH));
 		$object->method('findAll')->willReturn([]);
 
@@ -452,7 +509,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidateCacheDeletesEntry(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturn(
 			value: [['@self' => ['id' => 'cache-zap'], 'resourceId' => 'res-sarah', 'date' => '2026-06-01']]
 		);
@@ -480,7 +537,7 @@ class AvailabilityServiceTest extends TestCase {
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
 	public function testInvalidateResourceDeletesEveryCachedDay(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->expects($this->once())
 			->method('findAll')
 			->with(['filters' => ['register' => 'pipelinq', 'schema' => 'availability-cache', 'resourceId' => 'res-sarah']])
@@ -523,7 +580,7 @@ class AvailabilityServiceTest extends TestCase {
 			['@self' => ['id' => 'car-1'], 'type' => 'vehicle'],
 		];
 		$asked = [];
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturnCallback(
 			callback: static function (array $config) use ($resources, &$asked): array {
 				$filters = $config['filters'];

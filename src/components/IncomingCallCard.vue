@@ -80,15 +80,21 @@
 						data-testid="incoming-call-facts">
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Open') }}</dt>
-							<dd data-testid="incoming-call-fact-open">{{ openLabel }}</dd>
+							<dd data-testid="incoming-call-fact-open">
+								{{ openLabel }}
+							</dd>
 						</div>
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Last contact') }}</dt>
-							<dd data-testid="incoming-call-fact-last">{{ lastContactLabel }}</dd>
+							<dd data-testid="incoming-call-fact-last">
+								{{ lastContactLabel }}
+							</dd>
 						</div>
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Waiting') }}</dt>
-							<dd data-testid="incoming-call-fact-waiting">{{ waitingLabel }}</dd>
+							<dd data-testid="incoming-call-fact-waiting">
+								{{ waitingLabel }}
+							</dd>
 						</div>
 					</dl>
 				</template>
@@ -195,7 +201,13 @@ import PhoneIncoming from 'vue-material-design-icons/PhoneIncoming.vue'
 import CtiDispositionModal from '../modals/CtiDispositionModal.vue'
 import NewContactIntakeModal from '../modals/NewContactIntakeModal.vue'
 import ScreenPopModal from '../modals/ScreenPopModal.vue'
-import { customerSummary, escalationQueues, incomingCall, screenPop, submitDisposition } from '../services/ctiApi.js'
+import {
+	customerSummary,
+	escalationQueues,
+	incomingCall,
+	screenPop,
+	submitDisposition,
+} from '../services/ctiApi.js'
 import { useObjectStore } from '../store/modules/object.js'
 import { readablePhone } from '../utils/readablePhone.js'
 
@@ -213,7 +225,11 @@ export const POLL_MS = 15000
 export function screenPopRuledOut() {
 	try {
 		const settings = loadState('pipelinq', 'settings', null)
-		return settings !== null && typeof settings === 'object' && settings.screenPopPossible === false
+		return (
+			settings !== null
+			&& typeof settings === 'object'
+			&& settings.screenPopPossible === false
+		)
 	} catch {
 		return false
 	}
@@ -251,20 +267,34 @@ export function factsFrom(summary) {
 	if (!summary || typeof summary !== 'object') {
 		return null
 	}
-	const byType = summary.openTicketsByType && typeof summary.openTicketsByType === 'object' ? summary.openTicketsByType : {}
+	const byType =
+		summary.openTicketsByType && typeof summary.openTicketsByType === 'object'
+			? summary.openTicketsByType
+			: {}
 	const open = Object.entries(byType)
 		.filter(([type]) => type !== 'interaction')
-		.reduce((total, [, count]) => total + (Number(count) || 0), 0)
+		.reduce((total, [, count]) => total + countOf(count), 0)
 	return {
 		open,
 		byType: {
-			request: Number(byType.request) || 0,
-			complaint: Number(byType.complaint) || 0,
-			melding: Number(byType.melding) || 0,
+			request: countOf(byType.request),
+			complaint: countOf(byType.complaint),
+			melding: countOf(byType.melding),
 		},
-		lastContactAt: typeof summary.lastActivityAt === 'string' ? summary.lastActivityAt : '',
-		waiting: Number(summary.awaitingCustomerCount) || 0,
+		lastContactAt:
+			typeof summary.lastActivityAt === 'string' ? summary.lastActivityAt : '',
+		waiting: countOf(summary.awaitingCustomerCount),
 	}
+}
+
+/**
+ * A count from the summary, 0 when it is missing or not a number.
+ *
+ * @param {number|string|null|undefined} value The count.
+ * @return {number} The count.
+ */
+function countOf(value) {
+	return Number(value) || 0
 }
 
 /**
@@ -291,7 +321,9 @@ export function summaryClientId(match) {
  */
 function secondsSince(startedAt) {
 	const started = Date.parse(startedAt)
-	return Number.isNaN(started) ? -1 : Math.max(0, Math.round((Date.now() - started) / 1000))
+	return Number.isNaN(started)
+		? -1
+		: Math.max(0, Math.round((Date.now() - started) / 1000))
 }
 
 /**
@@ -391,7 +423,10 @@ export default {
 		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 		 */
 		queueOptions() {
-			return this.queues.map((queue) => ({ value: queue.id, label: queue.label }))
+			return this.queues.map((queue) => ({
+				value: queue.id,
+				label: queue.label,
+			}))
 		},
 
 		/**
@@ -447,7 +482,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		lineSummary() {
-			const parts = [readablePhone((this.pop && this.pop.rawNumber) || this.call.fromNumber)]
+			const parts = [
+				readablePhone(
+					(this.pop && this.pop.rawNumber) || this.call.fromNumber,
+				),
+			]
 			if (this.call.queueName) {
 				parts.push(
 					this.t('pipelinq', 'queue {queue}', {
@@ -485,9 +524,20 @@ export default {
 		openLabel() {
 			const byType = this.facts.byType || {}
 			const parts = [
-				byType.request ? n('pipelinq', '%n request', '%n requests', byType.request) : '',
-				byType.complaint ? n('pipelinq', '%n complaint', '%n complaints', byType.complaint) : '',
-				byType.melding ? n('pipelinq', '%n report', '%n reports', byType.melding) : '',
+				byType.request
+					? n('pipelinq', '%n request', '%n requests', byType.request)
+					: '',
+				byType.complaint
+					? n(
+							'pipelinq',
+							'%n complaint',
+							'%n complaints',
+							byType.complaint,
+						)
+					: '',
+				byType.melding
+					? n('pipelinq', '%n report', '%n reports', byType.melding)
+					: '',
 			].filter(Boolean)
 			if (parts.length > 0) {
 				return parts.join(', ')
@@ -844,10 +894,18 @@ export default {
 				clientName: this.wrapUpClientName(),
 				durationSeconds: secondsSince(call.startedAt),
 				recordedAs: reference
-					? this.t('pipelinq', 'Contact moment at {reference}', { reference })
+					? this.t('pipelinq', 'Contact moment at {reference}', {
+							reference,
+						})
 					: this.t('pipelinq', 'Contact moment'),
 
-				recordedHref: call.id === 'preview' ? '' : this.$router.resolve({ name: 'TicketDetail', params: { id: call.id } }).href,
+				recordedHref:
+					call.id === 'preview'
+						? ''
+						: this.$router.resolve({
+								name: 'TicketDetail',
+								params: { id: call.id },
+							}).href,
 			}
 		},
 
@@ -870,7 +928,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-5.4
 		 */
 		wrapUpClientName() {
-			const match = this.pop && this.pop.matches.length === 1 ? this.pop.matches[0] : null
+			const match =
+				this.pop && this.pop.matches.length === 1
+					? this.pop.matches[0]
+					: null
 			return match ? this.displayName(match) : ''
 		},
 
@@ -892,7 +953,9 @@ export default {
 				await submitDisposition(this.wrapUp.callId, form)
 				this.wrapUp = null
 			} catch {
-				showError(this.t('pipelinq', 'The call outcome is not saved. Try again.'))
+				showError(
+					this.t('pipelinq', 'The call outcome is not saved. Try again.'),
+				)
 			} finally {
 				this.savingWrapUp = false
 			}

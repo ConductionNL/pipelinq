@@ -17,7 +17,10 @@
   @spec openspec/specs/contact-relationship-mapping/spec.md
 -->
 <template>
-	<CnDialog width="form" :name="t('pipelinq', 'Add contact role')" @closing="$emit('cancel')">
+	<CnDialog
+		width="form"
+		:name="t('pipelinq', 'Add contact role')"
+		@closing="$emit('cancel')">
 		<div class="form-group">
 			<label for="add-contact-role-contact"
 				>{{ t('pipelinq', 'Contact') }} *</label

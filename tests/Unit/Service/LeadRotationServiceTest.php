@@ -31,6 +31,9 @@ use OCA\Pipelinq\Service\LeadRotationService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +44,13 @@ use RuntimeException;
  * a tie goes to the oldest last lead; nobody eligible writes only the reason;
  * a lead with an assignee is left alone.
  *
- * @covers \OCA\Pipelinq\Service\LeadRotationService
  *
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadRotationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\LeadTally::class)]
 class LeadRotationServiceTest extends TestCase {
 
 	/**
@@ -336,13 +342,24 @@ class LeadRotationServiceTest extends TestCase {
 		$service = $this->service();
 
 		$given = [];
+		$reasons = [];
 		for ($i = 0; $i < 3; $i++) {
-			$userId = $service->assign(lead: ['category' => 'solar'])['assignee'];
+			$lead = $service->assign(lead: ['category' => 'solar']);
+			$userId = $lead['assignee'];
 			$given[] = $userId;
+			$reasons[] = $lead['assignmentReason'];
 			$this->leadAges[$userId][] = 0;
 		}
 
 		$this->assertSame(['anna', 'bram', 'anna'], $given);
+		$this->assertSame(
+			[
+				'rotation: fewest leads in 30 days (0 of no cap), skill Solar',
+				'rotation: fewest leads in 30 days (0 of no cap), skill Solar',
+				'rotation: fewest leads in 30 days (1 of no cap), skill Solar',
+			],
+			$reasons
+		);
 	}//end testThreeLeadsAreSharedInTurn()
 
 	/**

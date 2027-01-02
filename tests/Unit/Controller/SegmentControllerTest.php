@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
@@ -108,7 +109,7 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 	}//end setUp()
 
@@ -168,7 +169,7 @@ class SegmentControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end authenticate()
@@ -204,7 +205,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return SegmentController The wired controller.
 	 */
 	private function wiredController(ObjectServiceInterface $objects, ?ICache $cache = null): SegmentController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -217,11 +218,11 @@ class SegmentControllerTest extends TestCase {
 
 		// No app-config overrides: the service falls back to its documented
 		// defaults (register "pipelinq", schemas "segment" and "contact").
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('getValueInt')->willReturnArgument(2);
 
-		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory = $this->createStub(ICacheFactory::class);
 		if ($cache === null) {
 			$cacheFactory->method('isAvailable')->willReturn(false);
 			$cacheFactory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
@@ -231,16 +232,16 @@ class SegmentControllerTest extends TestCase {
 			$cacheFactory->method('createLocal')->willReturn($cache);
 		}
 
-		$service = new SegmentService($container,
-			$appConfig,
+		$service = new SegmentService(
+			$container,
+			new SegmentSettings($appConfig, $cacheFactory, $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$cacheFactory,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(SegmentSignalService::class)
 		);
 
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketeer');
 		$session->method('getUser')->willReturn($user);
 
@@ -248,7 +249,7 @@ class SegmentControllerTest extends TestCase {
 			$service,
 			$session,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 	}//end wiredController()
 
@@ -470,7 +471,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefreshSizeIgnoresStaleEstimateCache(): void {
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		// A pre-edit count still sitting in the estimate cache.
 		$cache->method('get')->willReturn(99);
 
@@ -534,16 +535,20 @@ class SegmentControllerTest extends TestCase {
 	 * this is the endpoint SegmentEstimate.vue calls before a Segment has an
 	 * id (marketing-segments-ui-repair, pipelinq#773).
 	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-post-api-segments-preview-validates-and-estimates-an-unsaved-tree
+	 *
 	 * @return void
 	 */
 	public function testPreviewReturnsServiceResult(): void {
 		$this->authenticate('marketeer');
+		$this->segmentService->expects($this->never())->method('createSegment');
+		$this->segmentService->expects($this->never())->method('updateSegment');
 		$this->segmentService->expects($this->once())
 			->method('previewRulePayload')
 			->with(rules: self::COUNTRY_RULE, entityType: 'contact')
 			->willReturn(['valid' => true, 'error' => null, 'estimatedSize' => 3]);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) {
 				return match ($key) {
@@ -557,7 +562,7 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 
 		$response = $controller->preview();
@@ -611,6 +616,8 @@ class SegmentControllerTest extends TestCase {
 	 * not a 400 — the caller sent a structurally fine request, the resource
 	 * just is not there.
 	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-patch-on-an-unknown-segment-id-is-a-generic-404
+	 *
 	 * @return void
 	 */
 	public function testUpdateReturns404ForUnknownSegment(): void {
@@ -620,6 +627,7 @@ class SegmentControllerTest extends TestCase {
 		$response = $this->controller->update('seg-missing');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Segment not found'], $response->getData(), 'the 404 body is the generic message and names no internal detail');
 	}//end testUpdateReturns404ForUnknownSegment()
 
 	/**
@@ -677,7 +685,7 @@ class SegmentControllerTest extends TestCase {
 
 		// wiredController() wires an IRequest mock with no params by default;
 		// build a fresh controller with a request carrying the update body.
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) {
 				return match ($key) {
@@ -692,7 +700,7 @@ class SegmentControllerTest extends TestCase {
 			$this->getWiredService($objects),
 			$this->wiredSession(),
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 
 		$response = $controller->update('seg-1');
@@ -742,7 +750,7 @@ class SegmentControllerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $schemaMapper): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -757,18 +765,18 @@ class SegmentControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('getValueInt')->willReturnArgument(2);
 
-		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory = $this->createStub(ICacheFactory::class);
 		$cacheFactory->method('isAvailable')->willReturn(false);
 		$cacheFactory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
 
-		return new SegmentService($container,
-			$appConfig,
+		return new SegmentService(
+			$container,
+			new SegmentSettings($appConfig, $cacheFactory, $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$cacheFactory,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(SegmentSignalService::class)
 		);
@@ -781,8 +789,8 @@ class SegmentControllerTest extends TestCase {
 	 * @return IUserSession&MockObject
 	 */
 	private function wiredSession(): IUserSession {
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketeer');
 		$session->method('getUser')->willReturn($user);
 
@@ -797,7 +805,7 @@ class SegmentControllerTest extends TestCase {
 	 */
 	public function testComplianceNamesTheMembersWithoutConsent(): void {
 		$this->authenticate(uid: 'marketeer');
-		$compliance = $this->createMock(originalClassName: ComplianceService::class);
+		$compliance = $this->createStub(type: ComplianceService::class);
 		$compliance->method('checkSegmentCompliance')->willReturn(['missingConsent' => ['c-2'], 'suppressed' => ['c-9']]);
 		$this->segmentService->method('getMembersForBlast')->willReturn([
 			['contactId' => 'c-1', 'firstName' => 'Joke', 'lastName' => 'Smit', 'email' => 'joke@example.nl'],
@@ -807,7 +815,7 @@ class SegmentControllerTest extends TestCase {
 			$this->request,
 			$this->segmentService,
 			$this->userSession,
-			$this->createConfiguredMock(originalClassName: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true]),
+			$this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true]),
 			$compliance
 		);
 
@@ -833,7 +841,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return SegmentController
 	 */
 	private function controllerWithPolicy(bool $privileged, array &$askedUids): SegmentController {
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(
 			static function (string $uid) use ($privileged, &$askedUids): bool {
 				$askedUids[] = $uid;
@@ -846,7 +854,7 @@ class SegmentControllerTest extends TestCase {
 			segmentService: $this->segmentService,
 			userSession: $this->userSession,
 			policy: $policy,
-			complianceService: $this->createMock(originalClassName: ComplianceService::class)
+			complianceService: $this->createMock(type: ComplianceService::class)
 		);
 	}//end controllerWithPolicy()
 

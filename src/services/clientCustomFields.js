@@ -28,6 +28,7 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'correspondenceLanguage',
 	'country',
 	'customerNumber',
+	'customerSince',
 	'deregisteredOn',
 	'description',
 	'email',
@@ -65,6 +66,8 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'partyKind',
 	'phone',
 	'phones',
+	'portal',
+	'portalTeam',
 	'place',
 	'preferredChannel',
 	'preferredContactTime',
@@ -111,7 +114,11 @@ function kindOf(property) {
  * @return {boolean} Whether nothing was filled in.
  */
 function isUnfilled(value) {
-	return value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+	return (
+		value === undefined
+		|| value === null
+		|| (typeof value === 'string' && value.trim() === '')
+	)
 }
 
 /**
@@ -144,7 +151,11 @@ function isOffered(key, property) {
 	if (!property || typeof property !== 'object') {
 		return false
 	}
-	return property.readOnly !== true && property.visible !== false && property.hidden !== true
+	return (
+		property.readOnly !== true
+		&& property.visible !== false
+		&& property.hidden !== true
+	)
 }
 
 /**
@@ -157,22 +168,40 @@ function isOffered(key, property) {
  * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 export function customClientFields(schema) {
-	const properties = (schema && typeof schema.properties === 'object' && schema.properties !== null) ? schema.properties : {}
+	const properties =
+		schema && typeof schema.properties === 'object' && schema.properties !== null
+			? schema.properties
+			: {}
 	const fields = []
 	for (const [key, property] of Object.entries(properties)) {
 		const kind = isOffered(key, property) ? kindOf(property) : null
 		if (kind === null) {
 			continue
 		}
-		fields.push({
-			key,
-			label: (typeof property.title === 'string' && property.title.trim() !== '') ? property.title : key,
-			kind,
-			options: kind === 'choice' ? property.enum.map(String) : [],
-			description: typeof property.description === 'string' ? property.description : '',
-		})
+		fields.push(fieldOf({ key, property, kind }))
 	}
 	return fields
+}
+
+/**
+ * One added field as the form and the page draw it.
+ *
+ * @param {{key: string, property: object, kind: string}} added The property name, the schema property and the input it asks for.
+ * @return {{key: string, label: string, kind: string, options: string[], description: string}} The field.
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ */
+function fieldOf({ key, property, kind }) {
+	return {
+		key,
+		label:
+			typeof property.title === 'string' && property.title.trim() !== ''
+				? property.title
+				: key,
+		kind,
+		options: kind === 'choice' ? property.enum.map(String) : [],
+		description:
+			typeof property.description === 'string' ? property.description : '',
+	}
 }
 
 /**
@@ -188,9 +217,13 @@ export function customClientFields(schema) {
  */
 export function customFieldValuesToSave(fields, values, existing) {
 	const out = {}
-	for (const field of (Array.isArray(fields) ? fields : [])) {
+	for (const field of Array.isArray(fields) ? fields : []) {
 		const value = values ? values[field.key] : undefined
-		const stored = isUnfilled(value) ? (existing ? null : undefined) : storedValue(field, value)
+		const stored = isUnfilled(value)
+			? existing
+				? null
+				: undefined
+			: storedValue(field, value)
 		if (stored !== undefined) {
 			out[field.key] = stored
 		}
@@ -208,13 +241,14 @@ export function customFieldValuesToSave(fields, values, existing) {
  */
 export function customFieldValuesOf(fields, client) {
 	const values = {}
-	for (const field of (Array.isArray(fields) ? fields : [])) {
+	for (const field of Array.isArray(fields) ? fields : []) {
 		const value = client ? client[field.key] : undefined
 		if (field.kind === 'boolean') {
 			values[field.key] = value === true
 			continue
 		}
-		values[field.key] = (value === undefined || value === null) ? '' : String(value)
+		values[field.key] =
+			value === undefined || value === null ? '' : String(value)
 	}
 	return values
 }
@@ -230,7 +264,7 @@ export function customFieldValuesOf(fields, client) {
  */
 export function customFieldRows(fields, client, translateFn) {
 	const rows = []
-	for (const field of (Array.isArray(fields) ? fields : [])) {
+	for (const field of Array.isArray(fields) ? fields : []) {
 		const value = client ? client[field.key] : undefined
 		if (value === undefined || value === null || value === '') {
 			continue

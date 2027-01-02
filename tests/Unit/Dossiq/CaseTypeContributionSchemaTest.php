@@ -14,16 +14,17 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The case type pipelinq hands to dossiq names a register, schema and
  * properties that exist in pipelinq's own register configuration, with
  * subtypes the ticket schema accepts under the labels it gives them.
- *
- * @covers \OCA\Pipelinq\Dossiq\CaseTypeContributionProvider
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Dossiq\CaseTypeContributionProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class CaseTypeContributionSchemaTest extends TestCase {
 	/**
 	 * The register configuration as the import composes it.
@@ -31,7 +32,7 @@ class CaseTypeContributionSchemaTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function configuration(): array {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createStub(type: IAppManager::class);
 		$apps->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $apps))->loadConfigurationFile();

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md#requirement-my-work-widget
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -18,8 +19,14 @@ const now = new Date(2026, 9, 21, 10, 0)
 
 describe('a due date against today', () => {
 	it('is late by whole days', () => {
-		expect(dueState('2026-10-20', now)).toEqual({ state: 'overdue', daysLate: 1 })
-		expect(dueState('2026-10-17T09:00:00', now)).toEqual({ state: 'overdue', daysLate: 4 })
+		expect(dueState('2026-10-20', now)).toEqual({
+			state: 'overdue',
+			daysLate: 1,
+		})
+		expect(dueState('2026-10-17T09:00:00', now)).toEqual({
+			state: 'overdue',
+			daysLate: 4,
+		})
 	})
 
 	it('is today, this week up to Sunday, or later', () => {
@@ -35,12 +42,17 @@ describe('a due date against today', () => {
 })
 
 describe('the My work card', () => {
-	const src = readFileSync(resolve(__dirname, '../../src/views/dashboard/widgets/MyWorkWidget.vue'), 'utf8')
+	const src = readFileSync(
+		resolve(__dirname, '../../src/views/dashboard/widgets/MyWorkWidget.vue'),
+		'utf8',
+	)
 
 	it('draws rows with a due pill instead of a table', () => {
 		expect(src).not.toContain('<CnDataTable')
 		expect(src).toContain('<CnStatusBadge')
 		expect(src).toMatch(/label: this\.t\('pipelinq', 'Late'\), variant: 'error'/)
-		expect(src).toMatch(/label: this\.t\('pipelinq', 'This week'\), variant: 'warning'/)
+		expect(src).toMatch(
+			/label: this\.t\('pipelinq', 'This week'\), variant: 'warning'/,
+		)
 	})
 })

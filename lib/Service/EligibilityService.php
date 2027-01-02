@@ -30,11 +30,13 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\EligibilityServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -84,12 +86,14 @@ class EligibilityService implements EligibilityServiceInterface {
 	 * @param AvailabilityService $availabilityService The availability seam (member 02).
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private AvailabilityService $availabilityService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -136,6 +140,7 @@ class EligibilityService implements EligibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
+	#[Override]
 	public function getMatchingResources(string $serviceId): array {
 		if ($serviceId === '') {
 			return [];
@@ -225,6 +230,7 @@ class EligibilityService implements EligibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
+	#[Override]
 	public function matchingResourceCounts(array $serviceIds = []): array {
 		// One resource read for the whole list; with no ids, the listed service
 		// rows are counted as read instead of loading each service again.

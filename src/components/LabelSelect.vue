@@ -62,8 +62,13 @@ export default {
 		 * @spec openspec/specs/shared-labels/spec.md#requirement-labels-are-one-shared-list-for-articles-leads-and-customers
 		 */
 		options() {
-			const all = new Set([...this.names, ...(this.modelValue || []).map(String)])
-			return [...all].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+			const all = new Set([
+				...this.names,
+				...(this.modelValue || []).map(String),
+			])
+			return [...all].sort((a, b) =>
+				a.localeCompare(b, undefined, { sensitivity: 'base' }),
+			)
 		},
 	},
 
@@ -73,8 +78,13 @@ export default {
 	async mounted() {
 		this.loading = true
 		try {
-			const rows = (await useObjectStore().fetchCollection('itemLabel', { _limit: 500 })) || []
-			this.names = rows.map((row) => String(row?.name ?? '')).filter((name) => name !== '')
+			const rows =
+				(await useObjectStore().fetchCollection('itemLabel', {
+					_limit: 500,
+				})) || []
+			this.names = rows
+				.map((row) => String(row?.name ?? ''))
+				.filter((name) => name !== '')
 		} catch {
 			this.names = []
 		} finally {

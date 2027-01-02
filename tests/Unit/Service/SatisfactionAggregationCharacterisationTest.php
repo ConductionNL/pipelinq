@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SatisfactionAggregationService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -61,7 +62,7 @@ class SatisfactionAggregationCharacterisationTest extends TestCase {
 			}
 		);
 
-		return new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class));
+		return new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 	}
 
 	/**
@@ -120,6 +121,30 @@ class SatisfactionAggregationCharacterisationTest extends TestCase {
 			],
 			$panel
 		);
+	}
+
+	/**
+	 * A client with six responses gets its NPS, average rating, count, trend and at most three verbatims.
+	 *
+	 * @return void
+	 */
+	public function testAClientWithSixResponsesGetsTheWholePanel(): void {
+		$responses = [
+			['npsScore' => 10, 'averageRating' => 5, 'submittedAt' => $this->ago(1), 'verbatim' => 'one'],
+			['npsScore' => 9, 'averageRating' => 4, 'submittedAt' => $this->ago(2), 'verbatim' => 'two'],
+			['npsScore' => 8, 'averageRating' => 4, 'submittedAt' => $this->ago(3), 'verbatim' => 'three'],
+			['npsScore' => 6, 'averageRating' => 3, 'submittedAt' => $this->ago(4), 'verbatim' => 'four'],
+			['npsScore' => 10, 'averageRating' => 5, 'submittedAt' => $this->ago(5)],
+			['npsScore' => 2, 'averageRating' => 1, 'submittedAt' => $this->ago(6)],
+		];
+		$panel = $this->service()->summarise(responses: $responses, now: new DateTimeImmutable(self::NOW));
+
+		$this->assertFalse($panel['empty']);
+		$this->assertSame(6, $panel['responseCount']);
+		$this->assertSame(16.7, round((float)$panel['nps'], 1));
+		$this->assertSame(3.67, $panel['averageRating']);
+		$this->assertArrayHasKey('trend', $panel);
+		$this->assertSame(['one', 'two', 'three'], array_column($panel['verbatims'], 'text'));
 	}
 
 	/**
@@ -203,7 +228,7 @@ class SatisfactionAggregationCharacterisationTest extends TestCase {
 				return [];
 			}
 		);
-		(new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class)))->forClient(clientId: ' c-1 ');
+		(new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($config)))->forClient(clientId: ' c-1 ');
 
 		$this->assertSame(
 			['filters' => ['register' => 'id-register', 'schema' => 'id-surveyResponse_schema', 'clientRef' => 'c-1'], 'limit' => 500],

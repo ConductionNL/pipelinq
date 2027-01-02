@@ -68,6 +68,9 @@ class TicketPhoneController extends Controller {
 	 *                      401 without a session.
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.4
+	 *
+	 * @no-admin-idor-exempt PhoneHistoryService reads tickets through OpenRegister with RBAC on, so the
+	 *   answer holds only tickets the caller may read.
 	 */
 	#[NoAdminRequired]
 	public function byPhone(string $number = ''): JSONResponse {

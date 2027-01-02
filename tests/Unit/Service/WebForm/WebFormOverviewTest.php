@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormOverview;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmissionCount;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(WebFormOverview::class)]
 #[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebFormOverviewTest extends TestCase {
 
 	use ObjectServiceContract;
@@ -72,18 +74,18 @@ class WebFormOverviewTest extends TestCase {
 	 * @return WebFormOverview The overview.
 	 */
 	private function overview(WebFormBindingCheckInterface $check): WebFormOverview {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => '40'][$key] ?? $default
 		);
-		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts = $this->createMock(type: WebFormSubmissionCount::class);
 		$counts->method('thisMonth')->willReturnMap([['f-melding', 41], ['f-afspraak', 126]]);
 
 		return new WebFormOverview(
-			finder: new WebFormFinder(appConfig: $config, objectService: $this->contractOver(store: new FakeObjectStore(rows: ['40' => self::boardForms()]))),
+			finder: new WebFormFinder(appConfig: $config, objectService: $this->contractOver(store: new FakeObjectStore(rows: ['40' => self::boardForms()])), registerResolver: new RegisterResolverService(appConfig: $config)),
 			check: $check,
 			counts: $counts,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end overview()
 
@@ -97,7 +99,7 @@ class WebFormOverviewTest extends TestCase {
 	 */
 	public function testEachPublishedFormHasItsCountAndCheck(): void {
 		$unknown = ['property' => 'kenteken', 'code' => 'question-unknown', 'message' => 'The question "Kenteken" is no longer on the form.'];
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$check->expects($this->exactly(count: 2))->method('findings')->willReturnCallback(
 			static function (array $form) use ($unknown): array {
 				if (($form['id'] ?? '') === 'f-melding') {
@@ -125,7 +127,7 @@ class WebFormOverviewTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testACheckThatCannotRunNeedsOne(): void {
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$check->method('findings')->willReturnCallback(
 			static function (array $form): array {
 				if (($form['id'] ?? '') === 'f-melding') {
@@ -151,18 +153,18 @@ class WebFormOverviewTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAFormWithoutAnIdIsSkipped(): void {
-		$finder = $this->createMock(originalClassName: WebFormFinder::class);
+		$finder = $this->createMock(type: WebFormFinder::class);
 		$finder->method('allPublished')->willReturn([['title' => 'Zonder id'], ['id' => 'f-1', 'title' => 'Met id']]);
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$check->expects($this->once())->method('findings')->willReturn([]);
-		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts = $this->createMock(type: WebFormSubmissionCount::class);
 		$counts->expects($this->once())->method('thisMonth')->with('f-1')->willReturn(3);
 
 		$overview = new WebFormOverview(
 			finder: $finder,
 			check: $check,
 			counts: $counts,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertSame(

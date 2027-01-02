@@ -69,26 +69,41 @@ final class ManifestDependencies {
 			return [];
 		}
 
-		$key = $this->key();
+		$key    = $this->key();
+		$cached = null;
 		if ($key !== null) {
 			$cached = $this->cachedIds(key: $key);
-			if ($cached !== null) {
-				return $cached;
-			}
+		}
+
+		if ($cached !== null) {
+			return $cached;
 		}
 
 		$ids = self::parse(json: (string)file_get_contents($this->path));
-		if ($key !== null) {
-			try {
-				$this->cache?->set($key, $ids, self::TTL);
-			} catch (Throwable) {
-				// A cache that cannot be written only costs a decode next time.
-				return $ids;
-			}
-		}
+		$this->remember(key: $key, ids: $ids);
 
 		return $ids;
 	}//end ids()
+
+	/**
+	 * Keep the ids in the cache; a cache that cannot be written only costs a decode next time.
+	 *
+	 * @param string|null       $key The cache key, null without a cache.
+	 * @param array<int,string> $ids The ids.
+	 *
+	 * @return void
+	 */
+	private function remember(?string $key, array $ids): void {
+		if ($key === null) {
+			return;
+		}
+
+		try {
+			$this->cache?->set($key, $ids, self::TTL);
+		} catch (Throwable) {
+			return;
+		}
+	}//end remember()
 
 	/**
 	 * The dependency ids in a manifest's JSON: string entries or entries with an `id`.
@@ -104,24 +119,38 @@ final class ManifestDependencies {
 	 */
 	public static function parse(string $json): array {
 		$manifest = json_decode($json, associative: true);
-		if (is_array($manifest) === false || is_array($manifest['dependencies'] ?? null) === false) {
+		$entries  = [];
+		if (is_array($manifest) === true) {
+			$entries = ($manifest['dependencies'] ?? null);
+		}
+
+		if (is_array($entries) === false) {
 			return [];
 		}
 
-		$ids = [];
-		foreach ($manifest['dependencies'] as $entry) {
-			$id = $entry;
-			if (is_array($entry) === true) {
-				$id = ($entry['id'] ?? null);
-			}
+		$ids = array_map(static fn (mixed $entry): string => self::idOf(entry: $entry), $entries);
 
-			if (is_string($id) === true && $id !== '') {
-				$ids[] = $id;
-			}
+		return array_values(array_filter($ids, static fn (string $id): bool => $id !== ''));
+	}//end parse()
+
+	/**
+	 * The id of one dependency entry, '' when it has no usable one.
+	 *
+	 * @param mixed $entry A string or an entry with an `id`.
+	 *
+	 * @return string
+	 */
+	private static function idOf(mixed $entry): string {
+		if (is_array($entry) === true) {
+			$entry = ($entry['id'] ?? null);
 		}
 
-		return $ids;
-	}//end parse()
+		if (is_string($entry) === true) {
+			return $entry;
+		}
+
+		return '';
+	}//end idOf()
 
 	/**
 	 * The ids the cache holds under a key, or null when it holds none.

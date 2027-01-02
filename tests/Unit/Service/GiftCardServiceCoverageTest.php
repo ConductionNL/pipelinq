@@ -28,6 +28,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\GiftCardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,15 +36,18 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Exercises the GiftCardService lifecycle against mocked boundaries.
- *
- * @covers \OCA\Pipelinq\Service\GiftCardService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\GiftCardService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class GiftCardServiceCoverageTest extends TestCase {
 
 	/**
@@ -73,8 +77,8 @@ class GiftCardServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -109,7 +113,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $payload): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($payload);
 
 		return $entity;
@@ -127,14 +131,14 @@ class GiftCardServiceCoverageTest extends TestCase {
 			['register' => 'reg', 'giftCard_schema' => 'card', 'giftCardTransaction_schema' => 'tx'],
 			$config
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($config): string {
 				return ($config[$key] ?? $default);
 			}
 		);
 
-		return new GiftCardService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		return new GiftCardService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**
@@ -228,9 +232,9 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->assertSame(expected: 'issued', actual: $card['status']);
 		$this->assertSame(expected: 'Anna', actual: $card['issuedIn']);
 		$this->assertSame(expected: 'gifted', actual: $card['channel']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $card['issuedOn']);
-		$this->assertGreaterThan(expected: $this->stamp(modifier: '+29 days'), actual: $card['expiresOn']);
-		$this->assertLessThanOrEqual(expected: $this->stamp(modifier: '+31 days'), actual: $card['expiresOn']);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $card['issuedOn']);
+		$this->assertGreaterThan(minimum: $this->stamp(modifier: '+29 days'), actual: $card['expiresOn']);
+		$this->assertLessThanOrEqual(maximum: $this->stamp(modifier: '+31 days'), actual: $card['expiresOn']);
 
 		$this->assertMatchesRegularExpression(pattern: '/^\d{6}$/', string: $result['pin']);
 		$this->assertTrue(condition: password_verify($result['pin'], $card['pin']));
@@ -245,7 +249,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->assertSame(expected: 25.5, actual: $tx['balanceAfter']);
 		$this->assertNull(actual: $tx['posTransactionId']);
 		$this->assertSame(expected: 'gift-card-service', actual: $tx['processedBy']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $tx['timestamp']);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $tx['timestamp']);
 	}//end testIssueSavesCardAndLogsIssueTransaction()
 
 	/**
@@ -263,8 +267,8 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->assertNull(actual: $card['programmeId']);
 		$this->assertNull(actual: $card['issuedIn']);
 		$this->assertSame(expected: 'purchased', actual: $card['channel']);
-		$this->assertGreaterThan(expected: $this->stamp(modifier: '+364 days'), actual: $card['expiresOn']);
-		$this->assertLessThanOrEqual(expected: $this->stamp(modifier: '+366 days'), actual: $card['expiresOn']);
+		$this->assertGreaterThan(minimum: $this->stamp(modifier: '+364 days'), actual: $card['expiresOn']);
+		$this->assertLessThanOrEqual(maximum: $this->stamp(modifier: '+366 days'), actual: $card['expiresOn']);
 	}//end testIssueAppliesDefaults()
 
 	/**

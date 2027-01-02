@@ -38,9 +38,11 @@ use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaSweepSourceInterface;
 use OCA\Pipelinq\Service\Sla\SlaSweepRun;
 use OCA\Pipelinq\Service\Sla\SlaSweepSurface;
+use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SystemRunner;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,6 +60,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
 class InitSlaStatus implements IRepairStep {
+	use ResolvesObjectService;
 	use SystemRunner;
 
 	private const BATCH_SIZE = 250;
@@ -85,6 +88,7 @@ class InitSlaStatus implements IRepairStep {
 	 *
 	 * @spec exclude repair-step display name accessor, no behavioural spec surface.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Initialise SLA tracking (slaStatus) on existing tracked objects';
 	}//end getName()
@@ -98,6 +102,7 @@ class InitSlaStatus implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$register = $this->source->register();
 		if ($register === '') {
@@ -105,13 +110,26 @@ class InitSlaStatus implements IRepairStep {
 			return;
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$output->warning('InitSlaStatus: OpenRegister ObjectService unavailable, skipping (' . $e->getMessage() . ')');
+		$objectService = $this->objectServiceFor(output: $output);
+		if ($objectService === null) {
 			return;
 		}
 
+		$totals = $this->initialiseAll(register: $register, objectService: $objectService);
+
+		$output->info(sprintf('InitSlaStatus: initialised=%d, skipped=%d', $totals['initialised'], $totals['skipped']));
+		$this->logger->info('InitSlaStatus: completed', $totals);
+	}//end run()
+
+	/**
+	 * Initialise every surface of the sweep and add up the counts.
+	 *
+	 * @param string $register      The pipelinq register.
+	 * @param object $objectService The object service the sweep reads and writes through.
+	 *
+	 * @return array{initialised: int, skipped: int} The totals over all surfaces.
+	 */
+	private function initialiseAll(string $register, object $objectService): array {
 		$run = new SlaSweepRun(
 			register: $register,
 			policies: [],
@@ -125,9 +143,8 @@ class InitSlaStatus implements IRepairStep {
 			$totals['skipped'] += $counts['skipped'];
 		}
 
-		$output->info(sprintf('InitSlaStatus: initialised=%d, skipped=%d', $totals['initialised'], $totals['skipped']));
-		$this->logger->info('InitSlaStatus: completed', $totals);
-	}//end run()
+		return $totals;
+	}//end initialiseAll()
 
 	/**
 	 * Initialise every untracked object of one surface, page by page.

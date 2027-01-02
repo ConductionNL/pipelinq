@@ -13,8 +13,37 @@ import { generateUrl } from '@nextcloud/router'
  * @type {Array<string>}
  */
 export const ABROAD_COUNTRIES = [
-	'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HR', 'HU',
-	'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MT', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+	'AT',
+	'BE',
+	'BG',
+	'CH',
+	'CY',
+	'CZ',
+	'DE',
+	'DK',
+	'EE',
+	'ES',
+	'FI',
+	'FR',
+	'GB',
+	'GR',
+	'HR',
+	'HU',
+	'IE',
+	'IS',
+	'IT',
+	'LI',
+	'LT',
+	'LU',
+	'LV',
+	'MT',
+	'NO',
+	'PL',
+	'PT',
+	'RO',
+	'SE',
+	'SI',
+	'SK',
 ]
 
 /**
@@ -31,9 +60,10 @@ export function countryOptions(language = getLanguage()) {
 	} catch {
 		names = null
 	}
-	return ABROAD_COUNTRIES
-		.map((id) => ({ id, label: (names && names.of(id)) || id }))
-		.sort((a, b) => a.label.localeCompare(b.label, language || 'en'))
+	return ABROAD_COUNTRIES.map((id) => ({
+		id,
+		label: (names && names.of(id)) || id,
+	})).sort((a, b) => a.label.localeCompare(b.label, language || 'en'))
 }
 
 /**
@@ -45,7 +75,10 @@ export function countryOptions(language = getLanguage()) {
  * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 export async function searchCompanyAbroad(name, country) {
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/prospects/abroad'), { params: { name, country } })
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/prospects/abroad'),
+		{ params: { name, country } },
+	)
 	return Array.isArray(data?.results) ? data.results : []
 }
 

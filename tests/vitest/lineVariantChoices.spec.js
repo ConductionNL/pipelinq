@@ -38,17 +38,23 @@ function isMap(value) {
 function merge(base, override) {
 	const out = { ...base }
 	for (const [key, value] of Object.entries(override)) {
-		out[key] = isMap(value) && isMap(base?.[key]) ? merge(base[key], value) : value
+		out[key] =
+			isMap(value) && isMap(base?.[key]) ? merge(base[key], value) : value
 	}
 	return out
 }
 
-const schemas = [lines, resolveFragment, leadVariant, quoteVariant, choicesFragment]
-	.reduce((acc, fragment) => merge(acc, fragment), {}).components.schemas
+const schemas = [
+	lines,
+	resolveFragment,
+	leadVariant,
+	quoteVariant,
+	choicesFragment,
+].reduce((acc, fragment) => merge(acc, fragment), {}).components.schemas
 
 const CHOICE = { path: 'variants', value: 'sku', label: 'name' }
 
-describe('a line chooses its product\'s variant', () => {
+describe("a line chooses its product's variant", () => {
 	for (const schema of ['lead', 'salesQuote']) {
 		it(`${schema} lines offer the product's variants and ask the price again on a choice`, () => {
 			const addFrom = schemas[schema].properties.lines.addFrom
@@ -80,6 +86,13 @@ describe('a line chooses its product\'s variant', () => {
 		}
 		walk(example)
 		expect(found.length).toBeGreaterThan(0)
-		expect(found.every((variant) => typeof variant.sku === 'string' && variant.sku !== '' && typeof variant.name === 'string')).toBe(true)
+		expect(
+			found.every(
+				(variant) =>
+					typeof variant.sku === 'string'
+					&& variant.sku !== ''
+					&& typeof variant.name === 'string',
+			),
+		).toBe(true)
 	})
 })

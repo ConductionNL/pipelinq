@@ -28,6 +28,7 @@ use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -57,6 +58,7 @@ class InitializeSettings implements IRepairStep {
 	 * @return string The repair step name.
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Initialize Pipelinq register and schemas via ConfigurationService';
 	}//end getName()
@@ -93,6 +95,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/specs/openregister-integration/spec.md#requirement-auto-configuration-on-install-repair-step
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->startProgress(5);
 
