@@ -9,7 +9,7 @@
  * @spec openspec/specs/bi-export-board/spec.md#requirement-the-bi-export-lists-share-one-tab-strip
  */
 
-import { useListView } from '@conduction/nextcloud-vue'
+import { openRowTarget, useListView } from '@conduction/nextcloud-vue'
 import { inject } from 'vue'
 import { useObjectStore } from '../../store/modules/object.js'
 import { exportPageTabs } from './exportPageTabs.js'
@@ -70,6 +70,35 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Open a row's detail route; a modified or middle click opens a new tab.
+		 *
+		 * @param {string} routeName The detail route's name.
+		 * @param {object} row The clicked row.
+		 * @param {MouseEvent} [event] The row click.
+		 * @spec exclude row navigation wiring shared by the export lists; no requirement covers it
+		 */
+		openRowRoute(routeName, row, event) {
+			openRowTarget(event, { name: routeName, params: { id: row.id } }, this.$router)
+		},
+
+		/**
+		 * Run a row action with the row marked busy until it settles.
+		 *
+		 * @param {object} row The row the action runs on.
+		 * @param {() => Promise<void>} action Async function doing the work.
+		 * @return {Promise<void>}
+		 * @spec exclude busy-row bookkeeping shared by the export lists; no requirement covers it
+		 */
+		async runRowAction(row, action) {
+			this.busyId = row.id
+			try {
+				await action()
+			} finally {
+				this.busyId = null
+			}
+		},
+
 		/**
 		 * Refresh handler for the Actions-menu Refresh item. Drives the
 		 * CnIndexPage `:refreshing` spinner around the underlying fetch.
