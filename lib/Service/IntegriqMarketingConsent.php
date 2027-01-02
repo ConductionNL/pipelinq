@@ -227,39 +227,13 @@ class IntegriqMarketingConsent {
 	/**
 	 * Hand integriq a list consent.
 	 *
-	 * @param string              $contactId   Contact UUID, or a signup address.
-	 * @param string              $listId      The list.
-	 * @param string              $channel     The channel.
-	 * @param string              $lawfulBasis The AVG article 6 basis.
-	 * @param string              $source      How the consent was given.
-	 * @param array<string,mixed> $evidence    What was shown and when.
+	 * @param ListConsentGrant $grant The contact (UUID or signup address), list, channel, AVG article 6 basis, source and evidence.
 	 *
 	 * @return bool True when integriq took it; false keeps it in pipelinq.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	public function recordListConsent(
-		string $contactId,
-		string $listId,
-		string $channel,
-		string $lawfulBasis,
-		string $source,
-		array $evidence,
-	): bool {
-		return $this->recordGrant(grant: new ListConsentGrant(
-			contactId: $contactId, listId: $listId, channel: $channel,
-			lawfulBasis: $lawfulBasis, source: $source, evidence: $evidence
-		));
-	}//end recordListConsent()
-
-	/**
-	 * Hand integriq one list consent.
-	 *
-	 * @param ListConsentGrant $grant The list consent.
-	 *
-	 * @return bool True when integriq took it; false keeps it in pipelinq.
-	 */
-	private function recordGrant(ListConsentGrant $grant): bool {
+	public function recordListConsent(ListConsentGrant $grant): bool {
 		return $this->integriq->record(
 			request: [
 				'address' => $this->addresses->addressFor(contactId: $grant->contactId, channel: $grant->channel),
@@ -274,7 +248,7 @@ class IntegriqMarketingConsent {
 				'purpose' => IntegriqConsentClient::CATEGORY_MARKETING,
 			]
 		)['recorded'];
-	}//end recordGrant()
+	}//end recordListConsent()
 
 	/**
 	 * Hand integriq a withdrawal. A bounce is not a wish and is never handed over.

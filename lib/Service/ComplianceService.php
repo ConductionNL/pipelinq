@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
+use OCA\Pipelinq\Service\Consent\ListConsentGrant;
 use OCA\Pipelinq\Service\Consent\SegmentConsentRun;
 use OCA\Pipelinq\Service\Consent\SendPermitRequest;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
@@ -765,12 +766,14 @@ class ComplianceService implements ComplianceServiceInterface {
 	private function integriqRecordedListConsent(ConsentRecordKey $key, string $lawfulBasis, string $consentSource, array $evidence): bool {
 		return $this->integriq->isActive() === true
 			&& $this->integriq->recordListConsent(
-				contactId: $key->contactId,
-				listId: (string)$key->listId,
-				channel: $key->channel,
-				lawfulBasis: $lawfulBasis,
-				source: $consentSource,
-				evidence: $evidence
+				grant: new ListConsentGrant(
+					contactId: $key->contactId,
+					listId: (string)$key->listId,
+					channel: $key->channel,
+					lawfulBasis: $lawfulBasis,
+					source: $consentSource,
+					evidence: $evidence
+				)
 			) === true;
 	}//end integriqRecordedListConsent()
 
