@@ -240,6 +240,8 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @return int Number of records pseudonymised.
 	 *
+	 * @throws Throwable When no pseudonym secret is configured, the audit register is not configured or a save fails.
+	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
 	#[Override]
@@ -250,11 +252,12 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		try {
 			return $this->pseudonymiseRecords(rawBsn: $rawBsn);
 		} catch (Throwable $e) {
+			// An erasure must not report success while the audit trail still names the BSN.
 			$this->logger->error(
 				'BSN audit pseudonymise failed',
 				['error' => $e->getMessage()]
 			);
-			return 0;
+			throw $e;
 		}//end try
 	}//end pseudonymise()
 
@@ -263,9 +266,9 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @param string $rawBsn Raw BSN of the citizen exercising RTBF.
 	 *
-	 * @return int Number of records pseudonymised; 0 when no pseudonym secret is configured.
+	 * @return int Number of records pseudonymised.
 	 *
-	 * @throws RuntimeException When the audit register or schema is not configured.
+	 * @throws RuntimeException When the audit register or schema or the pseudonym secret is not configured.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 *
@@ -278,10 +281,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		[$register, $schema] = $this->config();
 		$oldHash = BsnValidationService::hash($rawBsn);
 		// Pseudonym = HMAC(bsn, secret) — caller-side; we just bump it once.
-		$secret = $this->pseudonymSecret();
-		if ($secret === '') {
-			return 0;
-		}
+		$secret = $this->requiredPseudonymSecret();
 
 		$newHash = hash_hmac('sha256', $rawBsn, $secret);
 
@@ -326,6 +326,38 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	}//end pageWasFull()
 
 	/**
+	 * Refuse an erasure that could not pseudonymise the audit trail, before anything is deleted.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When no pseudonym secret is configured.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	#[Override]
+	public function assertPseudonymisable(): void {
+		$this->requiredPseudonymSecret();
+	}//end assertPseudonymisable()
+
+	/**
+	 * The configured pseudonym secret.
+	 *
+	 * @return string The secret, never empty.
+	 *
+	 * @throws RuntimeException When no secret is configured, naming the setting.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function requiredPseudonymSecret(): string {
+		$secret = $this->pseudonymSecret();
+		if ($secret === '') {
+			throw new RuntimeException('No pseudonym secret is configured: set brp.pseudonym_secret before erasing a BSN.');
+		}
+
+		return $secret;
+	}//end requiredPseudonymSecret()
+
+	/**
 	 * Read the configured pseudonym secret, warning when none is set.
 	 *
 	 * @return string The secret, or an empty string when none is configured.
@@ -340,7 +372,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		);
 		if ($secret === '') {
 			$this->logger->warning(
-				'No pseudonym secret configured; RTBF pseudonymise skipped',
+				'No pseudonym secret configured; RTBF pseudonymise refused',
 				['actor' => 'system']
 			);
 		}

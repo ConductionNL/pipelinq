@@ -222,6 +222,7 @@ The system MUST handle conflicts between Pipelinq and Nextcloud Contacts data gr
 - AND the `contactsUid` MUST link the two records for future write-back sync
 
 #### Scenario: UID mismatch is handled gracefully
+@test tests/Unit/Service/ContactVcardWriterServiceUpdateTest.php::testMissingCardGetsAFreshUidStoredBack
 - GIVEN a Pipelinq object has a `contactsUid` that no longer exists in any Nextcloud addressbook
 - WHEN the user triggers a write-back sync
 - THEN the system MUST create a new vCard in the addressbook (since `createOrUpdate` with unknown UID creates)
