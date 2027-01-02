@@ -132,18 +132,30 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			return null;
 		}
 
-		$tenant = $this->repository->findOneBy(self::SCHEMA, ['customDomain' => $host]);
-		$subdomain = explode('.', $host)[0];
-		if ($tenant === null && $subdomain !== '' && $subdomain !== $host) {
-			$tenant = $this->repository->findOneBy(self::SCHEMA, ['subdomain' => $subdomain]);
-		}
-
+		$tenant = $this->recordForHost(host: $host);
 		if ($tenant === null) {
 			return null;
 		}
 
 		return (string)($tenant['tenantId'] ?? self::DEFAULT_TENANT);
 	}//end tenantByHost()
+
+	/**
+	 * The tenant record whose custom domain is the host, or failing that whose subdomain is its first label.
+	 *
+	 * @param string $host The request host, not empty.
+	 *
+	 * @return array<string, mixed>|null The record, or null when no tenant claims the host.
+	 */
+	private function recordForHost(string $host): ?array {
+		$tenant = $this->repository->findOneBy(self::SCHEMA, ['customDomain' => $host]);
+		$subdomain = explode('.', $host)[0];
+		if ($tenant === null && $subdomain !== '' && $subdomain !== $host) {
+			$tenant = $this->repository->findOneBy(self::SCHEMA, ['subdomain' => $subdomain]);
+		}
+
+		return $tenant;
+	}//end recordForHost()
 
 	/**
 	 * Load a tenant's full config record, or null when it does not exist.
@@ -358,25 +370,49 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   audit are all unspecified
 	 */
 	public function isWidgetOriginAllowed(string $tenantId, ?string $origin): bool {
+		$config = $this->embedConfig(tenantId: $tenantId);
+		$clean = trim((string)$origin);
+		if ($config === null || $clean === '') {
+			return false;
+		}
+
+		return $this->isListedOrigin(origin: rtrim($clean, '/'), allowed: ($config['widgetAllowedOrigins'] ?? []));
+	}//end isWidgetOriginAllowed()
+
+	/**
+	 * A tenant's config when it lets its widget be embedded, else null.
+	 *
+	 * @param string $tenantId The tenant.
+	 *
+	 * @return array<string, mixed>|null The config, or null when there is none or embedding is off.
+	 */
+	private function embedConfig(string $tenantId): ?array {
 		$config = $this->getConfig(tenantId: $tenantId);
 		if ($config === null || ($config['widgetEmbedAllowed'] ?? false) !== true) {
-			return false;
+			return null;
 		}
 
-		if ($origin === null || trim($origin) === '') {
-			return false;
-		}
+		return $config;
+	}//end embedConfig()
 
-		$allowed = ($config['widgetAllowedOrigins'] ?? []);
+	/**
+	 * Whether the origin is one of the allowed origins, ignoring a trailing slash.
+	 *
+	 * @param string $origin  The origin without trailing slash.
+	 * @param mixed  $allowed The configured list of allowed origins.
+	 *
+	 * @return bool True when it is listed.
+	 */
+	private function isListedOrigin(string $origin, mixed $allowed): bool {
 		return is_array($allowed) === true && in_array(
-			rtrim(trim($origin), '/'),
+			$origin,
 			array_map(
 				static fn ($value): string => rtrim((string)$value, '/'),
 				$allowed
 			),
 			true
 		) === true;
-	}//end isWidgetOriginAllowed()
+	}//end isListedOrigin()
 
 	/**
 	 * Whether self-signup is allowed for a tenant.
