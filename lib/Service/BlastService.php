@@ -633,18 +633,31 @@ class BlastService implements BlastServiceInterface {
 		$deliveries = $this->loadAllDeliveriesForBlast(blastId: $blastId);
 		$totals = $this->countByStatus(deliveries: $deliveries);
 
+		$this->objectStore()->save(
+			payload: $this->blastWithTotals(blast: $blast, deliveries: $deliveries, totals: $totals),
+			schemaSlug: $this->getBlastSchemaSlug(),
+			id: $this->extractId(payload: $blast),
+		);
+	}//end updateBlastTotals()
+
+	/**
+	 * The blast with its totals set, and its status settled once sending is done.
+	 *
+	 * @param array<string, mixed> $blast      The stored blast.
+	 * @param array                $deliveries Every delivery of the blast.
+	 * @param array                $totals     The delivery counts per status.
+	 *
+	 * @return array<string, mixed> The payload to save.
+	 */
+	private function blastWithTotals(array $blast, array $deliveries, array $totals): array {
 		$payload = $blast;
 		$payload['totals'] = $totals;
 		if (($blast['status'] ?? '') === 'sending') {
 			$payload['status'] = $this->sendingOutcome(deliveries: $deliveries, totals: $totals);
 		}
 
-		$this->objectStore()->save(
-			payload: $payload,
-			schemaSlug: $this->getBlastSchemaSlug(),
-			id: $this->extractId(payload: $blast),
-		);
-	}//end updateBlastTotals()
+		return $payload;
+	}//end blastWithTotals()
 
 	/**
 	 * Count a blast's deliveries per known status.

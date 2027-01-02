@@ -276,7 +276,7 @@ class BudgetService implements BudgetServiceInterface {
 		$now = gmdate('Y-m-d\TH:i:s\Z');
 		foreach ($rows as $row) {
 			$resetAt = (string)($row['periodResetAt'] ?? '');
-			if ($resetAt === '' || strcmp($resetAt, $now) > 0) {
+			if ($this->isDue(resetAt: $resetAt, now: $now) === false) {
 				continue;
 			}
 
@@ -286,6 +286,18 @@ class BudgetService implements BudgetServiceInterface {
 
 		return $reset;
 	}//end resetPeriods()
+
+	/**
+	 * Whether a budget period has reached its reset time.
+	 *
+	 * @param string $resetAt When the period resets, or '' when it never does.
+	 * @param string $now     The current UTC time in the same format.
+	 *
+	 * @return bool True when the period is due.
+	 */
+	private function isDue(string $resetAt, string $now): bool {
+		return $resetAt !== '' && strcmp($resetAt, $now) <= 0;
+	}//end isDue()
 
 	/**
 	 * Zero one budget row's period counters and move its reset date on.

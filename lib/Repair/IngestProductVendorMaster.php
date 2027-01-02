@@ -702,14 +702,25 @@ class IngestProductVendorMaster implements IRepairStep {
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $store['registerId'], schema: $sourceRecordSchemaId))
 			);
 		} catch (\Throwable $e) {
-			// Provenance write failure is non-fatal.
-			$this->logger->warning(
-				'PVM ingest: sourceRecord write failed',
-				[
-					'nativeId' => $link->nativeId,
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logSourceRecordFailure(link: $link, error: $e);
 		}//end try
 	}//end writeSourceRecord()
+
+	/**
+	 * Log a failed provenance write; it is non-fatal.
+	 *
+	 * @param SourceRecordLink $link  The link whose record was not written.
+	 * @param \Throwable       $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logSourceRecordFailure(SourceRecordLink $link, \Throwable $error): void {
+		$this->logger->warning(
+			'PVM ingest: sourceRecord write failed',
+			[
+				'nativeId' => $link->nativeId,
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logSourceRecordFailure()
 }//end class
