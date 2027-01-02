@@ -34,29 +34,29 @@ class LocationOpeningTest extends TestCase {
 	];
 
 	public function testAnOpenWeekdayGivesItsWindow(): void {
-		$window = (new LocationOpening())->windowFor(location: self::LOCATION, weekDay: 'monday', date: '2026-06-01');
+		$window = (new LocationOpening())->windowFor(location: self::LOCATION, date: '2026-06-01');
 
 		$this->assertSame(expected: ['openTime' => '09:00', 'closeTime' => '17:00'], actual: $window);
 	}//end testAnOpenWeekdayGivesItsWindow()
 
 	public function testAClosingDayGivesNoWindow(): void {
-		$this->assertNull(actual: (new LocationOpening())->windowFor(location: self::LOCATION, weekDay: 'monday', date: '2026-04-27'));
+		$this->assertNull(actual: (new LocationOpening())->windowFor(location: self::LOCATION, date: '2026-04-27'));
 	}//end testAClosingDayGivesNoWindow()
 
 	public function testAWeekdayWithoutAnEntryIsClosed(): void {
-		$this->assertNull(actual: (new LocationOpening())->windowFor(location: self::LOCATION, weekDay: 'sunday', date: '2026-06-07'));
+		$this->assertNull(actual: (new LocationOpening())->windowFor(location: self::LOCATION, date: '2026-06-07'));
 	}//end testAWeekdayWithoutAnEntryIsClosed()
 
 	public function testAnInactiveLocationGivesNoWindow(): void {
 		$inactive = array_merge(self::LOCATION, ['status' => 'inactive']);
 
-		$this->assertNull(actual: (new LocationOpening())->windowFor(location: $inactive, weekDay: 'monday', date: '2026-06-01'));
+		$this->assertNull(actual: (new LocationOpening())->windowFor(location: $inactive, date: '2026-06-01'));
 	}//end testAnInactiveLocationGivesNoWindow()
 
 	public function testAnEntryWithoutTimesGivesNoWindow(): void {
 		$broken = array_merge(self::LOCATION, ['openingHours' => [['day' => 'monday', 'openTime' => '09:00']]]);
 
-		$this->assertNull(actual: (new LocationOpening())->windowFor(location: $broken, weekDay: 'monday', date: '2026-06-01'));
+		$this->assertNull(actual: (new LocationOpening())->windowFor(location: $broken, date: '2026-06-01'));
 	}//end testAnEntryWithoutTimesGivesNoWindow()
 
 	public function testAResourceWorksAtItsOwnLocationOrWhenUntied(): void {

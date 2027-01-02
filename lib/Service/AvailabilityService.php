@@ -203,31 +203,26 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * Free slots of a resource at one location: only while the location is open
 	 * and the resource works there (REQ-APT-DESK-002).
 	 *
-	 * @param string $resourceId Resource UUID/slug.
-	 * @param string $locationId Location UUID/slug.
-	 * @param string $date       ISO date `YYYY-MM-DD`.
-	 * @param int    $serviceDurationMinutes Service duration in minutes.
+	 * @param LocationSlotRequest $request The resource, location, date and duration asked.
 	 *
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int}>
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.LongVariable) $serviceDurationMinutes is a public named-argument param; renaming breaks callers.
 	 */
-	public function computeAvailabilityAtLocation(string $resourceId, string $locationId, string $date, int $serviceDurationMinutes): array {
+	public function computeAvailabilityAtLocation(LocationSlotRequest $request): array {
 		$opening = new LocationOpening();
-		$location = $this->loadLocation(locationId: $locationId);
-		$resource = $this->loadResource(resourceId: $resourceId);
-		if ($location === null || $resource === null || $opening->resourceWorksAt(resource: $resource, locationId: $locationId) === false) {
+		$location = $this->loadLocation(locationId: $request->locationId);
+		$resource = $this->loadResource(resourceId: $request->resourceId);
+		if ($location === null || $resource === null || $opening->resourceWorksAt(resource: $resource, locationId: $request->locationId) === false) {
 			return [];
 		}
 
-		$window = $opening->windowFor(location: $location, weekDay: $this->weekDayFor(date: $date), date: $date);
+		$window = $opening->windowFor(location: $location, date: $request->date);
 		if ($window === null) {
 			return [];
 		}
 
-		$slots = $this->computeAvailability(resourceId: $resourceId, date: $date, serviceDurationMinutes: $serviceDurationMinutes);
+		$slots = $this->computeAvailability(resourceId: $request->resourceId, date: $request->date, serviceDurationMinutes: $request->durationMinutes);
 
 		return $opening->clip(slots: $slots, window: $window);
 	}//end computeAvailabilityAtLocation()

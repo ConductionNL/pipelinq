@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\LocationSlotRequest;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
@@ -648,7 +649,7 @@ class AvailabilityServiceTest extends TestCase {
 		$location = self::location(['closingDays' => [['date' => '2026-06-01', 'reason' => 'Training day']]]);
 		$service = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => $location]);
 
-		$slots = $service->computeAvailabilityAtLocation(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', serviceDurationMinutes: 30);
+		$slots = $service->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30));
 
 		$this->assertSame(expected: [], actual: $slots);
 	}//end testAClosingDayOffersNoSlots()
@@ -662,7 +663,7 @@ class AvailabilityServiceTest extends TestCase {
 		$noord = array_merge(self::RESOURCE_SARAH, ['locationId' => 'loc-noord']);
 		$service = $this->serviceWith(['res-sarah' => self::entity($noord), 'loc-kantoor' => self::location()]);
 
-		$slots = $service->computeAvailabilityAtLocation(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', serviceDurationMinutes: 30);
+		$slots = $service->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30));
 
 		$this->assertSame(expected: [], actual: $slots);
 	}//end testADeskAtAnotherOfficeDoesNotCount()
@@ -675,7 +676,7 @@ class AvailabilityServiceTest extends TestCase {
 	public function testAnOpenLocationKeepsOnlySlotsInsideItsHours(): void {
 		$service = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => self::location()]);
 
-		$slots = $service->computeAvailabilityAtLocation(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', serviceDurationMinutes: 30);
+		$slots = $service->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30));
 
 		$this->assertSame(expected: '10:00', actual: $slots[0]['startTime']);
 		$this->assertSame(expected: '11:30', actual: $slots[(count($slots) - 1)]['startTime']);
@@ -689,12 +690,12 @@ class AvailabilityServiceTest extends TestCase {
 	 */
 	public function testAnUntiedResourceWorksAnywhereButAnInactiveLocationOffersNothing(): void {
 		$open = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => self::location()]);
-		$this->assertNotEmpty(actual: $open->computeAvailabilityAtLocation(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', serviceDurationMinutes: 30));
+		$this->assertNotEmpty(actual: $open->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30)));
 
 		$inactive = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => self::location(['status' => 'inactive'])]);
-		$this->assertSame(expected: [], actual: $inactive->computeAvailabilityAtLocation(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', serviceDurationMinutes: 30));
+		$this->assertSame(expected: [], actual: $inactive->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30)));
 
 		$unknown = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH)]);
-		$this->assertSame(expected: [], actual: $unknown->computeAvailabilityAtLocation(resourceId: 'res-sarah', locationId: 'loc-none', date: '2026-06-01', serviceDurationMinutes: 30));
+		$this->assertSame(expected: [], actual: $unknown->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-none', date: '2026-06-01', durationMinutes: 30)));
 	}//end testAnUntiedResourceWorksAnywhereButAnInactiveLocationOffersNothing()
 }

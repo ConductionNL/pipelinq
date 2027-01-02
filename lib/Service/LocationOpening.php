@@ -35,26 +35,43 @@ final class LocationOpening {
 	 * The hours the location is open on a date, or null when it offers no slots.
 	 *
 	 * @param array<string, mixed> $location The appointmentLocation object.
-	 * @param string               $weekDay  Lower-case English weekday.
 	 * @param string               $date     ISO date `YYYY-MM-DD`.
 	 *
 	 * @return array{openTime: string, closeTime: string}|null
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public function windowFor(array $location, string $weekDay, string $date): ?array {
+	public function windowFor(array $location, string $date): ?array {
 		if (($location['status'] ?? 'active') !== 'active' || $this->isClosedOn(location: $location, date: $date) === true) {
 			return null;
 		}
 
-		foreach ((array)($location['openingHours'] ?? []) as $entry) {
-			if (is_array($entry) === true && strtolower((string)($entry['day'] ?? '')) === strtolower($weekDay)) {
-				return $this->entryWindow(entry: $entry);
+		$weekDay = strtolower((new \DateTimeImmutable($date))->format('l'));
+		$entry = $this->entryFor(entries: (array)($location['openingHours'] ?? []), weekDay: $weekDay);
+		if ($entry === null) {
+			return null;
+		}
+
+		return $this->entryWindow(entry: $entry);
+	}//end windowFor()
+
+	/**
+	 * The opening-hours entry of a weekday.
+	 *
+	 * @param array<int|string, mixed> $entries The location's opening hours.
+	 * @param string                   $weekDay Lower-case English weekday.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function entryFor(array $entries, string $weekDay): ?array {
+		foreach ($entries as $entry) {
+			if (is_array($entry) === true && strtolower((string)($entry['day'] ?? '')) === $weekDay) {
+				return $entry;
 			}
 		}
 
 		return null;
-	}//end windowFor()
+	}//end entryFor()
 
 	/**
 	 * Whether a closing day names the date.
