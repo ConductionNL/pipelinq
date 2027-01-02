@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\PhoneHistoryServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -71,13 +72,13 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService     $ticketService   The ticket schema and OpenRegister.
+	 * @param TicketServiceInterface     $ticketService   The ticket schema and OpenRegister.
 	 * @param PhoneNormaliser   $phoneNormaliser Normalises the query.
 	 * @param TicketPhoneNumber $phoneNumber     Reads the number a stored ticket is about.
 	 * @param LoggerInterface   $logger          PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly PhoneNormaliser $phoneNormaliser,
 		private readonly TicketPhoneNumber $phoneNumber,
 		private readonly LoggerInterface $logger,

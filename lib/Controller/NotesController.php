@@ -147,7 +147,7 @@ class NotesController extends Controller {
 	 * cannot be read fails closed, mirroring objectExists()'s contract.
 	 *
 	 * @param mixed $object The object returned by OpenRegister.
-	 * @param string $ticketType The expected TicketService::TYPE_* value.
+	 * @param string $ticketType The expected TicketServiceInterface::TYPE_* value.
 	 *
 	 * @return bool Whether the object is a ticket of that subtype.
 	 */

@@ -43,6 +43,7 @@ use DateTimeInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ActivityTimelineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Support\NonEmptyString;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -80,7 +81,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * @param IAppConfig $appConfig The app config service.
 	 * @param IUserSession $userSession The current user session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService Resolver for the unified `ticket` supertype —
+	 * @param TicketServiceInterface $ticketService Resolver for the unified `ticket` supertype —
 	 *                                     contactmomenten (incl. worklogs) are tickets with
 	 *                                     `ticketType=contactmoment`, not their own schema.
 	 * @param ActivityTimelineReader $reader Reads the raw rows of every source.
@@ -91,7 +92,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		private IAppConfig $appConfig,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private readonly ActivityTimelineReader $reader,
 		private readonly ActivityItemNormalizer $itemNormalizer,
 		private readonly RegisterResolverServiceInterface $registerResolver,
@@ -623,14 +624,14 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		return match ($entityType) {
 			'client' => [
 				'interaction' => [
-					'ticketType' => TicketService::TYPE_CONTACTMOMENT,
+					'ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT,
 					'client' => $entityId,
 				],
 				'task' => ['clientId' => $entityId],
 			] + $links,
 			'request' => [
 				'interaction' => [
-					'ticketType' => TicketService::TYPE_CONTACTMOMENT,
+					'ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT,
 					'parentTicket' => $entityId,
 				],
 				'task' => ['requestId' => $entityId],
@@ -693,7 +694,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		$origin = [$entityType, $entityId];
 		$payload = $this->linkedWorklog(payload: $this->worklogPayload(data: $data), origin: $origin);
 
-		return $this->worklogItem(saved: $this->ticketService->save(TicketService::TYPE_CONTACTMOMENT, $payload), origin: $origin);
+		return $this->worklogItem(saved: $this->ticketService->save(TicketServiceInterface::TYPE_CONTACTMOMENT, $payload), origin: $origin);
 	}//end createWorklog()
 
 	/**
@@ -829,7 +830,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 */
 	private static function worklogFilters(TimelineEntity $entity): array {
 		$filters = [
-			'ticketType' => TicketService::TYPE_CONTACTMOMENT,
+			'ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT,
 			'channel' => 'worklog',
 		];
 		if ($entity->entityType === 'client') {

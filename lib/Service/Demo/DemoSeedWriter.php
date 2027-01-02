@@ -28,8 +28,8 @@ namespace OCA\Pipelinq\Service\Demo;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\ContactVcardService;
-use OCA\Pipelinq\Service\TicketService;
 
 /**
  * Provisions the Nextcloud contact a client or contact needs before it is
@@ -43,11 +43,11 @@ class DemoSeedWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService       $ticketService       Unified ticket write path.
+	 * @param TicketServiceInterface       $ticketService       Unified ticket write path.
 	 * @param ContactVcardService $contactVcardService Contact-first identity provisioning.
 	 */
 	public function __construct(
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly ContactVcardService $contactVcardService,
 	) {
 	}//end __construct()

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KccWerkplekServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\SerialisedPayload;
 use OCP\IAppConfig;
@@ -81,7 +82,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	 * @param IAppConfig $appConfig App config — used to read the
 	 *                              register slug and schema slugs.
 	 * @param LoggerInterface $logger Logger.
-	 * @param TicketService $ticketService Resolver for the unified `ticket`
+	 * @param TicketServiceInterface $ticketService Resolver for the unified `ticket`
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *                                     supertype — the workspace inbox reads
 	 *                                     `ticket` + `ticketType=request` instead
@@ -93,7 +94,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
@@ -254,7 +255,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	 * install or an OR outage, mirroring findFilteredSafe()'s fail-soft contract
 	 * so a partial workspace still renders.
 	 *
-	 * @param string $ticketType One of the TicketService::TYPE_* constants.
+	 * @param string $ticketType One of the TicketServiceInterface::TYPE_* constants.
 	 * @param array<string, mixed> $filters Field criteria (eq / IN).
 	 *
 	 * @return array<int, array<string, mixed>> Plain object arrays.
@@ -303,7 +304,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 		// subset keeps OpenRegister's natural order (the prior loop applied no
 		// sort), so the lists are unchanged.
 		$assignedRequests = $this->findTicketsSafe(
-			ticketType: TicketService::TYPE_REQUEST,
+			ticketType: TicketServiceInterface::TYPE_REQUEST,
 			filters: ['assignee' => $userId, 'status' => self::OPEN_REQUEST_STATUSES]
 		);
 

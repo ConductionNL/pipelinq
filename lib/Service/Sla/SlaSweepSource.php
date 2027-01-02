@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Service\Sla;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaSweepSourceInterface;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IAppConfig;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -54,8 +54,8 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 * @var array<string, string>
 	 */
 	public const TICKET_TYPE_LABELS = [
-		TicketService::TYPE_REQUEST   => 'request',
-		TicketService::TYPE_COMPLAINT => 'complaint',
+		TicketServiceInterface::TYPE_REQUEST   => 'request',
+		TicketServiceInterface::TYPE_COMPLAINT => 'complaint',
 	];
 
 	/**
@@ -70,7 +70,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService      $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface      $ticketService Resolver for the unified ticket schema.
 	 * @param IAppConfig         $appConfig     App config.
 	 * @param ContainerInterface $container     DI container (OR ObjectService).
 	 * @param LoggerInterface    $logger        PSR logger.
@@ -79,7 +79,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 * @return void
 	 */
 	public function __construct(
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,

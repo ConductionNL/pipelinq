@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\Contracts\ContactMomentFilingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IUserSession;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -57,12 +58,12 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService $ticketService Resolver for the unified `ticket` supertype.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified `ticket` supertype.
 	 * @param IUserSession $userSession The acting user, recorded in the trail.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -451,7 +452,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 
 		try {
 			$saved = $this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
+				ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 				payload: $moment,
 				uuid: (string)($moment['id'] ?? $moment['uuid'] ?? ''),
 			);

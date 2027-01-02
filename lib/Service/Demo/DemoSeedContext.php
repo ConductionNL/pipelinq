@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Service\Demo;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,14 +54,14 @@ class DemoSeedContext {
 	 *
 	 * @param IAppConfig         $appConfig     App config (register/schema ids).
 	 * @param ContainerInterface $container     Container for the OpenRegister ObjectService.
-	 * @param TicketService      $ticketService Resolves the unified ticket schema.
+	 * @param TicketServiceInterface      $ticketService Resolves the unified ticket schema.
 	 * @param LoggerInterface    $logger        Logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {

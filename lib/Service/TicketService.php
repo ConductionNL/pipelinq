@@ -237,6 +237,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[Override]
 	public function detectTypeInText(string $text): ?string {
 		$lower = mb_strtolower($text);
 		foreach (self::TYPE_VOCABULARY as $ticketType => $pattern) {
