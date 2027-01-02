@@ -67,34 +67,22 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 * Create a new session for an account and return the plaintext token plus
 	 * the persisted session record. The token is never stored in plaintext.
 	 *
-	 * @param string $accountId The account id.
-	 * @param string $tenantId The tenant id.
-	 * @param string $ipHash Hash of the client IP.
-	 * @param string $userAgentHash Hash of the client user agent.
-	 * @param int $ttlHours Session TTL in hours.
-	 * @param bool $mfaPending Whether MFA still has to be satisfied.
+	 * @param PortalSessionRequest $request The account, client and terms of the new session.
 	 *
 	 * @return array{token: string, session: array<string, mixed>} The session material.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $mfaPending is a half-open marker.
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
 	 *   ONLY the widget-mode origin allow-list (REQ-PORTAL-ORIGIN); auth, MFA,
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function createSession(
-		string $accountId,
-		string $tenantId,
-		string $ipHash,
-		string $userAgentHash,
-		int $ttlHours = self::DEFAULT_TTL_HOURS,
-		bool $mfaPending = false,
-	): array {
+	public function createSession(PortalSessionRequest $request): array {
 		$plain = $this->tokens->randomToken();
-		$record = ['accountId' => $accountId, 'tenantId' => $tenantId, 'tokenHash' => $this->tokens->hash(plain: $plain)];
-		$client = ['ipHash' => $ipHash, 'userAgentHash' => $userAgentHash];
+		$record = ['accountId' => $request->accountId, 'tenantId' => $request->tenantId, 'tokenHash' => $this->tokens->hash(plain: $plain)];
+		$client = ['ipHash' => $request->client->ipHash, 'userAgentHash' => $request->client->userAgentHash];
+		$terms = $this->sessionTerms(ttlHours: $request->ttlHours, mfaPending: $request->mfaPending);
 
-		$session = $this->repository->save(self::SCHEMA, $record + $client + $this->sessionTerms(ttlHours: $ttlHours, mfaPending: $mfaPending));
+		$session = $this->repository->save(self::SCHEMA, $record + $client + $terms);
 
 		return ['token' => $plain, 'session' => $session];
 	}//end createSession()

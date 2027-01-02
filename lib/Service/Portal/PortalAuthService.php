@@ -430,11 +430,12 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 */
 	private function startSession(PortalLoginRun $run): array {
 		$created = $this->sessions->createSession(
-			$run->accountId,
-			$run->tenantId,
-			$run->client->ipHash,
-			$run->client->userAgentHash,
-			$this->tenant->sessionTtlHours(tenantId: $run->tenantId)
+			request: new PortalSessionRequest(
+				accountId: $run->accountId,
+				tenantId: $run->tenantId,
+				client: $run->client,
+				ttlHours: $this->tenant->sessionTtlHours(tenantId: $run->tenantId),
+			)
 		);
 		$this->recordLogin(run: $run);
 
