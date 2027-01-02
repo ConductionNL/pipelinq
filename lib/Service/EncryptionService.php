@@ -163,25 +163,10 @@ class EncryptionService {
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-ENCRYPTION-008
 	 */
 	public function decrypt(string $ciphertext, string $tenantId): string {
-		$raw = base64_decode($ciphertext, true);
-		if ($raw === false || strlen($raw) < (self::IV_BYTES + self::TAG_BYTES + 1)) {
-			throw new RuntimeException('Malformed ciphertext payload.');
-		}
+		$parts = $this->splitPayload(ciphertext: $ciphertext);
 
-		$initVector = substr($raw, 0, self::IV_BYTES);
-		$tag = substr($raw, -self::TAG_BYTES);
-		$cipher = substr($raw, self::IV_BYTES, -self::TAG_BYTES);
-		$keys = $this->getDecryptionKeys(tenantId: $tenantId);
-
-		foreach ($keys as $key) {
-			$plain = openssl_decrypt(
-				$cipher,
-				self::CIPHER,
-				$key,
-				OPENSSL_RAW_DATA,
-				$initVector,
-				$tag
-			);
+		foreach ($this->getDecryptionKeys(tenantId: $tenantId) as $key) {
+			$plain = openssl_decrypt($parts['cipher'], self::CIPHER, $key, OPENSSL_RAW_DATA, $parts['iv'], $parts['tag']);
 			if ($plain !== false) {
 				return $plain;
 			}
@@ -190,6 +175,28 @@ class EncryptionService {
 		$this->logger->error('Berichtenbox EncryptionService decrypt failed (all keys exhausted).');
 		throw new RuntimeException('AES-256-GCM decryption failed.');
 	}//end decrypt()
+
+	/**
+	 * Split a base64 payload into its IV, ciphertext and tag.
+	 *
+	 * @param string $ciphertext Base64-encoded IV || ciphertext || tag.
+	 *
+	 * @return array{iv: string, cipher: string, tag: string} The three parts.
+	 *
+	 * @throws RuntimeException If the payload is malformed.
+	 */
+	private function splitPayload(string $ciphertext): array {
+		$raw = base64_decode($ciphertext, true);
+		if ($raw === false || strlen($raw) < (self::IV_BYTES + self::TAG_BYTES + 1)) {
+			throw new RuntimeException('Malformed ciphertext payload.');
+		}
+
+		return [
+			'iv'     => substr($raw, 0, self::IV_BYTES),
+			'cipher' => substr($raw, self::IV_BYTES, -self::TAG_BYTES),
+			'tag'    => substr($raw, -self::TAG_BYTES),
+		];
+	}//end splitPayload()
 
 	/**
 	 * Return a deterministic HMAC-SHA256 hash of the BSN suitable for

@@ -117,22 +117,11 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			return ['status' => self::STATUS_UNAVAILABLE, 'text' => ''];
 		}
 
-		$file = null;
-		$task = null;
 		try {
-			$created = $this->folder(userId: $userId)->newFile('card-'.bin2hex(random_bytes(8)).'.img', $bytes);
-			if (($created instanceof File) === false) {
-				throw new RuntimeException('The temporary photo file could not be created');
-			}
-
-			$file = $created;
-			$task = $this->taskProcessing->runTask(new Task(self::TASK_TYPE, ['input' => [$file->getId()]], AppIdentity::APP_ID, $userId));
-			$text = $this->text(task: $task);
+			$text = $this->recognise(bytes: $bytes, userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning('ContactPhotoReader: the photo could not be read', ['exception' => $e->getMessage()]);
 			return ['status' => self::STATUS_FAILED, 'text' => ''];
-		} finally {
-			$this->discard(file: $file, task: $task);
 		}
 
 		if ($text === '') {
@@ -141,6 +130,45 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 
 		return ['status' => self::STATUS_DONE, 'text' => $text];
 	}//end read()
+
+	/**
+	 * Write the photo, run the recognition task and discard both whatever the outcome.
+	 *
+	 * @param string $bytes  The photo.
+	 * @param string $userId The user the photo is read for.
+	 *
+	 * @return string The recognised text.
+	 */
+	private function recognise(string $bytes, string $userId): string {
+		$file = null;
+		$task = null;
+		try {
+			$file = $this->writePhoto(bytes: $bytes, userId: $userId);
+			$task = $this->taskProcessing->runTask(new Task(self::TASK_TYPE, ['input' => [$file->getId()]], AppIdentity::APP_ID, $userId));
+			return $this->text(task: $task);
+		} finally {
+			$this->discard(file: $file, task: $task);
+		}
+	}//end recognise()
+
+	/**
+	 * Write the photo into the user's hidden folder as a temporary file.
+	 *
+	 * @param string $bytes  The photo.
+	 * @param string $userId The user.
+	 *
+	 * @return File The temporary file.
+	 *
+	 * @throws RuntimeException When the file could not be created.
+	 */
+	private function writePhoto(string $bytes, string $userId): File {
+		$created = $this->folder(userId: $userId)->newFile('card-'.bin2hex(random_bytes(8)).'.img', $bytes);
+		if (($created instanceof File) === false) {
+			throw new RuntimeException('The temporary photo file could not be created');
+		}
+
+		return $created;
+	}//end writePhoto()
 
 	/**
 	 * The text of a finished task; a task that did not succeed throws.

@@ -537,18 +537,9 @@ class SocialPostService implements SocialPostServiceInterface {
 			return ['error' => 'That publication does not exist.'];
 		}
 
-		$account = $this->accounts->getAccount(accountId: (string)($publication['accountId'] ?? ''));
-		if ($account === null) {
-			return ['error' => 'That publication has no account.'];
-		}
-
-		if ($this->accounts->mayActOn(uid: $uid, account: $account) === false) {
-			return ['error' => 'You may not publish to this account.'];
-		}
-
-		$code = (string)($publication['failureCode'] ?? '');
-		if (in_array($code, SocialGatewayResult::RETRYABLE, true) === false) {
-			return ['error' => (string)($publication['failureReason'] ?? 'This failure cannot be fixed by trying again.')];
+		$refusal = $this->retryRefusal(publication: $publication, uid: $uid);
+		if ($refusal !== null) {
+			return ['error' => $refusal];
 		}
 
 		$postId = (string)($publication['postId'] ?? '');
@@ -562,6 +553,31 @@ class SocialPostService implements SocialPostServiceInterface {
 
 		return ['publication' => ($row ?? $publication)];
 	}//end retryPublication()
+
+	/**
+	 * Why a publication may not be retried by this user, or null when it may.
+	 *
+	 * @param array<string, mixed> $publication The failed publication.
+	 * @param string               $uid         The user.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function retryRefusal(array $publication, string $uid): ?string {
+		$account = $this->accounts->getAccount(accountId: (string)($publication['accountId'] ?? ''));
+		if ($account === null) {
+			return 'That publication has no account.';
+		}
+
+		if ($this->accounts->mayActOn(uid: $uid, account: $account) === false) {
+			return 'You may not publish to this account.';
+		}
+
+		if (in_array((string)($publication['failureCode'] ?? ''), SocialGatewayResult::RETRYABLE, true) === false) {
+			return (string)($publication['failureReason'] ?? 'This failure cannot be fixed by trying again.');
+		}
+
+		return null;
+	}//end retryRefusal()
 
 	/**
 	 * Publish one post to one account, recording whatever happened.
