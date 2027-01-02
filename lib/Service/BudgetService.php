@@ -280,21 +280,33 @@ class BudgetService implements BudgetServiceInterface {
 				continue;
 			}
 
-			$payload = $row;
-			$payload['currentPeriodMessages'] = 0;
-			$payload['currentPeriodCostEur'] = 0;
-			$payload['alertedAtPeriodStart'] = '';
-			$payload['periodResetAt'] = $this->advancePeriod(
-				from: $resetAt,
-				period: (string)($row['period'] ?? 'monthly'),
-			);
-
-			$this->saveObject(payload: $payload, id: $this->extractId(payload: $row));
+			$this->rollPeriod(row: $row, resetAt: $resetAt);
 			$reset++;
 		}
 
 		return $reset;
 	}//end resetPeriods()
+
+	/**
+	 * Zero one budget row's period counters and move its reset date on.
+	 *
+	 * @param array<string, mixed> $row     The budget row whose period has passed.
+	 * @param string               $resetAt The row's current reset date.
+	 *
+	 * @return void
+	 */
+	private function rollPeriod(array $row, string $resetAt): void {
+		$payload = $row;
+		$payload['currentPeriodMessages'] = 0;
+		$payload['currentPeriodCostEur'] = 0;
+		$payload['alertedAtPeriodStart'] = '';
+		$payload['periodResetAt'] = $this->advancePeriod(
+			from: $resetAt,
+			period: (string)($row['period'] ?? 'monthly'),
+		);
+
+		$this->saveObject(payload: $payload, id: $this->extractId(payload: $row));
+	}//end rollPeriod()
 
 	/**
 	 * Load the active budget row for a tenant + provider pair.

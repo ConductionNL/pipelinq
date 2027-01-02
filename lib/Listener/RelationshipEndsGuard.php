@@ -157,19 +157,11 @@ class RelationshipEndsGuard implements IEventListener {
 	 * @return array<string, string>|null
 	 */
 	private function kindRefusal(string $type, array $declared, array $actual): ?array {
-		$wanted = [$declared['from'], $declared['to']];
-		$given  = [$actual['from'], $actual['to']];
-		sort($wanted);
-		sort($given);
-		if ($wanted === $given) {
+		if ($this->sameKindPair(declared: $declared, actual: $actual) === true) {
 			return null;
 		}
 
-		$end = 'fromContact';
-		if ($actual['from'] === $declared['from']) {
-			$end = 'toContact';
-		}
-
+		$end  = $this->wrongEnd(declared: $declared, actual: $actual);
 		$side = 'to';
 		if ($end === 'fromContact') {
 			$side = 'from';
@@ -186,6 +178,39 @@ class RelationshipEndsGuard implements IEventListener {
 			'end' => $end,
 		];
 	}//end kindRefusal()
+
+	/**
+	 * Whether the stored ends are the declared kinds, in either order.
+	 *
+	 * @param array{from: string, to: string} $declared The kinds the type accepts.
+	 * @param array{from: string, to: string} $actual   The kinds of the stored ends.
+	 *
+	 * @return bool True when the two pairs hold the same kinds.
+	 */
+	private function sameKindPair(array $declared, array $actual): bool {
+		$wanted = [$declared['from'], $declared['to']];
+		$given  = [$actual['from'], $actual['to']];
+		sort($wanted);
+		sort($given);
+
+		return $wanted === $given;
+	}//end sameKindPair()
+
+	/**
+	 * The end that holds the wrong kind: the contact the relationship is read from, or the one it points to.
+	 *
+	 * @param array{from: string, to: string} $declared The kinds the type accepts.
+	 * @param array{from: string, to: string} $actual   The kinds of the stored ends.
+	 *
+	 * @return string `fromContact` or `toContact`.
+	 */
+	private function wrongEnd(array $declared, array $actual): string {
+		if ($actual['from'] === $declared['from']) {
+			return 'toContact';
+		}
+
+		return 'fromContact';
+	}//end wrongEnd()
 
 	/**
 	 * The kind of one end: a contact is a person, a client says what it is.
