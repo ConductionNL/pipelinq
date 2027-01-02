@@ -130,7 +130,7 @@ class SocialAdapterRegistry {
 		$adapter = $this->forNetwork(network: $network);
 		if ($adapter === null) {
 			return [
-				'state' => SocialBrokerGateway::NOT_CONFIGURED,
+				'state' => SocialReadiness::NOT_CONFIGURED,
 				'reason' => 'Pipelinq does not know this network.',
 			];
 		}
