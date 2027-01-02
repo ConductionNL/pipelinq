@@ -272,15 +272,7 @@ class PosTenderController extends Controller {
 		$this->requireAuthenticatedUser();
 
 		try {
-			$tenders = $this->service->getTendersForTransaction(transactionId: $transactionId);
-			$validation = $this->service->validateTenderSum(transactionId: $transactionId);
-			return new JSONResponse(
-				[
-					'results' => $tenders,
-					'total' => count($tenders),
-					'validation' => $validation,
-				]
-			);
+			return new JSONResponse($this->tenderList(transactionId: $transactionId));
 		} catch (OCSNotFoundException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
@@ -288,12 +280,26 @@ class PosTenderController extends Controller {
 				'Pipelinq POS tender: indexTenders failed',
 				['transactionId' => $transactionId, 'exception' => $e->getMessage()]
 			);
-			return new JSONResponse(
-				['error' => 'Failed to list tenders'],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return new JSONResponse(['error' => 'Failed to list tenders'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end indexTenders()
+
+	/**
+	 * A transaction's tenders with the validation of their sum.
+	 *
+	 * @param string $transactionId The transaction.
+	 *
+	 * @return array<string, mixed> The `results`, their `total` and the `validation`.
+	 */
+	private function tenderList(string $transactionId): array {
+		$tenders = $this->service->getTendersForTransaction(transactionId: $transactionId);
+		$validation = $this->service->validateTenderSum(transactionId: $transactionId);
+		return [
+			'results' => $tenders,
+			'total' => count($tenders),
+			'validation' => $validation,
+		];
+	}//end tenderList()
 
 	/**
 	 * POST /api/pos-transactions/{transactionId}/tenders — add a tender.

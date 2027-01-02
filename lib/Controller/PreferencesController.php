@@ -132,25 +132,28 @@ class PreferencesController extends Controller {
 			return new JSONResponse(data: ['message' => 'Invalid key'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($value === '') {
-			$this->config->deleteUserValue(
-				userId: $user->getUID(),
-				appName: AppIdentity::APP_ID,
-				key: 'pref_' . $safeKey
-			);
+		$this->storePreference(userId: $user->getUID(), key: 'pref_' . $safeKey, value: $value);
 
-			return new JSONResponse(data: ['value' => null]);
+		return new JSONResponse(data: ['value' => ($value === '' ? null : $value)]);
+	}//end setPreference()
+
+	/**
+	 * Save a user's preference, or delete it when the value is empty.
+	 *
+	 * @param string $userId The user.
+	 * @param string $key    The stored key, with its `pref_` prefix.
+	 * @param string $value  The value; '' deletes the preference.
+	 *
+	 * @return void
+	 */
+	private function storePreference(string $userId, string $key, string $value): void {
+		if ($value === '') {
+			$this->config->deleteUserValue(userId: $userId, appName: AppIdentity::APP_ID, key: $key);
+			return;
 		}
 
-		$this->config->setUserValue(
-			userId: $user->getUID(),
-			appName: AppIdentity::APP_ID,
-			key: 'pref_' . $safeKey,
-			value: $value
-		);
-
-		return new JSONResponse(data: ['value' => $value]);
-	}//end setPreference()
+		$this->config->setUserValue(userId: $userId, appName: AppIdentity::APP_ID, key: $key, value: $value);
+	}//end storePreference()
 
 	/**
 	 * Every preference the signed-in user has stored, as `GET /api/preferences/{key}` would answer each.
