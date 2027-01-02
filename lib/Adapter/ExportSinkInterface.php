@@ -61,15 +61,13 @@ interface ExportSinkInterface {
 	/**
 	 * Upload a single file to the destination.
 	 *
-	 * @param array<string, mixed> $credentials The resolved OpenConnector credentials.
-	 * @param array<string, mixed> $destination The destination configuration.
-	 * @param string $remotePath The resolved remote path/object key.
-	 * @param string $contents The file bytes to write.
+	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The resolved credentials and the destination.
+	 * @param array{remotePath: string, contents: string}                                  $file   The remote object key/path and the bytes to write.
 	 *
 	 * @return string A destination acknowledgement (ETag, load-job id, query id, ...).
 	 *
 	 * @throws \RuntimeException When the upload fails after the adapter's own attempt.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	public function upload(array $credentials, array $destination, string $remotePath, string $contents): string;
+	public function upload(array $target, array $file): string;
 }//end interface

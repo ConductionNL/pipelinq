@@ -195,7 +195,7 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 			}
 		};
 
-		$ack = $this->sink($this->container($service))->upload(['key' => 'k'], ['bucket' => 'b'], 'out/x.csv', 'a,b');
+		$ack = $this->sink($this->container($service))->upload(target: ['credentials' => ['key' => 'k'], 'destination' => ['bucket' => 'b']], file: ['remotePath' => 'out/x.csv', 'contents' => 'a,b']);
 
 		$this->assertSame('{"etag":"abc"}', $ack);
 		$this->assertSame([[['key' => 'k'], ['bucket' => 'b'], 'out/x.csv', 'a,b']], $service->calls);
@@ -213,7 +213,7 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 			}
 		};
 
-		$ack = $this->sink($this->container($service))->upload([], [], 'out/y.json', '{}');
+		$ack = $this->sink($this->container($service))->upload(target: ['credentials' => [], 'destination' => []], file: ['remotePath' => 'out/y.json', 'contents' => '{}']);
 
 		$this->assertSame('{"path":"out\/y.json"}', $ack);
 	}//end testUploadTurnsANonArrayResultIntoThePath()
@@ -227,7 +227,7 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenConnector CallService is not available for export upload.');
 
-		$this->sink($this->container(null))->upload([], [], 'p', 'c');
+		$this->sink($this->container(null))->upload(target: ['credentials' => [], 'destination' => []], file: ['remotePath' => 'p', 'contents' => 'c']);
 	}//end testUploadThrowsWithoutCallService()
 
 	/**
@@ -245,6 +245,6 @@ class AbstractOpenConnectorSinkTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenConnector CallService does not support file uploads.');
 
-		$this->sink($this->container($service))->upload([], [], 'p', 'c');
+		$this->sink($this->container($service))->upload(target: ['credentials' => [], 'destination' => []], file: ['remotePath' => 'p', 'contents' => 'c']);
 	}//end testUploadThrowsWhenPutIsMissing()
 }//end class

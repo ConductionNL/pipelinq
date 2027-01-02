@@ -104,10 +104,8 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	/**
 	 * Upload a single file via the OpenConnector transfer.
 	 *
-	 * @param array<string, mixed> $credentials The resolved OpenConnector credentials.
-	 * @param array<string, mixed> $destination The destination configuration.
-	 * @param string $remotePath The resolved remote path/object key.
-	 * @param string $contents The file bytes to write.
+	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The resolved credentials and the destination.
+	 * @param array{remotePath: string, contents: string}                                  $file   The remote object key/path and the bytes to write.
 	 *
 	 * @return string The destination acknowledgement.
 	 *
@@ -115,11 +113,8 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
 	#[Override]
-	public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
-		$result = $this->transfer(
-			target: ['credentials' => $credentials, 'destination' => $destination],
-			file: ['remotePath' => $remotePath, 'contents' => $contents]
-		);
+	public function upload(array $target, array $file): string {
+		$result = $this->transfer(target: $target, file: $file);
 
 		return $this->acknowledge(result: $result);
 	}//end upload()

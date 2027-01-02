@@ -170,7 +170,9 @@ class ExportDestinationServiceTest extends TestCase {
 				return $this->result;
 			}
 
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				return 'unused';
 			}
 		};
