@@ -501,6 +501,28 @@ class CommercialAnalyticsServiceTest extends TestCase {
 	}//end testPreviousPeriodAggregatesItsOwnWindow()
 
 	/**
+	 * Revenue of the last 30 days and of the 30 days before it are separate figures of the month overview, so the
+	 * sales tile has a current value of 40,000 and an earlier one of 32,000 to compare.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/report-periods-and-delivery/spec.md#scenario-this-month-against-last-month
+	 */
+	public function testMonthRevenueComesWithTheMonthBefore(): void {
+		$data = [
+			'posTransaction_schema' => [
+				['id' => 'now', 'status' => 'settled', 'total' => 40000, 'settledAt' => $this->daysAgo(days: 10)],
+				['id' => 'before', 'status' => 'settled', 'total' => 32000, 'settledAt' => $this->daysAgo(days: 40)],
+			],
+		];
+
+		$overview = $this->buildService(byCollection: $data)->getCommercialOverview(period: 'month');
+
+		$this->assertSame(expected: 40000.0, actual: $overview['revenue']);
+		$this->assertSame(expected: 32000.0, actual: $overview['previousPeriod']['revenue']);
+	}//end testMonthRevenueComesWithTheMonthBefore()
+
+	/**
 	 * Top customers keep the limit, skip the client-less total without
 	 * spending a place on it, fall back to the id for an unknown client and
 	 * to `customer` on a POS row, and leave out what closed outside the window.
