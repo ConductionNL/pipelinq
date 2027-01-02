@@ -102,14 +102,7 @@
 		<div class="form-row">
 			<div class="form-group" data-testid="lead-form-client">
 				<CnResourceSelect
-					register="pipelinq"
-					schema="client"
-					labelField="name"
-					:modelValue="form.client || ''"
-					:inputLabel="t('pipelinq', 'Client')"
-					:placeholder="t('pipelinq', 'Select or create a client')"
-					:preload="true"
-					:createHandler="createClient"
+					v-bind="clientPickerProps"
 					@update:modelValue="onClientChange" />
 				<p class="field-hint" data-testid="lead-form-client-hint">
 					{{
@@ -122,16 +115,10 @@
 			</div>
 			<div class="form-group" data-testid="lead-form-contact">
 				<CnResourceSelect
-					register="pipelinq"
-					schema="contact"
-					labelField="name"
-					:modelValue="form.contact || ''"
-					:inputLabel="t('pipelinq', 'Contact')"
-					:filters="contactFilters"
-					:preload="true"
-					:createHandler="createContact"
+					v-bind="contactPickerProps"
+					:disabled="false"
 					:placeholder="t('pipelinq', 'Select or create a contact')"
-					@update:modelValue="(v) => (form.contact = v || null)" />
+					@update:modelValue="onContactChange" />
 			</div>
 		</div>
 

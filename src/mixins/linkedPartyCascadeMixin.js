@@ -58,6 +58,49 @@ export default {
 		},
 
 		/**
+		 * Props of the client picker, the same on every form that links a party.
+		 *
+		 * @return {object} The props, for `v-bind` on CnResourceSelect.
+		 * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+		 */
+		clientPickerProps() {
+			return {
+				register: 'pipelinq',
+				schema: 'client',
+				labelField: 'name',
+				modelValue: this.form.client || '',
+				inputLabel: this.t('pipelinq', 'Client'),
+				placeholder: this.t('pipelinq', 'Select or create a client'),
+				preload: true,
+				createHandler: this.createClient,
+			}
+		},
+
+		/**
+		 * Props of the contact picker: scoped to the chosen client and disabled
+		 * until there is one.
+		 *
+		 * @return {object} The props, for `v-bind` on CnResourceSelect.
+		 * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+		 */
+		contactPickerProps() {
+			return {
+				register: 'pipelinq',
+				schema: 'contact',
+				labelField: 'name',
+				modelValue: this.form.contact || '',
+				inputLabel: this.t('pipelinq', 'Contact'),
+				filters: this.contactFilters,
+				disabled: !this.form.client,
+				preload: true,
+				createHandler: this.createContact,
+				placeholder: this.form.client
+					? this.t('pipelinq', 'Select or create a contact')
+					: this.t('pipelinq', 'Select a client first'),
+			}
+		},
+
+		/**
 		 * Props of LinkedPartyCreateDialogs: which dialog is open, the typed
 		 * name and the client a new contact belongs to.
 		 *
@@ -91,6 +134,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Store the contact picked, or none when the picker is cleared.
+		 *
+		 * @param {string} value The chosen contact uuid, or '' when cleared.
+		 * @return {void}
+		 * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+		 */
+		onContactChange(value) {
+			this.form.contact = value || null
+		},
+
 		/**
 		 * Selecting a different client invalidates the contact under it.
 		 *

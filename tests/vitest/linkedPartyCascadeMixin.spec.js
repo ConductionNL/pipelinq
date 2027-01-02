@@ -140,3 +140,59 @@ describe('linkedPartyCascadeMixin', () => {
 		expect(vm.pendingName).toBe('')
 	})
 })
+
+describe('the picker props every party form shares', () => {
+	/**
+	 * @param {object} form The host's form.
+	 * @return {object} A host that also translates.
+	 */
+	function translatingHost(form) {
+		const vm = host(form)
+		vm.t = (_app, text) => text
+		return vm
+	}
+
+	it('gives the client picker the client schema, the form value and the create hook', () => {
+		const vm = translatingHost({ client: 'c-1', contact: null })
+		expect(mixin.computed.clientPickerProps.call(vm)).toEqual({
+			register: 'pipelinq',
+			schema: 'client',
+			labelField: 'name',
+			modelValue: 'c-1',
+			inputLabel: 'Client',
+			placeholder: 'Select or create a client',
+			preload: true,
+			createHandler: vm.createClient,
+		})
+		vm.form.client = null
+		expect(mixin.computed.clientPickerProps.call(vm).modelValue).toBe('')
+	})
+
+	it('keeps the contact picker disabled and says why until a client is chosen', () => {
+		const vm = translatingHost({ client: null, contact: null })
+		const none = mixin.computed.contactPickerProps.call(vm)
+		expect(none.disabled).toBe(true)
+		expect(none.placeholder).toBe('Select a client first')
+		expect(none.filters).toEqual({ client: null })
+
+		vm.form.client = 'c-1'
+		vm.form.contact = 'p-1'
+		const chosen = mixin.computed.contactPickerProps.call(vm)
+		expect(chosen).toMatchObject({
+			schema: 'contact',
+			modelValue: 'p-1',
+			disabled: false,
+			placeholder: 'Select or create a contact',
+			filters: { client: 'c-1' },
+			createHandler: vm.createContact,
+		})
+	})
+
+	it('stores the picked contact, and none when the picker is cleared', () => {
+		const vm = host({ client: 'c-1', contact: null })
+		vm.onContactChange('p-1')
+		expect(vm.form.contact).toBe('p-1')
+		vm.onContactChange('')
+		expect(vm.form.contact).toBeNull()
+	})
+})
