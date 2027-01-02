@@ -179,11 +179,9 @@ class MailTransportService {
 	 */
 	public function resolveTransport(array $blast): ?array {
 		$transportId = (string)($blast['transportId'] ?? '');
-		if ($transportId !== '') {
-			$named = $this->loadOne(id: $transportId);
-			if ($named !== null && (bool)($named['active'] ?? true) === true) {
-				return $named;
-			}
+		$named = $this->activeTransport(id: $transportId);
+		if ($named !== null) {
+			return $named;
 		}
 
 		$legacySourceId = (string)($blast['connectorSourceId'] ?? '');
@@ -193,6 +191,26 @@ class MailTransportService {
 
 		return $this->loadDefaultTransport();
 	}//end resolveTransport()
+
+	/**
+	 * The named transport, unless no id is given, it does not exist or it is switched off.
+	 *
+	 * @param string $id The transport id ('' for none).
+	 *
+	 * @return array<string, mixed>|null The transport row, or null.
+	 */
+	private function activeTransport(string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		$named = $this->loadOne(id: $id);
+		if ($named === null || (bool)($named['active'] ?? true) === false) {
+			return null;
+		}
+
+		return $named;
+	}//end activeTransport()
 
 	/**
 	 * Resolve the effective rate limit (messages per second) for a transport.

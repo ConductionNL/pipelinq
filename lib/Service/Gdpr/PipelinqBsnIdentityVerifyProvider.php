@@ -236,17 +236,32 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 */
 	private function extractBsn(array $case): ?string {
 		foreach (self::SUBJECT_KEYS as $key) {
-			$value = ($case[$key] ?? null);
-			if (is_string($value) === false && is_int($value) === false) {
-				continue;
-			}
-
-			$candidate = trim((string)$value);
-			if (strlen($candidate) === 9 && ctype_digit($candidate) === true) {
+			$candidate = $this->bsnFrom(value: ($case[$key] ?? null));
+			if ($candidate !== null) {
 				return $candidate;
 			}
 		}
 
 		return null;
 	}//end extractBsn()
+
+	/**
+	 * The trimmed value when it is a nine-digit string or integer.
+	 *
+	 * @param mixed $value A case field.
+	 *
+	 * @return string|null The BSN candidate, or null when the value is not one.
+	 */
+	private function bsnFrom(mixed $value): ?string {
+		if (is_string($value) === false && is_int($value) === false) {
+			return null;
+		}
+
+		$candidate = trim((string)$value);
+		if (strlen($candidate) === 9 && ctype_digit($candidate) === true) {
+			return $candidate;
+		}
+
+		return null;
+	}//end bsnFrom()
 }//end class
