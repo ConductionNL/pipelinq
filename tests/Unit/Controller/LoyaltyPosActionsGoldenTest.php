@@ -24,8 +24,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\LoyaltyController;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
@@ -90,8 +88,6 @@ final class LoyaltyPosActionsGoldenTest extends TestCase {
 		$user->method('getUID')->willReturn('cashier-1');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
-		$policy->method('isPrivileged')->willReturn(true);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
@@ -102,7 +98,7 @@ final class LoyaltyPosActionsGoldenTest extends TestCase {
 			$redemptions,
 			$giftCards,
 			$this->createMock(LoyaltyProgrammeService::class),
-			new CrmPrivilegeCheck($session, $policy),
+			$session,
 			$l10n
 		);
 	}//end controller()

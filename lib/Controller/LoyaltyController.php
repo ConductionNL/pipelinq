@@ -33,7 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\LoyaltyAccountServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyProgrammeServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PointsLedgerServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Settings\AdminSettings;
@@ -44,10 +44,17 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Throwable;
 
 /**
  * Loyalty REST controller.
+ *
+ * Every action is marked #[CrmPrivileged]: authentication is not
+ * authorization. Loyalty accounts, ledgers and redemption codes are a CRM
+ * capability, not something every account on the instance holds by being
+ * logged in. Admins bypass; see ObjectOwnerAccessPolicy for why this is a
+ * group check and not an ownership one.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The class went over the
@@ -68,7 +75,7 @@ class LoyaltyController extends Controller {
 	 * @param RedemptionServiceInterface $redemptionService The redemption service.
 	 * @param GiftCardServiceInterface $giftCardService The gift card service.
 	 * @param LoyaltyProgrammeServiceInterface $programmeService The programme service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 * @param IL10N $l10n The localiser.
 	 */
 	public function __construct(
@@ -78,7 +85,7 @@ class LoyaltyController extends Controller {
 		private RedemptionServiceInterface $redemptionService,
 		private GiftCardServiceInterface $giftCardService,
 		private LoyaltyProgrammeServiceInterface $programmeService,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -94,17 +101,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function getAccount(string $accountId): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$account = $this->accountService->getAccount(accountId: $accountId);
 		if ($account === null) {
 			return new JSONResponse(
@@ -129,17 +127,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function getAccountHistory(string $accountId): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$entries = $this->ledgerService->getLedgerHistory(accountId: $accountId);
 		return new JSONResponse(['entries' => $entries]);
 	}//end getAccountHistory()
@@ -155,17 +144,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function getRedemptionOptions(string $programmeId, string $accountId): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$options = $this->redemptionService->getValidRedemptionOptions(
 			accountId: $accountId,
 			programmeId: $programmeId
@@ -185,17 +165,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004-01
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function initiateRedemption(string $accountId, string $optionId): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			$redemption = $this->redemptionService->initiateRedemption(
 				accountId: $accountId,
@@ -220,17 +191,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004-03
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function lookupRedemptionCode(string $code): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$result = $this->redemptionService->validateCode(code: $code);
 		return new JSONResponse($result);
 	}//end lookupRedemptionCode()
@@ -245,17 +207,8 @@ class LoyaltyController extends Controller {
 	 * @spec exclude mechanical phpmd cleanup — local variable renamed only, behaviour unchanged
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function useRedemptionCode(string $code): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$redemption = $this->usableRedemption(code: $code);
 		if ($redemption instanceof JSONResponse) {
 			return $redemption;
@@ -278,17 +231,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-007
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function lookupGiftCard(): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$serial = (string)$this->request->getParam('serial', '');
 		$pin = (string)$this->request->getParam('pin', '');
 		if ($serial === '' || $pin === '') {
@@ -310,17 +254,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-007-01
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function redeemGiftCard(): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$giftCardId = (string)$this->request->getParam('giftCardId', '');
 		$pin = (string)$this->request->getParam('pin', '');
 		$amount = (float)$this->request->getParam('amount', 0);
@@ -352,17 +287,8 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-03
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function activateGiftCard(string $giftCardId): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$posTransactionRef = $this->posTransactionRef();
 
 		try {
@@ -405,17 +331,8 @@ class LoyaltyController extends Controller {
 	* @spec exclude Reinstates loyalty gift-card issuance (money-and-bridge-fixes); loyalty-program canonical spec archived 2026-06-14.
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function issueGiftCard(): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$initialBalance = (float)$this->request->getParam('initialBalance', 0);
 		if ($initialBalance <= 0) {
 			return $this->badRequest(message: $this->l10n->t('initialBalance must be a positive amount'));
@@ -459,18 +376,9 @@ class LoyaltyController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001-01
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function activateProgramme(string $programmeId): JSONResponse {
-		// Authentication is not authorization. Loyalty accounts, ledgers and
-		// redemption codes are a CRM capability, not something every account on
-		// the instance holds by being logged in. Admins bypass; see
-		// ObjectOwnerAccessPolicy for why this is a group check and not an ownership
-		// one (23 of 27 schemas carry no owner field).
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 
 		try {
 			$programme = $this->programmeService->activate(
