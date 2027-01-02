@@ -178,7 +178,7 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 		$service = $this->service();
 		$service->setPaymentService(service: $provider);
 
-		$result = $service->createDepositSession(bookingId: 'b-1', amountCents: 1905, currency: 'eur', description: str_repeat('x', 300), returnUrl: 'https://crm.test/back');
+		$result = $service->createDepositSession(bookingId: 'b-1', deposit: ['amountCents' => 1905, 'currency' => 'eur', 'description' => str_repeat('x', 300), 'returnUrl' => 'https://crm.test/back']);
 
 		$this->assertSame(['sessionUrl' => 'https://pay.test/s/1', 'status' => 'pending', 'providerReference' => 'tr_1'], $result);
 		[$source, $payload] = $provider->calls[0];
@@ -203,7 +203,7 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 		$service = $this->service();
 		$service->setPaymentService(service: $provider);
 
-		$result = $service->createDepositSession(bookingId: 'b-1', amountCents: 5, description: 'Deposit');
+		$result = $service->createDepositSession(bookingId: 'b-1', deposit: ['amountCents' => 5, 'description' => 'Deposit']);
 
 		$this->assertSame(['sessionUrl' => '', 'status' => 'pending', 'providerReference' => ''], $result);
 		$payload = $provider->calls[0][1];
@@ -224,7 +224,7 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 		$service = $this->service();
 		$service->setPaymentService(service: $this->provider(answer: null, throws: true));
 
-		$this->assertSame(['sessionUrl' => '', 'status' => 'unavailable', 'providerReference' => ''], $service->createDepositSession(bookingId: 'b-1', amountCents: 1000));
+		$this->assertSame(['sessionUrl' => '', 'status' => 'unavailable', 'providerReference' => ''], $service->createDepositSession(bookingId: 'b-1', deposit: ['amountCents' => 1000]));
 
 	}//end testAFailingProviderLeavesTheSessionUnavailable()
 
