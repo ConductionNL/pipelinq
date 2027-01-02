@@ -59,6 +59,8 @@ class CronExpressionHelperTest extends TestCase {
 		$this->assertTrue($this->cron->isValid(expression: '*/15 * * * *'));
 		$this->assertFalse($this->cron->isValid(expression: '0 2 * *'));
 		$this->assertFalse($this->cron->isValid(expression: 'not a cron'));
+		$this->assertFalse($this->cron->isValid(expression: '0 2 * * * *'));
+		$this->assertTrue($this->cron->isValid(expression: "  0   2 *\t* *  "));
 		$this->assertFalse($this->cron->isValid(expression: '99 2 * * *'));
 	}//end testIsValid()
 
