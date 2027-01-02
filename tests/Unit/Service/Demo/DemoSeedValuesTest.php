@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Pipelinq\Service\Demo\DemoSeedMarker;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -178,4 +179,14 @@ class DemoSeedValuesTest extends TestCase {
 			actual: $values->linkReference(data: ['title' => 'T'], reference: ['definition' => [], 'uuids' => $uuids, 'link' => $link])
 		);
 	}//end testAReferenceFieldIsSetOnlyWhenItsKeyWasSeeded()
+
+	/**
+	 * The marker of a seeded object is `[Demo]`, and the old constant names the same value.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedMarkerIsTheSameForEveryCaller(): void {
+		self::assertSame(expected: '[Demo]', actual: DemoSeedMarker::PREFIX);
+		self::assertSame(expected: DemoSeedMarker::PREFIX, actual: DemoSeedValues::DEMO_PREFIX);
+	}//end testTheSeedMarkerIsTheSameForEveryCaller()
 }//end class
