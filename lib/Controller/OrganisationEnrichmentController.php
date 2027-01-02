@@ -24,7 +24,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrganisationEnrichmentServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,13 +43,11 @@ class OrganisationEnrichmentController extends Controller {
 	 *
 	 * @param IRequest                      $request     The request.
 	 * @param OrganisationEnrichmentServiceInterface $enrichment  The lookup and the write.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param IL10N                         $l10n        Translations.
 	 */
 	public function __construct(
 		IRequest $request,
 		private OrganisationEnrichmentServiceInterface $enrichment,
-		private CrmPrivilegeCheck $privilege,
 		private IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -63,12 +61,8 @@ class OrganisationEnrichmentController extends Controller {
 	 * @spec openspec/specs/client-management/spec.md
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function propose(): JSONResponse {
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$ids = $this->request->getParam('ids');
 		if (is_array($ids) === false || $ids === []) {
 			return new JSONResponse(['error' => $this->l10n->t('Choose at least one organisation')], Http::STATUS_BAD_REQUEST);
@@ -85,12 +79,8 @@ class OrganisationEnrichmentController extends Controller {
 	 * @spec openspec/specs/client-management/spec.md
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function apply(): JSONResponse {
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$changes = $this->request->getParam('changes');
 		if (is_array($changes) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('No changes to write')], Http::STATUS_BAD_REQUEST);
