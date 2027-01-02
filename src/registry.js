@@ -181,6 +181,7 @@ import {
 	segmentConditionFields,
 	segmentConditionOperators,
 } from './services/segmentForm.js'
+import { testExportDestination } from './utils/exportDestinationTest.js'
 import { moveTicketStatus, ticketStatusTargets } from './utils/ticketBoardMoves.js'
 import { ticketPhoneSearch } from './utils/ticketPhoneSearch.js'
 import { PosCustomerSettingsSection, PosTillNoteSection } from './views/admin/posCustomerSettingsSection.js'
@@ -602,10 +603,6 @@ const XWikiDashboardWidget = lazyComponent(
 const ExportDestinationTestAction = lazyComponent(
 	() => import('./components/export/ExportDestinationTestAction.vue'),
 	'ExportDestinationTestAction',
-)
-const ExportDestinationsView = lazyComponent(
-	() => import('./views/export/ExportDestinations.vue'),
-	'ExportDestinationsView',
 )
 const ExportJobFormView = lazyComponent(
 	() => import('./views/export/ExportJobForm.vue'),
@@ -1501,11 +1498,6 @@ const registry = {
 		component: ExportJobFormView,
 		_note: 'Export-job create/edit form (schemas multi-select, destination, format/mode, watermark, cron, row filter, PII column allowlist) with an inline Test-run action.',
 	},
-	ExportDestinationsView: {
-		kind: 'page',
-		component: ExportDestinationsView,
-		_note: 'Export-destination list with a per-row Test-connection action calling the export controller.',
-	},
 	ExportDestinationTestAction: {
 		kind: 'actions',
 		component: ExportDestinationTestAction,
@@ -2063,6 +2055,12 @@ const registry = {
 	},
 
 	// The tickets board (ListBoard): a drop follows the ticket lifecycle.
+	// The Test connection row action on the ExportDestinations index page.
+	testExportDestination: {
+		kind: 'handler',
+		handler: testExportDestination,
+		_note: "The ExportDestinations page's `test-connection` row action: tests the row's destination and says whether the connection is valid, which an api-call action cannot tell from the controller's 200 answer.",
+	},
 	moveTicketStatus: {
 		kind: 'handler',
 		handler: moveTicketStatus,
