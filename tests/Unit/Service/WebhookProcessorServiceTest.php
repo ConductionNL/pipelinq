@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\IAppConfig;
@@ -233,11 +234,7 @@ class WebhookProcessorServiceTest extends TestCase {
 
 		$this->complianceService->expects($this->once())
 			->method('recordConsentWithdrawal')
-			->with($this->equalTo('contact-2'),
-				$this->equalTo('email'),
-				$this->equalTo('bounce-hard'),
-				$this->equalTo('blast-1'),
-			);
+			->with($this->equalTo(new ConsentWithdrawalRequest(contactId: 'contact-2', channel: 'email', reason: 'bounce-hard', sourceBlastId: 'blast-1')));
 
 		$this->service->processEvent(
 			[
@@ -275,11 +272,7 @@ class WebhookProcessorServiceTest extends TestCase {
 		// Expect recordConsentWithdrawal called EXACTLY ONCE on the 5th hit.
 		$this->complianceService->expects($this->once())
 			->method('recordConsentWithdrawal')
-			->with($this->equalTo('contact-soft'),
-				$this->equalTo('email'),
-				$this->equalTo('bounce-soft-x5'),
-				$this->equalTo('blast-soft'),
-			);
+			->with($this->equalTo(new ConsentWithdrawalRequest(contactId: 'contact-soft', channel: 'email', reason: 'bounce-soft-x5', sourceBlastId: 'blast-soft')));
 
 		for ($i = 1; $i <= 5; $i++) {
 			$this->service->processEvent(
@@ -309,11 +302,7 @@ class WebhookProcessorServiceTest extends TestCase {
 
 		$this->complianceService->expects($this->once())
 			->method('recordConsentWithdrawal')
-			->with($this->equalTo('contact-u'),
-				$this->equalTo('email'),
-				$this->equalTo('user-unsubscribed'),
-				$this->equalTo('blast-u'),
-			);
+			->with($this->equalTo(new ConsentWithdrawalRequest(contactId: 'contact-u', channel: 'email', reason: 'user-unsubscribed', sourceBlastId: 'blast-u')));
 
 		$this->service->processEvent(
 			['eventType' => 'unsubscribe', 'blastDeliveryId' => 'delivery-u'],

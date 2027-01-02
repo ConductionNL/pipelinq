@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\Support\ComplianceWithdrawal;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -194,9 +195,9 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testIncompleteWithdrawalIsIgnored(): void {
 		$host = $this->host();
-		$host->recordConsentWithdrawal(contactId: '', channel: 'email', reason: 'asked');
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: '  ', reason: 'asked');
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: '');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: '', channel: 'email', reason: 'asked'));
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: '  ', reason: 'asked'));
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: ''));
 
 		$this->assertSame([], $host->saved);
 		$this->assertSame([], $host->queries);
@@ -210,7 +211,7 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testWithoutRecordALedgerRowIsWritten(): void {
 		$host = $this->host();
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: ' EMail ', reason: 'asked', listId: 'list-1');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: ' EMail ', reason: 'asked', listId: 'list-1'));
 
 		$row = $host->saved[0];
 		$this->assertSame('c1', $row['contactId']);
@@ -231,7 +232,7 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testLedgerRowWithoutListHasNoListId(): void {
 		$host = $this->host();
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'sms', reason: 'asked');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'sms', reason: 'asked'));
 
 		$this->assertArrayNotHasKey('listId', $host->saved[0]);
 	}
@@ -243,7 +244,7 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testActiveRecordIsUpdatedWithWithdrawal(): void {
 		$host = $this->host(record: ['id' => 'rec-1', 'contactId' => 'c1']);
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: 'asked');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'asked'));
 
 		$this->assertSame([], $host->saved);
 		$this->assertSame('rec-1', $host->updated[0]['id']);
@@ -258,7 +259,7 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testAlreadyWithdrawnRecordIsNotRewritten(): void {
 		$host = $this->host(record: ['id' => 'rec-1', 'withdrawnAt' => '2026-01-01T00:00:00Z']);
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: 'again');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'again'));
 
 		$this->assertSame([], $host->saved);
 		$this->assertSame([], $host->updated);
@@ -272,7 +273,7 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testIntegriqTakesTheWithdrawalInsteadOfTheLocalLedger(): void {
 		$host = $this->host(integriq: true);
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: 'asked');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'asked'));
 
 		$this->assertSame([], $host->saved);
 		$this->assertSame(['ComplianceService.recordConsentWithdrawal: withdrawal recorded in integriq'], $host->infos);
@@ -290,7 +291,7 @@ class ComplianceWithdrawalTest extends TestCase {
 			['id' => 'd3', 'status' => 'queued', 'blastId' => 'b2'],
 			['id' => '', 'status' => 'queued'],
 		]);
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: 'asked', sourceBlastId: null);
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'asked', sourceBlastId: null));
 
 		$this->assertSame(['d1', 'd3'], array_column($host->updated, 'id'));
 		$this->assertSame('unsubscribed-before-send', $host->updated[0]['object']['status']);
@@ -309,7 +310,7 @@ class ComplianceWithdrawalTest extends TestCase {
 			['id' => 'd2', 'status' => 'queued', 'blastId' => 'b2'],
 			['id' => 'd3', 'status' => 'queued'],
 		]);
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: 'asked', sourceBlastId: 'b1');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'asked', sourceBlastId: 'b1'));
 
 		$this->assertSame(['d1', 'd3'], array_column($host->updated, 'id'));
 	}
@@ -321,7 +322,7 @@ class ComplianceWithdrawalTest extends TestCase {
 	 */
 	public function testFailingDeliverySearchStillRecordsWithdrawal(): void {
 		$host = $this->host(broken: true);
-		$host->recordConsentWithdrawal(contactId: 'c1', channel: 'email', reason: 'asked');
+		$host->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'asked'));
 
 		$this->assertSame([], $host->updated);
 		$this->assertContains('ComplianceService.transitionQueuedDeliveries: findAll failed', $host->infos);

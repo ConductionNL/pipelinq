@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -198,7 +199,7 @@ class ComplianceIntegriqTest extends TestCase {
 		$this->integriq->seed(['address' => 'jan@example.nl', 'state' => 'opted-in', 'scope' => 'channel', 'channel' => 'email', 'lawfulBasis' => 'consent']);
 		$this->store->put('consentRecord', ['contactId' => 'c-1', 'channel' => 'email', 'lawfulBasis' => 'consent', 'consentedAt' => '2026-01-01T00:00:00Z']);
 
-		$this->service->recordConsentWithdrawal(contactId: 'c-1', channel: 'email', reason: 'bounce-hard');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-1', channel: 'email', reason: 'bounce-hard'));
 
 		self::assertSame([], $this->integriq->changeEvents, 'a bounce is not handed to integriq');
 		self::assertSame('bounce-hard', $this->store->ofSchema('consentRecord')[0]['withdrawnReason']);
@@ -206,7 +207,7 @@ class ComplianceIntegriqTest extends TestCase {
 	}//end testABounceStaysInPipelinqAndStillExcludes()
 
 	public function testAListUnsubscribeReachesIntegriqAsAListOptOut(): void {
-		$this->service->recordConsentWithdrawal(contactId: 'c-1', channel: 'email', reason: 'user-unsubscribed', listId: 'nieuws');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-1', channel: 'email', reason: 'user-unsubscribed', listId: 'nieuws'));
 
 		$rows = $this->integriq->rowsFor('jan@example.nl');
 		self::assertCount(1, $rows);
@@ -217,7 +218,7 @@ class ComplianceIntegriqTest extends TestCase {
 	public function testAWithdrawalIntegriqTookTransitionsTheQueueAndIsLogged(): void {
 		$this->store->put('blastDelivery', ['uuid' => 'd-1', 'contactId' => 'c-1', 'blastId' => 'b-1', 'status' => 'queued']);
 
-		$this->service->recordConsentWithdrawal(contactId: 'c-1', channel: ' Email ', reason: 'user-unsubscribed', sourceBlastId: 'b-1', listId: 'nieuws');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-1', channel: ' Email ', reason: 'user-unsubscribed', sourceBlastId: 'b-1', listId: 'nieuws'));
 
 		self::assertSame('unsubscribed-before-send', $this->store->ofSchema('blastDelivery')[0]['status']);
 		self::assertSame([], $this->store->ofSchema('consentRecord'));
