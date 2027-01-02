@@ -39,7 +39,7 @@
 									"widget": "link",
 									"widgetProps": { "href": "{href}" }
 								},
-								{ "key": "kind", "label": "Kind" },
+								{ "key": "kindLabel", "label": "Kind" },
 								{ "key": "source", "label": "App" }
 							]
 						}

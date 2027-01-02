@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
+use OCP\IL10N;
+
 /**
  * Turns the focused call of the panel's answer into rows.
  *
@@ -30,6 +32,16 @@ namespace OCA\Pipelinq\Service\Calls;
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 final class AgentPanelRows {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IL10N|null $l10n Translates the states the panel names; null leaves the English.
+	 */
+	public function __construct(
+		private readonly ?IL10N $l10n = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Where a record of pipelinq's own opens.
@@ -45,15 +57,16 @@ final class AgentPanelRows {
 	/**
 	 * Who is on the line, and the open items of the call.
 	 *
-	 * @param array<string, mixed>|null $call The focused call, or null without one.
+	 * @param array<string, mixed>|null $call     The focused call, or null without one.
+	 * @param bool                      $mirrored Whether calls are mirrored on this instance; only read without a call.
 	 *
-	 * @return array{caller: array<string, mixed>|null, items: array<int, array<string, string>>} The rows.
+	 * @return array{caller: array<string, mixed>, items: array<int, array<string, string>>} The rows.
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
-	public function forCall(?array $call): array {
+	public function forCall(?array $call, bool $mirrored = true): array {
 		if ($call === null) {
-			return ['caller' => null, 'items' => []];
+			return ['caller' => $this->stateCaller(text: $this->noCallText(mirrored: $mirrored)), 'items' => []];
 		}
 
 		return [
@@ -73,9 +86,9 @@ final class AgentPanelRows {
 	 *
 	 * @param array<string, mixed> $call The focused call.
 	 *
-	 * @return array<string, mixed>|null The caller, or null when nothing matches.
+	 * @return array<string, mixed> The caller, or the state that says there is none to name.
 	 */
-	private function caller(array $call): ?array {
+	private function caller(array $call): array {
 		$matches = $this->listOf(value: $call['inPipelinq'] ?? null);
 		$only    = null;
 		if (count($matches) === 1) {
@@ -88,11 +101,53 @@ final class AgentPanelRows {
 		}
 
 		if (count($matches) > 1) {
-			return ['name' => '', 'type' => '', 'href' => '', 'several' => true];
+			return $this->stateCaller(text: $this->text(text: 'Several clients or contacts have this number'), several: true);
 		}
 
-		return null;
+		return $this->stateCaller(text: $this->text(text: 'Unknown caller'));
 	}//end caller()
+
+	/**
+	 * A caller row that carries a state in place of a name.
+	 *
+	 * @param string $text    The text the panel shows.
+	 * @param bool   $several Whether several records match the number.
+	 *
+	 * @return array<string, mixed> The caller row.
+	 */
+	private function stateCaller(string $text, bool $several = false): array {
+		return ['name' => $text, 'type' => '', 'href' => '', 'several' => $several];
+	}//end stateCaller()
+
+	/**
+	 * Why there is no call to show.
+	 *
+	 * @param bool $mirrored Whether calls are mirrored on this instance.
+	 *
+	 * @return string The text.
+	 */
+	private function noCallText(bool $mirrored): string {
+		if ($mirrored === false) {
+			return $this->text(text: 'Calls are not mirrored on this instance, so the panel has nothing to show.');
+		}
+
+		return $this->text(text: 'No active call. The panel fills when a call comes in.');
+	}//end noCallText()
+
+	/**
+	 * A text in the user's language when a translator is there.
+	 *
+	 * @param string $text The English text.
+	 *
+	 * @return string The text.
+	 */
+	private function text(string $text): string {
+		if ($this->l10n === null) {
+			return $text;
+		}
+
+		return $this->l10n->t($text);
+	}//end text()
 
 	/**
 	 * The name the telephony source resolved, else the name of the one matching record.
@@ -167,6 +222,7 @@ final class AgentPanelRows {
 		return [
 			'key'    => 'ticket:' . $id,
 			'kind'   => 'ticket',
+			'kindLabel' => $this->text(text: 'Ticket'),
 			'title'  => $this->orElse(value: (string) ($ticket['title'] ?? ''), fallback: $id),
 			'source' => 'pipelinq',
 			'href'   => self::OWN_PATHS['ticket'] . rawurlencode($id),
@@ -207,6 +263,7 @@ final class AgentPanelRows {
 		return [
 			'key'    => 'case:' . $source . ':' . $reference,
 			'kind'   => 'case',
+			'kindLabel' => $this->text(text: 'Case'),
 			'title'  => $reference,
 			'source' => $source,
 			'href'   => '',
@@ -246,6 +303,7 @@ final class AgentPanelRows {
 		return [
 			'key'    => 'elsewhere:' . $app . ':' . $id,
 			'kind'   => 'elsewhere',
+			'kindLabel' => $this->text(text: 'Elsewhere'),
 			'title'  => $this->orElse(value: (string) ($match['name'] ?? ''), fallback: $id),
 			'source' => $app,
 			'href'   => $this->elsewhereHref(match: $match),

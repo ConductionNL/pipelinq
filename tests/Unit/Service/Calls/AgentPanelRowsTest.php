@@ -28,7 +28,11 @@ class AgentPanelRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCallGivesNothing(): void {
-		$this->assertSame(expected: ['caller' => null, 'items' => []], actual: (new AgentPanelRows())->forCall(call: null));
+		$rows = (new AgentPanelRows())->forCall(call: null);
+
+		$this->assertSame(expected: 'No active call. The panel fills when a call comes in.', actual: $rows['caller']['name']);
+		$this->assertSame(expected: [], actual: $rows['items']);
+		$this->assertStringStartsWith(prefix: 'Calls are not mirrored', string: (new AgentPanelRows())->forCall(call: null, mirrored: false)['caller']['name']);
 	}//end testNoCallGivesNothing()
 
 	/**
@@ -69,8 +73,8 @@ class AgentPanelRowsTest extends TestCase {
 		$rows    = (new AgentPanelRows())->forCall(call: $several);
 
 		$this->assertTrue(condition: $rows['caller']['several']);
+		$this->assertSame(expected: 'Several clients or contacts have this number', actual: $rows['caller']['name']);
 		$this->assertSame(expected: '', actual: $rows['caller']['href']);
-		$this->assertNull(actual: (new AgentPanelRows())->forCall(call: ['inPipelinq' => []])['caller']);
 	}//end testSeveralMatchesWithoutANameAreReportedAsSuch()
 
 	/**
@@ -122,9 +126,24 @@ class AgentPanelRowsTest extends TestCase {
 	public function testNoNameAndNoMatchGivesNoCaller(): void {
 		$rows = (new AgentPanelRows())->forCall(call: ['callerName' => '', 'inPipelinq' => []]);
 
-		$this->assertNull(actual: $rows['caller']);
+		$this->assertSame(expected: 'Unknown caller', actual: $rows['caller']['name']);
+		$this->assertSame(expected: '', actual: $rows['caller']['href']);
 		$this->assertSame(expected: [], actual: $rows['items']);
 	}//end testNoNameAndNoMatchGivesNoCaller()
+
+	/**
+	 * With a translator the states come out in the user's language.
+	 *
+	 * @return void
+	 */
+	public function testTheStatesAreTranslated(): void {
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
+
+		$rows = (new AgentPanelRows($l10n))->forCall(call: ['inPipelinq' => []]);
+
+		$this->assertSame(expected: 'nl:Unknown caller', actual: $rows['caller']['name']);
+	}//end testTheStatesAreTranslated()
 
 	/**
 	 * A record elsewhere that names no page and no object has no address, and a nameless one shows its id.
