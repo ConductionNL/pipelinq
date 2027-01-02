@@ -11,6 +11,7 @@ Reports compare a period with the one before it, and a report can be delivered t
 For every KPI on the commercial and operational overviews, the system SHALL compute the value for the selected period (week, month, quarter or year) and for the window of equal length directly before it, and the tile SHALL show the current value, the difference with the previous window as a percentage, and whether that difference is good or bad for the KPI's declared direction. When the previous window has no data the tile SHALL show the current value and say there is nothing to compare with, rather than a difference of 100%.
 
 #### Scenario: This month against last month
+@e2e exclude covered in part by CommercialAnalyticsServiceTest::testMonthRevenueComesWithTheMonthBefore (phpunit): the month overview returns revenue 40,000 for the last 30 days and 32,000 for the 30 days before, and tests/vitest/commercialTilesComparison.spec.js: the revenue tile carries a previous-period field and declares up as good; the +25% arithmetic is the library stat tile's
 - GIVEN revenue of 40,000 in the last 30 days and 32,000 in the 30 days before
 - WHEN a user opens the sales overview with period Month
 - THEN the revenue tile shows 40,000 and an increase of 25%, marked as good
