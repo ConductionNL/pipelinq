@@ -48,6 +48,28 @@ trait IndexesDemoLookups {
 	 *         Map of lookup value => uuids, and the scanned rows by uuid.
 	 */
 	private function buildLookupIndex(DemoSeedTarget $target, string $lookupField): array {
+		$lookup = ['field' => $lookupField, 'ticketType' => $target->ticketType];
+		$index = [];
+		$rows = [];
+		foreach ($this->scannedRows(target: $target) as $row) {
+			$entry = $this->lookupEntry(row: $row, lookup: $lookup);
+			if ($entry !== null) {
+				$index[$entry['value']][] = $entry['uuid'];
+				$rows[$entry['uuid']] = $entry['data'];
+			}
+		}
+
+		return ['index' => $index, 'rows' => $rows];
+	}//end buildLookupIndex()
+
+	/**
+	 * Every row of the target's schema, or none when the store does not answer with a list.
+	 *
+	 * @param DemoSeedTarget $target The store, register and schema to scan.
+	 *
+	 * @return array<int|string, mixed> The scanned rows.
+	 */
+	private function scannedRows(DemoSeedTarget $target): array {
 		$existing = $target->objectService->findAll(
 			[
 				'filters' => [
@@ -58,23 +80,12 @@ trait IndexesDemoLookups {
 			]
 		);
 
-		$index = [];
-		$rows = [];
 		if (is_array($existing) === false) {
-			return ['index' => $index, 'rows' => $rows];
+			return [];
 		}
 
-		$lookup = ['field' => $lookupField, 'ticketType' => $target->ticketType];
-		foreach ($existing as $row) {
-			$entry = $this->lookupEntry(row: $row, lookup: $lookup);
-			if ($entry !== null) {
-				$index[$entry['value']][] = $entry['uuid'];
-				$rows[$entry['uuid']] = $entry['data'];
-			}
-		}
-
-		return ['index' => $index, 'rows' => $rows];
-	}//end buildLookupIndex()
+		return $existing;
+	}//end scannedRows()
 
 	/**
 	 * The lookup value, uuid and data of one scanned row, or null when the row

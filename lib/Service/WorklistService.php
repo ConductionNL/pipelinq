@@ -450,7 +450,56 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	#[Override]
 	public function items(string $userId, array $view=[]): array {
-		$list = [
+		$list    = $this->listingOf(view: $view);
+		$grouped = $list['bucket'] === WorkBuckets::GROUPED;
+		if ($grouped === true) {
+			$list['bucket'] = '';
+		}
+
+		$items  = $this->listedItems(userId: $userId, view: $view, list: $list);
+		$result = ['items' => $items, 'total' => count($items)];
+		if ($grouped === true) {
+			$result += $this->groupedSections(userId: $userId, view: $view, items: $items);
+		}
+
+		return $result;
+	}//end items()
+
+	/**
+	 * The items of a view: the open work of the asked scope, listed and given client names unless the view opts out.
+	 *
+	 * @param string               $userId The Nextcloud UID asking.
+	 * @param array<string, mixed> $view   The view.
+	 * @param array<string, mixed> $list   The listing options ({@see self::listingOf()}), with the bucket already cleared for a grouped view.
+	 *
+	 * @return array<int, array<string, mixed>> The listed items.
+	 *
+	 * @throws InvalidArgumentException For a scope the user may not choose or a member outside their team.
+	 */
+	private function listedItems(string $userId, array $view, array $list): array {
+		$filters = $this->workScope->assigneeFilters(
+			userId: $userId,
+			scope: (string)($view['scope'] ?? WorkScope::MINE),
+			member: (string)($view['member'] ?? '')
+		);
+		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
+		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
+		if (($view['clientNames'] ?? true) !== false) {
+			$items = $this->withClientNames(items: $items);
+		}
+
+		return $items;
+	}//end listedItems()
+
+	/**
+	 * The listing options of a view: the moment, and the bucket, lens, sort, priority and pipeline it names.
+	 *
+	 * @param array<string, mixed> $view The view.
+	 *
+	 * @return array{now: DateTimeImmutable, bucket: string, lens: string, sort: string, priority: string, pipeline: string}
+	 */
+	private function listingOf(array $view): array {
+		return [
 			'now'      => new DateTimeImmutable(),
 			'bucket'   => (string)($view['bucket'] ?? ''),
 			'lens'     => (string)($view['lens'] ?? ''),
@@ -458,34 +507,26 @@ class WorklistService implements WorklistServiceInterface {
 			'priority' => (string)($view['priority'] ?? ''),
 			'pipeline' => (string)($view['pipeline'] ?? ''),
 		];
-		$filters = $this->workScope->assigneeFilters(
-			userId: $userId,
-			scope: (string)($view['scope'] ?? WorkScope::MINE),
-			member: (string)($view['member'] ?? '')
-		);
-		$grouped = $list['bucket'] === WorkBuckets::GROUPED;
-		if ($grouped === true) {
-			$list['bucket'] = '';
-		}
+	}//end listingOf()
 
-		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
-		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
-
-		if (($view['clientNames'] ?? true) !== false) {
-			$items = $this->withClientNames(items: $items);
-		}
-
-		$result = ['items' => $items, 'total' => count($items)];
-		if ($grouped === true) {
-			$result['buckets'] = (new WorkBuckets())->grouped(items: $items);
-			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
-			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
-			// And the header sentence, so My work's description needs no request of its own either.
-			$result['text'] = $this->headerSentence(userId: $userId, view: $view, items: $items);
-		}
-
-		return $result;
-	}//end items()
+	/**
+	 * What a grouped view carries beside the items: the buckets, the week figures and the header sentence.
+	 *
+	 * The week figures of the scope and the sentence travel along so My work's tiles and description send no request of their own (REQ-MW-090).
+	 *
+	 * @param string                           $userId The Nextcloud UID asking.
+	 * @param array<string, mixed>             $view   The view.
+	 * @param array<int, array<string, mixed>> $items  The listed items.
+	 *
+	 * @return array{buckets: array<string, mixed>, week: array<string, mixed>, text: string}
+	 */
+	private function groupedSections(string $userId, array $view, array $items): array {
+		return [
+			'buckets' => (new WorkBuckets())->grouped(items: $items),
+			'week'    => $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE)),
+			'text'    => $this->headerSentence(userId: $userId, view: $view, items: $items),
+		];
+	}//end groupedSections()
 
 	/**
 	 * The open leads (not in a closed stage), tickets (not closed) and
