@@ -88,6 +88,30 @@ describe('WaitingQuoteDialog', () => {
 		expect(w.find('[data-testid="reminder-send"]').exists()).toBe(false)
 	})
 
+	it('shows the recipient line while nothing has been sent', () => {
+		const w = mountDialog({ quote: { id: 'q' }, recipientText: 'Goes to Ann' })
+		expect(w.find('[data-testid="reminder-recipient"]').text()).toBe('Goes to Ann')
+		expect(w.find('[data-testid="reminder-no-recipient"]').exists()).toBe(false)
+	})
+
+	it('shows the no-recipient alert when there is no recipient line', () => {
+		const w = mountDialog({ quote: { id: 'q' }, noRecipientText: 'Add an email' })
+		const alert = w.find('[data-testid="reminder-no-recipient"]')
+		expect(alert.text()).toBe('Add an email')
+		expect(alert.attributes('role')).toBe('alert')
+	})
+
+	it('shows neither line once the send went out', () => {
+		const w = mountDialog({
+			quote: { id: 'q' },
+			sent: true,
+			recipientText: 'Goes to Ann',
+			noRecipientText: 'Add an email',
+		})
+		expect(w.find('[data-testid="reminder-recipient"]').exists()).toBe(false)
+		expect(w.find('[data-testid="reminder-no-recipient"]').exists()).toBe(false)
+	})
+
 	it('shows the error line as an alert', () => {
 		const w = mountDialog({ quote: { id: 'q' }, error: 'Nope' })
 		const alert = w.find('[role="alert"]')

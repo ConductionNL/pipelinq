@@ -20,36 +20,11 @@
 		:canSend="Boolean(quote && recipient && !result)"
 		:sending="sending"
 		:error="error"
+		:recipientText="recipientText"
+		:noRecipientText="noRecipientText"
 		@close="$emit('close')"
 		@send="send">
-		<template v-if="!result">
-			<p v-if="recipient" data-testid="reminder-recipient">
-				{{
-					t(
-						'pipelinq',
-						'A reminder about quote {number} goes to {name} ({email}).',
-						{
-							number: quoteNumber,
-							name: recipient.name || recipient.email,
-							email: recipient.email,
-						},
-					)
-				}}
-			</p>
-			<p
-				v-else
-				class="waiting-quote-dialog__error"
-				role="alert"
-				data-testid="reminder-no-recipient">
-				{{
-					t(
-						'pipelinq',
-						'This lead has no contact or client with an email address. Add one, then send the reminder.',
-					)
-				}}
-			</p>
-		</template>
-		<template v-else>
+		<template v-if="result">
 			<p role="status" data-testid="reminder-done">
 				{{
 					t(
@@ -84,6 +59,32 @@ export default {
 	components: { WaitingQuoteDialog },
 	mixins: [waitingQuoteSendMixin],
 	emits: ['close'],
+
+	computed: {
+		/** @return {string} Who the reminder goes to, empty without a recipient. */
+		recipientText() {
+			if (!this.recipient) {
+				return ''
+			}
+			return t(
+				'pipelinq',
+				'A reminder about quote {number} goes to {name} ({email}).',
+				{
+					number: this.quoteNumber,
+					name: this.recipient.name || this.recipient.email,
+					email: this.recipient.email,
+				},
+			)
+		},
+
+		/** @return {string} The line shown when the lead has no recipient. */
+		noRecipientText() {
+			return t(
+				'pipelinq',
+				'This lead has no contact or client with an email address. Add one, then send the reminder.',
+			)
+		},
+	},
 
 	methods: {
 		/**
