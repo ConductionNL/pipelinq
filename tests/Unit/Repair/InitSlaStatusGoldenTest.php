@@ -75,6 +75,51 @@ class InitSlaStatusGoldenTest extends TestCase {
 	}//end testGolden()
 
 	/**
+	 * A request that already has its policy keeps it when its customer's tier changes afterwards; only a request
+	 * without a status is resolved, against the tier it has now.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-tier-change-only-affects-new-objects
+	 *
+	 * @return void
+	 */
+	public function testATrackedRequestKeepsItsPolicyWhenTheTierChanges(): void {
+		$result = $this->runCase(
+			case: [
+				'ticketSchema' => 'ticket-schema',
+				'callbackSchema' => '',
+				'rows' => [
+					['uuid' => 'old-1', 'slaTier' => 'gold', 'slaStatus' => ['policyId' => 'p-bronze']],
+					['uuid' => 'new-1', 'slaTier' => 'gold'],
+				],
+			]
+		);
+
+		$resolved    = [];
+		$initialised = 0;
+		foreach ($result['trace'] as $entry) {
+			if (isset($entry['resolvePolicy']) === true) {
+				$resolved[] = $entry['resolvePolicy'][1];
+			}
+
+			if (isset($entry['initialiseStatus']) === true) {
+				$initialised++;
+			}
+		}
+
+		$this->assertNotEmpty(actual: $resolved);
+		$this->assertSame(
+			expected: ['new-1'],
+			actual: array_values(array: array_unique(array: $resolved)),
+			message: 'Only the request without a status is resolved.'
+		);
+		$this->assertSame(
+			expected: count(value: $resolved),
+			actual: $initialised,
+			message: 'Every resolved request gets a status, a tracked one none.'
+		);
+	}//end testATrackedRequestKeepsItsPolicyWhenTheTierChanges()
+
+	/**
 	 * The cases.
 	 *
 	 * @return array<string, array<string, mixed>>
