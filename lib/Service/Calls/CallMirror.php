@@ -251,24 +251,14 @@ class CallMirror implements CallMirrorInterface {
 	 */
 	#[Override]
 	public function purgeExpired(?int $now = null): int {
-		[$register, $schema] = $this->location();
-		if ($schema === '') {
+		$location = $this->location();
+		if ($location[1] === '') {
 			return 0;
 		}
 
-		$cutoff = (($now ?? time()) - (self::RETENTION_DAYS * 86400));
 		$removed = 0;
 		try {
-			$this->account->runAs(
-				operation: function () use ($register, $schema, $cutoff, &$removed): void {
-					$this->purgeBatch(
-						objects: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'),
-						location: [$register, $schema],
-						cutoff: $cutoff,
-						removed: $removed,
-					);
-				}
-			);
+			$this->purgeAsServiceAccount(location: $location, cutoff: (($now ?? time()) - (self::RETENTION_DAYS * 86400)), removed: $removed);
 		} catch (ServiceAccountUnavailableException $e) {
 			// BackgroundServiceAccount::refuse() has logged why. Nothing was removed.
 			return 0;
@@ -278,6 +268,28 @@ class CallMirror implements CallMirrorInterface {
 
 		return $removed;
 	}//end purgeExpired()
+
+	/**
+	 * Remove the expired mirrored calls as the background service account.
+	 *
+	 * @param array{0: string, 1: string} $location Register and schema of the mirror.
+	 * @param int                         $cutoff   Unix time; rows mirrored before it are removed.
+	 * @param int                         $removed  Counts the rows removed, also when a later delete throws.
+	 *
+	 * @return void
+	 */
+	private function purgeAsServiceAccount(array $location, int $cutoff, int &$removed): void {
+		$this->account->runAs(
+			operation: function () use ($location, $cutoff, &$removed): void {
+				$this->purgeBatch(
+					objects: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'),
+					location: $location,
+					cutoff: $cutoff,
+					removed: $removed,
+				);
+			}
+		);
+	}//end purgeAsServiceAccount()
 
 	/**
 	 * Remove one batch of mirrored calls older than the cutoff.
