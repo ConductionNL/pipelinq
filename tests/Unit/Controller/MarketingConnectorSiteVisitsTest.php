@@ -23,8 +23,12 @@ use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -36,6 +40,32 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SearchConsole\SearchReportWindow::class)]
 class MarketingConnectorSiteVisitsTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * What the CRM privilege middleware answers before an endpoint runs, with the real check.
+	 *
+	 * @param MarketingConnectorController $controller The controller.
+	 * @param string                       $method     The endpoint method.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refused(MarketingConnectorController $controller, string $method): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		$this->fail(message: $method . '() must be refused before it runs.');
+	}//end refused()
 
 	/**
 	 * The windows the reader was asked about, in order.
@@ -73,13 +103,14 @@ class MarketingConnectorSiteVisitsTest extends TestCase {
 		$user->method('getUID')->willReturn('daan.verbeek');
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 
+		$this->check = new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]));
+
 		return new MarketingConnectorController(
 			appName: 'pipelinq',
 			request: $this->createMock(IRequest::class),
 			matomo: $matomo,
 			audit: $this->createMock(ConnectionAuditServiceInterface::class),
 			time: $time,
-			privilege: new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 		);
 	}//end controller()
 
@@ -145,7 +176,7 @@ class MarketingConnectorSiteVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutASessionNothingIsRead(): void {
-		$response = $this->controller(connected: true, signedIn: false)->siteVisits(period: 'month');
+		$response = $this->refused($this->controller(connected: true, signedIn: false), 'siteVisits');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 		$this->assertSame(expected: [], actual: $this->windows);
@@ -161,21 +192,12 @@ class MarketingConnectorSiteVisitsTest extends TestCase {
 		$matomo->expects($this->once())->method('report')->with('2026-10-10', '2026-10-10')->willReturn(['connected' => true]);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(strtotime('2026-10-15T09:30:00Z'));
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('daan.verbeek');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-
 		$controller = new MarketingConnectorController(
 			appName: 'pipelinq',
 			request: $this->createMock(IRequest::class),
 			matomo: $matomo,
 			audit: $this->createMock(ConnectionAuditServiceInterface::class),
 			time: $time,
-			privilege: new CrmPrivilegeCheck(
-				$session,
-				$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])
-			),
 		);
 
 		$this->assertSame(['connected' => true], $controller->matomo(from: '2026-10-20', to: '2026-10-10')->getData());

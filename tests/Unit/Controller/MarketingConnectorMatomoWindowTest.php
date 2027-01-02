@@ -23,9 +23,13 @@ use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\SearchConsole\SearchReportWindow;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -40,6 +44,32 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SearchReportWindow::class)]
 #[UsesClass(CrmPrivilegeCheck::class)]
 class MarketingConnectorMatomoWindowTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * What the CRM privilege middleware answers before an endpoint runs, with the real check.
+	 *
+	 * @param MarketingConnectorController $controller The controller.
+	 * @param string                       $method     The endpoint method.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refused(MarketingConnectorController $controller, string $method): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		$this->fail(message: $method . '() must be refused before it runs.');
+	}//end refused()
 
 	/**
 	 * The windows the report was asked about, in order.
@@ -73,13 +103,14 @@ class MarketingConnectorMatomoWindowTest extends TestCase {
 		$user->method('getUID')->willReturn('daan.verbeek');
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 
+		$this->check = new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]));
+
 		return new MarketingConnectorController(
 			appName: 'pipelinq',
 			request: $this->createMock(IRequest::class),
 			matomo: $matomo,
 			audit: $this->createMock(ConnectionAuditServiceInterface::class),
 			time: $time,
-			privilege: new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 		);
 	}//end controller()
 
@@ -135,7 +166,7 @@ class MarketingConnectorMatomoWindowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousCallerIsRefusedAndNothingIsRead(): void {
-		$response = $this->controller(signedIn: false)->matomo(from: '2026-09-01', to: '2026-09-30');
+		$response = $this->refused($this->controller(signedIn: false), 'matomo');
 
 		$this->assertNotSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: [], actual: $this->windows);
