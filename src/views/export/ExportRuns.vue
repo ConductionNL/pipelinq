@@ -10,14 +10,7 @@
 				t('pipelinq', 'History of scheduled and manual export runs')
 			"
 			:pageTabs="pageTabs"
-			:schema="schema"
-			:objects="objects"
-			:pagination="pagination"
-			:loading="loading"
-			:refreshing="refreshing"
-			:sortKey="sortKey"
-			:sortOrder="sortOrder"
-			:includeColumns="visibleColumns"
+			v-bind="listBindings"
 			:emptyTitle="t('pipelinq', 'No export runs yet')"
 			:showAdd="false"
 			rowClickToView

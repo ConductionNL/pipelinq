@@ -39,6 +39,26 @@ export default {
 
 	computed: {
 		/**
+		 * The props of the list page that both export lists bind the same way:
+		 * the schema and its objects, paging, sorting and columns.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/bi-export-board/spec.md#requirement-the-bi-export-lists-share-one-tab-strip
+		 */
+		listBindings() {
+			return {
+				schema: this.schema,
+				objects: this.objects,
+				pagination: this.pagination,
+				loading: this.loading,
+				refreshing: this.refreshing,
+				sortKey: this.sortKey,
+				sortOrder: this.sortOrder,
+				includeColumns: this.visibleColumns,
+			}
+		},
+
+		/**
 		 * The tab strip over the BI export lists (board PqBiExport).
 		 *
 		 * @return {Array<object>}

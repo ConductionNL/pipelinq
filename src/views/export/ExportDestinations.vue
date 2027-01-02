@@ -13,14 +13,7 @@
 				)
 			"
 			:pageTabs="pageTabs"
-			:schema="schema"
-			:objects="objects"
-			:pagination="pagination"
-			:loading="loading"
-			:refreshing="refreshing"
-			:sortKey="sortKey"
-			:sortOrder="sortOrder"
-			:includeColumns="visibleColumns"
+			v-bind="listBindings"
 			:emptyTitle="t('pipelinq', 'No destinations yet')"
 			:emptyActionLabel="t('pipelinq', 'New destination')"
 			rowClickToView
