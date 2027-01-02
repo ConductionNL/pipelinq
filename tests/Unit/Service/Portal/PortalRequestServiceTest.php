@@ -233,7 +233,7 @@ class PortalRequestServiceTest extends TestCase {
 	 */
 	public function testSubmitCreatesRequestTicket(): void {
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
-		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [['id' => 'f1', 'size' => 10]], 'cat-1');
+		$result = $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [['id' => 'f1', 'size' => 10]], 'cat-1');
 
 		$this->assertArrayHasKey('requestId', $result);
 		$stored = $this->reader->find('ticket', $result['requestId']);
@@ -258,7 +258,7 @@ class PortalRequestServiceTest extends TestCase {
 		$this->reader->seed('servedMunicipality', 'mun-borsele', ['name' => 'Borsele', 'code' => '0654', 'portalTenantId' => 'tenant-b']);
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
 
-		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+		$result = $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
 
 		$this->assertSame('mun-goes', $this->reader->find('ticket', $result['requestId'])['municipality']);
 	}//end testSubmitStampsTheTenantsMunicipality()
@@ -273,14 +273,14 @@ class PortalRequestServiceTest extends TestCase {
 	public function testSubmitLeavesTheMunicipalityOutWithoutOne(): void {
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
 
-		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+		$result = $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
 		$this->assertArrayNotHasKey('municipality', $this->reader->find('ticket', $result['requestId']));
 
 		$this->reader->seed('servedMunicipality', 'mun-borsele', ['name' => 'Borsele', 'portalTenantId' => 'tenant-b']);
-		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+		$result = $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
 		$this->assertArrayNotHasKey('municipality', $this->reader->find('ticket', $result['requestId']));
 
-		$result = $this->service->submit($account, '', 'Subject', 'Body', [], 'cat-1');
+		$result = $this->submitAs($account, '', 'Subject', 'Body', [], 'cat-1');
 		$this->assertArrayNotHasKey('municipality', $this->reader->find('ticket', $result['requestId']));
 	}//end testSubmitLeavesTheMunicipalityOutWithoutOne()
 
@@ -292,11 +292,11 @@ class PortalRequestServiceTest extends TestCase {
 	public function testSubmitRateLimited(): void {
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
 		for ($i = 0; $i < 5; $i++) {
-			$this->service->submit($account, 'tenant-a', 'S' . $i, 'B', [], 'cat-1');
+			$this->submitAs($account, 'tenant-a', 'S' . $i, 'B', [], 'cat-1');
 		}
 
 		try {
-			$this->service->submit($account, 'tenant-a', 'S6', 'B', [], 'cat-1');
+			$this->submitAs($account, 'tenant-a', 'S6', 'B', [], 'cat-1');
 			$this->fail('Expected rate limit');
 		} catch (PortalException $e) {
 			$this->assertSame(Http::STATUS_TOO_MANY_REQUESTS, $e->getStatus());
@@ -312,7 +312,7 @@ class PortalRequestServiceTest extends TestCase {
 	public function testOversizeAttachmentRejected(): void {
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
 		try {
-			$this->service->submit($account, 'tenant-a', 'S', 'B', [['id' => 'f1', 'size' => (30 * 1024 * 1024)]], 'cat-1');
+			$this->submitAs($account, 'tenant-a', 'S', 'B', [['id' => 'f1', 'size' => (30 * 1024 * 1024)]], 'cat-1');
 			$this->fail('Expected file-too-large');
 		} catch (PortalException $e) {
 			$this->assertSame(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, $e->getStatus());
@@ -418,7 +418,7 @@ class PortalRequestServiceTest extends TestCase {
 		$this->assertArrayHasKey('ticketType', $properties, 'positive control: the merged schema was read');
 
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
-		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [['id' => 'f1', 'size' => 10]], 'cat-1');
+		$result = $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [['id' => 'f1', 'size' => 10]], 'cat-1');
 		$stored = $this->reader->find('ticket', $result['requestId']);
 		$stored['status'] = 'awaiting_customer';
 		$this->reader->save('ticket', $stored, $result['requestId']);
@@ -527,7 +527,7 @@ class PortalRequestServiceTest extends TestCase {
 			'linkedContactId' => ['', ['name' => 'no id'], ['uuid' => 'contact-b'], 'contact-c'],
 			'linkedOrganisationId' => [null, ['name' => 'no id']],
 		]);
-		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+		$result = $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
 
 		$stored = $this->reader->find('ticket', $result['requestId']);
 		$this->assertSame('contact-b', $stored['contact']);
@@ -554,12 +554,12 @@ class PortalRequestServiceTest extends TestCase {
 		);
 
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
-		$saved = $this->service->submit($account, 'tenant-a', 'Container', 'Niet geleegd', [], 'afval');
+		$saved = $this->submitAs($account, 'tenant-a', 'Container', 'Niet geleegd', [], 'afval');
 		$this->assertSame(expected: 'new', actual: $saved['status']);
 
 		foreach (['woo', 'oud', ''] as $refused) {
 			try {
-				$this->service->submit(account: $account, tenantId: 'tenant-a', subject: 'Subject', body: 'Body', attachments: [], categoryId: $refused);
+				$this->submitAs($account, 'tenant-a', 'Subject', 'Body', [], $refused);
 				$this->fail(message: 'Expected categoryNotAvailable for "' . $refused . '"');
 			} catch (PortalException $e) {
 				$this->assertSame(expected: 422, actual: $e->getStatus());
@@ -577,6 +577,24 @@ class PortalRequestServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->service->openCategories());
 
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
-		$this->assertSame(expected: 'new', actual: $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], '')['status']);
+		$this->assertSame(expected: 'new', actual: $this->submitAs($account, 'tenant-a', 'Subject', 'Body', [], '')['status']);
 	}//end testWithoutOpenCategoriesTheIntakeStaysOpen()
+	/**
+	 * Submit a request with the account, tenant, subject, body, attachments and category as separate values.
+	 *
+	 * @param array<string, mixed>            $account     The account.
+	 * @param string                          $tenantId    The tenant id.
+	 * @param string                          $subject     The subject.
+	 * @param string                          $body        The body.
+	 * @param array<int, array<string,mixed>> $attachments The attachments.
+	 * @param string                          $categoryId  The category id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function submitAs(array $account, string $tenantId, string $subject, string $body, array $attachments, string $categoryId): array {
+		return $this->service->submit(
+			context: ['account' => $account, 'tenantId' => $tenantId],
+			message: ['subject' => $subject, 'body' => $body, 'attachments' => $attachments, 'categoryId' => $categoryId]
+		);
+	}//end submitAs()
 }//end class

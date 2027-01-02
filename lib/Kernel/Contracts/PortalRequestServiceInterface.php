@@ -108,12 +108,8 @@ interface PortalRequestServiceInterface {
 	/**
 	 * Submit a new request from the portal.
 	 *
-	 * @param array<string, mixed> $account The authenticated account.
-	 * @param string $tenantId The tenant id.
-	 * @param string $subject The request subject.
-	 * @param string $body The request body.
-	 * @param array<int, array<string,mixed>> $attachments Attachment descriptors ({id, size}).
-	 * @param string $categoryId The chosen category id.
+	 * @param array{account: array<string, mixed>, tenantId: string} $context The authenticated account and the tenant id.
+	 * @param array<string, mixed> $message The request: subject, body, attachment descriptors ({id, size}) and category id.
 	 *
 	 * @return array<string, mixed> The created request summary + ETA.
 	 *
@@ -123,14 +119,7 @@ interface PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function submit(
-		array $account,
-		string $tenantId,
-		string $subject,
-		string $body,
-		array $attachments,
-		string $categoryId,
-	): array;
+	public function submit(array $context, array $message): array;
 
 	/**
 	 * The categories a client may file a request under: the active ticket

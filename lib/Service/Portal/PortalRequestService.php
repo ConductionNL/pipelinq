@@ -250,12 +250,8 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	/**
 	 * Submit a new request from the portal.
 	 *
-	 * @param array<string, mixed> $account The authenticated account.
-	 * @param string $tenantId The tenant id.
-	 * @param string $subject The request subject.
-	 * @param string $body The request body.
-	 * @param array<int, array<string,mixed>> $attachments Attachment descriptors ({id, size}).
-	 * @param string $categoryId The chosen category id.
+	 * @param array{account: array<string, mixed>, tenantId: string} $context The authenticated account and the tenant id.
+	 * @param array<string, mixed> $message The request: subject, body, attachment descriptors ({id, size}) and category id.
 	 *
 	 * @return array<string, mixed> The created request summary + ETA.
 	 *
@@ -266,21 +262,16 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   audit are all unspecified
 	 */
 	#[Override]
-	public function submit(
-		array $account,
-		string $tenantId,
-		string $subject,
-		string $body,
-		array $attachments,
-		string $categoryId,
-	): array {
-		$message = $this->requireMessage(subject: $subject, body: $body);
+	public function submit(array $context, array $message): array {
+		['account' => $account, 'tenantId' => $tenantId] = $context;
+		['subject' => $subject, 'body' => $body, 'attachments' => $attachments, 'categoryId' => $categoryId] = $message;
+		$cleaned = $this->requireMessage(subject: $subject, body: $body);
 		$accountId = (string)$this->idOf(object: $account);
 		$this->assertWithinRateLimit(accountId: $accountId);
 		$this->assertAttachmentsWithinLimit(attachments: $attachments);
 		(new OpenRequestCategories(reader: $this->reader))->assertOpen(categoryId: $categoryId);
 
-		$record = $this->ticketHead(message: $message, account: $account)
+		$record = $this->ticketHead(message: $cleaned, account: $account)
 			+ ['category' => $categoryId, 'status' => 'new', 'channel' => 'portal', 'reporterAccountId' => $accountId]
 			+ $this->receivedFields(attachments: $attachments)
 			+ $this->municipalityOf(tenantId: $tenantId);
