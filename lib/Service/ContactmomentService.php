@@ -210,7 +210,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		$metadata = ['platform' => $platform, 'direction' => 'inbound', 'from' => $phone, 'messageId' => $messageId];
 
 		return $this->saveTicket(
-			payload: $this->inboundPayload(head: ['title' => $title, 'channel' => $channel], body: $body, metadata: $metadata),
+			payload: $this->inboundPayload(message: ['title' => $title, 'channel' => $channel, 'body' => $body], metadata: $metadata),
 			config: $config
 		);
 	}//end recordInboundFromUnknownNumber()
@@ -218,18 +218,17 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	/**
 	 * The ticket payload of an inbound message.
 	 *
-	 * @param array<string, string> $head     The ticket title and channel.
-	 * @param string                $body     The message text.
+	 * @param array<string, string> $message  The ticket title, the channel and the message text.
 	 * @param array<string, string> $metadata The channel metadata.
 	 *
 	 * @return array<string, mixed> The payload.
 	 */
-	private function inboundPayload(array $head, string $body, array $metadata): array {
+	private function inboundPayload(array $message, array $metadata): array {
 		return [
 			'ticketType' => TicketService::TYPE_CONTACTMOMENT,
-			'title' => $head['title'],
-			'description' => $body,
-			'channel' => $head['channel'],
+			'title' => $message['title'],
+			'description' => $message['body'],
+			'channel' => $message['channel'],
 			'direction' => 'inbound',
 			'status' => 'new',
 			'occurredAt' => gmdate('Y-m-d\TH:i:s\Z'),

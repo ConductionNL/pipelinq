@@ -448,30 +448,12 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 		}
 
 		return $this->savedWorkItem(
-			workItem: $this->trimmedWorkItem(programmeId: $programmeId, domainObjectType: $domainObjectType, domainObjectRef: $domainObjectRef, title: $title)
+			workItem: array_map(
+				'trim',
+				['programme' => $programmeId, 'domainObjectType' => $domainObjectType, 'domainObjectRef' => $domainObjectRef, 'title' => $title]
+			)
 		);
 	}//end linkWork()
-
-	/**
-	 * The work item to save, with its text fields trimmed.
-	 *
-	 * @param string $programmeId      The programme.
-	 * @param string $domainObjectType The type of the record.
-	 * @param string $domainObjectRef  The reference of the record.
-	 * @param string $title            The title.
-	 *
-	 * @return array<string, string> The work item.
-	 *
-	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
-	 */
-	private function trimmedWorkItem(string $programmeId, string $domainObjectType, string $domainObjectRef, string $title): array {
-		return [
-			'programme' => trim($programmeId),
-			'domainObjectType' => trim($domainObjectType),
-			'domainObjectRef' => trim($domainObjectRef),
-			'title' => trim($title),
-		];
-	}//end trimmedWorkItem()
 
 	/**
 	 * Whether a record may be linked to the programme, given the links that already reference it.

@@ -110,7 +110,7 @@ class BusinessHoursCalculator {
 
 		$calendar = new BusinessCalendar(type: $calendarType, holidayCalendar: $holidayCalendar);
 
-		return $this->addBusinessDuration(calendar: $calendar, start: $start, duration: $duration);
+		return $this->addBusinessDuration(calendar: $calendar, span: ['start' => $start, 'duration' => $duration]);
 	}//end addDuration()
 
 	/**
@@ -121,19 +121,18 @@ class BusinessHoursCalculator {
 	 * business day at the same time). A full week is 5 working days, so P3W is
 	 * 15 working days, not 21 x 8 business hours (which made it 63 working days).
 	 *
-	 * @param BusinessCalendar  $calendar The calendar the duration runs on.
-	 * @param DateTimeImmutable $start    Start instant.
-	 * @param DateInterval      $duration Duration to add.
+	 * @param BusinessCalendar                                        $calendar The calendar the duration runs on.
+	 * @param array{start: DateTimeImmutable, duration: DateInterval} $span     The start instant and the duration to add.
 	 *
 	 * @return DateTimeImmutable End instant.
 	 */
-	private function addBusinessDuration(BusinessCalendar $calendar, DateTimeImmutable $start, DateInterval $duration): DateTimeImmutable {
-		$days = $this->intervalToDays(duration: $duration);
-		$minutes = $this->intervalToMinutes(duration: $duration) - ($days * 24 * 60);
+	private function addBusinessDuration(BusinessCalendar $calendar, array $span): DateTimeImmutable {
+		$days    = $this->intervalToDays(duration: $span['duration']);
+		$minutes = $this->intervalToMinutes(duration: $span['duration']) - ($days * 24 * 60);
 
-		$cursor = $start;
+		$cursor = $span['start'];
 		if ($days > 0) {
-			$cursor = $this->advanceWorkingDays(calendar: $calendar, from: $start, days: self::workingDaysOf(days: $days));
+			$cursor = $this->advanceWorkingDays(calendar: $calendar, from: $span['start'], days: self::workingDaysOf(days: $days));
 		}
 
 		if ($minutes <= 0) {

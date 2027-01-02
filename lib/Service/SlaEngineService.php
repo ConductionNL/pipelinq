@@ -1067,21 +1067,20 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['template-missing:whatsapp'];
 		}
 
-		return $this->sendWhatsApp(adapter: $adapter, recipient: $recipient, content: $content);
+		return $this->sendWhatsApp(recipient: $recipient, content: $content + ['adapter' => $adapter]);
 	}//end dispatchWhatsAppEscalation()
 
 	/**
 	 * Send a WhatsApp escalation through the adapter; a send that throws is logged and marked failed.
 	 *
-	 * @param object                                        $adapter   The WhatsApp adapter.
-	 * @param SlaRecipient                                  $recipient The recipient.
-	 * @param array{body: string, templateId: string|null} $content   The body and template.
+	 * @param SlaRecipient                                                  $recipient The recipient.
+	 * @param array{body: string, templateId: string|null, adapter: object} $content   The body, the template and the WhatsApp adapter.
 	 *
 	 * @return array<int, string> Notified actor identifiers / markers.
 	 */
-	private function sendWhatsApp(object $adapter, SlaRecipient $recipient, array $content): array {
+	private function sendWhatsApp(SlaRecipient $recipient, array $content): array {
 		try {
-			$outcome = $adapter->send(
+			$outcome = $content['adapter']->send(
 				contact: $recipient->contact,
 				body: $content['body'],
 				templateId: $content['templateId'],
