@@ -149,6 +149,7 @@ use OCA\Pipelinq\Kernel\Contracts\MdmObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayCardInterface;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayStampInterface;
+use OCA\Pipelinq\Kernel\Contracts\MessagingContactReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MockPipelineCleanupServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NaviServiceInterface;
@@ -680,6 +681,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(MergedAwayCardInterface::class, MergedAwayCard::class);
 		$context->registerServiceAlias(MergedAwayStampInterface::class, MergedAwayStamp::class);
 		$context->registerServiceAlias(MessagingServiceInterface::class, MessagingService::class);
+		$context->registerServiceAlias(MessagingContactReaderInterface::class, MessagingService::class);
 		$context->registerServiceAlias(MockPipelineCleanupServiceInterface::class, MockPipelineCleanupService::class);
 		$context->registerServiceAlias(NaviServiceInterface::class, NaviService::class);
 		$context->registerServiceAlias(NoteEventServiceInterface::class, NoteEventService::class);
