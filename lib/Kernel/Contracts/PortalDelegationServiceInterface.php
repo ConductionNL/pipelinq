@@ -40,11 +40,8 @@ interface PortalDelegationServiceInterface {
 	/**
 	 * Grant a delegation from an authenticated granter to a colleague email.
 	 *
-	 * @param string $granterAccountId The authenticated granter (from session).
-	 * @param string $tenantId The tenant id.
-	 * @param string $granteeEmail The colleague's email.
-	 * @param array<int, string> $scopes The requested scopes.
-	 * @param string|null $validUntil Optional ISO-8601 expiry.
+	 * @param array<string, mixed> $request The grant asked for: granterAccountId (the authenticated granter, from session), tenantId,
+	 *        granteeEmail (the colleague's), scopes (array<int, string>) and validUntil (string|null, an optional ISO-8601 expiry).
 	 *
 	 * @return array<string, mixed> The created delegation.
 	 *
@@ -54,13 +51,7 @@ interface PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function grant(
-		string $granterAccountId,
-		string $tenantId,
-		string $granteeEmail,
-		array $scopes,
-		?string $validUntil,
-	): array;
+	public function grant(array $request): array;
 
 	/**
 	 * List delegations granted by an account (its own grants only).

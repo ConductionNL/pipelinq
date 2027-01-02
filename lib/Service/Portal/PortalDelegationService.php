@@ -80,11 +80,8 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	/**
 	 * Grant a delegation from an authenticated granter to a colleague email.
 	 *
-	 * @param string $granterAccountId The authenticated granter (from session).
-	 * @param string $tenantId The tenant id.
-	 * @param string $granteeEmail The colleague's email.
-	 * @param array<int, string> $scopes The requested scopes.
-	 * @param string|null $validUntil Optional ISO-8601 expiry.
+	 * @param array<string, mixed> $request The grant asked for: granterAccountId (the authenticated granter, from session), tenantId,
+	 *        granteeEmail (the colleague's), scopes (array<int, string>) and validUntil (string|null, an optional ISO-8601 expiry).
 	 *
 	 * @return array<string, mixed> The created delegation.
 	 *
@@ -95,21 +92,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   audit are all unspecified
 	 */
 	#[Override]
-	public function grant(
-		string $granterAccountId,
-		string $tenantId,
-		string $granteeEmail,
-		array $scopes,
-		?string $validUntil,
-	): array {
-		$request = [
-			'granterAccountId' => $granterAccountId,
-			'tenantId' => $tenantId,
-			'granteeEmail' => $granteeEmail,
-			'scopes' => $scopes,
-			'validUntil' => $validUntil,
-		];
-
+	public function grant(array $request): array {
 		return $this->storeGrant(request: $request);
 	}//end grant()
 
