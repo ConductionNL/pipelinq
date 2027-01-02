@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -81,7 +82,7 @@ class BrpRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$config = $this->retentionConfig();

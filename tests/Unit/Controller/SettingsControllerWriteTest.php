@@ -96,12 +96,12 @@ class SettingsControllerWriteTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	private function controller(): SettingsController {
-		$userSession = $this->createMock(type: IUserSession::class);
-		$user = $this->createMock(type: IUser::class);
+		$userSession = $this->createStub(type: IUserSession::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$userSession->method('getUser')->willReturn($user);
 
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new SettingsController(

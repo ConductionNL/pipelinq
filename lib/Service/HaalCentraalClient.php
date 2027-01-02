@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCP\App\IAppManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Throwable;
@@ -108,7 +109,7 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnValidationService::mask is a pure stateless helper.
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupPersoon(
 		#[SensitiveParameter]
 		string $bsn,

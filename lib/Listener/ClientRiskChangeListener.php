@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -75,7 +76,7 @@ class ClientRiskChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$change = self::changeOf(event: $event);
 		if ($change === null) {

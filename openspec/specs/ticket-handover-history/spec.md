@@ -17,10 +17,10 @@ The ticket page SHALL have a History tab that lists the ticket's audit trail new
 - THEN the newest entries include "Passed to Joris Bakker by Sanne de Vries" with the note under it
 
 #### Scenario: What happened after the handover
-@e2e exclude covered by tests/vitest/ticketHandoverHistory.spec.js 'words every status of the ticket schema, for updates only' (vitest): every status of the ticket schema has its own "... by {actor}" sentence, closed reads "Closed by {actor}" (awaiting_customer reads "Waiting for the customer by {actor}", not the scenario's "Waiting for the resident"); the times are the shared audit-trail widget's
+@e2e exclude covered by tests/vitest/ticketHandoverHistory.spec.js 'words every status of the ticket schema, for updates only' (vitest): every status of the ticket schema has its own "... by {actor}" sentence, closed reads "Closed by {actor}" and awaiting_customer reads "Waiting for the customer by {actor}"; the times are the shared audit-trail widget's
 - GIVEN Joris later set the ticket to waiting and then closed it
 - WHEN Sanne opens the History tab
-- THEN above her handover she reads "Waiting for the resident by Joris Bakker" and "Closed by Joris Bakker", with their times
+- THEN above her handover she reads "Waiting for the customer by Joris Bakker" and "Closed by Joris Bakker", with their times
 
 #### Scenario: A field without its own label
 @e2e exclude covered by tests/vitest/ticketHandoverHistory.spec.js 'words a change to a field without a label as "Updated by"' (vitest): only assignee and status have their own sentence, every other field of an update falls to "Updated by {actor}"; adding a rule for another field or changing the line fails it. Listing the changed field's name is done by the shared audit-trail widget and is not asserted here.

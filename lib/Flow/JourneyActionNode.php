@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\Pipelinq\Kernel\Contracts\JourneyStepRunnerInterface;
 use OCP\IURLGenerator;
+use Override;
 use UnexpectedValueException;
 
 /**
@@ -79,7 +80,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -91,7 +92,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function getDisplayName(): string {
 		return 'Journey action';
 	}//end getDisplayName()
@@ -103,7 +104,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function getDescription(): string {
 		return 'Send the journey\'s mailing or create its task, after the consent gate.';
 	}//end getDescription()
@@ -115,7 +116,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('pipelinq', 'app.svg'));
 	}//end getIcon()
@@ -129,7 +130,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		unset($scope);
 		return true;
@@ -142,7 +143,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function configKeys(): array {
 		return ['journey'];
 	}//end configKeys()
@@ -158,7 +159,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
-	#[\Override]
+	#[Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['journey'] ?? '')) === '') {
 			throw new UnexpectedValueException('A journey action needs a journey.');
@@ -181,7 +182,7 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-refuses-a-send-without-consent-and-names-the-contact
 	 */
-	#[\Override]
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
 		$config = $call->config;

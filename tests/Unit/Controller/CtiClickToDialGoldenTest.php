@@ -80,18 +80,18 @@ class CtiClickToDialGoldenTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testClickToDial(?string $uid, bool $privileged, array $params, int $status, ?array $body, array $dials): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 		$placed  = [];
-		$service = $this->createMock(CtiService::class);
+		$service = $this->createStub(CtiService::class);
 		$service->method('originateCall')->willReturnCallback(
 			function (string $userId, string $extension, string $targetNumber) use (&$placed): OriginateResult {
 				$placed[] = [$userId, $extension, $targetNumber];
@@ -105,9 +105,9 @@ class CtiClickToDialGoldenTest extends TestCase {
 			$request,
 			$service,
 			new CrmPrivilegeCheck($session, $policy),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(ConnectionReportService::class),
+			$this->createStub(IGroupManager::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(ConnectionReportService::class),
 		);
 
 		$response = $controller->clickToDial();
@@ -128,18 +128,18 @@ class CtiClickToDialGoldenTest extends TestCase {
 	 * @return CtiController
 	 */
 	private function controllerFor(array $params, array $context): CtiController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => array_key_exists($key, $params) === true ? $params[$key] : $default);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($context['uid'] !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($context['uid']);
 		}
 
 		$session->method('getUser')->willReturn($user);
 		$policy = $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $context['privileged'], 'mayAccess' => $context['privileged']]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($context['admin']);
 		return new CtiController($request, $context['service'], new CrmPrivilegeCheck($session, $policy), $groups, $context['logger'], $context['reports']);
 	}//end controllerFor()
@@ -151,13 +151,13 @@ class CtiClickToDialGoldenTest extends TestCase {
 	 */
 	public function testUpdateConfigIsExact(): void {
 		$calls  = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context = []) use (&$calls): void {
 				$calls[] = ['info', $message, $context];
 			}
 		);
-		$service = $this->createMock(CtiService::class);
+		$service = $this->createStub(CtiService::class);
 		$service->method('saveConfig')->willReturnCallback(
 			function (array $payload) use (&$calls): array {
 				$calls[] = ['save', $payload];
@@ -165,7 +165,7 @@ class CtiClickToDialGoldenTest extends TestCase {
 			}
 		);
 		$service->method('testConnection')->willReturn(['ok' => true]);
-		$reports = $this->createMock(ConnectionReportService::class);
+		$reports = $this->createStub(ConnectionReportService::class);
 		$reports->method('reportCtiCheck')->willReturnCallback(
 			function (array $outcome) use (&$calls): bool {
 				$calls[] = ['report', $outcome];
@@ -206,13 +206,13 @@ class CtiClickToDialGoldenTest extends TestCase {
 	 */
 	public function testDispositionIsExact(): void {
 		$calls  = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message, array $context = []) use (&$calls): void {
 				$calls[] = ['error', $message, $context];
 			}
 		);
-		$service = $this->createMock(CtiService::class);
+		$service = $this->createStub(CtiService::class);
 		$service->method('processDisposition')->willReturnCallback(
 			function (string $interactionId, string $subject, string $outcome, string $notes = '', string $queue = '') use (&$calls): array {
 				$calls[] = ['process', $interactionId, $subject, $outcome, $notes, $queue];
@@ -227,7 +227,7 @@ class CtiClickToDialGoldenTest extends TestCase {
 				return ['ok' => true, 'taskId' => 't-1'];
 			}
 		);
-		$context = ['uid' => 'agent-1', 'privileged' => true, 'admin' => false, 'service' => $service, 'logger' => $logger, 'reports' => $this->createMock(ConnectionReportService::class)];
+		$context = ['uid' => 'agent-1', 'privileged' => true, 'admin' => false, 'service' => $service, 'logger' => $logger, 'reports' => $this->createStub(ConnectionReportService::class)];
 		$answer = function (array $params, array $over = []) use ($context): array {
 			$response = $this->controllerFor($params, $over + $context)->disposition('cm-1');
 			return [$response->getStatus(), $response->getData()];

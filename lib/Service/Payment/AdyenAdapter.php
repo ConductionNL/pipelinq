@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Payment;
 
 use OCA\Pipelinq\Service\Payment\Support\PspReplies;
+use Override;
 
 /**
  * Adyen payment adapter.
@@ -60,7 +61,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'adyen';
 	}//end getName()
@@ -70,7 +71,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string The display name.
 	 */
-	#[\Override]
+	#[Override]
 	protected function label(): string {
 		return 'Adyen';
 	}//end label()
@@ -80,7 +81,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return array<string, string> The API-key header.
 	 */
-	#[\Override]
+	#[Override]
 	protected function authHeaders(): array {
 		return ['X-API-Key' => $this->credential(key: 'apiKey')];
 	}//end authHeaders()
@@ -96,7 +97,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
-	#[\Override]
+	#[Override]
 	public function initiate(array $transactionData, float $amount, string $paymentMethod): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		$merchantAccount = $this->configValue(key: 'merchantAccount', default: '');
@@ -167,7 +168,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
-	#[\Override]
+	#[Override]
 	public function capture(string $sessionId): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		$merchantAccount = $this->configValue(key: 'merchantAccount', default: '');
@@ -195,7 +196,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 */
-	#[\Override]
+	#[Override]
 	public function refund(string $sessionId, string $reason): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		$merchantAccount = $this->configValue(key: 'merchantAccount', default: '');
@@ -227,7 +228,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
-	#[\Override]
+	#[Override]
 	public function validateWebhook(string $rawPayload, string $signature): bool {
 		$secret = $this->webhookSecret(rawPayload: $rawPayload, signature: $signature);
 		if ($secret === '') {
@@ -262,7 +263,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
-	#[\Override]
+	#[Override]
 	public function parseWebhook(array $payload): array {
 		$item = $payload;
 		if (isset($payload['notificationItems'][0]['NotificationRequestItem']) === true) {
@@ -289,7 +290,7 @@ class AdyenAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
-	#[\Override]
+	#[Override]
 	public function testConnection(): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		$merchantAccount = $this->configValue(key: 'merchantAccount', default: '');

@@ -59,6 +59,7 @@ use OCA\Pipelinq\Service\Social\SocialPublicationStore;
 use OCA\Pipelinq\Util\ConfiguredTenantId;
 use OCA\Pipelinq\Service\Support\SocialSpendBudget;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * The daily metrics pull, the normalisation and the engagement ranking.
@@ -113,7 +114,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
-	#[\Override]
+	#[Override]
 	public function pullAll(): array {
 		$updated = 0;
 		$failed = 0;
@@ -277,7 +278,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
 	 */
-	#[\Override]
+	#[Override]
 	public function ranking(string $network = '', int $limit = 50): array {
 		$followers = [];
 		foreach ($this->accounts->listAccounts()['data'] as $account) {
@@ -323,7 +324,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-social-performance-is-summed-per-network-for-a-period
 	 */
-	#[\Override]
+	#[Override]
 	public function networkTotals(int $days = 30): array {
 		$since = (new DateTimeImmutable('-' . max(1, $days) . ' days'))->getTimestamp();
 
@@ -352,11 +353,15 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 		$engagement = $this->engagementOf(metrics: $metrics);
 		$audience = (int)($followers[(string)($publication['accountId'] ?? '')] ?? 0);
 
+		$rate = $this->rateOf(engagement: $engagement, audience: $audience);
+
 		return $this->identityOf(publication: $publication) + [
+			'networkLabel' => NetworkTotals::labelOf(network: (string)($publication['network'] ?? '')),
 			'metrics' => $metrics,
 			'engagement' => $engagement,
 			'followerCount' => $audience,
-			'engagementRate' => $this->rateOf(engagement: $engagement, audience: $audience),
+			'engagementRate' => $rate,
+			'engagementPercent' => $this->percentOf(rate: $rate),
 		];
 	}//end rankRow()
 
@@ -427,6 +432,21 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 
 		return null;
 	}//end rateOf()
+
+	/**
+	 * A rate as the percentage a table shows, or null when there is no rate.
+	 *
+	 * @param float|null $rate The engagement rate, a fraction.
+	 *
+	 * @return float|null The rate times 100, to two decimals.
+	 */
+	private function percentOf(?float $rate): ?float {
+		if ($rate === null) {
+			return null;
+		}
+
+		return round(($rate * 100.0), 2);
+	}//end percentOf()
 
 	/**
 	 * Make one metered read through the broker.

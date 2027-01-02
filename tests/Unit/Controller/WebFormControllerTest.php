@@ -56,7 +56,7 @@ class WebFormControllerTest extends TestCase {
 	 * @return WebFormController The controller.
 	 */
 	private function controller(array $params, array $headers = []): WebFormController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($headers[$name] ?? ''));
 		$this->intake = $this->createMock(WebFormIntakeService::class);
@@ -141,7 +141,7 @@ class WebFormControllerTest extends TestCase {
 	 */
 	public function testUnexpectedFailureAnswers503(): void {
 		$controller = $this->controller(['source' => ['not', 'a', 'string']]);
-		$this->intake->method('submitByKey')->with('')->willThrowException(new RuntimeException('boom'));
+		$this->intake->expects($this->once())->method('submitByKey')->with('')->willThrowException(new RuntimeException('boom'));
 
 		$response = $controller->submitBySource();
 

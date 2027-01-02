@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Util\ContrastRatioCalculator;
 use OCP\AppFramework\Http;
+use Override;
 
 /**
  * Resolves and persists portal tenant configuration.
@@ -155,7 +156,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function getConfig(string $tenantId): ?array {
 		return $this->repository->findOneBy(self::SCHEMA, ['tenantId' => $tenantId]);
 	}//end getConfig()
@@ -176,7 +177,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function getAdminConfig(string $tenantId): array {
 		$stored = $this->getConfig(tenantId: $tenantId);
 		if ($stored === null) {
@@ -197,7 +198,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function getPublicConfig(string $tenantId): array {
 		$config = ($this->getConfig(tenantId: $tenantId) ?? $this->defaults(tenantId: $tenantId));
 		$public = [];
@@ -225,7 +226,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function saveConfig(string $tenantId, array $config): array {
 		$config['tenantId'] = $tenantId;
 		$this->assertContrast(config: $config);
@@ -246,7 +247,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 * @return array<int, array<string, mixed>> The configs.
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
-	#[\Override]
+	#[Override]
 	public function listConfigs(): array {
 		$configs = [];
 		foreach ($this->repository->findAll(self::SCHEMA) as $config) {
@@ -296,7 +297,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function requireFeature(string $tenantId, string $feature): void {
 		if ($this->isFeatureEnabled(tenantId: $tenantId, feature: $feature) === false) {
 			throw new PortalException(

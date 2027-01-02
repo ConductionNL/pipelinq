@@ -61,11 +61,13 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 * @param CtiService $ctiService Reads the telephony configuration.
 	 * @param TicketService $ticketService Reads the contactmoments the webhook wrote.
 	 * @param MirroredCallReader $mirror Reads the agent's open call from the call mirror.
+	 * @param ScreenPopRecord|null $record Remembers what the configuration says, for the app page.
 	 */
 	public function __construct(
 		private CtiService $ctiService,
 		private TicketService $ticketService,
 		private MirroredCallReader $mirror,
+		private ?ScreenPopRecord $record = null,
 	) {
 	}//end __construct()
 
@@ -80,9 +82,10 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
-	#[\Override]
+	#[Override]
 	public function forAgent(string $userId, ?int $now = null): array {
 		$config   = $this->ctiService->loadConfig();
+		$this->record?->remember(config: $config);
 		$mirrored = $this->mirror->isActive();
 		if ($userId === '' || self::possibleUnder(config: $config, mirrored: $mirrored) === false) {
 			return ['enabled' => false, 'delayMs' => 0, 'call' => null];
@@ -151,7 +154,10 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 */
 	#[Override]
 	public function isPossible(): bool {
-		return self::possibleUnder(config: $this->ctiService->loadConfig(), mirrored: $this->mirror->isActive());
+		$config = $this->ctiService->loadConfig();
+		$this->record?->remember(config: $config);
+
+		return self::possibleUnder(config: $config, mirrored: $this->mirror->isActive());
 	}//end isPossible()
 
 	/**

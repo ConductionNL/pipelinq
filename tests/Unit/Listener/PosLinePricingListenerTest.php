@@ -67,9 +67,9 @@ class PosLinePricingListenerTest extends TestCase {
 	 * @return PosLinePricingListener The listener.
 	 */
 	private function listener(string $priceMode): PosLinePricingListener {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => ($key === 'posTransactionLine_schema' ? 'line' : 'tx'));
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(PosSaleStore::makeEntity(object: ['priceMode' => $priceMode], schema: 'tx'));
 		$pos = (new \ReflectionClass(PosTransactionService::class))->newInstanceWithoutConstructor();
 		$pricer = new PosLinePricer(pos: $pos, objects: new PosCartObjects(objects: $objects, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig)));

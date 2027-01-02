@@ -63,7 +63,7 @@ class LeadStageStatusListenerTest extends TestCase {
 			]
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		if ($readable === true) {
 			$objects->method('find')->willReturn($pipeline);
 		} else if ($readable === null) {
@@ -72,7 +72,7 @@ class LeadStageStatusListenerTest extends TestCase {
 			$objects->method('find')->willThrowException(new RuntimeException('gone'));
 		}
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'r-1',
@@ -81,7 +81,7 @@ class LeadStageStatusListenerTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		return new LeadStageStatusListener(new LeadStageEntry($objects, $config, $this->createMock(LoggerInterface::class)));
+		return new LeadStageStatusListener(new LeadStageEntry($objects, $config, $this->createStub(LoggerInterface::class)));
 	}//end listener()
 
 	/**

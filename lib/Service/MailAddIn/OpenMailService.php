@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\TicketService;
 use OutOfBoundsException;
+use Override;
 
 /**
  * Looks up a mail's sender and logs a mail as a contact moment.
@@ -93,7 +94,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-the-pane-shows-the-senders-record-or-adds-it-req-mai-002
 	 */
-	#[\Override]
+	#[Override]
 	public function lookup(string $email): array {
 		$email = strtolower(trim($email));
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
@@ -161,7 +162,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-the-pane-shows-the-senders-record-or-adds-it-req-mai-002
 	 */
-	#[\Override]
+	#[Override]
 	public function addSender(string $name, string $email, string $client = ''): array {
 		$form = self::senderForm(name: $name, email: $email);
 		return $this->contactSync->createWithContact(objectType: 'contact', form: $this->withSenderClient(form: $form, client: trim($client)));
@@ -228,7 +229,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-a-mail-can-be-logged-as-a-contact-moment-req-mai-003
 	 */
-	#[\Override]
+	#[Override]
 	public function logMail(string $entityType, string $entityId, string $subject, string $sentAt, string $preview): array {
 		$payload = $this->contactMomentFor(entityType: $entityType, entityId: $entityId);
 		$mail = ['title' => $this->required(value: $subject, field: 'subject'), 'occurredAt' => $this->occurredAt(sentAt: $sentAt)];

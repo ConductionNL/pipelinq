@@ -9,40 +9,21 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 		</a>
 		<header v-if="!embedded && authenticated" class="portal-header">
 			<span class="portal-brand">{{ brandName }}</span>
-			<nav class="portal-nav" :aria-label="t('pipelinq', 'Portal navigation')">
-				<router-link to="/dashboard">
-					{{ t('pipelinq', 'Documents') }}
-				</router-link>
-				<router-link to="/requests">
-					{{ t('pipelinq', 'Requests') }}
-				</router-link>
-				<router-link to="/profile">
-					{{ t('pipelinq', 'My details') }}
-				</router-link>
-				<button class="portal-button-link" @click="logout">
-					{{ t('pipelinq', 'Log out') }}
-				</button>
-			</nav>
 		</header>
 		<main id="portal-main-content" class="portal-main" tabindex="-1">
 			<router-view />
 		</main>
-		<PortalSessionWarning v-if="!embedded" />
 	</div>
 </template>
 
 <script>
-import PortalSessionWarning from './components/PortalSessionWarning.vue'
-import { clearToken, getToken, portalApi } from './portalApi.js'
 import { isAuthenticated } from './portalRoutes.js'
 
 export default {
 	name: 'PortalApp',
-	components: { PortalSessionWarning },
 	data() {
 		return {
 			brandName: t('pipelinq', 'Customer portal'),
-			isB2b: false,
 			embedded: window.self !== window.top,
 		}
 	},
@@ -50,41 +31,6 @@ export default {
 	computed: {
 		authenticated() {
 			return isAuthenticated()
-		},
-	},
-
-	/**
-	 * @spec exclude the shell reads the signed-in client's account type; no requirement governs it
-	 */
-	async mounted() {
-		if (this.authenticated) {
-			try {
-				const profile = await portalApi.profile()
-				this.isB2b = profile.accountType === 'b2b'
-			} catch {
-				// ignore
-			}
-		}
-	},
-
-	methods: {
-		/**
-		 * @spec exclude portal session handling has no owning requirement. customer-portal
-		 *   specifies only the origin allow-list, portal-contribution only
-		 *   audience contribution
-		 */
-		async logout() {
-			try {
-				await portalApi.logout()
-			} catch {
-				// best-effort
-			}
-			clearToken()
-			this.$router.push('/login')
-		},
-
-		hasToken() {
-			return !!getToken()
 		},
 	},
 }

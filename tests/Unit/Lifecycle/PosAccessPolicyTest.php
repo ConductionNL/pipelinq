@@ -44,14 +44,14 @@ class PosAccessPolicyTest extends TestCase {
 	 * @return PosAccessPolicy The policy under test.
 	 */
 	private function policy(array $admins, array $config, array $groups): PosAccessPolicy {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($config): string {
 				return $config[$key] ?? $default;
 			}
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			fn (string $uid): bool => ($admins[$uid] ?? false)
 		);

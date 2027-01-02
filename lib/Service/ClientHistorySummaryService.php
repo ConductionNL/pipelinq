@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -107,7 +108,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function available(): bool {
 		return ($this->provider() !== null);
 	}//end available()
@@ -126,7 +127,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function summarise(string $clientId, string $viewer, ?DateTimeImmutable $now = null): array {
 		$factory = $this->provider();
 		if ($factory === null) {
@@ -298,7 +299,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 		}
 
 		if (is_numeric($lead['value'] ?? null) === true) {
-			$parts[] = 'value ' . $lead['value'];
+			$parts[] = 'value ' . (string)$lead['value'];
 		}
 
 		return implode('; ', $parts);

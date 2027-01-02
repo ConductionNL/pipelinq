@@ -173,14 +173,14 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			'supplier_schema' => 'schema-supplier',
 			'sourceRecord_schema' => 'schema-src',
 		];
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		$objects = $this->objectDouble(scenario: $scenario);
 		$contacts = $this->contactsDouble(scenario: $scenario);
-		$container = $this->createMock(type: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Service\ObjectService' => $objects,
@@ -188,7 +188,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			}
 		);
 
-		$vcard = $this->createMock(type: ContactVcardService::class);
+		$vcard = $this->createStub(type: ContactVcardService::class);
 		$vcard->method('syncToContacts')->willReturnCallback(
 			function (string $type, string $id) use ($scenario): ?string {
 				$this->trace[] = ['syncToContacts' => [$type, preg_replace('/^pvm-ingest-.+$/', 'pvm-ingest-<uniqid>', $id)]];
@@ -196,7 +196,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(type: LoggerInterface::class);
+		$logger = $this->createStub(type: LoggerInterface::class);
 		foreach (['error', 'warning', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context = []) use ($level): void {
@@ -206,7 +206,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 		}
 
 		$step = new IngestProductVendorMaster(
-			appManager: $this->createMock(type: IAppManager::class),
+			appManager: $this->createStub(type: IAppManager::class),
 			appConfig: $appConfig,
 			contactVcardService: $vcard,
 			container: $container,

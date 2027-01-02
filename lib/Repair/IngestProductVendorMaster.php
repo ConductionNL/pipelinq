@@ -59,6 +59,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -155,7 +156,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 *
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Ingest shillinq product and vendor master-data export into pipelinq (idempotent)';
 	}//end getName()
@@ -173,7 +174,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 *
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$export = $this->readExport(output: $output);
 		if ($export === null) {

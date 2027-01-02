@@ -81,7 +81,7 @@ class CloudExportAdaptersTest extends TestCase
      */
     private function adapter(string $class): AbstractOpenConnectorSink
     {
-        return new $class($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class));
+        return new $class($this->createStub(ContainerInterface::class), $this->createStub(LoggerInterface::class));
     }//end adapter()
 
     /**

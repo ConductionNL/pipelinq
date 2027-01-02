@@ -34,6 +34,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Sets `createdBy` on a task that is being created without one.
@@ -68,7 +69,7 @@ class TaskCreatedByCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/user-fields/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;

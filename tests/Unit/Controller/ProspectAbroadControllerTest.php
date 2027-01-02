@@ -50,7 +50,7 @@ class ProspectAbroadControllerTest extends TestCase {
 			$user = $this->createConfiguredMock(IUser::class, ['getUID' => $uid]);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ProspectAbroadController(

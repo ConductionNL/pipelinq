@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\TicketPhoneNumberInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,7 +75,7 @@ class TicketPhoneE164Listener implements IEventListener {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.2
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->normaliseTicketPhone(event: $event, entity: $event->getObject());

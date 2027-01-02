@@ -85,7 +85,6 @@ use Throwable;
 #[CoversClass(\OCA\Pipelinq\Service\PointsRuleEngine::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Portal\PortalObjectRepository::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalRequestService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\PosBookkeepingService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\PosCustomerLinkService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\PosPaymentService::class)]
@@ -188,7 +187,6 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Service\\Portal\\MainRegisterReader', 'OCA\\Pipelinq\\Service\\Portal\\MainRegisterReader', 'toArray'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'toArray'],
-		['OCA\\Pipelinq\\Service\\Portal\\PortalRequestService', 'OCA\\Pipelinq\\Service\\Portal\\PortalRequestService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\PosBookkeepingService', 'OCA\\Pipelinq\\Service\\PosBookkeepingService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PosCustomerLinkService', 'OCA\\Pipelinq\\Service\\PosCustomerLinkService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PosPaymentService', 'OCA\\Pipelinq\\Service\\PosPaymentService', 'toArray'],
@@ -209,7 +207,6 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Service\\WalkInQueueService', 'OCA\\Pipelinq\\Service\\WalkInQueueService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\WebhookProcessorService', 'OCA\\Pipelinq\\Service\\WebhookProcessorService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\WhatsAppAdapter', 'OCA\\Pipelinq\\Service\\WhatsAppAdapter', 'toArray'],
-		['OCA\\Pipelinq\\Service\\Portal\\AbstractPortalReadFacade', 'OCA\\Pipelinq\\Service\\Portal\\PortalContractService', 'objectId'],
 	];
 
 	/**

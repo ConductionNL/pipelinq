@@ -324,6 +324,6 @@ describe('RoutingSuggestionSection', () => {
 			readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
 		)
 		const leads = manifest.pages.find((p) => p.id === 'Leads')
-		expect(leads.config.columns).toContain('category')
+		expect(leads.config.columns.map((c) => (typeof c === 'string' ? c : c.key))).toContain('category')
 	})
 })

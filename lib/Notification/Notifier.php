@@ -31,6 +31,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
+use Override;
 
 /**
  * Notifier for Pipelinq notifications.
@@ -47,6 +48,7 @@ class Notifier implements INotifier {
 		'lead_assigned' => 'assignment',
 		'request_assigned' => 'assignment',
 		'ticket_assigned' => 'assignment',
+		'ticket_reassigned_away' => 'assignment',
 		'task_assigned' => 'assignment',
 		'task_reassigned' => 'assignment',
 		'lead_lost' => 'assignment',
@@ -114,7 +116,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -126,7 +128,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(AppIdentity::APP_ID)->t('Pipelinq');
 	}//end getName()
@@ -141,7 +143,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException();
@@ -256,22 +258,52 @@ class Notifier implements INotifier {
 	 * @return void
 	 */
 	private function applyAssignmentSubject(INotification $notification, array $context): void {
-		['l' => $l, 'title' => $title] = $context;
-		$texts = match ($notification->getSubject()) {
-			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
-			'request_assigned' => [$l->t('Request assigned: %s', [$title]), $l->t('Request assigned: {title}')],
-			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
-			'task_assigned' => [$l->t('Task assigned: %s', [$title]), $l->t('Task assigned: {title}')],
-			'task_reassigned' => [$l->t('Task reassigned to you: %s', [$title]), $l->t('Task reassigned to you: {title}')],
-			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
-		};
+		$texts = $this->assignmentTexts(subject: $notification->getSubject(), context: $context);
 
 		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 
 		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true) {
-			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
+			$this->applyTaskAssignmentMessage(notification: $notification, l: $context['l'], params: (array)$context['params']);
 		}
 	}//end applyAssignmentSubject()
+
+	/**
+	 * The plain and the rich subject of an item assigned, reassigned or lost.
+	 *
+	 * @param string $subject The notification subject.
+	 * @param array<string, mixed> $context The translator (`l`), the parameters and the title.
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich subject.
+	 */
+	private function assignmentTexts(string $subject, array $context): array {
+		['l' => $l, 'title' => $title] = $context;
+		return match ($subject) {
+			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
+			'request_assigned' => [$l->t('Request assigned: %s', [$title]), $l->t('Request assigned: {title}')],
+			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
+			'ticket_reassigned_away' => $this->reassignedAwayTexts(l: $l, params: (array)$context['params']),
+			'task_assigned' => [$l->t('Task assigned: %s', [$title]), $l->t('Task assigned: {title}')],
+			'task_reassigned' => [$l->t('Task reassigned to you: %s', [$title]), $l->t('Task reassigned to you: {title}')],
+			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
+		};
+	}//end assignmentTexts()
+
+	/**
+	 * The texts of a request that moved to a colleague: plain, and with the title as a link.
+	 *
+	 * @param IL10N $l The translator.
+	 * @param array<string, mixed> $params The notification's parameters; `newAssignee` is who has the request now.
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich subject.
+	 */
+	private function reassignedAwayTexts(IL10N $l, array $params): array {
+		$newAssignee = (string)($params['newAssignee'] ?? '');
+
+		return [
+			$l->t('Request \'%1$s\' has been reassigned to %2$s', [(string)($params['title'] ?? ''), $newAssignee]),
+			str_replace('{newAssignee}', $newAssignee, $l->t('Request \'{title}\' has been reassigned to {newAssignee}')),
+		];
+	}//end reassignedAwayTexts()
 
 	/**
 	 * The message of a task assigned or reassigned: its deadline and, when

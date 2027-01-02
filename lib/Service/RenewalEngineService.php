@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RenewalEngineServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -195,7 +196,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-window-detection
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
-	#[\Override]
+	#[Override]
 	public function processContract(array $contract, string $today): string {
 		$uuid = $this->uuidOf(contract: $contract);
 
@@ -282,7 +283,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
-	#[\Override]
+	#[Override]
 	public function reconcile(array $contract): string {
 		$outcome = (string)($contract['renewalLeadOutcome'] ?? '');
 

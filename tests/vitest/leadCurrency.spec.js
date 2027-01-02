@@ -76,9 +76,12 @@ describe('the screens use them', () => {
 		expect(settings).toContain('exchange_rates: rates')
 	})
 
-	it('the leads list shows the currency next to the value', () => {
+	it('the leads list shows the currency with the value', () => {
 		const manifest = JSON.parse(read('src/manifest.json'))
 		const columns = manifest.pages.find((p) => p.id === 'Leads').config.columns
-		expect(columns.indexOf('currency')).toBe(columns.indexOf('value') + 1)
+		// The board draws the amount with its own currency in one cell.
+		expect(columns.find((column) => column.key === 'value')).toMatchObject({
+			formatter: 'objectCurrency',
+		})
 	})
 })

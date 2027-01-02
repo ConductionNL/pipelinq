@@ -113,13 +113,13 @@ class ProductStockControllerTest extends TestCase {
 	 * @return ProductStockController
 	 */
 	private function controller(bool $shillinq = true, bool $signedIn = true, string $slug = '', bool $brokenContainer = false): ProductStockController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($brokenContainer === true) {
 			$container->method('get')->willThrowException(new \RuntimeException('no OpenRegister'));
 		} else {
 			$container->method('get')->willReturn($this->store);
 		}
-		$reader = new class ($shillinq, $container, $this->createMock(LoggerInterface::class)) extends ShillinqStockReader {
+		$reader = new class ($shillinq, $container, $this->createStub(LoggerInterface::class)) extends ShillinqStockReader {
 			/**
 			 * Constructor.
 			 *
@@ -140,17 +140,17 @@ class ProductStockControllerTest extends TestCase {
 				return $this->installed;
 			}
 		};
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($slug);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ProductStockController($this->createMock(IRequest::class), $reader, $container, $appConfig, $session);
+		return new ProductStockController($this->createStub(IRequest::class), $reader, $container, $appConfig, $session);
 	}//end controller()
 
 	/**

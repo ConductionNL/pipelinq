@@ -56,7 +56,7 @@ class MyWorkMeetingsControllerTest extends TestCase {
 			$service->expects($this->atMost(allowedInvocations: 1))->method('upcoming')->with('daan')->willReturn($meetings);
 		}
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
 			$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => $uid]);

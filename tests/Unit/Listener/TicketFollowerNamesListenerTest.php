@@ -35,7 +35,7 @@ class TicketFollowerNamesListenerTest extends TestCase {
 	 * @return TicketFollowerNamesListener
 	 */
 	private function listener(): TicketFollowerNamesListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
 				'ticket_schema'  => '40',
@@ -49,7 +49,7 @@ class TicketFollowerNamesListenerTest extends TestCase {
 			'c-bram'   => ['name' => 'Bram Kok', 'client' => 'org-1'],
 			'c-eva'    => ['name' => 'Eva Smit', 'client' => 'org-2'],
 		];
-		$objects  = $this->createMock(ObjectServiceInterface::class);
+		$objects  = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use ($contacts): ?ObjectEntity {
 				if ($id === 'c-broken') {

@@ -41,6 +41,7 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -100,7 +101,7 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
-	#[\Override]
+	#[Override]
 	public function processPosTransaction(string $customerId, array $transaction): array {
 		if ($customerId === '') {
 			return [];

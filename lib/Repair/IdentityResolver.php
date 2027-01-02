@@ -184,7 +184,7 @@ final class IdentityResolver {
 			return ['status' => 'unresolved', 'contactsUid' => null];
 		}
 
-		$this->sources->write(pass: $pass, object: $object, currentMasterEntity: $contactsUid);
+		$this->sources->write(pass: $pass, link: new IdentityLink(object: $object, contactsUid: $contactsUid));
 
 		return ['status' => 'linked', 'contactsUid' => $contactsUid];
 	}//end resolveObject()
@@ -204,7 +204,7 @@ final class IdentityResolver {
 		if ($contactsUid !== null) {
 			$linked = $object;
 			$linked['contactsUid'] = $contactsUid;
-			$this->persistContactsUid(collection: $pass->collection, object: $linked);
+			$this->store->saveContactsUid(collection: $pass->collection, object: $linked);
 			return $contactsUid;
 		}
 
@@ -213,30 +213,6 @@ final class IdentityResolver {
 		// It writes the vCard AND stores contactsUid back on the object.
 		return $this->matcher->createViaSync(objectType: $pass->kind->objectType, objectId: self::objectIdOf(object: $object));
 	}//end resolveContactsUid()
-
-	/**
-	 * Persist a matched contactsUid back on the object, keeping every existing
-	 * identity field in place as the mirror (non-destructive). A failed save is logged.
-	 *
-	 * @param IdentityCollection  $collection The collection the object belongs to.
-	 * @param array<string,mixed> $object     The pipelinq object carrying its resolved contactsUid.
-	 *
-	 * @return void
-	 */
-	private function persistContactsUid(IdentityCollection $collection, array $object): void {
-		$objectId = self::objectIdOf(object: $object);
-		$payload  = $object;
-		unset($payload['@self']);
-
-		try {
-			$this->store->save(collection: $collection, object: $payload, uuid: $objectId);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Identity unify: failed to persist contactsUid on object',
-				['objectId' => $objectId, 'exceptionClass' => get_class($e), 'exception' => $e->getMessage()]
-			);
-		}
-	}//end persistContactsUid()
 
 	/**
 	 * The id of a pipelinq object: its id, else its uuid, else empty.

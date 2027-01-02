@@ -52,6 +52,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -100,7 +101,7 @@ class BackfillLeadRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Backfill the pipeline and stage every lead requires';
 	}//end getName()
@@ -179,7 +180,7 @@ class BackfillLeadRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');

@@ -35,16 +35,16 @@ class TaskClaimAssigneeListenerTest extends TestCase {
 	 * @return TaskClaimAssigneeListener The listener.
 	 */
 	private function listener(?string $uid = 'petra'): TaskClaimAssigneeListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['task_schema' => 's-task'][$key] ?? $default
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}

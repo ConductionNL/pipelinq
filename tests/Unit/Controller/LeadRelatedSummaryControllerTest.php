@@ -52,14 +52,14 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 	 * @return LeadRelatedSummaryController The controller.
 	 */
 	private function controller(bool $mayAccess): LeadRelatedSummaryController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$entity = new ObjectEntity();
 		$entity->setUuid('l1');
 		$entity->setObject(['client' => 'c1', 'assignee' => 'someone']);
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 		$summary = $this->createMock(LeadRelatedSummary::class);
 		$summary->method('forLead')->willReturn(['earlier' => '2 earlier deals, both won', 'hours' => '14.5']);
@@ -96,13 +96,13 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 	public function testSignedOutAndUnreadableLeads(): void {
 		$summary = $this->createMock(LeadRelatedSummary::class);
 		$summary->expects($this->never())->method('forLead');
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnOnConsecutiveCalls(
 			$this->throwException(new \RuntimeException('db down')),
 			null
 		);
 		$build = function (?IUser $user) use ($summary, $objects): LeadRelatedSummaryController {
-			$session = $this->createMock(IUserSession::class);
+			$session = $this->createStub(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 
 			return new LeadRelatedSummaryController(

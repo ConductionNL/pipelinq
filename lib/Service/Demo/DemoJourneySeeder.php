@@ -315,7 +315,10 @@ class DemoJourneySeeder {
 		}
 
 		try {
-			$this->container->get(JourneyService::FLOW_SERVICE)->delete($flowUuid);
+			$flowService = $this->container->get(JourneyService::FLOW_SERVICE);
+			if (is_object($flowService) === true && method_exists($flowService, 'delete') === true) {
+				$flowService->delete($flowUuid);
+			}
 		} catch (\Throwable $e) {
 			$this->logger->info(
 				'Pipelinq demo seed: left a demo journey flow in place',

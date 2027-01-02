@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\PreferenceCentreServiceInterface;
 use OCA\Pipelinq\Service\ListTokenService;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\SubscriptionService;
+use Override;
 
 /**
  * PreferenceCentreService — read and save a subscriber's list choices.
@@ -72,7 +73,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
-	#[\Override]
+	#[Override]
 	public function preferencesUrlFor(string $contactId): string {
 		return $this->tokens->preferencesUrl(
 			token: $this->tokens->signPreferencesToken(contactId: $contactId),
@@ -93,7 +94,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
-	#[\Override]
+	#[Override]
 	public function preferencesForToken(string $token): ?array {
 		$contactId = $this->contactIdFor(token: $token);
 		if ($contactId === null) {
@@ -159,7 +160,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
-	#[\Override]
+	#[Override]
 	public function savePreferences(string $token, array $selectedListIds): array {
 		$contactId = $this->contactIdFor(token: $token);
 		if ($contactId === null) {

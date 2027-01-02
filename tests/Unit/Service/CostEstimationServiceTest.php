@@ -67,7 +67,7 @@ class CostEstimationServiceTest extends TestCase {
 	 */
 	private function service(string $override): CostEstimationService {
 		$config = $this->createMock(type: IAppConfig::class);
-		$config->method('getValueString')->with('pipelinq', 'messaging.price_table_json', '')->willReturn($override);
+		$config->method('getValueString')->willReturnMap([['pipelinq', 'messaging.price_table_json', '', $override]]);
 
 		return new CostEstimationService(appConfig: $config, logger: $this->logger);
 	}//end service()

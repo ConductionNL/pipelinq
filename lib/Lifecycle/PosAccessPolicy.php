@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Lifecycle;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Authorization predicates shared by the POS lifecycle guards.
@@ -93,7 +94,7 @@ class PosAccessPolicy implements PosAccessPolicyInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function canAccessTransaction(array $object, string $userId): bool {
 		if ($userId === '') {
 			return false;
@@ -126,7 +127,7 @@ class PosAccessPolicy implements PosAccessPolicyInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#4.2
 	 */
-	#[\Override]
+	#[Override]
 	public function isPosUser(string $userId): bool {
 		return $this->groupGate()->admits(userId: $userId, group: $this->posGroup());
 	}//end isPosUser()
@@ -144,7 +145,7 @@ class PosAccessPolicy implements PosAccessPolicyInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function isManager(string $userId): bool {
 		return $this->groupGate()->admits(userId: $userId, group: new ConfiguredGroup(key: self::MANAGER_GROUP_KEY));
 	}//end isManager()

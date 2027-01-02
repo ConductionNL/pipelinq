@@ -43,6 +43,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -131,7 +132,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
-	#[\Override]
+	#[Override]
 	public function getSourceId(): string {
 		return self::SOURCE_ID;
 	}//end getSourceId()
@@ -144,7 +145,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
-	#[\Override]
+	#[Override]
 	public function isEnabled(): bool {
 		return $this->resolveContext() !== null;
 	}//end isEnabled()
@@ -159,7 +160,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
-	#[\Override]
+	#[Override]
 	public function harvest(string $caseUuid, array $case): array {
 		$subjectId = (string)($case['subjectId'] ?? '');
 		if ($subjectId === '') {

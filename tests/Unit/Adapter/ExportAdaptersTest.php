@@ -67,10 +67,10 @@ class ExportAdaptersTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
-		return new $class($container, $this->createMock(LoggerInterface::class));
+		return new $class($container, $this->createStub(LoggerInterface::class));
 	}//end adapter()
 
 	/**

@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
-use OCA\Pipelinq\Service\Portal\PortalAuthService;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -43,13 +42,12 @@ final class PortalSessionOpensNoNextcloudLoginTest extends TestCase {
 	private const LOGIN_TYPES = ['OCP\\IUserSession', 'OCP\\ISession', 'OCP\\IUserManager', 'OC\\User\\Session'];
 
 	/**
-	 * The services that sign a client in and keep the portal session.
+	 * The service that keeps the portal session.
 	 *
 	 * @return array<string, array{0: class-string}>
 	 */
 	public static function portalSessionServices(): array {
 		return [
-			'sign-in' => [PortalAuthService::class],
 			'session' => [PortalSessionManager::class],
 		];
 	}//end portalSessionServices()

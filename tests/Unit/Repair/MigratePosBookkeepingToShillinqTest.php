@@ -194,7 +194,7 @@ class MigratePosBookkeepingToShillinqTest extends TestCase {
 			}
 		};
 		$objects->rows = $rows;
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
+		$this->container->expects($this->atLeastOnce())->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
 		return $objects;
 	}//end objects()
 

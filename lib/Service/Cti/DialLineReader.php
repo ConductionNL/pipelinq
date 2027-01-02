@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service\Cti;
 
 use OCA\Pipelinq\Kernel\Contracts\DialLineReaderInterface;
 use OCA\Pipelinq\Service\CtiService;
+use Override;
 
 /**
  * The agent's own dial line: on or off, the extension, and whether it is busy.
@@ -65,7 +66,7 @@ class DialLineReader implements DialLineReaderInterface {
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
 	 */
-	#[\Override]
+	#[Override]
 	public function forAgent(string $userId): array {
 		$off = ['enabled' => false, 'extension' => '', 'busy' => false];
 

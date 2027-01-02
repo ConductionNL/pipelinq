@@ -59,6 +59,7 @@ use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\Support\IndexesDemoLookups;
 use OCA\Pipelinq\Service\Support\MapsDemoTickets;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
+use Override;
 
 /**
  * Idempotent demo-data seeding + removal against OpenRegister.
@@ -272,7 +273,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
-	#[\Override]
+	#[Override]
 	public function listChoices(): array {
 		return self::CHOICES;
 	}//end listChoices()
@@ -284,7 +285,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
-	#[\Override]
+	#[Override]
 	public function seed(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {
@@ -542,7 +543,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
-	#[\Override]
+	#[Override]
 	public function remove(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {

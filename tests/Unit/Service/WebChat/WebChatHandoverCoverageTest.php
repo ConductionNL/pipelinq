@@ -135,7 +135,7 @@ class WebChatHandoverCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandOverMakesATicket(): void {
-		$this->messages->method('ofChat')->with('c1')->willReturn([['body' => 'hi']]);
+		$this->messages->expects($this->once())->method('ofChat')->with('c1')->willReturn([['body' => 'hi']]);
 		$this->messages->method('firstQuestion')->willReturn('Question?');
 		$this->messages->method('transcript')->willReturn('the transcript');
 		$this->messages->method('now')->willReturn('2026-12-07T10:00:00+00:00');

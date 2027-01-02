@@ -32,7 +32,7 @@ class QuoteRecallListenerTest extends TestCase {
 	 * @return QuoteRecallListener The listener.
 	 */
 	private function listener(): QuoteRecallListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['salesQuote_schema' => 's-quote'][$key] ?? $default
 		);

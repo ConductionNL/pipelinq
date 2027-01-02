@@ -48,6 +48,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -159,7 +160,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
-	#[\Override]
+	#[Override]
 	public function lastRefusal(): ?array {
 		return $this->lastRefusal;
 	}//end lastRefusal()
@@ -240,7 +241,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sendReminder(string $bookingId): bool {
 		if ($bookingId === '') {
 			return false;
@@ -282,6 +283,10 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * @param int $expiresAt Unix timestamp when the token expires.
 	 *
 	 * @return string The encoded token (URL-safe base64-free, slash-free payload).
+	 *
+	 * @psalm-suppress TaintedHardcodedSecret The key is read from the app config by
+	 * linkSecret(); psalm 7.59 reads the app id in its unreadable-config fallback as a
+	 * hardcoded secret, but that fallback is only reached when random_bytes() fails.
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */

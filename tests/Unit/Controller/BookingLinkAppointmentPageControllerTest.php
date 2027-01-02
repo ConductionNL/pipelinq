@@ -100,17 +100,17 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	private function controller(): BookingLinkAppointmentPageController {
 		$this->appointments = $this->createMock(type: BookingLinkAppointments::class);
 
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('l')->willReturnCallback(
 			static fn (string $type, \DateTime $date, array $options): string => $date->format(['full' => 'l j F Y', 'long' => 'j F Y'][$options['width']])
 		);
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => '/apps/pipelinq/' . $route . '/' . implode('/', $parameters)
 		);
 
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->posted[$key] ?? $default)
 		);

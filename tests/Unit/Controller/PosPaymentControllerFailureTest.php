@@ -81,11 +81,11 @@ class PosPaymentControllerFailureTest extends TestCase {
 	 * @return PosPaymentController
 	 */
 	private function controller(): PosPaymentController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new PosPaymentController($this->request, $this->service, $session, $l10n, $this->logger);
@@ -190,7 +190,10 @@ class PosPaymentControllerFailureTest extends TestCase {
 				return ['status' => 'refunded'];
 			}
 		);
-		$this->request->method('getParam')->with('reason', '')->willReturnOnConsecutiveCalls(['not', 'text'], '  damaged  ');
+		$this->request->expects($this->exactly(count: 2))
+			->method('getParam')
+			->with('reason', '')
+			->willReturnOnConsecutiveCalls(['not', 'text'], '  damaged  ');
 
 		$this->assertSame(['status' => 'refunded'], $this->controller()->refund('tx-1')->getData());
 		$this->controller()->refund('tx-2');

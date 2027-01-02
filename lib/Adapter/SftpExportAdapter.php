@@ -43,7 +43,7 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('sftp').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getType(): string {
 		return 'sftp';
 	}//end getType()
@@ -55,7 +55,7 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The remote path.
 	 */
-	#[\Override]
+	#[Override]
 	protected function acknowledge(array $result): string {
 		return (string)($result['remotePath'] ?? $result['path'] ?? '');
 	}//end acknowledge()

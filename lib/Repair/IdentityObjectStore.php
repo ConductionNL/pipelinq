@@ -91,9 +91,8 @@ final class IdentityObjectStore {
 	/**
 	 * Save one object of a collection as the system user.
 	 *
-	 * @param IdentityCollection  $collection The collection the object belongs to.
-	 * @param array<string,mixed> $object     The object to save.
-	 * @param string|null         $uuid       The UUID to save it under, or null for a new object.
+	 * @param IdentityCollection $collection The collection the object belongs to.
+	 * @param IdentityRecord     $record     The object and the UUID to save it under.
 	 *
 	 * @return void
 	 *
@@ -101,10 +100,11 @@ final class IdentityObjectStore {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
-	public function save(IdentityCollection $collection, array $object, ?string $uuid=null): void {
+	public function save(IdentityCollection $collection, IdentityRecord $record): void {
+		$object  = $record->object;
 		$options = new ObjectSaveOptions(
 			target: new ObjectFindTarget(register: $collection->register, schema: $collection->schema),
-			uuid: $uuid
+			uuid: $record->uuid
 		);
 		$this->execAsSystem(
 			objectService: $collection->objectService,
@@ -114,4 +114,46 @@ final class IdentityObjectStore {
 				->saveObject(object: $object, options: $options)
 		);
 	}//end save()
+
+	/**
+	 * Save a pipelinq object back under its own id, without its `@self` block.
+	 *
+	 * @param IdentityCollection  $collection The collection to save into.
+	 * @param array<string,mixed> $object     The object as read (its `id`, else `uuid`, is the UUID).
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the object service refuses the save; the caller decides how to report it.
+	 *
+	 * @spec openspec/specs/unify-client-contact/spec.md
+	 */
+	public function saveObject(IdentityCollection $collection, array $object): void {
+		$uuid = (string)($object['id'] ?? $object['uuid'] ?? '');
+		unset($object['@self']);
+		$this->save(collection: $collection, record: new IdentityRecord(object: $object, uuid: $uuid));
+	}//end saveObject()
+
+	/**
+	 * Save an object whose contactsUid was just resolved, keeping every other
+	 * identity field in place as the mirror. A failed save is logged, never thrown.
+	 *
+	 * @param IdentityCollection  $collection The collection the object belongs to.
+	 * @param array<string,mixed> $object     The object carrying its resolved contactsUid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unify-client-contact/spec.md
+	 */
+	public function saveContactsUid(IdentityCollection $collection, array $object): void {
+		$objectId = (string)($object['id'] ?? $object['uuid'] ?? '');
+
+		try {
+			$this->saveObject(collection: $collection, object: $object);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Identity unify: failed to persist contactsUid on object',
+				['objectId' => $objectId, 'exceptionClass' => get_class($e), 'exception' => $e->getMessage()]
+			);
+		}
+	}//end saveContactsUid()
 }//end class

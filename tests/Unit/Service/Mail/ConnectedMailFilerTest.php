@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailFiler::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailReader::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalRequestAttachments::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Ticket\TicketUploads::class)]
 class ConnectedMailFilerTest extends TestCase {
 
 	/**

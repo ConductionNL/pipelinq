@@ -48,7 +48,7 @@ class SharedLabelListSchemaTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$this->config = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 	}//end setUp()

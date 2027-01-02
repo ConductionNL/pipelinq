@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqWeekOverview: the page header is the shared page header with
- * "Opnieuw samenstellen" and the buildiq button, the agent line says when
- * the agent wrote the summary, and the Dutch strings are in the catalogue.
+ * Board PqWeekOverview: the page is a declared dashboard whose header action
+ * composes the review again, the body section's agent line says when the agent
+ * wrote the summary, and the Dutch strings are in the catalogue.
  *
  * @spec openspec/changes/marketing-integrated-campaigns/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
  */
@@ -28,22 +28,14 @@ const review = {
 }
 vi.mock('../../src/services/journeysApi.js', () => ({
 	fetchWeeklyReview: vi.fn(async () => review),
-	generateWeeklyReview: vi.fn(async () => review),
 }))
 vi.mock('@nextcloud/l10n', () => ({ getCanonicalLocale: () => 'en-GB' }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { template: '<button><slot /></button>' },
 	NcEmptyContent: { template: '<div />' },
 	NcLoadingIcon: { template: '<i />' },
 	NcNoteCard: { template: '<div><slot /></div>' },
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnBuildiqEditButton: { template: '<span class="buildiq" />' },
-	CnPageHeader: {
-		props: ['title', 'description'],
-		template:
-			'<header class="cn-page-header"><h1>{{ title }}</h1><p>{{ description }}</p><slot name="extra" /></header>',
-	},
 	CnStatusBadge: { props: ['label'], template: '<span>{{ label }}</span>' },
 }))
 
@@ -56,7 +48,23 @@ const nl = JSON.parse(
 ).translations
 
 /**
- * @return {Promise<object>} The mounted page.
+ * @return {object} The WeeklyReviewPage entry of the manifest fragment.
+ */
+function weeklyReviewPage() {
+	const fragment = JSON.parse(
+		fs.readFileSync(
+			path.resolve(
+				__dirname,
+				'../../src/manifest.d/79-marketing-journeys.json',
+			),
+			'utf8',
+		),
+	)
+	return fragment.pages.find((page) => page.id === 'WeeklyReviewPage')
+}
+
+/**
+ * @return {Promise<object>} The mounted section.
  */
 async function mountPage() {
 	const wrapper = mount(WeeklyReview, { global: { mocks: { t: globalThis.t } } })
@@ -65,14 +73,40 @@ async function mountPage() {
 }
 
 describe('the weekly review as board PqWeekOverview', () => {
-	it('uses the shared page header with Compose again and the buildiq button', async () => {
-		const wrapper = await mountPage()
-		const header = wrapper.find('.cn-page-header')
-		expect(header.find('h1').text()).toBe('Weekly review')
-		expect(header.find('[data-testid="weekly-review-refresh"]').exists()).toBe(
-			true,
+	it('is a dashboard page whose header action composes the review again', () => {
+		const page = weeklyReviewPage()
+		expect(page.type).toBe('dashboard')
+		expect(page.route).toBe('/reports/weekly-review')
+		expect(page.config.documentationUrl).toBeTruthy()
+		expect(page.config.headerActions).toEqual([
+			expect.objectContaining({
+				id: 'compose-again',
+				label: 'Compose again',
+				type: 'api-call',
+				method: 'POST',
+				url: '/apps/pipelinq/api/weekly-review/generate',
+				refresh: true,
+			}),
+		])
+	})
+
+	it('mounts the review as its one body section, registered as a section', () => {
+		const page = weeklyReviewPage()
+		expect(page.config.bodyWidgets).toEqual([
+			expect.objectContaining({ component: 'WeeklyReviewView' }),
+		])
+		expect(page.config.layout).toEqual([])
+		const registry = fs.readFileSync(
+			path.resolve(__dirname, '../../src/registry.js'),
+			'utf8',
 		)
-		expect(header.find('.buildiq').exists()).toBe(true)
+		expect(registry).toMatch(/WeeklyReviewView: \{\s+kind: 'section'/)
+	})
+
+	it('has the page strings in Dutch', () => {
+		expect(nl['Compose again']).toBe('Opnieuw samenstellen')
+		expect(nl['The weekly review is composed again.']).toBeTruthy()
+		expect(nl['Newsletters, posts and search traffic of last week']).toBeTruthy()
 	})
 
 	it('says when the agent wrote the summary', async () => {
