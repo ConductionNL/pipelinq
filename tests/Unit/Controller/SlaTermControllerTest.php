@@ -17,9 +17,12 @@ use DateTimeInterface;
 use OCA\Pipelinq\Controller\SlaTermController;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +81,6 @@ class SlaTermControllerTest extends TestCase {
 		return new SlaTermController(
 			request: $request,
 			terms: new SlaTerm(engine: $this->engine),
-			privilege: $this->privilege,
 			logger: $this->logger
 		);
 	}//end controller()
@@ -147,10 +149,21 @@ class SlaTermControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyCrmStaffAsk(): void {
-		$this->privilege->method('refusalWith')->willReturn(new JSONResponse(data: ['error' => 'forbidden'], statusCode: Http::STATUS_FORBIDDEN));
+		$this->privilege->expects($this->once())->method('refusalWith')
+			->with(['error' => 'notAuthenticated'], ['error' => 'forbidden'])
+			->willReturn(new JSONResponse(data: ['error' => 'forbidden'], statusCode: Http::STATUS_FORBIDDEN));
 		$this->engine->expects($this->never())->method('resolvePolicyForObject');
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(type: 'request')->term()->getStatus());
+		$controller = $this->controller(type: 'request');
+		$middleware = new CrmPrivilegeMiddleware(check: $this->privilege, l10n: $this->createStub(type: IL10N::class));
+		try {
+			$middleware->beforeController($controller, 'term');
+			$this->fail(message: 'term() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($controller, 'term', $refused);
+		}
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testOnlyCrmStaffAsk()
 
 	/**
