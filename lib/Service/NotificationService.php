@@ -130,16 +130,17 @@ class NotificationService implements NotificationServiceInterface {
 		string $objectId,
 		string $author,
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: (self::ASSIGNMENT_SUBJECTS[$entityType] ?? 'lead_assigned'),
 			parameters: [
 				'title' => $title,
 				'entityType' => $entityType,
 				'author' => $author,
-			]
+			],
+			userId: $assigneeUserId,
+			objectType: $entityType,
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: $entityType, objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyAssignment()
 
 	/**
@@ -163,16 +164,17 @@ class NotificationService implements NotificationServiceInterface {
 		string $objectId,
 		string $author,
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'task_completed',
 			parameters: [
 				'title' => $title,
 				'resultText' => $resultText,
 				'author' => $author,
-			]
+			],
+			userId: $userId,
+			objectType: 'task',
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: 'task', objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $userId, object: $about));
 	}//end notifyTaskCompleted()
 
 	/**
@@ -188,7 +190,7 @@ class NotificationService implements NotificationServiceInterface {
 	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
 	 */
 	public function notifyTaskAssigned(array $task, string $assigneeUserId, string $objectId, string $author): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'task_assigned',
 			parameters: [
 				'title' => $task['title'],
@@ -196,10 +198,11 @@ class NotificationService implements NotificationServiceInterface {
 				'author' => $author,
 				'deadline' => $task['deadline'],
 				'client' => $task['client'],
-			]
+			],
+			userId: $assigneeUserId,
+			objectType: 'task',
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: 'task', objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyTaskAssigned()
 
 	/**
@@ -223,16 +226,17 @@ class NotificationService implements NotificationServiceInterface {
 		string $author,
 		string $deadline = '',
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'task_reassigned',
 			parameters: [
 				'title' => $title,
 				'author' => $author,
 				'deadline' => $deadline,
-			]
+			],
+			userId: $assigneeUserId,
+			objectType: 'task',
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: 'task', objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyTaskReassigned()
 
 	/**
@@ -253,15 +257,16 @@ class NotificationService implements NotificationServiceInterface {
 		string $objectId,
 		string $deadline = '',
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'task_expired',
 			parameters: [
 				'title' => $title,
 				'deadline' => $deadline,
-			]
+			],
+			userId: $userId,
+			objectType: 'task',
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: 'task', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $userId, object: $about));
 	}//end notifyTaskExpired()
 
 	/**
@@ -284,16 +289,17 @@ class NotificationService implements NotificationServiceInterface {
 		string $objectId,
 		string $author,
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'lead_stage_changed',
 			parameters: [
 				'title' => $title,
 				'stage' => $newStage,
 				'author' => $author,
-			]
+			],
+			userId: $assigneeUserId,
+			objectType: 'lead',
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyStageChange()
 
 	/**
@@ -316,16 +322,17 @@ class NotificationService implements NotificationServiceInterface {
 		string $objectId,
 		string $author,
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'ticket_status_changed',
 			parameters: [
 				'title' => $title,
 				'status' => $newStatus,
 				'author' => $author,
-			]
+			],
+			userId: $assigneeUserId,
+			objectType: 'ticket',
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: 'ticket', objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyStatusChange()
 
 	/**
@@ -348,16 +355,17 @@ class NotificationService implements NotificationServiceInterface {
 		string $objectId,
 		string $author,
 	): void {
-		$notice = new UserNotice(
+		$this->notifyAbout(
 			subject: 'note_added',
 			parameters: [
 				'title' => $entityTitle,
 				'entityType' => $entityType,
 				'author' => $author,
-			]
+			],
+			userId: $assigneeUserId,
+			objectType: $entityType,
+			objectId: $objectId
 		);
-		$about = new NoticedObject(objectType: $entityType, objectId: $objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyNoteAdded()
 
 	/**
@@ -389,6 +397,24 @@ class NotificationService implements NotificationServiceInterface {
 			recipient: new NoticeRecipient(userId: $userId, object: new NoticedObject(objectType: $objectType, objectId: $objectId))
 		);
 	}//end sendNotification()
+
+	/**
+	 * Notify a user about an object, unless they caused the change themselves.
+	 *
+	 * @param string               $subject    The notification subject.
+	 * @param array<string, mixed> $parameters The notification parameters; `author` names the actor.
+	 * @param string               $userId     The user to notify.
+	 * @param string               $objectType The type of the object the notice is about.
+	 * @param string               $objectId   The object ID.
+	 *
+	 * @return void
+	 */
+	private function notifyAbout(string $subject, array $parameters, string $userId, string $objectType, string $objectId): void {
+		$this->notifyUnlessAuthor(
+			notice: new UserNotice(subject: $subject, parameters: $parameters),
+			recipient: new NoticeRecipient(userId: $userId, object: new NoticedObject(objectType: $objectType, objectId: $objectId))
+		);
+	}//end notifyAbout()
 
 	/**
 	 * Send a notice unless its author is the recipient (no self-notifications).
