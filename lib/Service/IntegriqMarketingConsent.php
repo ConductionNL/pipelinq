@@ -96,22 +96,17 @@ class IntegriqMarketingConsent {
 	/**
 	 * Ask integriq about one contact.
 	 *
-	 * @param string      $contactId       Contact UUID, or the address of a public signup.
-	 * @param string      $channel         `email` or `sms`.
-	 * @param string      $category        The category.
-	 * @param bool        $requiresConsent Whether a consent must match.
-	 * @param string|null $listId          The list, for a list send.
+	 * @param ConsentAsk                                  $ask     The channel (`email` or `sms`), the category and whether a consent must match.
+	 * @param array{contactId: string, listId?: string|null} $subject The contact UUID (or the address of a public signup) and, for a list send, the list.
 	 *
 	 * @return array{send:bool,code:string,reason:string,unsubscribe:array<string,mixed>|null} The decision.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) requiresConsent is integriq's contract field.
-	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
-	public function decide(string $contactId, string $channel, string $category, bool $requiresConsent, ?string $listId = null): array {
+	public function decide(ConsentAsk $ask, array $subject): array {
 		return $this->integriq->decideOne(
-			ask: new ConsentAsk(channel: $channel, category: $category, requiresConsent: $requiresConsent),
-			recipient: $this->recipientFor(contact: [$contactId, $channel], listId: $listId),
+			ask: $ask,
+			recipient: $this->recipientFor(contact: [$subject['contactId'], $ask->channel], listId: ($subject['listId'] ?? null)),
 		);
 	}//end decide()
 

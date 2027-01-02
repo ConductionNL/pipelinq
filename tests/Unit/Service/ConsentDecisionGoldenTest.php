@@ -28,6 +28,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
@@ -302,7 +303,10 @@ class ConsentDecisionGoldenTest extends TestCase {
 		$service = new ConsentService(container: $container, appConfig: $appConfig, logger: $logger, integriq: $client, addresses: $addresses, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$result = match ($scenario['call']) {
-			'marketing.decide' => (new IntegriqMarketingConsent($client, $addresses))->decide(...$scenario['args']),
+			'marketing.decide' => (new IntegriqMarketingConsent($client, $addresses))->decide(
+				ask: new ConsentAsk(channel: $scenario['args']['channel'], category: $scenario['args']['category'], requiresConsent: $scenario['args']['requiresConsent']),
+				subject: ['contactId' => $scenario['args']['contactId'], 'listId' => ($scenario['args']['listId'] ?? null)]
+			),
 			'marketing.decideMembers' => (new IntegriqMarketingConsent($client, $addresses))->decideMembers(...$scenario['args']),
 			'controller.consent' => $this->callConsentEndpoint(service: $service, scenario: $scenario + ['forged' => $forged]),
 			default => $service->{$scenario['call']}(...$scenario['args']),
