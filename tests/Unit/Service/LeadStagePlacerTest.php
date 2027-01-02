@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\LeadPipelineChoice;
 use OCA\Pipelinq\Service\LeadStagePlacer;
 use OCA\Pipelinq\Service\OrphanedLeadPlacer;
 use PHPUnit\Framework\TestCase;
@@ -131,7 +132,7 @@ class LeadStagePlacerTest extends TestCase {
 	 * @return void
 	 */
 	public function testClosedStagesAreSkippedAndUnscopedPipelinesCount(): void {
-		$placer = new LeadStagePlacer();
+		$placer = new LeadPipelineChoice();
 		$this->assertNull($placer->firstOpenStage(['stages' => [['name' => 'Lost', 'order' => 1, 'isClosed' => true]]]));
 		$this->assertSame('p-any', $placer->defaultPipeline([['id' => 'p-any', 'stages' => []]])['id']);
 	}//end testClosedStagesAreSkippedAndUnscopedPipelinesCount()
