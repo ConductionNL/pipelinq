@@ -273,7 +273,7 @@ class DemoJourneySeeder {
 		$names = [];
 		foreach ($definitions as $definition) {
 			$name = (string)($definition['data']['name'] ?? '');
-			if (str_starts_with($name, DemoSeedValues::DEMO_PREFIX) === true) {
+			if (str_starts_with($name, DemoSeedMarker::PREFIX) === true) {
 				$names[$name] = true;
 			}
 		}

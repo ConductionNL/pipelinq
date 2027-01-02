@@ -54,6 +54,7 @@ use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
 use OCA\Pipelinq\Service\Demo\DemoMarketingSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\Demo\DemoSeedTarget;
+use OCA\Pipelinq\Service\Demo\DemoSeedMarker;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\Support\IndexesDemoLookups;
@@ -77,7 +78,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const DEMO_PREFIX = DemoSeedValues::DEMO_PREFIX;
+	public const DEMO_PREFIX = DemoSeedMarker::PREFIX;
 
 	/**
 	 * App-config key holding the unified ticket schema id.

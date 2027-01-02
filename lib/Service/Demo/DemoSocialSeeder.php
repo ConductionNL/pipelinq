@@ -264,7 +264,7 @@ class DemoSocialSeeder {
 		$ids = [];
 		foreach ($section->definitions as $definition) {
 			$value = (string)($definition['data'][$field] ?? '');
-			if (str_starts_with($value, DemoSeedValues::DEMO_PREFIX) === true && ($rows[$value] ?? '') !== '') {
+			if (str_starts_with($value, DemoSeedMarker::PREFIX) === true && ($rows[$value] ?? '') !== '') {
 				$ids[] = $rows[$value];
 			}
 		}
