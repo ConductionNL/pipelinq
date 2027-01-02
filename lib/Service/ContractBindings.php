@@ -189,6 +189,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalSessionManagerInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalTenantReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosCartRepricerInterface;
@@ -1032,5 +1033,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(PortalRequestServiceInterface::class, PortalRequestService::class);
 		$context->registerServiceAlias(PortalSessionManagerInterface::class, PortalSessionManager::class);
 		$context->registerServiceAlias(PortalTenantServiceInterface::class, PortalTenantService::class);
+		$context->registerServiceAlias(PortalTenantReaderInterface::class, PortalTenantService::class);
 	}//end registerPortalContracts()
 }//end class

@@ -33,7 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalOrderServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalReadFacadeInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalTenantReaderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -63,7 +63,7 @@ class PortalDataController extends PortalApiController {
 	 * @param PortalInvoiceServiceInterface $invoices The invoice facade.
 	 * @param PortalContractServiceInterface $contracts The contract facade.
 	 * @param PortalOrderServiceInterface $orders The order facade.
-	 * @param PortalTenantServiceInterface $tenant The tenant service.
+	 * @param PortalTenantReaderInterface $tenant The tenant service.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -72,7 +72,7 @@ class PortalDataController extends PortalApiController {
 		private PortalInvoiceServiceInterface $invoices,
 		private PortalContractServiceInterface $contracts,
 		private PortalOrderServiceInterface $orders,
-		private PortalTenantServiceInterface $tenant,
+		private PortalTenantReaderInterface $tenant,
 	) {
 		parent::__construct(request: $request, guard: $guard, logger: $logger);
 	}//end __construct()

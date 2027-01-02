@@ -35,7 +35,7 @@ use OCA\Pipelinq\Service\Portal\PortalException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface PortalTenantServiceInterface {
+interface PortalTenantServiceInterface extends PortalTenantReaderInterface {
 
 	/**
 	 * The default tenant id for single-tenant instances.
@@ -63,32 +63,6 @@ interface PortalTenantServiceInterface {
 	public function getAdminConfig(string $tenantId): array;
 
 	/**
-	 * Load a tenant's full config record, or null when it does not exist.
-	 *
-	 * @param string $tenantId The tenant id.
-	 *
-	 * @return array<string, mixed>|null The config, or null.
-	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
-	 *   ONLY the widget-mode origin allow-list (REQ-PORTAL-ORIGIN); auth, MFA,
-	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
-	 *   audit are all unspecified
-	 */
-	public function getConfig(string $tenantId): ?array;
-
-	/**
-	 * The client-safe public branding for a tenant (no admin/security fields).
-	 *
-	 * @param string $tenantId The tenant id.
-	 *
-	 * @return array<string, mixed> The public config (defaults when unconfigured).
-	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
-	 *   ONLY the widget-mode origin allow-list (REQ-PORTAL-ORIGIN); auth, MFA,
-	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
-	 *   audit are all unspecified
-	 */
-	public function getPublicConfig(string $tenantId): array;
-
-	/**
 	 * Every stored tenant config, sorted by display name. A record without a
 	 * status reads as live.
 	 *
@@ -96,22 +70,6 @@ interface PortalTenantServiceInterface {
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
 	public function listConfigs(): array;
-
-	/**
-	 * Assert a feature is enabled or throw a 404 featureNotEnabled.
-	 *
-	 * @param string $tenantId The tenant id.
-	 * @param string $feature The feature key.
-	 *
-	 * @return void
-	 *
-	 * @throws PortalException When the feature is disabled.
-	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
-	 *   ONLY the widget-mode origin allow-list (REQ-PORTAL-ORIGIN); auth, MFA,
-	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
-	 *   audit are all unspecified
-	 */
-	public function requireFeature(string $tenantId, string $feature): void;
 
 	/**
 	 * Persist tenant config (admin), validating brand-colour contrast first.
