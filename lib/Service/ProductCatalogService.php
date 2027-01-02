@@ -377,27 +377,37 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 			return [];
 		}
 
+		$lists = [];
+		foreach ($this->findPriceListObjects(register: $register, schema: $schema) as $result) {
+			$lists[] = $this->toArray(object: $result);
+		}
+
+		return $lists;
+	}//end fetchPriceLists()
+
+	/**
+	 * Find the price list objects; a failed read gives none.
+	 *
+	 * @param string $register The register id.
+	 * @param string $schema   The price list schema id.
+	 *
+	 * @return iterable<mixed> The price list objects.
+	 */
+	private function findPriceListObjects(string $register, string $schema): iterable {
 		try {
-			$results = $this->getObjectService()->findAll(
+			return ($this->getObjectService()->findAll(
 				config: [
 					'filters' => [
 						'register' => $register,
 						'schema' => $schema,
 					],
 				]
-			);
+			) ?? []);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq: failed to fetch price lists', ['exception' => $e->getMessage()]);
 			return [];
 		}
-
-		$lists = [];
-		foreach (($results ?? []) as $result) {
-			$lists[] = $this->toArray(object: $result);
-		}
-
-		return $lists;
-	}//end fetchPriceLists()
+	}//end findPriceListObjects()
 
 	/**
 	 * The product's base price, or the requested variant's (validated, and

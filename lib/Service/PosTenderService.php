@@ -799,28 +799,31 @@ class PosTenderService implements PosTenderServiceInterface {
 			return [];
 		}
 
-		$reference = (string)($transaction['reference'] ?? '');
-		$tenders = $this->getTendersForTransaction(transactionId: $transactionId);
+		return $this->emitForTenders(transactionId: $transactionId, reference: (string)($transaction['reference'] ?? ''));
+	}//end emitTendersPosted()
+
+	/**
+	 * Emit the tender-posted event for each tender of a transaction.
+	 *
+	 * @param string $transactionId The transaction UUID.
+	 * @param string $reference     The transaction reference.
+	 *
+	 * @return array<int, string> The ids of the events emitted.
+	 */
+	private function emitForTenders(string $transactionId, string $reference): array {
 		$emitted = [];
-
-		foreach ($tenders as $tender) {
-			$tenderId = $this->extractId(entity: $tender);
-			if ($tenderId === '') {
-				continue;
-			}
-
-			$eventId = $this->emitSingleTenderPosted(
-				transactionUuid: $transactionId,
-				transactionReference: $reference,
-				tender: $tender
-			);
-			if ($eventId !== '') {
-				$emitted[] = $eventId;
+		foreach ($this->getTendersForTransaction(transactionId: $transactionId) as $tender) {
+			if ($this->extractId(entity: $tender) !== '') {
+				$emitted[] = $this->emitSingleTenderPosted(
+					transactionUuid: $transactionId,
+					transactionReference: $reference,
+					tender: $tender
+				);
 			}
 		}
 
-		return $emitted;
-	}//end emitTendersPosted()
+		return array_values(array_filter($emitted, static fn (string $eventId): bool => $eventId !== ''));
+	}//end emitForTenders()
 
 	/**
 	 * Emit a single TenderPostedEvent for one tender + persist its event-id +

@@ -304,13 +304,25 @@ final class LeadStagePlacer {
 		}
 
 		foreach ((array)($pipeline['stages'] ?? []) as $stage) {
-			if (is_array($stage) === true && (string)($stage['name'] ?? '') === $stageName && isset($stage['order']) === true) {
+			if ($this->isNamedStage(stage: $stage, stageName: $stageName) === true) {
 				return (int)$stage['order'];
 			}
 		}
 
 		return null;
 	}//end stageOrder()
+
+	/**
+	 * Whether a stage entry has this name and an order.
+	 *
+	 * @param mixed  $stage     One entry of the pipeline's stages.
+	 * @param string $stageName The name looked for.
+	 *
+	 * @return bool
+	 */
+	private function isNamedStage(mixed $stage, string $stageName): bool {
+		return is_array($stage) === true && (string)($stage['name'] ?? '') === $stageName && isset($stage['order']) === true;
+	}//end isNamedStage()
 
 	/**
 	 * Whether a pipeline can hold leads.

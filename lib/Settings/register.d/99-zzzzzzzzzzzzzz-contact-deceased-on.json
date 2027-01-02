@@ -1,0 +1,21 @@
+{
+  "_note": "brp-death-mutation (pipelinq#6146, REQ-BSN-008-03): the date the BRP reported a contact's death. BrpDeathRecorder sets it with doNotContact when the mutation webhook reports a death. Contact moves to 1.4.0 (1.3.0 is taken by marketing-origin-on-client).",
+  "components": {
+    "schemas": {
+      "contact": {
+        "slug": "contact",
+        "version": "1.4.0",
+        "properties": {
+          "deceasedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Date of death",
+            "description": "The date the BRP reported this person died. Set by the BRP mutation webhook; automated messages stop when it is set.",
+            "x-notes": "Written by BrpDeathRecorder together with doNotContact: true. The cached BRP person is deleted after brp.deceased_retention_days (default 365) counted from this date.",
+            "facetable": true
+          }
+        }
+      }
+    }
+  }
+}

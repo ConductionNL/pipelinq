@@ -929,16 +929,8 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['unresolved:' . $notify];
 		}
 
-		$level = $escalation->level;
 		try {
-			$notification = $this->notifications->createNotification();
-			$notification->setApp(AppIdentity::APP_ID)
-				->setUser($actor)
-				->setDateTime(new DateTime())
-				->setObject($escalation->object->type, $escalation->object->id)
-				->setSubject('sla_breach', ['level' => $level, 'policy' => (string)($escalation->policy['name'] ?? '')])
-				->setMessage('sla_breach_message', ['level' => $level]);
-			$this->notifications->notify($notification);
+			$this->notifications->notify($this->breachNotification(escalation: $escalation, actor: $actor));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'SlaEngineService: nextcloud-notification dispatch failed',
@@ -949,6 +941,26 @@ class SlaEngineService implements SlaEngineServiceInterface {
 
 		return [$actor];
 	}//end dispatchNextcloudNotification()
+
+	/**
+	 * The Nextcloud notification that tells an actor an SLA level was breached.
+	 *
+	 * @param SlaEscalation $escalation The escalation.
+	 * @param string        $actor      The user to notify.
+	 *
+	 * @return \OCP\Notification\INotification The notification.
+	 */
+	private function breachNotification(SlaEscalation $escalation, string $actor): \OCP\Notification\INotification {
+		$level = $escalation->level;
+
+		return $this->notifications->createNotification()
+			->setApp(AppIdentity::APP_ID)
+			->setUser($actor)
+			->setDateTime(new DateTime())
+			->setObject($escalation->object->type, $escalation->object->id)
+			->setSubject('sla_breach', ['level' => $level, 'policy' => (string)($escalation->policy['name'] ?? '')])
+			->setMessage('sla_breach_message', ['level' => $level]);
+	}//end breachNotification()
 
 	/**
 	 * Dispatch an sms/whatsapp escalation to the breached object's customer.
@@ -1038,23 +1050,16 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['failed:whatsapp'];
 		}
 
-		$templateId = $escalation->templateId();
-		$sendTemplateId = $templateId;
-		$body = '';
-		if ($templateId === '') {
-			if ($this->inSessionWindow(adapter: $adapter, contactId: $recipient->contactId) === false) {
-				return ['template-missing:whatsapp'];
-			}
-
-			$body = $this->renderBreachMessage(policy: $escalation->policy, level: $escalation->level);
-			$sendTemplateId = null;
+		$content = $this->whatsAppContent(escalation: $escalation, session: ['adapter' => $adapter, 'contactId' => $recipient->contactId]);
+		if ($content === null) {
+			return ['template-missing:whatsapp'];
 		}
 
 		try {
 			$outcome = $adapter->send(
 				contact: $recipient->contact,
-				body: $body,
-				templateId: $sendTemplateId,
+				body: $content['body'],
+				templateId: $content['templateId'],
 				parameters: [],
 				context: $recipient->context
 			);
@@ -1065,6 +1070,27 @@ class SlaEngineService implements SlaEngineServiceInterface {
 
 		return $recipient->marker(channel: 'whatsapp', outcome: $outcome);
 	}//end dispatchWhatsAppEscalation()
+
+	/**
+	 * The body and template of a WhatsApp escalation: the template when the policy names one, else a session message.
+	 *
+	 * @param SlaEscalation                             $escalation The escalation.
+	 * @param array{adapter: object, contactId: string} $session    The WhatsApp adapter and the recipient's contact id.
+	 *
+	 * @return array{body: string, templateId: string|null}|null Null when there is no template and no open session window.
+	 */
+	private function whatsAppContent(SlaEscalation $escalation, array $session): ?array {
+		$templateId = $escalation->templateId();
+		if ($templateId !== '') {
+			return ['body' => '', 'templateId' => $templateId];
+		}
+
+		if ($this->inSessionWindow(adapter: $session['adapter'], contactId: $session['contactId']) === false) {
+			return null;
+		}
+
+		return ['body' => $this->renderBreachMessage(policy: $escalation->policy, level: $escalation->level), 'templateId' => null];
+	}//end whatsAppContent()
 
 	/**
 	 * Whether the contact has an open WhatsApp session window.

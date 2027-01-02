@@ -98,24 +98,50 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			throw new RuntimeException('Opt-in is mandatory for loyalty account creation (REQ-LOY-010-01).');
 		}
 
+		return $this->persist(
+			payload: $this->newAccountPayload(identity: ['customerId' => $customerId, 'programmeId' => $programmeId], termsVersion: $termsVersion),
+			uuid: null
+		);
+	}//end createAccount()
+
+	/**
+	 * The stored fields of a new, opted-in account with an empty balance.
+	 *
+	 * @param array{customerId: string, programmeId: string} $identity     The contact UID and programme UUID.
+	 * @param string                                          $termsVersion The version of terms accepted.
+	 *
+	 * @return array<string, mixed> The account payload.
+	 */
+	private function newAccountPayload(array $identity, string $termsVersion): array {
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
 
-		$payload = [
-			'customerId' => $customerId,
-			'programmeId' => $programmeId,
+		return $this->openingFields(identity: $identity, now: $now) + [
+			'optInAccepted' => true,
+			'optInTimestamp' => $now,
+			'optInTermsVersion' => $termsVersion,
+		];
+	}//end newAccountPayload()
+
+	/**
+	 * The identity, empty balances and status of a new account.
+	 *
+	 * @param array{customerId: string, programmeId: string} $identity The contact UID and programme UUID.
+	 * @param string                                          $now      The creation moment.
+	 *
+	 * @return array<string, mixed> The opening fields.
+	 */
+	private function openingFields(array $identity, string $now): array {
+		return [
+			'customerId' => $identity['customerId'],
+			'programmeId' => $identity['programmeId'],
 			'currentBalance' => 0,
 			'lifetimePoints' => 0,
 			'status' => 'active',
 			'createdOn' => $now,
 			'lastActivityDate' => $now,
-			'optInAccepted' => true,
-			'optInTimestamp' => $now,
-			'optInTermsVersion' => $termsVersion,
 			'anonymized' => false,
 		];
-
-		return $this->persist(payload: $payload, uuid: null);
-	}//end createAccount()
+	}//end openingFields()
 
 	/**
 	 * Get an account by UUID.

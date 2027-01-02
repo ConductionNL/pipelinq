@@ -38,10 +38,12 @@ final class MeteredRead {
 	 *
 	 * @param SocialAdapterCall    $call    The request.
 	 * @param SocialNetworkAdapter $adapter The adapter, for its network and read cost.
+	 * @param array<string, mixed> $account The social account the read goes out as.
 	 */
 	public function __construct(
 		public readonly SocialAdapterCall $call,
 		public readonly SocialNetworkAdapter $adapter,
+		public readonly array $account = [],
 	) {
 	}//end __construct()
 }//end class
