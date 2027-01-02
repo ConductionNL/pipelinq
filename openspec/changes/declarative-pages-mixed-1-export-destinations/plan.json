@@ -1,0 +1,15 @@
+{
+  "change": "declarative-pages-mixed-1-export-destinations",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 6992,
+  "feature_branch": "feature/6992/declarative-pages-mixed-1-export-destinations",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Check the library version", "status": "done"},
+    {"id": 2, "title": "Declare ExportDestinations as an index page with a Test connection row action", "status": "done"},
+    {"id": 3, "title": "Delete the view and its specs", "status": "done"},
+    {"id": 4, "title": "Spec delta and tests", "status": "done"}
+  ]
+}
