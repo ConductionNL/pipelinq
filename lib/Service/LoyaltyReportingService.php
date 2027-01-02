@@ -62,7 +62,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig The app configuration.
-	 * @param LoyaltyAccountService $accountService The account service.
 	 * @param PointsLedgerService $ledgerService The ledger service.
 	 * @param LoyaltyProgrammeService $programmeService The programme service.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-084).
@@ -71,7 +70,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
-		private LoyaltyAccountService $accountService,
 		private PointsLedgerService $ledgerService,
 		private LoyaltyProgrammeService $programmeService,
 		private readonly ObjectServiceInterface $objectService,
@@ -270,121 +268,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return $report;
 	}//end nameTiers()
-
-	/**
-	 * Expiry forecast: how many points are scheduled to expire in the next $days days.
-	 *
-	 * @param string $programmeId The programme UUID.
-	 * @param int $days Window size in days (default 30).
-	 *
-	 * @return array{points: int, accounts: int, until: string}
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	#[Override]
-	public function getExpiryForecast(string $programmeId, int $days = 30): array {
-		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
-
-		$programme = $this->programmeService->getProgramme(programmeId: $programmeId);
-		$policy = $programme['expiryPolicy'] ?? [];
-		if ($this->expiryPolicyType(policy: $policy) !== 'inactivityMonths') {
-			return [
-				'points' => 0,
-				'accounts' => 0,
-				'until' => (new DateTimeImmutable("+{$days} days", new DateTimeZone('UTC')))->format('c'),
-			];
-		}
-
-		return $this->inactivityForecast(accounts: $accounts, window: ['months' => $this->policyMonths(policy: $policy), 'days' => $days]);
-	}//end getExpiryForecast()
-
-	/**
-	 * The expiry policy type, 'none' when the policy is not a map.
-	 *
-	 * @param mixed $policy The programme's expiryPolicy value.
-	 *
-	 * @return string
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	private function expiryPolicyType($policy): string {
-		$type = 'none';
-		if (is_array($policy) === true) {
-			$type = (string)($policy['type'] ?? 'none');
-		}
-
-		return $type;
-	}//end expiryPolicyType()
-
-	/**
-	 * The inactivity window in months, 12 when the policy is not a map.
-	 *
-	 * @param mixed $policy The programme's expiryPolicy value.
-	 *
-	 * @return int
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	private function policyMonths($policy): int {
-		$months = 12;
-		if (is_array($policy) === true) {
-			$months = (int)($policy['value'] ?? 12);
-		}
-
-		return $months;
-	}//end policyMonths()
-
-	/**
-	 * Forecast the points of accounts that pass the inactivity cutoff within the window.
-	 *
-	 * @param array<int, array<string, mixed>> $accounts The programme's accounts.
-	 * @param array{months: int, days: int} $window The inactivity window in months, and the window size in days.
-	 *
-	 * @return array{points: int, accounts: int, until: string}
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	private function inactivityForecast(array $accounts, array $window): array {
-		['months' => $months, 'days' => $days] = $window;
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-		$cutoff = $now->modify('-' . max(0, $months - ((int)round($days / 30))) . ' months');
-
-		[$points, $count] = $this->expiringBalances(accounts: $accounts, cutoff: $cutoff->format('c'));
-
-		return [
-			'points' => $points,
-			'accounts' => $count,
-			'until' => $now->modify("+{$days} days")->format('c'),
-		];
-	}//end inactivityForecast()
-
-	/**
-	 * Sum the positive balances of accounts last active before the cutoff.
-	 *
-	 * @param array<int, array<string, mixed>> $accounts The programme's accounts.
-	 * @param string $cutoff The ISO-8601 cutoff.
-	 *
-	 * @return array{0: int, 1: int} The points and the number of accounts.
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	private function expiringBalances(array $accounts, string $cutoff): array {
-		$points = 0;
-		$count = 0;
-		foreach ($accounts as $a) {
-			$last = (string)($a['lastActivityDate'] ?? '');
-			if ($last === '') {
-				continue;
-			}
-
-			if ($last < $cutoff && (int)($a['currentBalance'] ?? 0) > 0) {
-				$points += (int)($a['currentBalance'] ?? 0);
-				$count++;
-			}
-		}
-
-		return [$points, $count];
-	}//end expiringBalances()
 
 	/**
 	 * Estimate the programme cost percent: the cost of the redemptions as a share
