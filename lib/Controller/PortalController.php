@@ -34,7 +34,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BookingCustomerInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ManageLinkSigner;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
@@ -91,7 +91,7 @@ class PortalController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param BookingServiceInterface $bookingService Booking lifecycle service (member 04).
+	 * @param BookingCustomerInterface $bookingService Customer-facing booking operations (member 04).
 	 * @param AppointmentDepositServiceInterface $depositService Deposit payment orchestrator (member 08).
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ContainerInterface $container The DI container (OpenRegister lookup).
@@ -103,7 +103,7 @@ class PortalController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private BookingServiceInterface $bookingService,
+		private BookingCustomerInterface $bookingService,
 		private AppointmentDepositServiceInterface $depositService,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
