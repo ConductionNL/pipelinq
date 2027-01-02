@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -315,6 +316,53 @@ class DataDeletionServiceTest extends TestCase {
 
 		self::assertSame(['persons' => 1, 'optOuts' => 1, 'auditRecords' => 3], $result);
 	}//end testEraseBsnDataRunsEveryBsnStep()
+
+	/**
+	 * Held, withheld or failed objects, or an incomplete summary, keep the BSN rows; the log has counts, not the BSN.
+	 *
+	 * @return void
+	 */
+	public function testKeptBackDataKeepsTheBsnRows(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = json_encode($context);
+			}
+		);
+		$service = new DataDeletionService(container: $container, logger: $logger);
+
+		foreach ([['held' => ['a', 'b']], ['withheld' => ['a']], ['failed' => ['a']], ['complete' => false]] as $summary) {
+			self::assertNull($service->eraseBsnDataUnlessKeptBack(rawBsn: '123456782', summary: $summary));
+		}
+
+		self::assertSame(['{"kept":{"held":2}}', '{"kept":{"withheld":1}}', '{"kept":{"failed":1}}', '{"kept":{"incomplete":1}}'], $logged);
+	}//end testKeptBackDataKeepsTheBsnRows()
+
+	/**
+	 * A summary with empty buckets still erases the BSN rows.
+	 *
+	 * @return void
+	 */
+	public function testACompleteSummaryErasesTheBsnRows(): void {
+		$persons = $this->createMock(BrpCacheServiceInterface::class);
+		$persons->expects(self::once())->method('erase')->with('123456782')->willReturn(1);
+		$optOuts = $this->createMock(OptOutServiceInterface::class);
+		$optOuts->method('erase')->willReturn(0);
+		$audit = $this->createMock(BsnAuditServiceInterface::class);
+		$audit->method('pseudonymise')->willReturn(0);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit));
+
+		$result = (new DataDeletionService(container: $container, logger: new NullLogger()))->eraseBsnDataUnlessKeptBack(
+			rawBsn: '123456782',
+			summary: ['held' => [], 'withheld' => [], 'failed' => [], 'complete' => true]
+		);
+
+		self::assertSame(['persons' => 1, 'optOuts' => 0, 'auditRecords' => 0], $result);
+	}//end testACompleteSummaryErasesTheBsnRows()
 
 	/**
 	 * An empty BSN erases nothing and resolves no service.
