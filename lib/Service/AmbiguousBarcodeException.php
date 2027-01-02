@@ -34,6 +34,9 @@ class AmbiguousBarcodeException extends Exception {
 	 *
 	 * @param string                           $barcode  The scanned barcode.
 	 * @param array<int, array<string, mixed>> $products The products that carry it.
+	 *
+	 * @spec exclude exception type: carries a failure mode, not a behaviour a requirement
+	 *   can specify
 	 */
 	public function __construct(
 		private string $barcode,

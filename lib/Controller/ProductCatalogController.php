@@ -102,38 +102,37 @@ class ProductCatalogController extends Controller {
 		$barcode = (string)$this->request->getParam('barcode', '');
 
 		return $this->posResponses()->run(
-			respond: function () use ($barcode): JSONResponse {
-				try {
-					$product = $this->service->lookupByBarcode(barcode: $barcode);
-				} catch (AmbiguousBarcodeException $e) {
-					return new JSONResponse(
-						[
-							'status' => 'ambiguous',
-							'barcode' => $e->getBarcode(),
-							'products' => $e->getProducts(),
-						],
-						Http::STATUS_CONFLICT
-					);
-				}
-
-				if ($product === null) {
-					throw new OCSNotFoundException(
-						$this->l10n->t('No product found for barcode %s', [$barcode])
-					);
-				}
-
-				// Surface the matched variant index (null on a top-level match)
-				// so the client can address the variant without re-searching.
-				$variantIndex = null;
-				if (isset($product['matchedVariantIndex']) === true) {
-					$variantIndex = (int)$product['matchedVariantIndex'];
-				}
-
-				return new JSONResponse(['product' => $product, 'variantIndex' => $variantIndex]);
-			},
+			respond: fn (): JSONResponse => $this->lookupAnswer(barcode: $barcode),
 			logLabel: 'ProductCatalogController::lookupBarcode'
 		);
 	}//end lookupBarcode()
+
+	/**
+	 * The answer for one scanned barcode: the product, 404, or 409 naming the products that share it.
+	 *
+	 * @param string $barcode The scanned barcode.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private function lookupAnswer(string $barcode): JSONResponse {
+		try {
+			$product = $this->service->lookupByBarcode(barcode: $barcode);
+		} catch (AmbiguousBarcodeException $e) {
+			$body = ['status' => 'ambiguous', 'barcode' => $e->getBarcode(), 'products' => $e->getProducts()];
+			return new JSONResponse($body, Http::STATUS_CONFLICT);
+		}
+
+		if ($product === null) {
+			throw new OCSNotFoundException($this->l10n->t('No product found for barcode %s', [$barcode]));
+		}
+
+		// The matched variant index is null on a top-level match.
+		$variantIndex = isset($product['matchedVariantIndex']) === true ? (int)$product['matchedVariantIndex'] : null;
+
+		return new JSONResponse(['product' => $product, 'variantIndex' => $variantIndex]);
+	}//end lookupAnswer()
 
 	/**
 	 * Resolve the server-authoritative effective unit price for a product.

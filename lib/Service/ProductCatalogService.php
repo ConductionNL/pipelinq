@@ -612,14 +612,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
 	public function matchProductByBarcode(array $products, string $barcode): ?array {
-		// Pass 1: a top-level barcode match takes priority; two of them are ambiguous.
-		$direct = [];
-		foreach ($products as $product) {
-			if (is_array($product) === true && (string)($product['barcode'] ?? '') === $barcode) {
-				$direct[] = $product;
-			}
-		}
-
+		$direct = $this->directMatches(products: $products, barcode: $barcode);
 		if (count($direct) > 1) {
 			throw new AmbiguousBarcodeException(barcode: $barcode, products: $direct);
 		}
@@ -628,8 +621,41 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 			return ['product' => $direct[0], 'variantIndex' => null];
 		}
 
-		// Pass 2: active variant barcode match. Each element is guaranteed to be
-		// an array by the method's declared input type (and pass 1 above).
+		return $this->variantMatch(products: $products, barcode: $barcode);
+	}//end matchProductByBarcode()
+
+	/**
+	 * The products whose own barcode equals the scanned value.
+	 *
+	 * @param array<int, array<string, mixed>> $products The candidate products.
+	 * @param string $barcode The (already validated) barcode.
+	 *
+	 * @return array<int, array<string, mixed>> The products that carry the barcode themselves.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private function directMatches(array $products, string $barcode): array {
+		$direct = [];
+		foreach ($products as $product) {
+			if (is_array($product) === true && (string)($product['barcode'] ?? '') === $barcode) {
+				$direct[] = $product;
+			}
+		}
+
+		return $direct;
+	}//end directMatches()
+
+	/**
+	 * The first product with an active variant carrying the barcode, with the variant resolved.
+	 *
+	 * @param array<int, array<string, mixed>> $products The candidate products.
+	 * @param string $barcode The (already validated) barcode.
+	 *
+	 * @return array{product: array<string, mixed>, variantIndex: int|null}|null The match, or null.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private function variantMatch(array $products, string $barcode): ?array {
 		foreach ($products as $product) {
 			$variantIndex = $this->matchActiveVariantIndex(product: $product, barcode: $barcode);
 			if ($variantIndex !== null) {
@@ -641,7 +667,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 		}
 
 		return null;
-	}//end matchProductByBarcode()
+	}//end variantMatch()
 
 	/**
 	 * Find the index of the active variant whose barcode equals the scanned
