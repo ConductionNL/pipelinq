@@ -271,6 +271,8 @@ use OCA\Pipelinq\Kernel\Contracts\UplListImporterInterface;
 use OCA\Pipelinq\Kernel\Contracts\VatRatesInterface;
 use OCA\Pipelinq\Kernel\Contracts\WalkInQueueServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebChatAgentInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebChatVisitorInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormIntakeServiceInterface;
@@ -375,6 +377,7 @@ use OCA\Pipelinq\Service\Social\SocialPublicationStore;
 use OCA\Pipelinq\Service\Store\StoreInstallLedger;
 use OCA\Pipelinq\Service\Store\StoreTemplateAssembler;
 use OCA\Pipelinq\Service\Upl\UplListImporter;
+use OCA\Pipelinq\Service\WebChat\WebChatService;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
@@ -877,6 +880,8 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart17(IRegistrationContext $context): void {
 		$context->registerServiceAlias(WatchEventStoreInterface::class, WatchEventStore::class);
+		$context->registerServiceAlias(WebChatAgentInterface::class, WebChatService::class);
+		$context->registerServiceAlias(WebChatVisitorInterface::class, WebChatService::class);
 		$context->registerServiceAlias(WebFormBindingCheckInterface::class, WebFormBindingCheck::class);
 		$context->registerServiceAlias(WebFormFinderInterface::class, WebFormFinder::class);
 		$context->registerServiceAlias(WebFormIntakeServiceInterface::class, WebFormIntakeService::class);

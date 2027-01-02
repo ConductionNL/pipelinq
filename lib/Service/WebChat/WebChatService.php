@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\WebChat;
 
+use OCA\Pipelinq\Kernel\Contracts\WebChatAgentInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebChatVisitorInterface;
+use Override;
 
 /**
  * The visitor side (start, send, poll) runs for an anonymous caller: it
@@ -36,7 +39,7 @@ namespace OCA\Pipelinq\Service\WebChat;
  *
  * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-a-visitor-chats-without-an-account-req-wch-002
  */
-class WebChatService {
+class WebChatService implements WebChatVisitorInterface, WebChatAgentInterface {
 
 	/**
 	 * The longest message a chat keeps.
@@ -79,6 +82,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-2.1
 	 */
+	#[Override]
 	public function start(string $token): array {
 		$channel = $this->records->access->channelOrRefuse(token: $token);
 		$secret  = $this->records->access->newSecret();
@@ -134,6 +138,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-3.1
 	 */
+	#[Override]
 	public function send(string $token, string $conversationId, string $secret, array $turn): array {
 		[$channel, $conversation] = $this->records->access->chatOrRefuse(token: $token, conversationId: $conversationId, secret: $secret);
 		if (($conversation['status'] ?? 'open') === 'closed') {
@@ -206,6 +211,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-2.1
 	 */
+	#[Override]
 	public function poll(string $token, string $conversationId, string $secret, string $since=''): array {
 		[$channel, $conversation] = $this->records->access->chatOrRefuse(token: $token, conversationId: $conversationId, secret: $secret);
 		if (($conversation['status'] ?? 'open') !== 'closed' && $this->records->messages->idle(conversation: $conversation) === true) {
@@ -227,6 +233,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-3.2
 	 */
+	#[Override]
 	public function requireReadableChat(string $conversationId): void {
 		$this->records->access->readableOrRefuse(conversationId: $conversationId);
 	}//end requireReadableChat()
@@ -242,6 +249,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-3.2
 	 */
+	#[Override]
 	public function agentView(string $conversationId): array {
 		$conversation = $this->records->access->readableOrRefuse(conversationId: $conversationId);
 		return $this->records->window->agentView(conversationId: $conversationId, conversation: $conversation);
@@ -259,6 +267,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-3.2
 	 */
+	#[Override]
 	public function take(string $conversationId, string $userId): array {
 		$conversation = $this->records->access->openReadableOrRefuse(conversationId: $conversationId);
 		$conversation['assignedTo'] = $userId;
@@ -287,6 +296,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-3.2
 	 */
+	#[Override]
 	public function reply(string $conversationId, string $userId, string $displayName, string $text): array {
 		$conversation = $this->records->access->openReadableOrRefuse(conversationId: $conversationId);
 		$text         = mb_substr(trim($text), 0, self::TEXT_LIMIT, 'UTF-8');
@@ -320,6 +330,7 @@ class WebChatService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-3.2
 	 */
+	#[Override]
 	public function end(string $conversationId): array {
 		$conversation = $this->records->access->readableOrRefuse(conversationId: $conversationId);
 		if (($conversation['status'] ?? 'open') !== 'closed') {
