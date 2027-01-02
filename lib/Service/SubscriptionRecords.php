@@ -48,7 +48,7 @@ final class SubscriptionRecords {
 		$record = ($run->existing ?? []);
 		$record['listId'] = $run->listId;
 		$record['email'] = $run->email;
-		$record['state'] = SubscriptionService::STATE_PENDING;
+		$record['state'] = SubscriptionState::PENDING;
 		$record['source'] = $run->source;
 		$record['lawfulBasis'] = 'consent';
 		$record['confirmTokenHash'] = $digest;
@@ -70,7 +70,7 @@ final class SubscriptionRecords {
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-confirmation-token-is-verified-before-a-subscription-is-confirmed
 	 */
 	public function confirmed(array $subscription, string $ipHash): array {
-		$subscription['state'] = SubscriptionService::STATE_CONFIRMED;
+		$subscription['state'] = SubscriptionState::CONFIRMED;
 		$subscription['confirmedAt'] = $this->now();
 		$subscription['confirmIpHash'] = $ipHash;
 		$subscription['confirmTokenHash'] = '';
@@ -114,7 +114,7 @@ final class SubscriptionRecords {
 		$record['listId'] = $run->listId;
 		$record['contactId'] = $run->contactId;
 		$record['email'] = $run->email;
-		$record['state'] = SubscriptionService::STATE_CONFIRMED;
+		$record['state'] = SubscriptionState::CONFIRMED;
 		$record['source'] = 'soft-opt-in-import';
 		$record['lawfulBasis'] = 'soft-opt-in';
 		$record['confirmedAt'] = $now;
@@ -142,7 +142,7 @@ final class SubscriptionRecords {
 		}
 
 		$record = ($run->existing ?? ['createdAt' => $this->now(), 'email' => $run->email]);
-		if ((string)($record['state'] ?? '') === SubscriptionService::STATE_CONFIRMED) {
+		if ((string)($record['state'] ?? '') === SubscriptionState::CONFIRMED) {
 			return null;
 		}
 
@@ -178,7 +178,7 @@ final class SubscriptionRecords {
 	private function confirmedForContact(array $record, ListSignupRun $run): array {
 		$record['listId'] = $run->listId;
 		$record['contactId'] = $run->contactId;
-		$record['state'] = SubscriptionService::STATE_CONFIRMED;
+		$record['state'] = SubscriptionState::CONFIRMED;
 		$record['source'] = $run->source;
 		$record['lawfulBasis'] = 'consent';
 		$record['confirmedAt'] = $this->now();
