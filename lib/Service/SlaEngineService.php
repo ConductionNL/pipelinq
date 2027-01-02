@@ -1055,6 +1055,19 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['template-missing:whatsapp'];
 		}
 
+		return $this->sendWhatsApp(adapter: $adapter, recipient: $recipient, content: $content);
+	}//end dispatchWhatsAppEscalation()
+
+	/**
+	 * Send a WhatsApp escalation through the adapter; a send that throws is logged and marked failed.
+	 *
+	 * @param object                                        $adapter   The WhatsApp adapter.
+	 * @param SlaRecipient                                  $recipient The recipient.
+	 * @param array{body: string, templateId: string|null} $content   The body and template.
+	 *
+	 * @return array<int, string> Notified actor identifiers / markers.
+	 */
+	private function sendWhatsApp(object $adapter, SlaRecipient $recipient, array $content): array {
 		try {
 			$outcome = $adapter->send(
 				contact: $recipient->contact,
@@ -1069,7 +1082,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		}
 
 		return $recipient->marker(channel: 'whatsapp', outcome: $outcome);
-	}//end dispatchWhatsAppEscalation()
+	}//end sendWhatsApp()
 
 	/**
 	 * The body and template of a WhatsApp escalation: the template when the policy names one, else a session message.
