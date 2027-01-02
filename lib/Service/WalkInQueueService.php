@@ -206,26 +206,36 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	}//end createTicket()
 
 	/**
-	 * The customer, phone, service and its estimatedReadyAt of a new ticket, each only when given.
+	 * The customer, office, phone, service and its estimatedReadyAt of a new ticket, each only when given.
 	 *
 	 * @param array<string, mixed> $data The create input.
 	 *
 	 * @return array<string, string> The fields.
 	 */
 	private function optionalTicketFields(array $data): array {
-		$fields     = [];
-		$customerId = trim((string)($data['customerId'] ?? ''));
-		if ($customerId !== '') {
-			$fields['customerId'] = $customerId;
-		}
-
-		$phone = trim((string)($data['phone'] ?? ''));
-		if ($phone !== '') {
-			$fields['phone'] = $this->truncate(value: $phone, max: 32);
-		}
+		$fields = array_filter(
+			[
+				'customerId' => self::trimmedField(data: $data, key: 'customerId'),
+				'locationId' => self::trimmedField(data: $data, key: 'locationId'),
+				'phone' => $this->truncate(value: self::trimmedField(data: $data, key: 'phone'), max: 32),
+			],
+			static fn (string $value): bool => $value !== ''
+		);
 
 		return array_merge($fields, $this->serviceFields(serviceId: trim((string)($data['serviceId'] ?? ''))));
 	}//end optionalTicketFields()
+
+	/**
+	 * One input field as a trimmed string; '' when absent.
+	 *
+	 * @param array<string, mixed> $data The create input.
+	 * @param string               $key  The field.
+	 *
+	 * @return string The trimmed value.
+	 */
+	private static function trimmedField(array $data, string $key): string {
+		return trim((string)($data[$key] ?? ''));
+	}//end trimmedField()
 
 	/**
 	 * The service of a new ticket and when it is expected to be ready, each only when known.
@@ -255,27 +265,23 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * (optional) assignedResourceId. Returns the ticket UUID, or empty when the
 	 * queue is empty.
 	 *
+	 * With a location, only the tickets taken at that office are considered, so an
+	 * employee at one office never calls in a customer waiting at another.
+	 *
 	 * @param string $assignedResourceId Optional resource id taking the ticket.
+	 * @param string $locationId         Optional office whose queue is called from; '' for every office.
 	 *
 	 * @return string The transitioned ticket UUID, or '' when the queue is empty.
 	 *
-	 * @spec openspec/specs/appointment-booking/spec.md
+	 * @spec openspec/changes/desk-appointments/specs/appointment-booking/spec.md
 	 */
-	public function callNext(string $assignedResourceId = ''): string {
-		$waiting = $this->listByStatus(status: 'waiting');
+	public function callNext(string $assignedResourceId = '', string $locationId = ''): string {
+		$waiting = $this->listByStatus(status: 'waiting', locationId: trim($locationId));
 		if ($waiting === []) {
 			return '';
 		}
 
-		usort(
-			$waiting,
-			static function (array $left, array $right): int {
-				return strcmp(
-					(string)($left['arrivedAt'] ?? ''),
-					(string)($right['arrivedAt'] ?? '')
-				);
-			}
-		);
+		$waiting = self::oldestFirst(tickets: $waiting);
 
 		$first = $waiting[0];
 		$ticket = $this->ticketAsArray(value: $first);
@@ -287,6 +293,22 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 		$this->callTicket(ticketId: $uuid, assignedResourceId: $assignedResourceId, preloaded: $ticket);
 		return $uuid;
 	}//end callNext()
+
+	/**
+	 * The tickets ordered by arrival, the longest waiting first.
+	 *
+	 * @param array<int, array<string, mixed>> $tickets The tickets.
+	 *
+	 * @return array<int, array<string, mixed>> The ordered tickets.
+	 */
+	private static function oldestFirst(array $tickets): array {
+		usort(
+			$tickets,
+			static fn (array $left, array $right): int => strcmp((string)($left['arrivedAt'] ?? ''), (string)($right['arrivedAt'] ?? ''))
+		);
+
+		return $tickets;
+	}//end oldestFirst()
 
 	/**
 	 * Transition a specific ticket from `waiting` to `called`.
@@ -639,13 +661,19 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	/**
 	 * Read all tickets with a given status (best-effort, capped by QUEUE_PAGE_SIZE).
 	 *
-	 * @param string $status One of self::STATUSES.
+	 * @param string $status     One of self::STATUSES.
+	 * @param string $locationId Only the tickets taken at this office; '' for every office.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function listByStatus(string $status): array {
+	private function listByStatus(string $status, string $locationId = ''): array {
+		$filters = ['status' => $status];
+		if ($locationId !== '') {
+			$filters['locationId'] = $locationId;
+		}
+
 		return ($this->ticketRows(
-			query: ['filters' => ['status' => $status]],
+			query: ['filters' => $filters],
 			onFailure: fn () => $this->logger->warning('Pipelinq: walk-in queue lookup failed', ['status' => $status])
 		) ?? []);
 	}//end listByStatus()

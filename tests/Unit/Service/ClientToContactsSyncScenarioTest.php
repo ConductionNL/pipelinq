@@ -107,7 +107,7 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$reader = $this->createMock(ContactObjectReader::class);
-		$reader->method('fetch')->with($type, $id)->willReturn($client);
+		$reader->method('fetch')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([$type, $id], array_slice($args, 0, count([$type, $id]))) ?? $client));
 
 		$writer = new ContactVcardWriterService(
 			$contacts,

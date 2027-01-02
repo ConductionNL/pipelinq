@@ -170,7 +170,7 @@ class PortalExportServiceTest extends TestCase {
 				return [];
 			}
 		);
-		$this->reader->method('findAll')->with('posTransaction')->willReturn(
+		$this->reader->expects($this->once())->method('findAll')->with('posTransaction')->willReturn(
 			[
 				['id' => 'inv-1', 'client' => 'org-1', 'invoiceNumber' => 'F-1', 'confirmedAt' => '2026-01-05', 'total' => 10],
 				['id' => 'inv-2', 'client' => 'org-2', 'invoiceNumber' => 'F-2', 'confirmedAt' => '2026-01-06', 'total' => 20],

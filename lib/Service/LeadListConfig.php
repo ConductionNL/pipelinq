@@ -72,8 +72,28 @@ class LeadListConfig {
 	 * @spec openspec/specs/lead-management/spec.md#requirement-stale-lead-detection-v1
 	 */
 	public function servesPath(string $path): bool {
-		return $path === '' || str_contains($path, '/apps/'.AppIdentity::APP_ID) === true;
+		$base = '/apps/'.AppIdentity::APP_ID;
+
+		return $path === '' || str_contains($path, $base.'/') === true || str_ends_with($path, $base) === true;
 	}//end servesPath()
+
+	/**
+	 * The values for a request path: the full set on this app's pages, none
+	 * elsewhere, so Files and Talk do not pay for the pipeline reads.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return array<string, int|string>
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-stale-lead-detection-v1
+	 */
+	public function valuesForPath(string $path): array {
+		if ($this->servesPath(path: $path) === false) {
+			return [];
+		}
+
+		return $this->values();
+	}//end valuesForPath()
 
 	/**
 	 * The values to merge into the `config` initial state.

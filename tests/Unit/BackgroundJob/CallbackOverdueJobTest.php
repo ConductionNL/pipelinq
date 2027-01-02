@@ -245,7 +245,7 @@ class CallbackOverdueJobTest extends TestCase {
 
 		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($members);
-		$this->groupManager->method('get')->with('kcc')->willReturn($group);
+		$this->groupManager->expects($this->atLeastOnce())->method('get')->with('kcc')->willReturn($group);
 
 		$sent = [];
 		$this->notificationService->method('sendNotification')->willReturnCallback(

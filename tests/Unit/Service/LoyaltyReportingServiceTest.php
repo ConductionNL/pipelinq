@@ -25,21 +25,18 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\PointsLedgerService;
-use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * LoyaltyReportingService computes a programme's KPIs, liability, tier report and expiry forecast.
+ * LoyaltyReportingService computes a programme's KPIs, liability, and tier report.
  */
 class LoyaltyReportingServiceTest extends TestCase {
 
@@ -75,12 +72,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 		'posTransaction_schema-id' => [],
 	];
 
-	/**
-	 * The CSV calls, as [headers, rows].
-	 *
-	 * @var list<array{0: list<string>, 1: list<list<string>>}>
-	 */
-	private array $csv = [];
 
 	/**
 	 * The service over doubles.
@@ -95,19 +86,12 @@ class LoyaltyReportingServiceTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => ($configured === true ? $key . '-id' : ''));
 
-		$accounts = $this->createMock(LoyaltyAccountService::class);
-		$accounts->method('listAccountsForProgramme')->willReturnCallback(fn (): array => $this->accounts);
 		$ledger = $this->createMock(PointsLedgerService::class);
 		$ledger->method('getLedgerEntriesForProgramme')->willReturnCallback(fn (string $programmeId, string $type): array => $this->entries[$type]);
 		$programmes = $this->createMock(LoyaltyProgrammeService::class);
 		$programmes->method('getProgramme')->willReturnCallback(fn (): ?array => $this->programme);
 		$tiers = $this->createMock(TierService::class);
 		$tiers->method('getTierRules')->willReturn([['@self' => ['id' => 'gold'], 'name' => 'Goud'], ['id' => 'silver', 'name' => 'Zilver'], ['name' => 'no id']]);
-		$reporting = $this->createMock(ReportingService::class);
-		$reporting->method('generateCsv')->willReturnCallback(function (array $headers, array $rows): string {
-			$this->csv[] = [$headers, $rows];
-			return 'csv';
-		});
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 			$_extend = $options?->extend ?? [];
@@ -131,13 +115,10 @@ class LoyaltyReportingServiceTest extends TestCase {
 
 		return new LoyaltyReportingService(
 			appConfig: $config,
-			accountService: $accounts,
 			ledgerService: $ledger,
 			programmeService: $programmes,
-			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
 			tierService: $tiers,
-			reportingService: $reporting,
 			kpiReader: $this->kpiReader(templateInstalled: $templateInstalled)
 		);
 	}//end service()
@@ -386,79 +367,27 @@ class LoyaltyReportingServiceTest extends TestCase {
 	}//end testTheAggregatedTierReport()
 
 	/**
-	 * Without the loyalty template the tier report counts the accounts in PHP.
+	 * Without the loyalty template the tier report is refused; the app no longer counts accounts itself.
 	 *
 	 * @return void
 	 */
-	public function testTheTierReportFallsBackToCounting(): void {
-		$this->accounts = [['currentTierId' => 'silver'], ['currentTierId' => 'silver'], []];
+	public function testTheTierReportIsRefusedWithoutTheTemplate(): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The report template loyalty is not installed');
 
-		$report = $this->service(templateInstalled: false)->getTierReport(programmeId: 'prog-1');
-
-		self::assertSame([0, 2, 1], array_column($report, 'accountCount'));
-		self::assertSame('unassigned', $report[2]['tierId']);
-	}//end testTheTierReportFallsBackToCounting()
+		$this->service(templateInstalled: false)->getTierReport(programmeId: 'prog-1');
+	}//end testTheTierReportIsRefusedWithoutTheTemplate()
 
 	/**
-	 * Without a configured account schema the tier report also counts in PHP.
+	 * Without a configured account schema the tier report still answers from the engine.
 	 *
 	 * @return void
 	 */
-	public function testAnUnconfiguredTierReportCountsInPhp(): void {
+	public function testAnUnconfiguredTierReportAnswersFromTheEngine(): void {
 		$this->accounts = [['currentTierId' => 'gold']];
 
 		self::assertSame(1, $this->service(configured: false)->getTierReport(programmeId: 'prog-1')[0]['accountCount']);
-	}//end testAnUnconfiguredTierReportCountsInPhp()
-
-	/**
-	 * Without an inactivity policy nothing is forecast to expire.
-	 *
-	 * @return void
-	 */
-	public function testNoPolicyForecastsNothing(): void {
-		$this->accounts = [['lastActivityDate' => '2001-01-01T00:00:00+00:00', 'currentBalance' => 50]];
-		$this->programme = ['expiryPolicy' => ['type' => 'none']];
-
-		$forecast = $this->service()->getExpiryForecast(programmeId: 'prog-1', days: 30);
-
-		self::assertSame(0, $forecast['points']);
-		self::assertSame(0, $forecast['accounts']);
-	}//end testNoPolicyForecastsNothing()
-
-	/**
-	 * Inactive accounts with points before the cut-off are forecast to expire.
-	 *
-	 * @return void
-	 */
-	public function testInactiveBalancesAreForecast(): void {
-		$this->programme = ['expiryPolicy' => ['type' => 'inactivityMonths', 'value' => 12]];
-		$this->accounts = [
-			['lastActivityDate' => '2001-01-01T00:00:00+00:00', 'currentBalance' => 50],
-			['lastActivityDate' => '2001-01-01T00:00:00+00:00', 'currentBalance' => 0],
-			['lastActivityDate' => gmdate('c'), 'currentBalance' => 80],
-			['currentBalance' => 999],
-		];
-
-		$forecast = $this->service()->getExpiryForecast(programmeId: 'prog-1', days: 30);
-
-		self::assertSame(50, $forecast['points']);
-		self::assertSame(1, $forecast['accounts']);
-		self::assertGreaterThan(gmdate('c'), $forecast['until']);
-	}//end testInactiveBalancesAreForecast()
-
-	/**
-	 * KPIs and tiers export as two-column CSV, scalar KPIs only.
-	 *
-	 * @return void
-	 */
-	public function testCsvExports(): void {
-		$service = $this->service();
-		$service->kpisToCsv(kpis: ['activeAccounts' => 2, 'redemptionRate' => 21.5, 'tierDistribution' => ['gold' => 1]]);
-		$service->tiersToCsv(tiers: [['name' => 'Goud', 'accountCount' => 4], ['tierId' => 'legacy', 'accountCount' => 3], []]);
-
-		self::assertSame([['metric', 'value'], [['activeAccounts', '2'], ['redemptionRate', '21.5']]], $this->csv[0]);
-		self::assertSame([['tier', 'accounts'], [['Goud', '4'], ['legacy', '3'], ['', '0']]], $this->csv[1]);
-	}//end testCsvExports()
+	}//end testAnUnconfiguredTierReportAnswersFromTheEngine()
 
 	/**
 	 * The last-days window ends today and counts at least one day back.

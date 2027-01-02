@@ -56,7 +56,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$this->ticket = $config['components']['schemas']['ticket'];

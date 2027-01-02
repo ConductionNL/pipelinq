@@ -111,8 +111,8 @@ test('MyWork: /my-work renders the grouped lists', async ({ page }) => {
 	).toBeVisible()
 })
 
-// ── src/views/leads/LeadList.vue — manifest page `Leads`, route `/leads` ─────
-test('LeadList: /leads mounts src/views/leads/LeadList.vue', async ({ page }) => {
+// manifest page `Leads` (declared index page), route `/leads`
+test('Leads: /leads mounts the declared index page', async ({ page }) => {
 	await openSpaRoute(page, '/leads')
 
 	const index = content(page).locator('[data-testid="cn-index-page"]').first()
@@ -138,25 +138,6 @@ test('LeadList: /leads mounts src/views/leads/LeadList.vue', async ({ page }) =>
 	// `#column-expectedCloseDate`, IS in the supported list and does render.
 	// Asserting the filters here would be asserting a bug into place; the
 	// product defect is reported separately rather than papered over.
-})
-
-// ── src/views/pipeline/PipelineBoard.vue — page `Pipeline`, route `/pipeline` ─
-test('PipelineBoard: /pipeline mounts src/views/pipeline/PipelineBoard.vue', async ({
-	page,
-}) => {
-	await openSpaRoute(page, '/pipeline')
-
-	const board = content(page).locator('.pipeline-board')
-	await expect(board).toBeVisible({ timeout: 15000 })
-	await expect(board.getByRole('heading', { name: 'Pipeline' })).toBeVisible()
-	// Board look (PqPipeline): the view switch is the actions bar's 'View
-	// mode' group with Board pressed. It renders without any pipeline record.
-	const viewMode = board.getByRole('group', { name: 'View mode' })
-	await expect(viewMode).toBeVisible()
-	await expect(viewMode.getByRole('button', { name: 'Board' })).toHaveAttribute(
-		'aria-pressed',
-		'true',
-	)
 })
 
 // ── page `CashShifts` (declarative index), route `/pos/shifts` ──

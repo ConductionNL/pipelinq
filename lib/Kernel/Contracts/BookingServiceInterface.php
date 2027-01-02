@@ -134,6 +134,22 @@ interface BookingServiceInterface {
 	public function getAvailableSlots(string $serviceId, string $date): array;
 
 	/**
+	 * Compute available slots for a party of one or more persons.
+	 *
+	 * The slot grows per extra person; a party above the service's maximum is refused.
+	 *
+	 * @param string $serviceId Service UUID/slug.
+	 * @param array{date: string, persons: int} $party The ISO date `YYYY-MM-DD` and how many persons come.
+	 *
+	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
+	 *
+	 * @throws InvalidArgumentException When more persons come than the service allows.
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 */
+	public function getPartySlots(string $serviceId, array $party): array;
+
+	/**
 	 * Mark a booking as a no-show.
 	 *
 	 * Increments the customer's lifetime no-show count and (when wired) queues

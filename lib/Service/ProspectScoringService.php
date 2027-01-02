@@ -51,9 +51,32 @@ class ProspectScoringService {
 
 		$prospect['fitScore'] = array_sum(array: $breakdown);
 		$prospect['fitBreakdown'] = $breakdown;
+		$prospect['scoreBand'] = self::band(score: $prospect['fitScore']);
 
 		return $prospect;
 	}//end score()
+
+	/**
+	 * The colour band of a fit score, so a declared list can show it as a badge:
+	 * `high` above 70, `medium` from 40, `low` below that.
+	 *
+	 * @param int $score The fit score (0-100).
+	 *
+	 * @return string The band.
+	 *
+	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-prospect-fit-scoring
+	 */
+	public static function band(int $score): string {
+		if ($score > 70) {
+			return 'high';
+		}
+
+		if ($score >= 40) {
+			return 'medium';
+		}
+
+		return 'low';
+	}//end band()
 
 	/**
 	 * The points per rule: SBI code (30), employee count (25), location (20),

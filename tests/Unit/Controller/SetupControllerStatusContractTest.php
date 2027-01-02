@@ -54,16 +54,16 @@ class SetupControllerStatusContractTest extends TestCase {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
 		$declared = array_column($manifest['setup']['steps'], 'id');
 
-		$demoSeed = $this->createMock(DemoSeedService::class);
+		$demoSeed = $this->createStub(DemoSeedService::class);
 		$demoSeed->method('listChoices')->willReturn([]);
 
 		$controller = new SetupController(
 			'pipelinq',
-			$this->createMock(IRequest::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(SettingsService::class),
-			new DemoDataSetup($this->createMock(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
-			$this->createMock(IAppManager::class),
+			$this->createStub(IRequest::class),
+			$this->createStub(IAppConfig::class),
+			$this->createStub(SettingsService::class),
+			new DemoDataSetup($this->createStub(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
+			$this->createStub(IAppManager::class),
 			new NullLogger()
 		);
 

@@ -46,7 +46,7 @@ class QuoteNotificationListenerTest extends TestCase {
 	 * @param string $me The signed-in user.
 	 */
 	private function listener(string $me): QuoteNotificationListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'r', 'salesQuote_schema' => 's-quote', 'lead_schema' => 's-lead'][$key] ?? $default
 		);
@@ -61,27 +61,27 @@ class QuoteNotificationListenerTest extends TestCase {
 				return ($id === 'lead-1' && $options?->schema === 's-lead') ? $this->lead : null;
 			}//end find()
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		$notifications = $this->createMock(NotificationServiceInterface::class);
+		$notifications = $this->createStub(NotificationServiceInterface::class);
 		$notifications->method('sendNotification')->willReturnCallback(
 			function (string $userId, string $subject, array $parameters, string $objectType = '', string $objectId = ''): void {
 				$this->notified[] = [$userId, $subject, $parameters];
 			}
 		);
-		$activity = $this->createMock(ActivityService::class);
+		$activity = $this->createStub(ActivityService::class);
 		$activity->method('publishQuoteChange')->willReturnCallback(
 			function (array $notice, ?string $affectedUser = null): void {
 				$this->published[] = [$notice['subject'], $affectedUser];
 			}
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($me);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new QuoteNotificationListener($config, $container, $this->createMock(LoggerInterface::class), $notifications, $activity, $session);
+		return new QuoteNotificationListener($config, $container, $this->createStub(LoggerInterface::class), $notifications, $activity, $session);
 	}//end listener()
 
 	/**

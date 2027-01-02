@@ -806,6 +806,87 @@ class PosRefundServiceTest extends TestCase {
 	}//end testConfirmEmitsStockMovementOnlyForRestockedLines()
 
 	/**
+	 * Every refund step writes through OpenRegister's object service, the write its
+	 * audit trail records: the recount saves the line and the refund, a confirm
+	 * stamps the completion on the refund, a rejection stamps the reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md
+	 */
+	public function testEveryRefundStepSavesThroughTheObjectService(): void {
+		$this->seed([], ['returnedQuantity' => 2]);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$this->service->recalculateTotals('ref-1');
+		$recount = array_column($this->objects->saves, 'schema');
+		$this->assertContains('posRefundLine_schema', $recount);
+		$this->assertContains('posRefund_schema', $recount);
+
+		$this->objects->saves = [];
+		$this->service->confirmRefund('ref-1', 'boss');
+		$confirmSaves = array_values(array_filter(
+			$this->objects->saves,
+			static fn (array $save): bool => $save['schema'] === 'posRefund_schema' && isset($save['object']['confirmedAt'])
+		));
+		$this->assertNotEmpty($confirmSaves);
+		$this->assertSame('ref-1', $confirmSaves[0]['uuid']);
+
+		$this->seed([], ['returnedQuantity' => 1]);
+		$this->objects->saves = [];
+		$this->service->rejectRefund('ref-1', 'Customer changed their mind', 'boss');
+		$rejectSaves = array_values(array_filter(
+			$this->objects->saves,
+			static fn (array $save): bool => $save['schema'] === 'posRefund_schema'
+		));
+		$this->assertNotEmpty($rejectSaves);
+		$this->assertSame('Customer changed their mind', $rejectSaves[0]['object']['rejectionReason']);
+		$this->assertArrayHasKey('rejectedAt', $rejectSaves[0]['object']);
+	}//end testEveryRefundStepSavesThroughTheObjectService()
+
+	/**
+	 * Confirming a refund of two lines, one restocked, hands the books one reversal
+	 * of the whole refund and one stock movement, for the restocked line only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md
+	 */
+	public function testTheBookkeepingHandOffIsOneReversalAndOneMovementForTheRestockedLine(): void {
+		$this->seed([], ['returnedQuantity' => 1, 'restock' => true]);
+		$this->objects->store['posTransactionLine_schema']['line-2'] = [
+			'id' => 'line-2',
+			'quantity' => 1,
+			'taxAmount' => 0.0,
+			'lineTotal' => 10.0,
+			'product' => 'prod-2',
+		];
+		$this->objects->store['posRefundLine_schema']['rl-2'] = [
+			'id' => 'rl-2',
+			'refund' => 'ref-1',
+			'originalLine' => 'line-2',
+			'returnedQuantity' => 1,
+			'restock' => false,
+		];
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$this->service->confirmRefund('ref-1', 'boss');
+
+		$names = array_column($this->webhooks->events, 'eventName');
+		$this->assertSame(1, count(array_keys($names, PosRefundService::EVENT_REFUND_COMPLETED, true)));
+		$this->assertSame(1, count(array_keys($names, PosRefundService::EVENT_STOCK_MOVEMENT, true)));
+
+		$reversal = array_values(array_filter(
+			$this->webhooks->events,
+			static fn (array $event): bool => $event['eventName'] === PosRefundService::EVENT_REFUND_COMPLETED
+		));
+		$this->assertSame('ref-1', $reversal[0]['payload']['data']['refundId']);
+		// Half of the first line (50.00 net, 10.50 tax) plus the whole second line (10.00 net).
+		$this->assertSame(-60.0, $reversal[0]['payload']['data']['reversalAmount']);
+		$this->assertSame(-10.5, $reversal[0]['payload']['data']['reversalTax']);
+	}//end testTheBookkeepingHandOffIsOneReversalAndOneMovementForTheRestockedLine()
+
+	/**
 	 * A refund stays completed when its CloudEvents cannot be delivered: both
 	 * failures are logged for investigation and nothing is thrown at the cashier.
 	 *

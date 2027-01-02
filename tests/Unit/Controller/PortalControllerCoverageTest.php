@@ -182,17 +182,17 @@ class PortalControllerCoverageTest extends TestCase {
 	}//end setUp()
 
 	private function controller(): PortalController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null) => ($this->params[$key] ?? $default ?? '')
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = '') => ($this->config[$key] ?? $default)
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function () {
 				if ($this->containerThrows === true) {
@@ -203,13 +203,13 @@ class PortalControllerCoverageTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturnCallback(fn () => $this->installedApps);
 
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $path) => 'https://example.test' . $path);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1700000000);
 
 		return new PortalController(

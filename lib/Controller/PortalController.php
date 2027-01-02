@@ -141,7 +141,7 @@ class PortalController extends Controller {
 	/**
 	 * GET /portal/availability — query free slots for a service on a date.
 	 *
-	 * Query parameters: `serviceId` (UUID/slug), `date` (`YYYY-MM-DD`).
+	 * Query parameters: `serviceId` (UUID/slug), `date` (`YYYY-MM-DD`), optional `persons` (default 1).
 	 *
 	 * @return JSONResponse The free slots (200) or 400 on missing/invalid input.
 	 *
@@ -163,9 +163,27 @@ class PortalController extends Controller {
 			return new JSONResponse(['error' => 'date must be YYYY-MM-DD'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$slots = $this->bookingService->getAvailableSlots(serviceId: $serviceId, date: $date);
-		return new JSONResponse(['slots' => $slots], Http::STATUS_OK);
+		return $this->partySlots(serviceId: $serviceId, date: $date);
 	}//end availability()
+
+	/**
+	 * The free slots for the party asked for, or 400 when the party is too large.
+	 *
+	 * @param string $serviceId Service UUID/slug.
+	 * @param string $date      ISO date `YYYY-MM-DD`.
+	 *
+	 * @return JSONResponse The slots (200) or 400 naming the maximum.
+	 */
+	private function partySlots(string $serviceId, string $date): JSONResponse {
+		$persons = max(1, (int)$this->request->getParam('persons', 1));
+		try {
+			$slots = $this->bookingService->getPartySlots(serviceId: $serviceId, party: ['date' => $date, 'persons' => $persons]);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(['slots' => $slots], Http::STATUS_OK);
+	}//end partySlots()
 
 	/**
 	 * POST /portal/book — create a booking from anonymous portal input.

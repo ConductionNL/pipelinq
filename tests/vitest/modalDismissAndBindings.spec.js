@@ -96,8 +96,6 @@ function n(app, one, many, count) {
 globalThis.t = t
 globalThis.n = n
 
-const { default: DestructionListDecisionModal } =
-	await import('../../src/modals/DestructionListDecisionModal.vue')
 const { default: ContactSocialProfileModal } =
 	await import('../../src/modals/ContactSocialProfileModal.vue')
 const { default: CtiDispositionModal } =
@@ -139,61 +137,6 @@ async function dismissAndCancel(wrapper) {
 	await wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 	await button(wrapper, 'Cancel').vm.$emit('click')
 }
-
-describe('the destruction list decision', () => {
-	it('approves with an empty payload and counts the records in the sentence', async () => {
-		const wrapper = open(DestructionListDecisionModal, {
-			decision: 'approve',
-			entryCount: 3,
-		})
-
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
-			'Approve destruction list',
-		)
-		expect(wrapper.text()).toContain(
-			'Approving lets OpenRegister destroy 3 records on this list.',
-		)
-		expect(button(wrapper, 'Approve').props('variant')).toBe('error')
-		await button(wrapper, 'Approve').vm.$emit('click')
-
-		expect(wrapper.emitted('confirm')).toEqual([[{}]])
-	})
-
-	it('only rejects with a reason, sent trimmed', async () => {
-		const wrapper = open(DestructionListDecisionModal, { decision: 'reject' })
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
-			'Reject destruction list',
-		)
-		expect(button(wrapper, 'Reject').props('disabled')).toBe(true)
-
-		wrapper.vm.confirm()
-		await wrapper
-			.findComponent({ name: 'NcTextArea' })
-			.vm.$emit('update:modelValue', '   ')
-		wrapper.vm.confirm()
-		expect(wrapper.emitted('confirm')).toBeUndefined()
-
-		await wrapper
-			.findComponent({ name: 'NcTextArea' })
-			.vm.$emit('update:modelValue', '  Still in use  ')
-		expect(button(wrapper, 'Reject').props('disabled')).toBe(false)
-		await button(wrapper, 'Reject').vm.$emit('click')
-
-		expect(wrapper.emitted('confirm')).toEqual([[{ reason: 'Still in use' }]])
-	})
-
-	it('cannot be confirmed while busy, and closes when dismissed or cancelled', async () => {
-		const wrapper = open(DestructionListDecisionModal, {
-			decision: 'approve',
-			busy: true,
-		})
-		expect(button(wrapper, 'Approve').props('disabled')).toBe(true)
-
-		await dismissAndCancel(wrapper)
-
-		expect(wrapper.emitted('close')).toHaveLength(2)
-	})
-})
 
 describe('the social profile dialog', () => {
 	it('saves the chosen network and the follow switches', async () => {

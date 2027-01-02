@@ -104,7 +104,7 @@ class SetupControllerProvisionTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function controller(): SetupController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default));
 		$appConfig->method('setValueString')
@@ -113,7 +113,7 @@ class SetupControllerProvisionTest extends TestCase {
 				return true;
 			});
 
-		$importer = $this->createMock(DemoRegisterImporterInterface::class);
+		$importer = $this->createStub(DemoRegisterImporterInterface::class);
 		$importer->method('import')->willReturn(['imported' => 0, 'skipped' => 0]);
 
 		return new SetupController(

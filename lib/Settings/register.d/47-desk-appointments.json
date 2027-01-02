@@ -1,0 +1,195 @@
+{
+  "_note": "desk-appointments (REQ-APT-DESK-001). An office is a location with its own opening hours. Every new property is optional, so existing services, resources and bookings stay valid.",
+  "components": {
+    "registers": {
+      "pipelinq": {
+        "schemas": [
+          "appointmentLocation"
+        ]
+      }
+    },
+    "schemas": {
+      "appointmentLocation": {
+        "slug": "appointmentLocation",
+        "title": "Location",
+        "icon": "MapMarker",
+        "version": "1.0.0",
+        "x-schema-org": "schema:Place",
+        "summary": "An office or desk location where appointments take place.",
+        "description": "A place residents book an appointment at, with its own address, opening hours and closing days. An inactive location offers no slots.",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name of the location, such as Stadskantoor.",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "description": "Street address shown in the booking confirmation.",
+            "maxLength": 500,
+            "title": "Address"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA time zone name the opening hours are read in.",
+            "default": "Europe/Amsterdam",
+            "maxLength": 64,
+            "title": "Time Zone"
+          },
+          "openingHours": {
+            "type": "array",
+            "description": "Weekly opening hours, one entry per open weekday. Days not listed are closed.",
+            "items": {
+              "type": "object",
+              "required": [
+                "day",
+                "openTime",
+                "closeTime"
+              ],
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "description": "Weekday this entry applies to.",
+                  "enum": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday"
+                  ],
+                  "title": "Day"
+                },
+                "openTime": {
+                  "type": "string",
+                  "description": "Local opening time in HH:MM (24h).",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                  "title": "Open Time"
+                },
+                "closeTime": {
+                  "type": "string",
+                  "description": "Local closing time in HH:MM (24h).",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                  "title": "Close Time"
+                }
+              }
+            },
+            "title": "Opening Hours"
+          },
+          "closingDays": {
+            "type": "array",
+            "description": "Dates the location is closed, such as a holiday or a training day.",
+            "items": {
+              "type": "object",
+              "required": [
+                "date"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The closed date (YYYY-MM-DD).",
+                  "title": "Date"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Why the location is closed that day.",
+                  "maxLength": 255,
+                  "title": "Reason"
+                }
+              }
+            },
+            "title": "Closing Days"
+          },
+          "status": {
+            "type": "string",
+            "description": "An inactive location offers no slots.",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "default": "active",
+            "title": "Status"
+          }
+        }
+      },
+      "appointmentService": {
+        "slug": "appointmentService",
+        "properties": {
+          "locationIds": {
+            "type": "array",
+            "description": "Locations that offer this service. Empty means every location.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Location IDs"
+          },
+          "maxPersons": {
+            "type": "integer",
+            "description": "The most persons one booking of this service may cover.",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 50,
+            "title": "Maximum Persons"
+          },
+          "minutesPerExtraPerson": {
+            "type": "integer",
+            "description": "Minutes added to the duration for each person beyond the first.",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 240,
+            "title": "Minutes Per Extra Person"
+          },
+          "documentsToBring": {
+            "type": "array",
+            "description": "Documents the resident brings, shown in the confirmation.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Documents To Bring"
+          },
+          "productReference": {
+            "type": "string",
+            "format": "uri",
+            "description": "Link to the product in the product catalogue, when there is one.",
+            "title": "Product Reference"
+          }
+        }
+      },
+      "appointmentResource": {
+        "slug": "appointmentResource",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "The location this resource works at. Empty means it is not tied to one.",
+            "title": "Location ID"
+          }
+        }
+      },
+      "appointmentBooking": {
+        "slug": "appointmentBooking",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "The location the booking is at. The free-text location stays for older bookings.",
+            "title": "Location ID"
+          },
+          "persons": {
+            "type": "integer",
+            "description": "How many persons the booking covers. A booking without it is for one person.",
+            "default": 1,
+            "minimum": 1,
+            "title": "Persons"
+          }
+        }
+      }
+    }
+  }
+}

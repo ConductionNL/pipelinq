@@ -74,19 +74,19 @@ class StoreControllerTest extends TestCase {
 		?StoreActionAuthorizer $authorizer = null,
 		?IRequest $request = null,
 	): StoreController {
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(type: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$resolver = $this->createMock(type: RegisterResolverService::class);
+		$resolver = $this->createStub(type: RegisterResolverService::class);
 		$resolver->method('resolve')->willReturn($registerId);
 
 		if ($appConfig === null) {
-			$appConfig = $this->createMock(type: IAppConfig::class);
+			$appConfig = $this->createStub(type: IAppConfig::class);
 			$appConfig->method('getValueString')->willReturnCallback(
 				static function (string $app, string $key, string $default = ''): string {
 					if (str_ends_with($key, '_schema') === true) {
@@ -120,7 +120,7 @@ class StoreControllerTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function requestWith(array $params): IRequest {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
 		);
@@ -140,7 +140,7 @@ class StoreControllerTest extends TestCase {
 		$assembler->expects($this->once())->method('publishable')->with('pipeline')
 			->willReturn([['schema' => 'pipeline', 'id' => 'p-1', 'title' => 'Verkoop']]);
 
-		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
+		$authorizer = $this->createStub(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 
 		$data = $this->controller(assembler: $assembler, authorizer: $authorizer, request: $this->requestWith(params: ['kind' => 'pipeline']))->publishable()->getData();
@@ -159,7 +159,7 @@ class StoreControllerTest extends TestCase {
 		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
 		$assembler->expects($this->once())->method('publishable')->with('')->willReturn([]);
 
-		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
+		$authorizer = $this->createStub(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 
 		$response = $this->controller(assembler: $assembler, authorizer: $authorizer, request: $this->requestWith(params: []))->publishable();
@@ -175,7 +175,7 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishRefusesAUserWhoMayNotPublish(): void {
-		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
+		$authorizer = $this->createStub(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(false);
 		$store = $this->createMock(type: GenericStoreService::class);
 		$store->expects($this->never())->method('publish');
@@ -194,10 +194,10 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishSendsTheItemWithTheAssembledComponents(): void {
-		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
+		$authorizer = $this->createStub(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
-		$assembler->method('components')->with('pipeline', [['schema' => 'pipeline', 'id' => 'p-2']])
+		$assembler->expects($this->once())->method('components')->with('pipeline', [['schema' => 'pipeline', 'id' => 'p-2']])
 			->willReturn([['schema' => 'pipeline', 'object' => ['title' => 'Woo-vragen']]]);
 
 		$store = $this->createMock(type: GenericStoreService::class);
@@ -230,7 +230,7 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishWithARefusedObjectIsABadRequest(): void {
-		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
+		$authorizer = $this->createStub(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
 		$assembler->method('components')->willThrowException(new \InvalidArgumentException('A pipeline template cannot carry a lead.'));
@@ -525,7 +525,7 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-store-surface/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testUnconfiguredSchemaErrorsRatherThanWriting(): void {
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
 		$objectService = $this->createMock(type: ObjectServiceInterface::class);
@@ -554,7 +554,7 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testSettingsNeverReturnTheToken(): void {
 		$secret = 'super-secret-registry-token';
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($secret): string {
 				if ($key === 'registry_token') {

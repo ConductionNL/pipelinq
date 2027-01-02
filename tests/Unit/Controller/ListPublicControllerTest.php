@@ -319,11 +319,11 @@ class ListPublicControllerTest extends TestCase {
 	 * @return ListPublicController The controller under test.
 	 */
 	private function makeController(string $requestUri = '/index.php/apps/pipelinq/api/lists/unsubscribe/good'): ListPublicController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('198.51.100.7');
 		$request->method('getRequestUri')->willReturn($requestUri);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters = []): string {
 				if ($parameters === []) {

@@ -813,21 +813,16 @@ class PosTenderService implements PosTenderServiceInterface {
 	private function emitForTenders(string $transactionId, string $reference): array {
 		$emitted = [];
 		foreach ($this->getTendersForTransaction(transactionId: $transactionId) as $tender) {
-			if ($this->extractId(entity: $tender) === '') {
-				continue;
-			}
-
-			$eventId = $this->emitSingleTenderPosted(
-				transactionUuid: $transactionId,
-				transactionReference: $reference,
-				tender: $tender
-			);
-			if ($eventId !== '') {
-				$emitted[] = $eventId;
+			if ($this->extractId(entity: $tender) !== '') {
+				$emitted[] = $this->emitSingleTenderPosted(
+					transactionUuid: $transactionId,
+					transactionReference: $reference,
+					tender: $tender
+				);
 			}
 		}
 
-		return $emitted;
+		return array_values(array_filter($emitted, static fn (string $eventId): bool => $eventId !== ''));
 	}//end emitForTenders()
 
 	/**

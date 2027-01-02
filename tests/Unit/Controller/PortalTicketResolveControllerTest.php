@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalOwnTicketController::resolve.
+ * Unit tests for EndpointOwnTicketController::resolve.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -25,12 +25,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Controller\PortalOwnTicketController;
-use OCA\Pipelinq\Controller\Support\PortalOwnTicketAction;
+use OCA\Pipelinq\Controller\EndpointOwnTicketController;
+use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
-use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketApproval;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketResolution;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -75,16 +75,16 @@ class PortalTicketResolveControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $ticket The stored ticket `r-1`.
 	 *
-	 * @return PortalOwnTicketController
+	 * @return EndpointOwnTicketController
 	 */
-	private function controller(array $ticket): PortalOwnTicketController {
+	private function controller(array $ticket): EndpointOwnTicketController {
 		$this->tickets->method('find')->willReturnMap(
 			[
 				['ticket', 'r-1', $ticket],
 			]
 		);
 
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap(
 			[
@@ -93,19 +93,19 @@ class PortalTicketResolveControllerTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createStub(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'org-1']);
 
-		return new PortalOwnTicketController(
+		return new EndpointOwnTicketController(
 			request: $request,
-			action: new PortalOwnTicketAction(
+			action: new EndpointOwnTicketAction(
 				request: $request,
 				verifier: $verifier,
 				throttler: $this->createMock(type: IThrottler::class),
 				logger: new NullLogger()
 			),
-			resolution: new PortalTicketResolution(tickets: $this->tickets, engine: $this->engine),
-			approval: new PortalTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(type: ITimeFactory::class))
+			resolution: new EndpointTicketResolution(tickets: $this->tickets, engine: $this->engine),
+			approval: new EndpointTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(type: ITimeFactory::class))
 		);
 	}//end controller()
 

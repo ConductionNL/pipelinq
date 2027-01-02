@@ -57,7 +57,7 @@ class TicketFirstResponseListenerTest extends TestCase {
 	 * @return TicketFirstResponseListener
 	 */
 	private function listener(): TicketFirstResponseListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'ticket_schema' => self::TICKET_SCHEMA,
@@ -66,7 +66,7 @@ class TicketFirstResponseListenerTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(fn () => $this->stored);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object) {
@@ -75,7 +75,7 @@ class TicketFirstResponseListenerTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-02T11:30:00+00:00'));
 
 		$this->deferral = new RecordingDeferralService();
@@ -85,7 +85,7 @@ class TicketFirstResponseListenerTest extends TestCase {
 			$config,
 			$this->deferral,
 			$time,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end listener()

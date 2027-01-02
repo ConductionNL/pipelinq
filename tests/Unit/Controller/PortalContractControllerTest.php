@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\Controller\PortalContractController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractSignature::class)]
-#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractAnswer::class)]
 #[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
 #[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
@@ -59,7 +59,7 @@ class PortalContractControllerTest extends TestCase {
 	}
 
 	private function controller(): PortalContractController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
 		);
@@ -68,7 +68,7 @@ class PortalContractControllerTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-26T22:40:00+00:00'));
 
 		return new PortalContractController(
@@ -81,12 +81,19 @@ class PortalContractControllerTest extends TestCase {
 	}
 
 	private function client(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator', 'sub' => 'subject-b']);
+		$this->verifier->method('verify')->willReturnCallback(
+			static fn (string $token): ?array => $token === 'jwt-token'
+				? ['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator', 'sub' => 'subject-b']
+				: null
+		);
 	}
 
 	private function waiting(string $clientRef = 'c1'): void {
-		$this->contracts->method('find')->with('salesContract', 'k1')
-			->willReturn(['id' => 'k1', 'clientRef' => $clientRef, 'signatureStatus' => 'awaiting', 'signers' => []]);
+		$this->contracts->method('find')->willReturnCallback(
+			static fn (string $schema, string $id): ?array => ($schema === 'salesContract' && $id === 'k1')
+				? ['id' => 'k1', 'clientRef' => $clientRef, 'signatureStatus' => 'awaiting', 'signers' => []]
+				: null
+		);
 	}
 
 	public function testAnInvalidAssertionIsUnauthorisedAndNothingIsRead(): void {
@@ -98,7 +105,7 @@ class PortalContractControllerTest extends TestCase {
 
 	public function testAValidAssertionWithoutTheAdministratorRoleIsForbiddenAndNothingIsRecorded(): void {
 		foreach ([['audience' => 'client', 'clientId' => 'c1'], ['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'member']] as $claims) {
-			$verifier = $this->createMock(PortalAssertionVerifierInterface::class);
+			$verifier = $this->createStub(PortalAssertionVerifierInterface::class);
 			$verifier->method('verify')->willReturn($claims);
 			$this->verifier = $verifier;
 			$this->contracts = $this->createMock(MainRegisterReader::class);

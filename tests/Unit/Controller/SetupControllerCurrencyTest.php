@@ -82,7 +82,7 @@ class SetupControllerCurrencyTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function controller(array $params = []): SetupController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);
@@ -95,23 +95,23 @@ class SetupControllerCurrencyTest extends TestCase {
 				return true;
 			});
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')
 			->willReturnCallback(static function (string $key, $default = null) use ($params) {
 				return ($params[$key] ?? $default);
 			});
 
-		$demoSeed = $this->createMock(DemoSeedService::class);
+		$demoSeed = $this->createStub(DemoSeedService::class);
 		$demoSeed->method('listChoices')->willReturn([]);
 
 		return new SetupController(
 			'pipelinq',
 			$request,
 			$appConfig,
-			$this->createMock(SettingsService::class),
-			new DemoDataSetup($appConfig, $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
-			$this->createMock(IAppManager::class),
+			$this->createStub(SettingsService::class),
+			new DemoDataSetup($appConfig, $demoSeed, $this->createStub(DemoRegisterImporter::class), new NullLogger()),
+			$this->createStub(IAppManager::class),
 			new NullLogger()
 		);
 	}//end controller()

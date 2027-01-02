@@ -104,6 +104,30 @@ class ObjectEventDispatcher {
 	}//end dispatchAssigneeChange()
 
 	/**
+	 * Tell the previous handler of a request that it moved to a colleague.
+	 *
+	 * Only requests (tickets) are told; a handler who made the change themself is not (see NotificationService).
+	 *
+	 * @param ObjectEventTarget $target The object and its new assignee.
+	 * @param string $previousAssignee The user ID the object was assigned to before.
+	 *
+	 * @return void
+	 * @spec   openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
+	 */
+	public function dispatchReassignedAway(ObjectEventTarget $target, string $previousAssignee): void {
+		if ($target->entityType !== 'ticket') {
+			return;
+		}
+
+		$notice = new UserNotice(
+			subject: 'ticket_reassigned_away',
+			parameters: ['title' => $target->title, 'entityType' => 'ticket', 'author' => $this->getCurrentUser(), 'newAssignee' => $target->assignee]
+		);
+		$about = new NoticedObject(objectType: 'ticket', objectId: $target->objectId);
+		$this->notifyService->notifyReassignedAway(recipient: new NoticeRecipient(userId: $previousAssignee, object: $about), notice: $notice);
+	}//end dispatchReassignedAway()
+
+	/**
 	 * Publish the assignment activity and notify the new assignee.
 	 *
 	 * @param ObjectEventTarget $target The object and its new assignee.

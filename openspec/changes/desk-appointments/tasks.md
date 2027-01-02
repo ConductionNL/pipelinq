@@ -10,12 +10,12 @@
 
 ## 2. Register
 
-- [ ] 2.1 `47-desk-appointments.json`: the `appointmentLocation` schema and the new properties on service, resource and booking, all optional (REQ-APT-DESK-001).
+- [x] 2.1 `47-desk-appointments.json`: the `appointmentLocation` schema and the new properties on service, resource and booking, all optional (REQ-APT-DESK-001).
 
 ## 3. Availability
 
 - [ ] 3.1 Slots respect the location's opening hours, closing days and status, and the resources' location (REQ-APT-DESK-002).
-- [ ] 3.2 The duration grows per extra person; more than `maxPersons` is refused (REQ-APT-DESK-002).
+- [x] 3.2 The duration grows per extra person; more than `maxPersons` is refused (REQ-APT-DESK-002).
 
 ## 4. Public booking flow
 
@@ -26,8 +26,8 @@
 ## 5. Staff side
 
 - [ ] 5.1 The booking list, the appointment board and the walk-in queue filter by location; a walk-in ticket records its location (REQ-APT-DESK-005).
-- [ ] 5.2 Location management in the services and resources page.
+- [x] 5.2 Location management in the services and resources page.
 
 ## 6. Demo
 
-- [ ] 6.1 The Zuiddrecht example set: three services, two locations, desks, staff and bookings (REQ-APT-DESK-006).
+- [x] 6.1 The Zuiddrecht example set: three services, two locations, desks, staff and bookings (REQ-APT-DESK-006).

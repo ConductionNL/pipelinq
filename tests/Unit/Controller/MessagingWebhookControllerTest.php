@@ -114,7 +114,7 @@ class MessagingWebhookControllerTest extends TestCase {
 	 * @return IRequest The stubbed request.
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			fn (string $key): string => ($this->headers[$key] ?? '')
 		);
@@ -172,7 +172,7 @@ class MessagingWebhookControllerTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return $container;
@@ -185,7 +185,7 @@ class MessagingWebhookControllerTest extends TestCase {
 	 * @return IAppConfig The stubbed config.
 	 */
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -213,9 +213,9 @@ class MessagingWebhookControllerTest extends TestCase {
 	private function controller(?array $providerRow): MessagingWebhookController {
 		$container = $this->countingContainer();
 		$appConfig = $this->appConfig();
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
-		$providerRepo = $this->createMock(ChannelProviderRepository::class);
+		$providerRepo = $this->createStub(ChannelProviderRepository::class);
 		$providerRepo->method('findById')->willReturn($providerRow);
 		$providerRepo->method('findByIdForWebhook')->willReturn($providerRow);
 
@@ -223,9 +223,9 @@ class MessagingWebhookControllerTest extends TestCase {
 			$appConfig,
 			$providerRepo,
 			new WhatsAppProviderClient($container, $logger),
-			$this->createMock(ConsentService::class),
-			$this->createMock(BudgetService::class),
-			$this->createMock(NotificationService::class),
+			$this->createStub(ConsentService::class),
+			$this->createStub(BudgetService::class),
+			$this->createStub(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
 			new RegisterResolverService($appConfig),);
@@ -234,9 +234,9 @@ class MessagingWebhookControllerTest extends TestCase {
 			$appConfig,
 			$providerRepo,
 			new SmsProviderFactory($container, $logger),
-			$this->createMock(ConsentService::class),
-			$this->createMock(BudgetService::class),
-			$this->createMock(NotificationService::class),
+			$this->createStub(ConsentService::class),
+			$this->createStub(BudgetService::class),
+			$this->createStub(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
 			new RegisterResolverService($appConfig),);
@@ -357,15 +357,15 @@ class MessagingWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWhatsappTranslatesAnAdapterFailureIntoAStatic500(): void {
-		$whatsApp = $this->createMock(WhatsAppAdapter::class);
+		$whatsApp = $this->createStub(WhatsAppAdapter::class);
 		$whatsApp->method('handleInboundWebhook')->willThrowException(
 			new \RuntimeException('pgsql: connection to 10.0.0.7 refused')
 		);
 
 		$controller = new MessagingWebhookController($this->request(),
 			$whatsApp,
-			$this->createMock(SmsAdapter::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(SmsAdapter::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$response = $controller->whatsapp('provider-1');
@@ -505,15 +505,15 @@ class MessagingWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSmsTranslatesAnAdapterFailureIntoAStatic500(): void {
-		$sms = $this->createMock(SmsAdapter::class);
+		$sms = $this->createStub(SmsAdapter::class);
 		$sms->method('handleInboundWebhook')->willThrowException(
 			new \RuntimeException('twilio auth token AC123 rejected')
 		);
 
 		$controller = new MessagingWebhookController($this->request(),
-			$this->createMock(WhatsAppAdapter::class),
+			$this->createStub(WhatsAppAdapter::class),
 			$sms,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$response = $controller->sms('provider-1');
@@ -598,12 +598,12 @@ class MessagingWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothWebhooksAnswer503WhenTheServiceAccountIsUnusable(): void {
-		$whatsApp = $this->createMock(WhatsAppAdapter::class);
+		$whatsApp = $this->createStub(WhatsAppAdapter::class);
 		$whatsApp->method('handleInboundWebhook')->willReturn(['status' => 'serviceUnavailable']);
-		$sms = $this->createMock(SmsAdapter::class);
+		$sms = $this->createStub(SmsAdapter::class);
 		$sms->method('handleInboundWebhook')->willReturn(['status' => 'serviceUnavailable']);
 
-		$controller = new MessagingWebhookController($this->request(), $whatsApp, $sms, $this->createMock(LoggerInterface::class));
+		$controller = new MessagingWebhookController($this->request(), $whatsApp, $sms, $this->createStub(LoggerInterface::class));
 
 		foreach ([$controller->whatsapp('provider-1'), $controller->sms('provider-1')] as $response) {
 			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
@@ -618,12 +618,12 @@ class MessagingWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReceivedDeliveryIs200AndNoServiceAccountIs503(): void {
-		$whatsApp = $this->createMock(WhatsAppAdapter::class);
+		$whatsApp = $this->createStub(WhatsAppAdapter::class);
 		$whatsApp->method('handleInboundWebhook')->willReturn(['status' => 'received', 'messageId' => 'm-1']);
-		$sms = $this->createMock(SmsAdapter::class);
+		$sms = $this->createStub(SmsAdapter::class);
 		$sms->method('handleInboundWebhook')->willReturn(['status' => 'serviceUnavailable', 'reason' => 'no account']);
 
-		$controller = new MessagingWebhookController($this->request(), $whatsApp, $sms, $this->createMock(LoggerInterface::class));
+		$controller = new MessagingWebhookController($this->request(), $whatsApp, $sms, $this->createStub(LoggerInterface::class));
 
 		$received = $controller->whatsapp('provider-1');
 		$this->assertSame(Http::STATUS_OK, $received->getStatus());

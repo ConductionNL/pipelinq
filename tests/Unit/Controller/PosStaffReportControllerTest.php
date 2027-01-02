@@ -72,7 +72,7 @@ class PosStaffReportControllerTest extends TestCase {
 		$this->policy = $this->createMock(PosAccessPolicy::class);
 		$this->session = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosStaffReportController($this->createMock(IRequest::class),
@@ -92,7 +92,7 @@ class PosStaffReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'manager'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
@@ -118,7 +118,7 @@ class PosStaffReportControllerTest extends TestCase {
 	 */
 	public function testStaffSalesForbiddenForNonManager(): void {
 		$this->loginAs(uid: 'cashier');
-		$this->policy->method('isManager')->with('cashier')->willReturn(false);
+		$this->policy->method('isManager')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['cashier'], array_slice($args, 0, count(['cashier']))) ?? false));
 		$this->service->expects($this->never())->method('staffSalesReport');
 
 		$response = $this->controller->staffSales();
@@ -132,7 +132,7 @@ class PosStaffReportControllerTest extends TestCase {
 	 */
 	public function testStaffSalesReturnsReportRowsForManager(): void {
 		$this->loginAs(uid: 'manager');
-		$this->policy->method('isManager')->with('manager')->willReturn(true);
+		$this->policy->method('isManager')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['manager'], array_slice($args, 0, count(['manager']))) ?? true));
 		$this->service->method('staffSalesReport')->willReturn(
 			[
 				[

@@ -108,20 +108,10 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 * @return array<string, string> The lines and the Shillinq link.
 	 */
 	private function lines(array $client, string $clientId): array {
-		$register = $this->registerResolver->resolve();
-		$leads    = $this->rows(
-			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'lead_schema', default: 'lead')),
-			filters: ['client' => $clientId, 'status' => 'open']
-		);
-		$contracts = $this->rows(
-			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'contract_schema', default: 'salesContract')),
-			filters: ['clientRef' => $clientId]
-		);
+		$pipeline = $this->pipelineLines(register: $this->registerResolver->resolve(), clientId: $clientId);
 		$projects = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
 
-		return [
-			'leadsLine'     => $this->leadsLine(leads: $leads),
-			'contractsLine' => $this->contractsLine(contracts: $contracts),
+		return $pipeline + [
 			'projectsLine'  => $this->projectsLine(projects: $projects),
 			'invoicesLine'  => $this->invoicesLine(
 				customerRef: (string)($client['shillinqOrganisationRef'] ?? ''),
@@ -130,6 +120,30 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 			'shillinqUrl'   => $this->shillinqUrl(),
 		];
 	}//end lines()
+
+	/**
+	 * The open-leads and contracts lines of a client, read from pipelinq's own register.
+	 *
+	 * @param string $register The pipelinq register.
+	 * @param string $clientId The client id.
+	 *
+	 * @return array{leadsLine: string, contractsLine: string} The two lines.
+	 */
+	private function pipelineLines(string $register, string $clientId): array {
+		$leads = $this->rows(
+			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'lead_schema', default: 'lead')),
+			filters: ['client' => $clientId, 'status' => 'open']
+		);
+		$contracts = $this->rows(
+			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'contract_schema', default: 'salesContract')),
+			filters: ['clientRef' => $clientId]
+		);
+
+		return [
+			'leadsLine'     => $this->leadsLine(leads: $leads),
+			'contractsLine' => $this->contractsLine(contracts: $contracts),
+		];
+	}//end pipelineLines()
 
 	/**
 	 * "1 open lead: evenementenpakket, € 12.500", the largest first.

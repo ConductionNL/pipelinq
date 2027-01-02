@@ -97,7 +97,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => $text);
 
 		$this->controller = new KassakoppelingAuditController($this->request,
@@ -118,7 +118,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -296,7 +296,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportRejectsNonAdmin(): void {
 		$this->loginAs('user_john');
-		$this->groupManager->method('isAdmin')->with('user_john')->willReturn(false);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['user_john'], array_slice($args, 0, count(['user_john']))) ?? false));
 		$this->service->expects($this->never())->method('exportForBelastingdienst');
 
 		$response = $this->controller->export();
@@ -311,7 +311,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportRequiresDateRange(): void {
 		$this->loginAs('admin');
-		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['admin'], array_slice($args, 0, count(['admin']))) ?? true));
 		$this->request->method('getParam')->willReturn('');
 		$this->service->expects($this->never())->method('exportForBelastingdienst');
 
@@ -327,7 +327,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportReturnsDownloadForAdmin(): void {
 		$this->loginAs('admin');
-		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['admin'], array_slice($args, 0, count(['admin']))) ?? true));
 		$this->request->method('getParam')->willReturnMap([
 			['from', '', '2026-05-01'],
 			['to', '', '2026-05-31'],
@@ -433,24 +433,24 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 * @return array{0: KassakoppelingAuditController, 1: KassakoppelingAuditService, 2: \ArrayObject} The parts.
 	 */
 	private function exportController(?string $uid, bool $isAdmin, array $params): array {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => $text);
 		$lines = new \ArrayObject();
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string $message, array $context = []) use ($lines): void {
 				$lines->append([$message, $context]);

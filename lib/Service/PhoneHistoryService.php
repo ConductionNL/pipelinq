@@ -190,21 +190,31 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 */
 	private function findTicketRows(array $filters, int $limit): iterable {
 		try {
-			return $this->ticketService->getObjectService()->findAll(
-				[
-					'filters' => array_merge(
-						['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
-						$filters
-					),
-					'sort' => ['occurredAt' => 'desc'],
-					'limit' => $limit,
-				]
-			);
+			return $this->ticketService->getObjectService()->findAll($this->ticketQuery(filters: $filters, limit: $limit));
 		} catch (Throwable $e) {
 			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);
 			return [];
 		}
 	}//end findTicketRows()
+
+	/**
+	 * The findAll query for the newest ticket rows matching the filters.
+	 *
+	 * @param array<string, mixed> $filters The extra filters.
+	 * @param int                  $limit   The most rows to read.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function ticketQuery(array $filters, int $limit): array {
+		return [
+			'filters' => array_merge(
+				['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
+				$filters
+			),
+			'sort' => ['occurredAt' => 'desc'],
+			'limit' => $limit,
+		];
+	}//end ticketQuery()
 
 	/**
 	 * The ticket's id, or its position-free fingerprint when it has none.

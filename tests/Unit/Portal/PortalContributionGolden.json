@@ -812,6 +812,11 @@
                     "noticedAt",
                     "impactScope",
                     "desiredStart",
+                    "organisationName",
+                    "package",
+                    "userCount",
+                    "requestedAddress",
+                    "dataLocation",
                     "attachmentIds"
                 ],
                 "fieldConfigs": {
@@ -952,6 +957,64 @@
                         "label": "Gewenste start",
                         "help": "Bij een aanvraag: vanaf wanneer je het nodig hebt.",
                         "input": "date",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "organisationName": {
+                        "label": "Naam van je organisatie",
+                        "help": "Bij een nieuwe omgeving: voor wie de omgeving is.",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "package": {
+                        "label": "Pakket",
+                        "help": "Bij een nieuwe omgeving.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "userCount": {
+                        "label": "Aantal gebruikers",
+                        "help": "Bij een nieuwe omgeving: hoeveel mensen gaan ermee werken.",
+                        "input": "number",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "requestedAddress": {
+                        "label": "Gewenst adres",
+                        "help": "Het deel voor het platformdomein, bijvoorbeeld noorderwaard.",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "dataLocation": {
+                        "label": "Waar staan je gegevens?",
+                        "help": "Bij een nieuwe omgeving: het land of gebied van de opslag.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -1186,6 +1249,52 @@
                             }
                         ]
                     },
+                    "package": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "start",
+                                "label": "Start"
+                            },
+                            {
+                                "value": "gemeente",
+                                "label": "Gemeente"
+                            },
+                            {
+                                "value": "gemeentePlus",
+                                "label": "Gemeente plus"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "dataLocation": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "nl",
+                                "label": "Nederland"
+                            },
+                            {
+                                "value": "eu",
+                                "label": "Europese Unie"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
                     "category": {
                         "type": "static",
                         "options": [
@@ -1234,6 +1343,11 @@
                             "noticedAt",
                             "impactScope",
                             "desiredStart",
+                            "organisationName",
+                            "package",
+                            "userCount",
+                            "requestedAddress",
+                            "dataLocation",
                             "category"
                         ]
                     },

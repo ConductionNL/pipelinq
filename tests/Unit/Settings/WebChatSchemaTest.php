@@ -41,7 +41,7 @@ class WebChatSchemaTest extends TestCase {
 	 * @return array<string, mixed> The register file with every fragment merged on.
 	 */
 	private function register(): array {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 	}//end register()

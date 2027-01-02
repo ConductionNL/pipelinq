@@ -18,9 +18,9 @@
 	<div class="campaign-report" :class="{ 'campaign-report--embedded': embedded }">
 		<header class="campaign-report__header">
 			<div class="campaign-report__heading">
-				<component :is="embedded ? 'h3' : 'h2'">
+				<h3 v-if="embedded">
 					{{ t('pipelinq', 'Campaign report') }}
-				</component>
+				</h3>
 				<p v-if="embedded && report" class="campaign-report__window">
 					{{ windowText }}
 				</p>

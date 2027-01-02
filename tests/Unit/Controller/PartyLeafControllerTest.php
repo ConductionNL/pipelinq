@@ -78,7 +78,7 @@ class PartyLeafControllerTest extends TestCase {
 		$this->tree = $tree;
 
 		return new PartyLeafController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->provider,
 			$this->indicators,
 			$tree,

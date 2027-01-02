@@ -90,7 +90,7 @@ class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 			userSession: $session,
 		);
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with(ObjectEventDispatcher::class)->willReturn($dispatcher);
+		$container->expects($this->atLeastOnce())->method('get')->with(ObjectEventDispatcher::class)->willReturn($dispatcher);
 
 		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnMap([['7', 'lead']]);

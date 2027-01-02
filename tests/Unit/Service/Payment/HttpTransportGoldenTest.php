@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Payment;
 
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\Pipelinq\Tests\Support\BrokerDouble;
 use OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter;
 use OCA\Pipelinq\Service\Payment\BrokerHttpTransport;
 use OCA\Pipelinq\Service\Payment\CurlHttpTransport;
@@ -132,7 +133,7 @@ class HttpTransportGoldenTest extends TestCase {
 	 */
 	public function testBrokerFailureIsLoggedWithoutDetails(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willThrowException(new \RuntimeException('secret-free failure'));
+		BrokerDouble::fail(broker: $broker, failure: new \RuntimeException('secret-free failure'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$logger->expects($this->once())->method('warning')->with(
@@ -153,19 +154,33 @@ class HttpTransportGoldenTest extends TestCase {
 	 */
 	public function testBrokerReplyShapes(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->expects($this->exactly(3))->method('request')
-			->with('cred-1', 'pipelinq', 'GET', $this->logicalOr('/', '/v1/x'), [], null, null)
-			->willReturnOnConsecutiveCalls(
-				['status' => '204'],
-				['status' => 200, 'body' => 'not json'],
-				['status' => 200, 'body' => '[1,2]'],
-			);
+		$replies = [
+			['status' => '204'],
+			['status' => 200, 'body' => 'not json'],
+			['status' => 200, 'body' => '[1,2]'],
+		];
+		$calls = [];
+		BrokerDouble::answer(
+			broker: $broker,
+			answer: function (...$arguments) use (&$replies, &$calls): array {
+				$calls[] = $arguments;
+				return array_shift($replies);
+			}
+		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$transport = $this->broker($broker, $logger);
 
 		$this->assertSame(['status' => 204, 'body' => [], 'raw' => ''], $transport->request(method: 'GET', url: 'https://psp.example'));
 		$this->assertSame(['status' => 200, 'body' => [], 'raw' => 'not json'], $transport->request(method: 'GET', url: 'https://psp.example/v1/x'));
 		$this->assertSame(['status' => 200, 'body' => [1, 2], 'raw' => '[1,2]'], $transport->request(method: 'GET', url: 'https://psp.example/v1/x'));
+		$this->assertSame(
+			[
+				['cred-1', 'pipelinq', 'GET', '/', [], null, null],
+				['cred-1', 'pipelinq', 'GET', '/v1/x', [], null, null],
+				['cred-1', 'pipelinq', 'GET', '/v1/x', [], null, null],
+			],
+			$calls
+		);
 	}//end testBrokerReplyShapes()
 
 	/**
@@ -178,7 +193,7 @@ class HttpTransportGoldenTest extends TestCase {
 	 */
 	private function broker(CredentialBrokerService $broker, LoggerInterface $logger): BrokerHttpTransport {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(BrokerHttpTransport::BROKER_CLASS)->willReturn($broker);
+		$container->expects($this->atLeastOnce())->method('get')->with(BrokerHttpTransport::BROKER_CLASS)->willReturn($broker);
 		return new BrokerHttpTransport(credentialId: 'cred-1', logger: $logger, container: $container);
 	}//end broker()
 

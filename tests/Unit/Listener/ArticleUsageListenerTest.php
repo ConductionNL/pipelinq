@@ -142,7 +142,7 @@ class ArticleUsageListenerTest extends TestCase {
 	 * @return ArticleUsageListener The listener.
 	 */
 	private function listener(InMemoryListObjectStore $store): ArticleUsageListener {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			function (string $route, array $params = []): string {
 				$this->assertSame('pipelinq.dashboard.page', $route);

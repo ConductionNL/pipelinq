@@ -554,7 +554,8 @@
 			"id": "Pipeline",
 			"label": "Pipeline",
 			"icon": "ViewColumnOutline",
-			"route": "Pipeline",
+			"route": "Leads",
+			"query": { "_view": "board" },
 			"order": 100
 		},
 		{
@@ -1056,7 +1057,7 @@
 						},
 						"headerLink": {
 							"label": "Board",
-							"route": "Pipeline"
+							"route": "Leads"
 						}
 					},
 					{
@@ -1212,7 +1213,8 @@
 						"content": {
 							"label": "Pipeline cover",
 							"route": {
-								"name": "Pipeline"
+								"name": "Leads",
+								"query": { "_view": "board" }
 							},
 							"format": {
 								"style": "decimal",
@@ -6670,15 +6672,17 @@
 		},
 		{
 			"id": "Leads",
-			"_note": "LeadList.vue extends a CnIndexPage with lead-specific bulk controls (NcCheckboxRadioSwitch quick-filters plus CnMassImportDialog / CnMassExportDialog) that the declarative 'index' page type does not expose; kept as a host-app component until those bulk actions are promoted to the library.",
+			"_note": "Declared index page (pipelinq#6509): the stale threshold and the pipeline the list opens on come from the config initial state (LeadListConfig); see openspec/changes/declarative-pages-own-gap/design.md.",
 			"route": "/leads",
-			"type": "custom",
+			"type": "index",
 			"title": "Leads",
-			"component": "LeadListView",
 			"config": {
 				"register": "pipelinq",
 				"schema": "lead",
-				"extend": ["client", "calculations"],
+				"extend": [
+					"client",
+					"calculations"
+				],
 				"showViewAction": false,
 				"actions": [
 					{
@@ -6689,32 +6693,287 @@
 						"route": "LeadDetail"
 					}
 				],
+				"rowClickToView": true,
+				"showTitle": true,
+				"showTitleIcon": false,
+				"rowTitle": "plain",
+				"searchPlaceholder": "Filter by title or client",
+				"viewSwitch": [
+					"table",
+					"cards",
+					"board",
+					"map"
+				],
+				"board": {
+					"statusField": "stage",
+					"narrow": {
+						"field": "pipeline",
+						"label": "Pipeline",
+						"allLabel": "All pipelines",
+						"source": {
+							"schema": "pipeline",
+							"labelField": "title"
+						}
+					},
+					"columnFields": [
+						{
+							"field": "stage",
+							"source": {
+								"schema": "pipeline",
+								"itemsPath": "stages",
+								"keyField": "name",
+								"orderField": "order",
+								"colorField": "color",
+								"closedField": "isClosed",
+								"capacityField": "maxItems",
+								"narrowBy": {
+									"field": "_parent",
+									"rowField": "pipeline"
+								}
+							}
+						}
+					],
+					"cardFields": [
+						"client",
+						"value",
+						"qualificationScore"
+					],
+					"sumField": "value",
+					"hint": "One column per stage of the chosen pipeline. Drag a lead to move it to another stage."
+				},
+				"createModal": "LeadCreateDialog",
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download"
+					},
+					{
+						"action": "add",
+						"variant": "primary",
+						"icon": "Plus",
+						"label": "New lead"
+					}
+				],
+				"countText": "{shown} of {total} open leads · {pipeline|currency:EUR} in the pipeline, {weighted|currency:EUR} weighted · win chance first",
+				"countValues": {
+					"pipeline": {
+						"metric": "sum",
+						"field": "value",
+						"filter": {
+							"status": "open"
+						}
+					},
+					"weighted": {
+						"endpoint": "/apps/pipelinq/api/analytics/commercial",
+						"path": "weightedForecast",
+						"followFilters": true
+					}
+				},
+				"defaultFilters": {
+					"pipeline": "@config.defaultPipeline?"
+				},
+				"defaultOrder": [
+					{
+						"key": "qualificationScore",
+						"order": "desc"
+					},
+					{
+						"key": "@self.updated",
+						"order": "asc"
+					}
+				],
+				"rowClass": [
+					{
+						"when": [
+							{
+								"field": "expectedCloseDate",
+								"op": "lt",
+								"value": "@today"
+							},
+							{
+								"field": "status",
+								"op": "eq",
+								"value": "open"
+							}
+						],
+						"class": "lead-overdue"
+					}
+				],
+				"quickFilterMaxVisible": 7,
+				"quickFilters": [
+					{
+						"label": "Open (lead status)",
+						"filter": {
+							"status": "open"
+						},
+						"default": true,
+						"showCount": true
+					},
+					{
+						"label": "Call first",
+						"filter": {
+							"status": "open"
+						},
+						"sort": [
+							{
+								"key": "qualificationScore",
+								"order": "desc"
+							},
+							{
+								"key": "@self.updated",
+								"order": "asc"
+							}
+						],
+						"showCount": true
+					},
+					{
+						"label": "Mine",
+						"filter": {
+							"status": "open",
+							"assignee": "@me"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Closes this month",
+						"filter": {
+							"status": "open",
+							"expectedCloseDate[gte]": "@monthStart",
+							"expectedCloseDate[lte]": "@monthEnd"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Out of date",
+						"filter": {
+							"status": "open",
+							"@self[updated][lt]": "@today-{@config.lead_stale_threshold_days}d"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Won",
+						"filter": {
+							"status": "won"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Lost",
+						"filter": {
+							"status": "lost"
+						},
+						"showCount": true
+					}
+				],
 				"columns": [
-					"title",
-					"stage",
-					"category",
-					"status",
-					"priority",
+					{
+						"key": "title",
+						"sortable": true,
+						"label": "Lead",
+						"width": "181px",
+						"secondary": "{client.name} · {source}"
+					},
+					{
+						"key": "category",
+						"sortable": true,
+						"label": "Category",
+						"width": "140px"
+					},
+					{
+						"key": "stage",
+						"sortable": true,
+						"label": "Stage",
+						"width": "131px",
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"nieuw": "default",
+								"new": "default",
+								"benaderd": "info",
+								"contacted": "info",
+								"gekwalificeerd": "purple",
+								"qualified": "purple",
+								"voorstel": "warning",
+								"proposal": "warning",
+								"onderhandeling": "warning",
+								"negotiation": "warning",
+								"gewonnen": "success",
+								"won": "success",
+								"verloren": "error",
+								"lost": "error"
+							}
+						}
+					},
+					{
+						"key": "value",
+						"sortable": true,
+						"label": "Value",
+						"width": "141px",
+						"formatter": "objectCurrency",
+						"formatterOptions": {
+							"decimals": 0
+						}
+					},
 					{
 						"key": "winProbability",
 						"label": "Win chance",
-						"widget": "lead-probability"
+						"width": "162px",
+						"widget": "progress",
+						"widgetProps": {
+							"fallbackFields": [
+								"probability"
+							],
+							"thresholds": {
+								"good": 60,
+								"warn": 30
+							},
+							"badge": {
+								"label": "Out of date {days} days",
+								"dateField": "@self.updated",
+								"afterDays": 14,
+								"when": {
+									"status": "open"
+								}
+							}
+						}
 					},
 					{
 						"key": "qualificationScore",
-						"label": "Lead score",
+						"label": "Score",
+						"width": "123px",
 						"widget": "lead-score",
 						"sortable": true
 					},
-					"value",
-					"currency",
 					{
 						"key": "expectedCloseDate",
 						"label": "Expected close",
+						"width": "134px",
 						"widget": "lead-close-date",
 						"sortable": true
+					},
+					{
+						"key": "priority",
+						"label": "Priority",
+						"width": "125px",
+						"formatter": "enumText",
+						"sortable": true
+					},
+					{
+						"key": "assignee",
+						"sortable": true,
+						"label": "Owner",
+						"width": "150px",
+						"widget": "avatar",
+						"widgetProps": {
+							"user": true,
+							"tone": "neutral",
+							"size": 28
+						},
+						"filterEmpty": "Unassigned"
 					}
 				],
+				"footerNote": "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in @config.lead_stale_threshold_days days is called stale. Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true
@@ -12122,7 +12381,8 @@
 				"gridFloat": false,
 				"greeting": "date",
 				"descriptionSource": {
-					"url": "/apps/pipelinq/api/worklist/summary"
+					"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+					"path": "text"
 				},
 				"_headerActionsNote": "Quick actions (REQ-MW-100, board PqMyWork): New ticket opens the New request dialog with the agent as handler and Open after creating unticked, so the agent stays here and the lists read again (cn:page:refresh) and show the new ticket; New contact opens the contact dialog, which opens the new contact. No New lead, as the board draws. Both are items of the header's Actions menu (placement: menu); Download stays a header button.",
 				"headerActions": [
@@ -12400,7 +12660,7 @@
 						"title": "Whose work",
 						"showTitle": true,
 						"_note": "REQ-MW-180: My items, Team (a member of a team manager group, named in the admin settings) and Organisation (an administrator), as GET /api/my-work/team lists them for the user. Hidden when the user has only their own work. The lists, the download and the week tiles pass the scope on; every read stays under the user's own OpenRegister permissions. Not yet: the lens chip counts and the My leads and My follow-ups lists still count the user's own work.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/my-work/team", "field": "scopes", "op": "notEmpty" },
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/my-work/overview", "field": "team.scopes", "op": "notEmpty" },
 						"content": {
 							"style": "chips",
 							"label": "Whose work",
@@ -12409,8 +12669,8 @@
 							"default": "mine",
 							"seedDefault": true,
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/team",
-								"responsePath": "scopes"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "team.scopes"
 							}
 						}
 					},
@@ -12431,8 +12691,8 @@
 							"allLabel": "Back to team",
 							"showCounts": true,
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/team",
-								"responsePath": "members"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "team.members"
 							}
 						}
 					},
@@ -12872,14 +13132,14 @@
 						"title": "Upcoming meetings",
 						"_note": "my-work-roadmap REQ-MW-130: the user's own calendar events of the next 7 days whose description or location links a client, contact or lead page. Hidden when there are none, or without the Calendar app (the endpoint answers an empty list). No board draws this section yet; it is the full-width row under the leads and follow-ups.",
 						"visibleWhen": {
-							"endpoint": "/apps/pipelinq/api/my-work/meetings",
-							"field": "items",
+							"endpoint": "/apps/pipelinq/api/my-work/overview",
+							"field": "meetings.items",
 							"op": "notEmpty"
 						},
 						"content": {
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/meetings",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "meetings.items"
 							},
 							"limit": 5,
 							"presentation": "rows",
@@ -12904,8 +13164,8 @@
 						"collapsible": true,
 						"content": {
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/recent-activity",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "recentActivity.items"
 							},
 							"limit": 10,
 							"presentation": "rows",
@@ -13376,7 +13636,7 @@
 		},
 		{
 			"id": "Rapportage",
-			"_note": "Lead analytics as a declarative type:dashboard page (pipelinq-dashboards-declarative). The surface has no headline KPI cards to lift into endpoint stat widgets — its four bespoke widgets (pipeline-value funnel bar chart, source-performance table, lead-aging donut, win/loss pie + KPI block) are fed from ONE GET /api/rapportage/pipeline-stats fetch and the interactivity lives INSIDE the widgets (the funnel's OR-sourced pipeline selector filters in memory; the win/loss date-range selector re-fetches with dateFrom/dateTo). All four therefore live in one kind:'section' bodyWidget (LeadAnalyticsSection) which preserves the legacy single-fetch + in-widget filtering verbatim. KEPT-AS-NOTE: no page-level period pageFilter — the date window is derived inside the win/loss range selector (a from/to pair a static select cannot emit) and the pipeline selector's options are OR-sourced; missing primitives: derived-date-range pageFilter + OR-collection pageFilter options.",
+			"_note": "Lead analytics as a declarative type:dashboard page (pipelinq-dashboards-declarative). The surface has no headline KPI cards to lift into endpoint stat widgets — its four bespoke widgets (pipeline-value funnel bar chart, source-performance table, lead-aging donut, win/loss pie + KPI block) are fed from ONE render of the report engine's lead-pipeline template and the interactivity lives INSIDE the widgets (the funnel's OR-sourced pipeline selector filters in memory; the win/loss date-range selector re-fetches with dateFrom/dateTo). All four therefore live in one kind:'section' bodyWidget (LeadAnalyticsSection) which preserves the legacy single-fetch + in-widget filtering verbatim. KEPT-AS-NOTE: no page-level period pageFilter — the date window is derived inside the win/loss range selector (a from/to pair a static select cannot emit) and the pipeline selector's options are OR-sourced; missing primitives: derived-date-range pageFilter + OR-collection pageFilter options.",
 			"route": "/rapportage",
 			"type": "dashboard",
 			"title": "Analytics",
@@ -13613,14 +13873,7 @@
 				]
 			}
 		},
-		{
-			"id": "Pipeline",
-			"_note": "PipelineBoard.vue is a bespoke drag-and-drop kanban of deals across pipeline stages, with a pipeline selector, search and list/board view toggle; the standard 'index' type renders a flat table and cannot provide the stage-column drag interaction.",
-			"route": "/pipeline",
-			"type": "custom",
-			"title": "Pipeline",
-			"component": "PipelineBoardView"
-		},
+
 		{
 			"id": "SavedReplies",
 			"route": "/saved-replies",
@@ -13835,50 +14088,133 @@
 		},
 		{
 			"id": "ExportDestinations",
-			"_note": "ExportDestinations.vue is a CnIndexPage specialised for export destinations with a connection-test action in the header; kept as a host-app component while that test-connection action lives outside the library.",
+			"_note": "The export destination list is an index page over the exportDestination schema. New destination goes to the ExportDestinationNew page, a row opens ExportDestinationDetail, and Test connection is a row action that calls the registered testExportDestination handler, which reports a valid or a failed connection (story pipelinq#6992).",
 			"route": "/export/destinations",
-			"type": "custom",
+			"type": "index",
 			"title": "Export destinations",
-			"component": "ExportDestinationsView",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportDestination"
+				"schema": "exportDestination",
+				"description": "Data-warehouse and object-storage targets for BI exports",
+				"showAdd": false,
+				"showFormDialog": false,
+				"showCopyAction": false,
+				"showEditAction": false,
+				"rowRoute": "ExportDestinationDetail",
+				"emptyText": "No destinations yet",
+				"headerActions": [
+					{
+						"id": "new-destination",
+						"label": "New destination",
+						"handler": "navigate",
+						"route": "ExportDestinationNew",
+						"icon": "Plus"
+					}
+				],
+				"pageTabs": [
+					{ "id": "jobs", "label": "Jobs", "route": "ExportJobs", "countFrom": { "register": "pipelinq", "schema": "exportJob" } },
+					{ "id": "destinations", "label": "Destinations", "route": "ExportDestinations", "countFrom": { "register": "pipelinq", "schema": "exportDestination" } },
+					{ "id": "runs", "label": "Runs", "route": "ExportRuns", "countFrom": { "register": "pipelinq", "schema": "exportRun" } }
+				],
+				"actions": [
+					{
+						"id": "test-connection",
+						"label": "Test connection",
+						"handler": "testExportDestination"
+					}
+				],
+				"columns": ["name", "type", "connectorSourceId", "validationStatus", "lastValidatedAt"]
 			}
 		},
 		{
 			"id": "ExportDestinationNew",
-			"_note": "ExportDestinationForm.vue is a bespoke connection editor: transport NcSelect plus credential NcTextFields and an NcCheckboxRadioSwitch whose visible fields change per destination type; this conditional connection form has no standard form page-type representation.",
+			"_note": "A form page over the exportDestination schema. The credential fields show only for warehouse and file transports (visibleWhen type is not mail); a save creates the object through the object API (story pipelinq#6996).",
 			"route": "/export/destinations/new",
-			"type": "custom",
+			"type": "form",
 			"title": "New export destination",
-			"component": "ExportDestinationFormView",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportDestination"
+				"schema": "exportDestination",
+				"mode": "create",
+				"fields": [
+					{ "key": "name", "label": "Name", "type": "string", "validation": { "required": true } },
+					{ "key": "type", "label": "Type", "type": "enum", "enum": ["s3", "azure", "gcs", "bigquery", "snowflake", "sftp", "postgres", "mail"], "default": "s3", "validation": { "required": true }, "help": "A mailed report goes to the recipients chosen on its export job." },
+					{ "key": "connectorSourceId", "label": "OpenConnector source ID", "type": "string", "help": "The OpenConnector source that holds the warehouse credentials", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "pathTemplate", "label": "Path template", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "compression", "label": "Compression", "type": "enum", "enum": ["none", "gzip", "snappy", "zstd"], "default": "none", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "namingConvention", "label": "Naming convention", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "encryptionEnabled", "label": "Encryption at rest", "type": "boolean", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } }
+				],
+				"submitLabel": "Save",
+				"successMessage": "Destination saved",
+				"cancelRoute": "/export/destinations"
 			}
 		},
 		{
 			"id": "ExportDestinationDetail",
-			"_note": "Reuses ExportDestinationForm.vue (bespoke connection editor with type-conditional credential fields) in edit mode; this conditional connection form has no standard form/detail page-type representation.",
+			"_note": "The same form page in edit mode: the destination is read from and saved back to the object API, and Test connection is the registered ExportDestinationTestAction in the page's actions slot (story pipelinq#6996).",
 			"route": "/export/destinations/:id",
-			"type": "custom",
-			"title": "Export destination",
-			"component": "ExportDestinationFormView",
+			"type": "form",
+			"title": "Edit destination",
+			"actionsComponent": "ExportDestinationTestAction",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportDestination"
+				"schema": "exportDestination",
+				"mode": "edit",
+				"loadEndpoint": "/apps/openregister/api/objects/pipelinq/exportDestination/:id",
+				"submitEndpoint": "/apps/openregister/api/objects/pipelinq/exportDestination/{id}",
+				"refusedText": "Could not load the destination",
+				"fields": [
+					{ "key": "name", "label": "Name", "type": "string", "validation": { "required": true } },
+					{ "key": "type", "label": "Type", "type": "enum", "enum": ["s3", "azure", "gcs", "bigquery", "snowflake", "sftp", "postgres", "mail"], "default": "s3", "validation": { "required": true }, "help": "A mailed report goes to the recipients chosen on its export job." },
+					{ "key": "connectorSourceId", "label": "OpenConnector source ID", "type": "string", "help": "The OpenConnector source that holds the warehouse credentials", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "pathTemplate", "label": "Path template", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "compression", "label": "Compression", "type": "enum", "enum": ["none", "gzip", "snappy", "zstd"], "default": "none", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "namingConvention", "label": "Naming convention", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "encryptionEnabled", "label": "Encryption at rest", "type": "boolean", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } }
+				],
+				"submitLabel": "Save",
+				"successMessage": "Destination saved",
+				"cancelRoute": "/export/destinations"
 			}
 		},
 		{
 			"id": "ExportRuns",
-			"_note": "ExportRuns.vue is a CnIndexPage specialised for the export run history with a re-run action in the header; kept as a host-app component while that re-run action lives outside the library.",
+			"_note": "The export run history is an index page over the exportRun schema. Retry is a row action that posts to the run's retry endpoint, shown for failed, partial and skipped runs (story pipelinq#6993).",
 			"route": "/export/runs",
-			"type": "custom",
+			"type": "index",
 			"title": "Export runs",
-			"component": "ExportRunsView",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportRun"
+				"schema": "exportRun",
+				"description": "History of scheduled and manual export runs",
+				"showAdd": false,
+				"showFormDialog": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"rowRoute": "ExportRunDetail",
+				"sortKey": "startedAt",
+				"sortOrder": "desc",
+				"emptyText": "No export runs yet",
+				"pageTabs": [
+					{ "id": "jobs", "label": "Jobs", "route": "ExportJobs", "countFrom": { "register": "pipelinq", "schema": "exportJob" } },
+					{ "id": "destinations", "label": "Destinations", "route": "ExportDestinations", "countFrom": { "register": "pipelinq", "schema": "exportDestination" } },
+					{ "id": "runs", "label": "Runs", "route": "ExportRuns", "countFrom": { "register": "pipelinq", "schema": "exportRun" } }
+				],
+				"actions": [
+					{
+						"id": "retry",
+						"label": "Retry",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/export/runs/{objectId}/retry",
+						"successMessage": "A new run has been queued",
+						"errorMessage": "Could not retry the run",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["failed", "partial", "skipped_overlap"] }
+					}
+				],
+				"columns": ["jobId", "status", "rowCount", "byteCount", "startedAt", "endedAt"]
 			}
 		},
 		{

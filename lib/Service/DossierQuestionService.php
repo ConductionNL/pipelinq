@@ -10,7 +10,7 @@
  * saw. It never reads the dossier again for that ticket.
  *
  * The resident's replies to the answer land in the ticket's `portalReplies`,
- * the same list pipelinq's own portal writes (PortalRequestService::addReply).
+ * the same list pipelinq's own portal writes (the portal reply code).
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
@@ -162,7 +162,8 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 		$snapshot = $this->snapshot(collectionId: $collectionId, collection: $dossier['collection']);
 		$saved = $this->tickets->save(
 			schemaKey: self::TICKET,
-			data: $this->questionTicket(subjectRef: $subjectRef, text: [
+			data: $this->questionTicket(text: [
+				'subject' => $subjectRef,
 				'title' => $this->subjectLine(title: $title, snapshot: $snapshot),
 				'question' => $question,
 			], snapshot: $snapshot),
@@ -180,13 +181,12 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 	/**
 	 * The ticket a resident's question is saved as.
 	 *
-	 * @param string                $subjectRef The dossier subject reference.
-	 * @param array<string, string> $text       The ticket title and the question.
-	 * @param array<string, mixed>  $snapshot   The dossier snapshot.
+	 * @param array<string, string> $text     The dossier subject reference, the ticket title and the question.
+	 * @param array<string, mixed>  $snapshot The dossier snapshot.
 	 *
 	 * @return array<string, mixed> The ticket data.
 	 */
-	private function questionTicket(string $subjectRef, array $text, array $snapshot): array {
+	private function questionTicket(array $text, array $snapshot): array {
 		return [
 			'ticketType' => TicketService::TYPE_REQUEST,
 			'title' => $text['title'],
@@ -194,7 +194,7 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 			'channel' => self::CHANNEL_PORTAL,
 			'status' => 'new',
 			'occurredAt' => $this->time->getDateTime()->format(DATE_ATOM),
-			'portalSubject' => $subjectRef,
+			'portalSubject' => $text['subject'],
 			'subjectReference' => $snapshot,
 		];
 	}//end questionTicket()

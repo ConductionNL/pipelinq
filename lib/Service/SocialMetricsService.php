@@ -157,21 +157,20 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return false;
 		}
 
-		return $this->pullAndStore(publication: $publication, read: $read, account: $account);
+		return $this->pullAndStore(publication: $publication, read: $read);
 	}//end pullOne()
 
 	/**
 	 * Read the numbers through the metered read and store them; a rejected read is recorded as a failed pull.
 	 *
 	 * @param array<string, mixed> $publication The publication row.
-	 * @param MeteredRead          $read        The metered read.
-	 * @param array<string, mixed> $account     The account.
+	 * @param MeteredRead          $read        The metered read, with the account it goes out as.
 	 *
 	 * @return bool True when fresh numbers were stored.
 	 */
-	private function pullAndStore(array $publication, MeteredRead $read, array $account): bool {
+	private function pullAndStore(array $publication, MeteredRead $read): bool {
 		$externalId = trim((string)($publication['externalId'] ?? ''));
-		$result     = $this->read(read: $read, account: $account);
+		$result     = $this->read(read: $read, account: $read->account);
 		if ($result->accepted === false) {
 			return $this->rejectPull(result: $result, accountId: (string)($publication['accountId'] ?? ''));
 		}
@@ -207,7 +206,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return null;
 		}
 
-		return new MeteredRead(call: $call, adapter: $adapter);
+		return new MeteredRead(call: $call, adapter: $adapter, account: $account);
 	}//end meteredReadFor()
 
 	/**
@@ -367,11 +366,15 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 		$engagement = $this->engagementOf(metrics: $metrics);
 		$audience = (int)($followers[(string)($publication['accountId'] ?? '')] ?? 0);
 
+		$rate = $this->rateOf(engagement: $engagement, audience: $audience);
+
 		return $this->identityOf(publication: $publication) + [
+			'networkLabel' => NetworkTotals::labelOf(network: (string)($publication['network'] ?? '')),
 			'metrics' => $metrics,
 			'engagement' => $engagement,
 			'followerCount' => $audience,
-			'engagementRate' => $this->rateOf(engagement: $engagement, audience: $audience),
+			'engagementRate' => $rate,
+			'engagementPercent' => $this->percentOf(rate: $rate),
 		];
 	}//end rankRow()
 
@@ -442,6 +445,21 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 
 		return null;
 	}//end rateOf()
+
+	/**
+	 * A rate as the percentage a table shows, or null when there is no rate.
+	 *
+	 * @param float|null $rate The engagement rate, a fraction.
+	 *
+	 * @return float|null The rate times 100, to two decimals.
+	 */
+	private function percentOf(?float $rate): ?float {
+		if ($rate === null) {
+			return null;
+		}
+
+		return round(($rate * 100.0), 2);
+	}//end percentOf()
 
 	/**
 	 * Make one metered read through the broker.

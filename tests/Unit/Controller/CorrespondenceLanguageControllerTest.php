@@ -56,7 +56,7 @@ class CorrespondenceLanguageControllerTest extends TestCase {
 			->onlyMethods(['available', 'instanceDefault', 'resolve', 'setPreference'])
 			->getMock();
 
-		return new CorrespondenceLanguageController($this->createMock(IRequest::class), $this->service);
+		return new CorrespondenceLanguageController($this->createStub(IRequest::class), $this->service);
 	}//end controller()
 
 	/**

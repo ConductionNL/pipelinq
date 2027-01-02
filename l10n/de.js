@@ -1060,6 +1060,7 @@ OC.L10N.register(
         "Loading workspace...": "Arbeitsbereich wird geladen ...",
         "Loading…": "Wird geladen …",
         "Location": "Standort",
+        "Locations": "Standorte",
         "Log contactmoment": "Kontaktmoment protokollieren",
         "Lookups": "Abfragen",
         "Lost": "Verloren",

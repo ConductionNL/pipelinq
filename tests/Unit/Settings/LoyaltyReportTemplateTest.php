@@ -59,7 +59,14 @@ class LoyaltyReportTemplateTest extends TestCase {
 	public function testEverySourceIsLimitedToTheProgramme(): void {
 		$template = $this->template();
 
-		self::assertSame([['name' => 'programmeId', 'type' => 'string', 'required' => true]], $template['parameters']);
+		self::assertSame(
+			[
+				['name' => 'programmeId', 'type' => 'string', 'required' => true],
+				['name' => 'pointValue', 'type' => 'number', 'required' => false, 'default' => 0.01],
+				['name' => 'expiryCutoff', 'type' => 'date', 'required' => false, 'default' => '1970-01-01'],
+			],
+			$template['parameters']
+		);
 		self::assertSame(['$param' => 'programmeId'], $template['dataSource']['filters']['programmeId']);
 
 		$ledger = array_values(array_filter($template['sections'], fn (array $s): bool => ($s['schema'] ?? '') === 'pointsLedgerEntry'));
@@ -68,7 +75,7 @@ class LoyaltyReportTemplateTest extends TestCase {
 	}//end testEverySourceIsLimitedToTheProgramme()
 
 	/**
-	 * Every figure of the old KPI answer except the liability (outstanding points times the point value) has its section or metric.
+	 * Every figure of the old KPI answer, the liability included, has its section or metric.
 	 *
 	 * @return void
 	 */
@@ -81,10 +88,33 @@ class LoyaltyReportTemplateTest extends TestCase {
 			}
 		}
 
-		foreach (['activeAccounts', 'tierDistribution', 'outstandingPoints', 'pointsIssued', 'pointsRedeemed', 'pointsExpired', 'breakagePercent', 'redemptionRate'] as $figure) {
+		foreach (['activeAccounts', 'tierDistribution', 'outstandingPoints', 'estimatedLiability', 'pointsIssued', 'pointsRedeemed', 'pointsExpired', 'breakagePercent', 'redemptionRate'] as $figure) {
 			self::assertContains($figure, $names, $figure);
 		}
 	}//end testTheTemplateNamesTheReportsFigures()
+
+	/**
+	 * The liability metric multiplies the outstanding points by the bound point value, or by 0.01 without one.
+	 *
+	 * @return void
+	 */
+	public function testThePointValueIsBoundIntoTheLiability(): void {
+		$liability = static function (array $bound): string {
+			foreach ($bound['sections'] as $section) {
+				foreach ($section['metrics'] ?? [] as $metric) {
+					if ($metric['as'] === 'estimatedLiability') {
+						return $metric['expression'];
+					}
+				}
+			}
+
+			return '';
+		};
+
+		$parameters = new ReportParameters();
+		self::assertSame('SUM(currentBalance) * 0.05', $liability($parameters->bind(template: $this->template(), values: ['programmeId' => 'p', 'pointValue' => 0.05])));
+		self::assertSame('SUM(currentBalance) * 0.01', $liability($parameters->bind(template: $this->template(), values: ['programmeId' => 'p'])));
+	}//end testThePointValueIsBoundIntoTheLiability()
 
 	/**
 	 * Binding a programme puts it in every filter that names the parameter; without one the render is refused.
@@ -100,4 +130,24 @@ class LoyaltyReportTemplateTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		(new ReportParameters())->bind(template: $this->template(), values: []);
 	}//end testBindingTheProgrammeFillsEveryFilter()
+
+	/**
+	 * The expiry forecast is two sections over the accounts last active before the cutoff that still hold points.
+	 *
+	 * @return void
+	 */
+	public function testTheExpiryForecastIsFilteredByTheCutoffParameter(): void {
+		$sections = array_column($this->template()['sections'], null, 'key');
+
+		foreach (['expiringAccounts', 'expiringPoints'] as $key) {
+			self::assertSame(
+				['lastActivityDate' => ['lt' => ['$param' => 'expiryCutoff']], 'currentBalance' => ['gt' => 0]],
+				$sections[$key]['filters'],
+				$key
+			);
+		}
+
+		self::assertSame('total', $sections['expiringAccounts']['type']);
+		self::assertSame('SUM(currentBalance)', $sections['expiringPoints']['metrics'][0]['expression']);
+	}//end testTheExpiryForecastIsFilteredByTheCutoffParameter()
 }//end class

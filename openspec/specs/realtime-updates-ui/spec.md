@@ -34,7 +34,7 @@ payload.
 
 #### Scenario: Subscription released on scope change and destroy
 
-@e2e exclude covered by tests/vitest/pipelineBoardLiveSubscriptions.spec.js 'releases the old scope on a change, and stops at an empty one' and 'drops the handles when released while subscribing', and pipelineBoardMoreLogic.spec.js 'cancels a pending refetch and releases the subscriptions on unmount' (vitest): a scope change releases the previous handles, a release that lands while a subscribe is in flight makes the late handles drop, and unmounting cancels the pending refetch and releases once.
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - **GIVEN** a live subscription is active for the current scope
 - **WHEN** the user switches pipelines (or navigates away)
 - **THEN** the previous subscription is released — including one still in flight, which is

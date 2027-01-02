@@ -86,7 +86,7 @@ class DashboardRegistrarTest extends TestCase {
 	 */
 	public function testEveryRegisteredWidgetIsAnExistingDistinctClass(): void {
 		$registered = [];
-		$context    = $this->createMock(IRegistrationContext::class);
+		$context    = $this->createStub(IRegistrationContext::class);
 		$context->method('registerDashboardWidget')->willReturnCallback(
 			function (string $widget) use (&$registered): void {
 				$registered[] = $widget;

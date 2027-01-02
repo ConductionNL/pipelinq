@@ -134,7 +134,7 @@ class SearchQueryDailyStoreTest extends TestCase {
 		if ($objectService === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no OpenRegister'));
 		} else {
-			$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objectService);
+			$container->method('get')->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $objectService]]);
 		}
 
 		$appConfig = $this->createMock(IAppConfig::class);

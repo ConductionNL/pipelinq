@@ -161,10 +161,7 @@ class CallerResolver {
 	 */
 	private function matchesOfType(string $e164, array $read, array $access): array {
 		$matches = [];
-		foreach ($this->read(
-			query: ['register' => $read['register'], 'schema' => $read['schema'], 'filters' => [], 'limit' => self::SCAN_LIMIT],
-			access: $access
-		) as $row) {
+		foreach ($this->read(query: $read + ['filters' => [], 'limit' => self::SCAN_LIMIT], access: $access) as $row) {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
 			if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
 				continue;
@@ -248,11 +245,7 @@ class CallerResolver {
 				continue;
 			}
 
-			$open[] = [
-				'id' => (string)($ticket['id'] ?? ($ticket['uuid'] ?? '')),
-				'title' => (string)($ticket['title'] ?? ''),
-				'status' => $status,
-			];
+			$open[] = ['id' => (string)($ticket['id'] ?? ($ticket['uuid'] ?? '')), 'title' => (string)($ticket['title'] ?? ''), 'status' => $status];
 			if (count($open) === self::TICKET_LIMIT) {
 				break;
 			}
@@ -270,18 +263,17 @@ class CallerResolver {
 	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
 	 */
 	private function read(array $query, array $access): array {
-		['register' => $register, 'schema' => $schema, 'filters' => $filters, 'limit' => $limit] = $query;
 		try {
 			$rows = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
 				config: [
-					'filters' => array_merge(['register' => $register, 'schema' => $schema], $filters),
-					'limit' => $limit,
+					'filters' => array_merge(['register' => $query['register'], 'schema' => $query['schema']], $query['filters']),
+					'limit' => $query['limit'],
 				],
 				_rbac: $access['rbac'],
 				_multitenancy: $access['multitenancy'],
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('CallerResolver: a read failed', ['schema' => $schema, 'exception' => $e->getMessage()]);
+			$this->logger->warning('CallerResolver: a read failed', ['schema' => $query['schema'], 'exception' => $e->getMessage()]);
 			return [];
 		}
 

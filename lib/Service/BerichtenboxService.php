@@ -668,56 +668,54 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	private function markFailedOrRetry(array $message, string $reason, string $bodyHash): void {
 		$retryCount = (int)($message['retryCount'] ?? 0);
 		if ($retryCount >= self::MAX_RETRIES) {
-			$this->markFailed(message: $message, reason: $reason, bodyHash: $bodyHash);
+			$this->markFailed(message: $message, failure: ['reason' => $reason, 'bodyHash' => $bodyHash]);
 			return;
 		}
 
-		$this->requeueWithBackoff(message: $message, reason: $reason, bodyHash: $bodyHash);
+		$this->requeueWithBackoff(message: $message, failure: ['reason' => $reason, 'bodyHash' => $bodyHash]);
 	}//end markFailedOrRetry()
 
 	/**
 	 * Mark a message failed for good once it is past the retry cap.
 	 *
-	 * @param array  $message  Message payload.
-	 * @param string $reason   Failure reason.
-	 * @param string $bodyHash SHA-256 of body.
+	 * @param array                                   $message Message payload.
+	 * @param array{reason: string, bodyHash: string} $failure Failure reason and SHA-256 of body.
 	 *
 	 * @return void
 	 */
-	private function markFailed(array $message, string $reason, string $bodyHash): void {
+	private function markFailed(array $message, array $failure): void {
 		$message['deliveryStatus'] = 'failed';
-		$message['failureReason'] = $reason;
+		$message['failureReason'] = $failure['reason'];
 		$this->saveMessage(payload: $message);
 		$this->auditLogger->logFailed(
 			messageId: (string)($message['uuid'] ?? ''),
-			reason: $reason,
-			payloadHash: $bodyHash
+			reason: $failure['reason'],
+			payloadHash: $failure['bodyHash']
 		);
 	}//end markFailed()
 
 	/**
 	 * Queue a failed message again after its backoff delay.
 	 *
-	 * @param array  $message  Message payload.
-	 * @param string $reason   Failure reason.
-	 * @param string $bodyHash SHA-256 of body.
+	 * @param array                                   $message Message payload.
+	 * @param array{reason: string, bodyHash: string} $failure Failure reason and SHA-256 of body.
 	 *
 	 * @return void
 	 */
-	private function requeueWithBackoff(array $message, string $reason, string $bodyHash): void {
+	private function requeueWithBackoff(array $message, array $failure): void {
 		$retryCount = (int)($message['retryCount'] ?? 0);
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$delay = (self::RETRY_BACKOFF_SECONDS[$retryCount] ?? 14400);
 		$message['retryCount'] = ($retryCount + 1);
 		$message['deliveryStatus'] = 'queued';
-		$message['failureReason'] = $reason;
+		$message['failureReason'] = $failure['reason'];
 		$message['nextRetryAt'] = $now->modify('+' . $delay . ' seconds')->format(DATE_ATOM);
 		$this->saveMessage(payload: $message);
 
 		$this->auditLogger->logFailed(
 			messageId: (string)($message['uuid'] ?? ''),
-			reason: $reason . ' (retry ' . $message['retryCount'] . '/' . self::MAX_RETRIES . ')',
-			payloadHash: $bodyHash
+			reason: $failure['reason'] . ' (retry ' . $message['retryCount'] . '/' . self::MAX_RETRIES . ')',
+			payloadHash: $failure['bodyHash']
 		);
 	}//end requeueWithBackoff()
 

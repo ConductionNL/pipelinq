@@ -96,7 +96,7 @@ class PortalControllerTest extends TestCase {
 			$this->appConfigStore['appointment_portal_signing_key'] = $signingKey;
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($requestParams) {
 				return ($requestParams[$key] ?? $default ?? '');
@@ -106,7 +106,7 @@ class PortalControllerTest extends TestCase {
 		$booking = $this->createMock(BookingService::class);
 		$deposit = $this->createMock(AppointmentDepositService::class);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') {
 				return ($this->appConfigStore[$key] ?? $default);
@@ -119,7 +119,7 @@ class PortalControllerTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$objectService = new class($serviceStub, $bookingStub, $findAllStub) {
 
 			public int $saveCalls = 0;
@@ -177,17 +177,17 @@ class PortalControllerTest extends TestCase {
 
 		$container->method('get')->willReturn($objectService);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
 			static function (string $path) {
 				return ('https://example.test' . $path);
 			}
 		);
 
-		$timeFactory = $this->createMock(ITimeFactory::class);
+		$timeFactory = $this->createStub(ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn($time);
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -256,8 +256,8 @@ class PortalControllerTest extends TestCase {
 		);
 
 		$booking->expects($this->once())
-			->method('getAvailableSlots')
-			->with('svc-1', '2026-06-10')
+			->method('getPartySlots')
+			->with('svc-1', ['date' => '2026-06-10', 'persons' => 1])
 			->willReturn(
 				[
 					[
@@ -275,6 +275,26 @@ class PortalControllerTest extends TestCase {
 		$this->assertCount(1, $data['slots']);
 		$this->assertSame('res-1', $data['slots'][0]['resourceId']);
 	}//end testAvailabilityReturnsSlots()
+
+	/**
+	 * GET /portal/availability answers 400 with the maximum when too many persons are asked for.
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityRefusesTooManyPersons(): void {
+		[$controller, $booking] = $this->build(
+			requestParams: ['serviceId' => 'svc-1', 'date' => '2026-06-10', 'persons' => '6']
+		);
+		$booking->expects($this->once())
+			->method('getPartySlots')
+			->with('svc-1', ['date' => '2026-06-10', 'persons' => 6])
+			->willThrowException(new \InvalidArgumentException('An appointment holds at most 5 persons.'));
+
+		$response = $controller->availability();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('An appointment holds at most 5 persons.', $response->getData()['error']);
+	}//end testAvailabilityRefusesTooManyPersons()
 
 	/**
 	 * GET /portal/availability returns 400 when params are missing.

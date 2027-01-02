@@ -103,11 +103,11 @@ class ReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->objects = $this->buildObjectStore();
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -118,7 +118,7 @@ class ReportingControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -130,7 +130,7 @@ class ReportingControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->reporting = new ReportingService(
 			appConfig: $appConfig,
@@ -259,7 +259,7 @@ class ReportingControllerTest extends TestCase {
 			request: $this->request,
 			reportingService: $this->reporting,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
-			contactReport: $this->createMock(ContactReportServiceInterface::class),
+			contactReport: $this->createStub(ContactReportServiceInterface::class),
 		);
 	}//end buildController()
 
@@ -269,7 +269,7 @@ class ReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -659,13 +659,13 @@ class ReportingControllerTest extends TestCase {
 				return ($params[$key] ?? $default);
 			}
 		);
-		$service = $this->createMock(ReportingServiceInterface::class);
+		$service = $this->createStub(ReportingServiceInterface::class);
 		$service->method('getAllSlaTargets')->willThrowException(new \RuntimeException('secret detail'));
 		$service->method('generateCsv')->willThrowException(new \RuntimeException('secret detail'));
 		$service->method('getAgentPerformance')->willReturn([]);
 		$service->method('getChannelDistribution')->willReturn([]);
 		$service->method('getChannelTrend')->willReturn([]);
-		$contactReport = $this->createMock(ContactReportServiceInterface::class);
+		$contactReport = $this->createStub(ContactReportServiceInterface::class);
 		$contactReport->method('workbook')->willThrowException(new \RuntimeException('secret detail'));
 		$policy = $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]);
 		$controller = new ReportingController(

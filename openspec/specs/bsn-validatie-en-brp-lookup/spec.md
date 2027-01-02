@@ -309,7 +309,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND BsnAuditRecord blijft behouden, maar BSN wordt gepseudonimiseerd (hash)
 
 #### Scenario: AVG art. 17 verwijderverzoek (Right-to-be-forgotten) (REQ-BSN-008-02)
-<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) and tests/Unit/Listener/BsnErasureRequestListenerTest.php::testAnErasedBsnRunsTheBsnErasure (phpunit, a carried-out OpenRegister erasure of a BSN reaches the erasure) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
+<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) and tests/Unit/Listener/BsnErasureRequestListenerTest.php::testAnErasedBsnRunsTheBsnErasure and tests/Unit/Service/DataDeletionServiceTest.php::testKeptBackDataKeepsTheBsnRows (phpunit, a carried-out OpenRegister erasure of a BSN reaches the erasure unless OpenRegister held back, withheld or failed to erase objects) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
 
 - GIVEN een burger doet een art. 17-verzoek en dit wordt toegekend
 - WHEN de behandelaar het verwijderverzoek uitvoert via AVG-workflow
@@ -317,14 +317,17 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND OptOutVlag wordt verwijderd
 - AND BsnAuditRecord wordt gepseudonimiseerd (BSN → SHA-256 hash)
 - AND audit-integriteit blijft behouden (records zijn nog traceerbaar via actor/tijdstip/doelbinding)
+- AND wanneer OpenRegister bij dit verzoek gegevens aanhoudt (held, withheld) of niet kon wissen (failed), of het verzoek onvolledig noemt, worden de BSN-rijen niet gewist en wordt dat besluit gelogd zonder het BSN
 
 #### Scenario: Overlijden geregistreerd in BRP (REQ-BSN-008-03)
+@e2e exclude covered by BrpMutationWebhookListenerTest::testReportedDeathIsRecordedWithItsDate, testFlatDeathDateIsRead and testNoOrInvalidDeathDateRecordsNothing (the webhook reads `datumOverlijden` or `overlijden.datum`), BrpDeathRecorderTest::testMarksTheLinkedContactDeceasedAndNotToBeContacted, testPersonIsScheduledForDeletionAYearAfterTheDeath and testRetentionDaysAreConfigurable (the contact gets `deceasedOn` and `doNotContact`; the person's `retentionTo` is the death date plus `brp.deceased_retention_days`, default 365), ComplianceDeceasedGateTest::testDeceasedContactIsRefusedForEveryIntent and DeceasedContactCheckTest (every automated send to the contact is refused) and BrpRetentionJobTest::testDeletesTheContactOfADeceasedPerson (the daily job deletes the person and the contact), testTheRecordsOfADeceasedContactArePseudonymisedBeforeTheContactGoes, testTheDeleteSettingRemovesTheRecordsOfADeceasedContact and testTheRecordsOfALivingContactAreLeftAlone, and BrpDeceasedRecordsEraserTest (the records that point at the contact are pseudonymised or deleted through OpenRegister before the contact goes; records held back are counted and warned about) (phpunit). An inbound webhook and a background job, with no screen of their own.
 
 - GIVEN HaalCentraal-mutatiefeed signaleert overlijden voor BSN `123456782`
 - WHEN de webhook wordt verwerkt
-- THEN wordt Contact gemarkeerd met overledenOp: {datum}
-- AND lopende geautomatiseerde communicaties naar dit Contact worden gestopt
-- AND na 1 jaar (gemeente-instelbaar) wordt volledige persoonsdossier verwijderd (niet alleen BrpPersoon, ook Contact-gerelateerde data)
+- THEN wordt Contact gemarkeerd met `deceasedOn: {datum}` en `doNotContact: true`
+- AND lopende geautomatiseerde communicaties naar dit Contact worden gestopt: de verzendpoort (`ComplianceService::permitsSend`) weigert elke verzending met reden `deceased`
+- AND na 1 jaar (gemeente-instelbaar via `brp.deceased_retention_days`) verwijdert de dagelijkse BrpRetentionJob de BrpPersoon en het Contact
+- AND voordat het Contact wordt verwijderd, worden de tickets, leads en toestemmingsregistraties die ernaar verwijzen gepseudonimiseerd (standaard) of verwijderd, zoals de gemeente-instelling `brp.deceased_related_records` (`pseudonymise` of `delete`) bepaalt, zodat het hele persoonlijke dossier verdwijnt; de auditregistraties blijven herleidbaar op actor en tijdstip
 
 #### Scenario: Heropenen stopt de retentieklok (REQ-BSN-008-04)
 @e2e exclude covered by BrpRequestClosedListenerTest (a ticket leaving a closed status queues a reopen; the deferred reopen saves its persons without `retentionTo`; closing again sets a fresh date from the new closing moment) (phpunit); a background job with no screen of its own.

@@ -66,13 +66,13 @@ class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 	 */
 	private function handle(array $new, bool $refuses = false): void {
 		$this->queued = [];
-		$config = $this->createMock(type: IAppConfig::class);
+		$config = $this->createStub(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'zaak_schema' ? 'sch-case' : $default)
 		);
 
 		$params = (new ReflectionMethod(BerichtenboxService::class, 'queueOutboundMessage'))->getParameters();
-		$service = $this->createMock(type: BerichtenboxService::class);
+		$service = $this->createStub(type: BerichtenboxService::class);
 		$service->method('queueOutboundMessage')->willReturnCallback(
 			function (...$args) use ($params, $refuses): array {
 				$flat = [];
@@ -99,10 +99,10 @@ class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 			container: new FakeContainer(
 				services: [
 					BerichtenboxServiceInterface::class => $service,
-					TicketServiceInterface::class => $this->createMock(type: TicketService::class),
+					TicketServiceInterface::class => $this->createStub(type: TicketService::class),
 				]
 			),
-			logger: $this->createMock(type: LoggerInterface::class),
+			logger: $this->createStub(type: LoggerInterface::class),
 		);
 
 		$listener->handle(event: new ObjectUpdatedEvent(newObject: $this->entity(data: $new), oldObject: $this->entity(data: ['status' => 'received'])));

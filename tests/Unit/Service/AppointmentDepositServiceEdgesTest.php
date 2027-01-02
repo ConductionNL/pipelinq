@@ -174,7 +174,10 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 		$answer->sessionUrl = 'https://pay.test/s/1';
 		$answer->id = 'tr_1';
 		$provider = $this->provider(answer: $answer);
-		$this->urls->method('linkToOCSRouteAbsolute')->with('pipelinq.appointmentPaymentWebhook.callback')->willReturn('https://crm.test/hook');
+		$this->urls->expects($this->once())
+			->method('linkToOCSRouteAbsolute')
+			->with('pipelinq.appointmentPaymentWebhook.callback')
+			->willReturn('https://crm.test/hook');
 		$service = $this->service();
 		$service->setPaymentService(service: $provider);
 

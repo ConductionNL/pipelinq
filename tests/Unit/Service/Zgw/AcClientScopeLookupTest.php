@@ -149,7 +149,8 @@ class AcClientScopeLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonPositiveIntervalFallsBackToTheDefault(): void {
-		$this->appConfig->method('getValueInt')
+		$this->appConfig->expects(self::atLeastOnce())
+			->method('getValueInt')
 			->with('pipelinq', 'zgw.ac_refresh_interval', 900)
 			->willReturn(0);
 		$this->registers->expects(self::once())->method('findClientForEndpoint')->willReturn(null);

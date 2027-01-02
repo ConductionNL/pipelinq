@@ -330,7 +330,10 @@ class LeadService {
 			return $lead;
 		}
 
-		$saved = $this->saveMergedLead(id: $id, lead: $lead, changes: $this->withStageStamp(lead: $lead, changes: $changes), config: $config);
+		$saved = $this->saveMergedLead(
+			lead: array_merge($lead, $this->withStageStamp(lead: $lead, changes: $changes)),
+			target: ['uuid' => $id, 'register' => $config['register'], 'schema' => $config['schema']]
+		);
 		if (isset($saved['error']) === true) {
 			return $saved;
 		}
@@ -361,22 +364,20 @@ class LeadService {
 	/**
 	 * Save the lead with its changes merged in.
 	 *
-	 * @param string               $id      The lead uuid.
-	 * @param array<string, mixed> $lead    The stored lead.
-	 * @param array<string, mixed> $changes The changes, stage stamp included.
-	 * @param array<string, mixed> $config  The resolved register and schema.
+	 * @param array<string, mixed> $lead   The stored lead with the changes, stage stamp included, merged in.
+	 * @param array<string, mixed> $target The lead uuid and the resolved register and schema.
 	 *
 	 * @return array<string, mixed> The saved lead, or an MCP error envelope.
 	 */
-	private function saveMergedLead(string $id, array $lead, array $changes, array $config): array {
+	private function saveMergedLead(array $lead, array $target): array {
 		$objectService = $this->getObjectService();
 
 		return $this->records()->saved(
 			save: static fn (): mixed => $objectService->saveObject(
-				object: array_merge($lead, $changes),
+				object: $lead,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']),
-					uuid: $id
+					target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
+					uuid: $target['uuid']
 				)
 			),
 			operation: 'update lead'
