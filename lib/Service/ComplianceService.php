@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Consent\SegmentConsentRun;
 use OCA\Pipelinq\Service\Consent\SendPermitRequest;
@@ -216,11 +217,8 @@ class ComplianceService implements ComplianceServiceInterface {
 	private function permitsSendViaIntegriq(SendPermitRequest $request): array {
 		[$category, $requiresConsent] = $this->integriq->categoryFor(intent: $request->intent);
 		$decision = $this->integriq->decide(
-			contactId: $request->contactId,
-			channel: strtolower(trim($request->channel)),
-			category: $category,
-			requiresConsent: $requiresConsent,
-			listId: $request->listId
+			ask: new ConsentAsk(channel: strtolower(trim($request->channel)), category: $category, requiresConsent: $requiresConsent),
+			subject: ['contactId' => $request->contactId, 'listId' => $request->listId]
 		);
 		if ($decision['send'] === false || $this->isBounceWithdrawnFor(request: $request) === true) {
 			return ['allowed' => false, 'reason' => self::REASON_NO_CONSENT];
@@ -523,10 +521,8 @@ class ComplianceService implements ComplianceServiceInterface {
 
 		if ($this->integriq->isActive() === true) {
 			$decision = $this->integriq->decide(
-				contactId: $contactId,
-				channel: $channel,
-				category: IntegriqConsentClient::CATEGORY_MARKETING,
-				requiresConsent: true
+				ask: new ConsentAsk(channel: $channel, category: IntegriqConsentClient::CATEGORY_MARKETING, requiresConsent: true),
+				subject: ['contactId' => $contactId]
 			);
 			return ($decision['send'] === true && $this->isBounceWithdrawn(contactId: $contactId, channel: $channel, listId: null) === false);
 		}
@@ -560,11 +556,8 @@ class ComplianceService implements ComplianceServiceInterface {
 
 		if ($this->integriq->isActive() === true) {
 			$decision = $this->integriq->decide(
-				contactId: $contactId,
-				channel: $channel,
-				category: IntegriqConsentClient::CATEGORY_MARKETING,
-				requiresConsent: true,
-				listId: $listId
+				ask: new ConsentAsk(channel: $channel, category: IntegriqConsentClient::CATEGORY_MARKETING, requiresConsent: true),
+				subject: ['contactId' => $contactId, 'listId' => $listId]
 			);
 			return ($decision['send'] === true && $this->isBounceWithdrawn(contactId: $contactId, channel: $channel, listId: $listId) === false);
 		}
