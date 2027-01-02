@@ -69,38 +69,20 @@ class LetterLog implements LetterLogInterface
      * Files. The answer then carries no contact moment id, and the dialog says
      * so.
      *
-     * @param string      $clientId     The client id.
-     * @param string|null $contactId    The contact person, if one was chosen.
-     * @param string|null $ticketId     The ticket the letter was made from, if any.
-     * @param string      $templateName The template's name.
-     * @param string|null $path         Where filinq filed the copy.
+     * @param LoggedLetter $letter The letter: client, contact, ticket, template name and where filinq filed the copy.
      *
      * @return string|null The contact moment id, or null when it could not be saved.
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-letter-is-logged-on-the-client-req-wlt-002
      */
     #[Override]
-    public function log(string $clientId, ?string $contactId, ?string $ticketId, string $templateName, ?string $path): ?string
-    {
-        $letter = new LoggedLetter(clientId: $clientId, contactId: $contactId, ticketId: $ticketId, templateName: $templateName, path: $path);
-        return $this->logLetter(letter: $letter);
-
-    }//end log()
-
-    /**
-     * Save the letter's contact moment, stamped now.
-     *
-     * @param LoggedLetter $letter The letter.
-     *
-     * @return string|null The contact moment id, or null when it could not be saved.
-     */
-    private function logLetter(LoggedLetter $letter): ?string
+    public function log(LoggedLetter $letter): ?string
     {
         $payload = self::contactMomentPayload(letter: $letter, occurredAt: new DateTimeImmutable());
 
         return $this->saveContactMoment(payload: $payload, clientId: $letter->clientId);
 
-    }//end logLetter()
+    }//end log()
 
     /**
      * Save the letter's contact moment.

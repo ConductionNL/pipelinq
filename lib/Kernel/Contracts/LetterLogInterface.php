@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\Letter\LoggedLetter;
+
 /**
  * Contract of LetterLog.
  *
@@ -42,15 +44,11 @@ interface LetterLogInterface {
 	 * Files. The answer then carries no contact moment id, and the dialog says
 	 * so.
 	 *
-	 * @param string      $clientId     The client id.
-	 * @param string|null $contactId    The contact person, if one was chosen.
-	 * @param string|null $ticketId     The ticket the letter was made from, if any.
-	 * @param string      $templateName The template's name.
-	 * @param string|null $path         Where filinq filed the copy.
+	 * @param LoggedLetter $letter The letter: client, contact, ticket, template name and where filinq filed the copy.
 	 *
 	 * @return string|null The contact moment id, or null when it could not be saved.
 	 *
 	 * @spec openspec/specs/client-letters/spec.md#requirement-a-letter-is-logged-on-the-client-req-wlt-002
 	 */
-	public function log(string $clientId, ?string $contactId, ?string $ticketId, string $templateName, ?string $path): ?string;
+	public function log(LoggedLetter $letter): ?string;
 }//end interface
