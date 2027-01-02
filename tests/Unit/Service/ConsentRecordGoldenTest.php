@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
@@ -184,7 +185,16 @@ class ConsentRecordGoldenTest extends TestCase {
 			integriq: FakeIntegriq::client($appConfig, $integriq, $logger),
 			addresses: new ContactAddressLookup($container, $appConfig, $logger),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
-		$result = $service->{$scenario['call']}(...$scenario['args']);
+		$args   = $scenario['args'];
+		$result = in_array($scenario['call'], ['recordOptIn', 'recordOptOut'], true) === false
+			? $service->{$scenario['call']}(...$args)
+			: $service->{$scenario['call']}(
+			subject: new ConsentSubject(contactId: $args['contactId'], channel: $args['channel'], address: ($args['address'] ?? '')),
+			grounds: array_filter(
+				['source' => $args['source'], 'evidence' => $args['evidence'], 'legalBasis' => ($args['legalBasis'] ?? null)],
+				static fn (mixed $value): bool => $value !== null
+			)
+		);
 
 		$changes = [];
 		foreach ($integriq->changeEvents as $event) {
