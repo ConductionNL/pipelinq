@@ -226,26 +226,10 @@ export default {
 }
 </script>
 
+<style scoped src="../handoffSectionLayout.css"></style>
+
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
-
-.contract-invoicing-section {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-
-.contract-invoicing-section__reference {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.contract-invoicing-section__reference-label {
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-}
 
 .contract-invoicing-section__reference-value {
 	@include reference-value;

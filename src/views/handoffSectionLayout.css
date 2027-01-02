@@ -1,0 +1,29 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * The layout the contract invoicing and request conversion sections share:
+ * the column, and the reference line with its label. Each section loads it
+ * as a scoped style before its own.
+ */
+
+.contract-invoicing-section,
+.request-conversion-section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.contract-invoicing-section__reference,
+.request-conversion-section__reference {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.contract-invoicing-section__reference-label,
+.request-conversion-section__reference-label {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
