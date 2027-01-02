@@ -30,8 +30,11 @@ describe('the tag manager chips', () => {
 	})
 
 	it('draws the remove target as a named 26px circle with the close icon', () => {
-		expect(rule('.tag-chip__remove')).toContain('min-height: 26px;')
-		expect(rule('.tag-chip__remove')).toContain('border-radius: 13px;')
+		// The remove target shares the 26px circle with the Save and Cancel pills.
+		const circle = rule('.tag-chip__remove,\n.tag-chip__action')
+		expect(circle).toContain('min-height: 26px;')
+		expect(circle).toContain('border-radius: 13px;')
+		expect(rule('.tag-chip__remove')).toContain('background: transparent;')
 		expect(src).toContain(`:aria-label="t('pipelinq', 'Remove')"`)
 		expect(src).toContain('<Close :size="18" />')
 	})
