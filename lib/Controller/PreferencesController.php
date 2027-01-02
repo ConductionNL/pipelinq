@@ -133,8 +133,12 @@ class PreferencesController extends Controller {
 		}
 
 		$this->storePreference(userId: $user->getUID(), key: 'pref_' . $safeKey, value: $value);
+		$stored = $value;
+		if ($value === '') {
+			$stored = null;
+		}
 
-		return new JSONResponse(data: ['value' => ($value === '' ? null : $value)]);
+		return new JSONResponse(data: ['value' => $stored]);
 	}//end setPreference()
 
 	/**

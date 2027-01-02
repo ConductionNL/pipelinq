@@ -162,6 +162,21 @@ class RecordDocumentController extends Controller
             return new JSONResponse(['message' => 'Record not found'], Http::STATUS_NOT_FOUND);
         }
 
+        return $this->renderRecordPdf(config: $config, target: $target, record: $record);
+
+    }//end document()
+
+    /**
+     * Render a record's document from its configured template.
+     *
+     * @param array<string, mixed> $config The schema's document configuration.
+     * @param array<string, mixed> $target The schema, id and owner field of the record.
+     * @param array<string, mixed> $record The record.
+     *
+     * @return DataDownloadResponse|JSONResponse The PDF, or the answer that says why there is none.
+     */
+    private function renderRecordPdf(array $config, array $target, array $record): DataDownloadResponse|JSONResponse
+    {
         $template = $this->documentTemplate(templateId: $config['template']);
         if ($template instanceof JSONResponse) {
             return $template;
@@ -171,10 +186,10 @@ class RecordDocumentController extends Controller
 
         return $this->renderPdf(
             template: $template,
-            pdf: ['filename' => $filename, 'lists' => $config['lists'], 'schema' => $schema, 'id' => $id]
+            pdf: ['filename' => $filename, 'lists' => $config['lists'], 'schema' => $target['schema'], 'id' => $target['id']]
         );
 
-    }//end document()
+    }//end renderRecordPdf()
 
 
     /**

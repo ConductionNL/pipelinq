@@ -329,21 +329,7 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 		}
 
 		try {
-			$service = $tickets->getObjectService();
-			$register = $tickets->getRegisterId();
-			$schema = $tickets->getSchemaId();
-
-			$row = $service->find(id: $interactionId, options: new ObjectFindOptions(register: $register, schema: $schema));
-			if ($row === null) {
-				return '';
-			}
-
-			// The find() contract returns an ObjectEntityInterface, whose
-			// getObject() is a non-nullable array — so both the array arm and
-			// the `?? []` were dead code (phpstan flagged each of them).
-			$data = $row->getObject();
-
-			return (string)($data['bsn'] ?? '');
+			return $this->bsnOfInteraction(tickets: $tickets, interactionId: $interactionId);
 		} catch (\Throwable $e) {
 			$this->logger->info(
 				'BerichtenboxZaakStatusListener: BSN-via-contactmoment lookup failed.',
@@ -352,4 +338,25 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 			return '';
 		}//end try
 	}//end resolveBsnViaContactmoment()
+
+	/**
+	 * Read the BSN stored on a contact moment.
+	 *
+	 * The find() contract returns an ObjectEntityInterface, whose getObject() is a
+	 * non-nullable array, so the result needs no array check.
+	 *
+	 * @param TicketServiceInterface $tickets       The ticket service.
+	 * @param string                 $interactionId The contact moment.
+	 *
+	 * @return string The BSN, '' when the contact moment is gone or holds none.
+	 */
+	private function bsnOfInteraction(TicketServiceInterface $tickets, string $interactionId): string {
+		$options = new ObjectFindOptions(register: $tickets->getRegisterId(), schema: $tickets->getSchemaId());
+		$row = $tickets->getObjectService()->find(id: $interactionId, options: $options);
+		if ($row === null) {
+			return '';
+		}
+
+		return (string)($row->getObject()['bsn'] ?? '');
+	}//end bsnOfInteraction()
 }//end class
