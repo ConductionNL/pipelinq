@@ -18,10 +18,10 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 function read(file) {
-	return readFileSync(
-		resolve(__dirname, '../../src/views/marketing', file),
-		'utf8',
-	)
+	const dir = file === 'ConnectionAuditSection.vue'
+		? '../../src/components/marketing'
+		: '../../src/views/marketing'
+	return readFileSync(resolve(__dirname, dir, file), 'utf8')
 }
 function template(source) {
 	return source.slice(source.indexOf('<template>'), source.indexOf('<script>'))
@@ -34,7 +34,8 @@ function tables(source) {
 
 describe('the search insight tables', () => {
 	it.each([
-		['SearchQueries.vue', 2],
+		['SearchQueries.vue', 1],
+		['ConnectionAuditSection.vue', 1],
 		['KeywordIntelligence.vue', 2],
 		['CompetitorWatches.vue', 1],
 	])(
@@ -52,6 +53,7 @@ describe('the search insight tables', () => {
 
 	it('keeps no own table markup on the search insight page', () => {
 		expect(template(read('SearchQueries.vue'))).not.toMatch(/<table/)
+		expect(template(read('ConnectionAuditSection.vue'))).not.toMatch(/<table/)
 		expect(template(read('CompetitorWatches.vue'))).not.toMatch(/<table/)
 	})
 
@@ -69,7 +71,7 @@ describe('the search insight tables', () => {
 
 	it.each([
 		['SearchQueries.vue', 'columns', 0],
-		['SearchQueries.vue', 'auditColumns', 0],
+		['ConnectionAuditSection.vue', 'auditColumns', 0],
 		['KeywordIntelligence.vue', 'strikingColumns', 1],
 		['KeywordIntelligence.vue', 'gapColumns', 1],
 		['CompetitorWatches.vue', 'watchColumns', 1],

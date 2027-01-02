@@ -502,15 +502,18 @@
 		},
 		{
 			"id": "CampaignReportPage",
-			"_note": "The campaign report (marketing-campaigns, ADR-112). Reached as a card on the Reports page and never as a menu entry of its own. Custom because the page renders ONE aggregate response that joins blasts, touchpoints, leads and shillinq invoices across four schemas, with three attribution models already computed in it; no declarative index or dashboard primitive expresses that, and building it from per-object reads is the fan-out pipelinq#1781 removed from the blast performance page. Missing primitive: an aggregation-backed report page.",
+			"_note": "The campaign report (marketing-campaigns, ADR-112) as a type:dashboard page with no grid widgets. Reached as a card on the Reports page and never as a menu entry of its own. The page owns the shared header and the documentation link. The body is ONE kind:'section' widget (CampaignReportSection) because the report is ONE aggregate response (GET /api/campaigns/{id}/report) that joins blasts, touchpoints, leads and shillinq invoices across four schemas and carries three precomputed attribution models, so switching the model re-reads nothing. The campaign and model pickers stay in the section: the campaign select belongs in the page filters once the section is split into shared widgets (story 6878).",
 			"route": "/reports/campaign",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Campaign report",
-			"component": "CampaignReportView",
 			"config": {
-				"register": "pipelinq",
-				"schema": "campaign",
-				"documentationUrl": "https://pipelinq.conduction.nl"
+				"description": "What one campaign reached, what it brought in, and what it cost.",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{ "id": "campaign-report", "component": "CampaignReportSection", "placement": "after-grid" }
+				]
 			}
 		}
 	]
