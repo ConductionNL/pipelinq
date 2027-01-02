@@ -91,38 +91,14 @@ class PageWatchReader {
 	/**
 	 * Read a page and report whether its watched fragment changed.
 	 *
-	 * @param string $url The page URL.
-	 * @param string $selector The CSS selector of the fragment.
-	 * @param string $fingerprint The fragment's fingerprint as last seen.
-	 * @param array<int, string> $lineFingerprints The line fingerprints as last seen.
-	 * @param string $sourceId The OpenConnector source to read it through.
+	 * @param array{url: string, selector: string, sourceId: string}            $page     The page URL, fragment selector and source.
+	 * @param array{fingerprint: string, lineFingerprints: array<int, string>} $previous The fragment's fingerprints as last seen.
 	 *
 	 * @return WatchOutcome One item when the fragment changed, none when it did not.
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-page-watch-diffs-a-selected-fragment-and-stores-a-fingerprint
 	 */
-	public function read(
-		string $url,
-		string $selector,
-		string $fingerprint,
-		array $lineFingerprints,
-		string $sourceId = '',
-	): WatchOutcome {
-		return $this->outcomeOf(
-			page: ['url' => $url, 'selector' => $selector, 'sourceId' => $sourceId],
-			previous: ['fingerprint' => $fingerprint, 'lineFingerprints' => $lineFingerprints]
-		);
-	}//end read()
-
-	/**
-	 * Read the page's fragment and compare it against the fingerprints as last seen.
-	 *
-	 * @param array{url: string, selector: string, sourceId: string}            $page     The page URL, fragment selector and source.
-	 * @param array{fingerprint: string, lineFingerprints: array<int, string>} $previous The fingerprints as last seen.
-	 *
-	 * @return WatchOutcome One item when the fragment changed, none when it did not.
-	 */
-	private function outcomeOf(array $page, array $previous): WatchOutcome {
+	public function read(array $page, array $previous): WatchOutcome {
 		$result = $this->egress->readUrl(configKey: CompetitorWatchService::SOURCE_KEY, url: $page['url'], sourceId: $page['sourceId']);
 		if ($result->succeeded === false) {
 			return WatchOutcome::failed(outcome: (string)$result->failure, reason: $result->reason);
@@ -134,7 +110,7 @@ class PageWatchReader {
 		}
 
 		return self::seen(url: $page['url'], diff: $this->diffAgainst(previous: $previous, fragment: $fragment));
-	}//end outcomeOf()
+	}//end read()
 
 	/**
 	 * The failure of a selector that matched nothing on the page.

@@ -231,7 +231,11 @@ class CompetitorWatchRunGoldenTest extends TestCase {
 		foreach ($readers as $class => $label) {
 			$reader = $this->createMock($class);
 			$reader->method('read')->willReturnCallback(
-				fn (mixed ...$args): WatchOutcome => $this->answer(case: $case, call: 'reader.' . $label, args: $args)
+				fn (mixed ...$args): WatchOutcome => $this->answer(
+					case: $case,
+					call: 'reader.' . $label,
+					args: self::recordedArguments(class: $class, args: $args)
+				)
 			);
 			$doubles[$class] = $reader;
 		}
@@ -321,6 +325,25 @@ class CompetitorWatchRunGoldenTest extends TestCase {
 
 		return WatchOutcome::seen(items: $answer[1], state: ($answer[2] ?? []));
 	}//end answer()
+
+	/**
+	 * The arguments of a reader call as the golden file records them: the page reader's two
+	 * arrays are laid out flat again, so the recording of what was read stays as it was.
+	 *
+	 * @param string $class The reader class.
+	 * @param array<int, mixed> $args The arguments the reader was called with.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function recordedArguments(string $class, array $args): array {
+		if ($class !== PageWatchReader::class) {
+			return $args;
+		}
+
+		[$page, $previous] = $args;
+
+		return [$page['url'], $page['selector'], $previous['fingerprint'], $previous['lineFingerprints'], $page['sourceId']];
+	}//end recordedArguments()
 
 	/**
 	 * Record a call and pass its result through.
