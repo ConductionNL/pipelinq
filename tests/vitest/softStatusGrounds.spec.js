@@ -15,7 +15,6 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const files = [
-	'src/components/admin/PortalSettings.vue',
 	'src/views/werkplek/widgets/WerkplekHeaderActions.vue',
 	'src/views/forecast/ForecastTrend.vue',
 	'src/modals/LetterFromTemplateModal.vue',
@@ -31,14 +30,8 @@ describe('soft status grounds', () => {
 		)
 	})
 
-	it('draws the portal Live pill on the soft green', () => {
-		const live = style(files[0]).match(/\.portal-status--live \{([^}]*)\}/)[1]
-		expect(live).toMatch(/background: var\(--cn-board-success-tint, #e7f3ea\);/)
-		expect(live).toMatch(/color: var\(--cn-board-success-ink, #1e6b2a\);/)
-	})
-
 	it('draws the forecast move pills on the soft green and red', () => {
-		const css = style(files[2])
+		const css = style(files[1])
 		expect(css.match(/\.forecast-trend__move--into \{([^}]*)\}/)[1]).toMatch(
 			/background: var\(--cn-board-success-tint, #e7f3ea\);/,
 		)

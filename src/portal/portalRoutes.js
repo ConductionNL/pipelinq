@@ -14,11 +14,9 @@
 import BookingConfirmationPage from '../views/portal/BookingConfirmationPage.vue'
 import BookingPortal from '../views/portal/BookingPortal.vue'
 import PublicSurveyForm from '../views/surveys/PublicSurveyForm.vue'
-import PortalDelegations from './views/PortalDelegations.vue'
 import { getExpiry, getToken } from './portalApi.js'
 
 export const portalRoutes = [
-	{ path: '/', redirect: '/delegations' },
 	// Public appointment-booking portal (member 06) — no portal session required.
 	{ path: '/book/:serviceSlug', component: BookingPortal, meta: { public: true } },
 	{
@@ -29,7 +27,6 @@ export const portalRoutes = [
 	// The satisfaction survey an invitation links to: the token is the
 	// authorisation, so the route is public (customer-satisfaction-closed-loop).
 	{ path: '/survey/:token', component: PublicSurveyForm, meta: { public: true } },
-	{ path: '/delegations', component: PortalDelegations },
 ]
 
 /**

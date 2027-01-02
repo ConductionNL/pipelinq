@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
+use OCA\Pipelinq\Service\BrpDeceasedRecordsEraser;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -47,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(RegisterResolverService::class)]
 #[UsesClass(BrpRetentionSweep::class)]
 #[UsesClass(BrpCacheTimes::class)]
+#[UsesClass(BrpDeceasedRecordsEraser::class)]
 class BrpRetentionJobTest extends TestCase {
 
 	private const PAST = '2001-01-01T00:00:00Z';
@@ -67,6 +70,13 @@ class BrpRetentionJobTest extends TestCase {
 	 * @var LoggerInterface&MockObject
 	 */
 	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * The fake OpenRegister data subject service of the last objects() call.
+	 *
+	 * @var object
+	 */
+	private object $requestService;
 
 	/**
 	 * Configured string values.
@@ -210,7 +220,21 @@ class BrpRetentionJobTest extends TestCase {
 		$objects->persons  = $persons;
 		$objects->contacts = $contacts;
 		$objects->failOn   = $failOn;
-		$this->container->expects($this->atLeastOnce())->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
+		$this->requestService = new class($objects) {
+			/** @var array<int, array{subject: string, mode: string, deletedBefore: array<int, string>}> */
+			public array $requests = [];
+
+			public function __construct(private object $objects) {
+			}
+
+			public function erase(ErasureRequest $request): array {
+				$this->requests[] = ['subject' => $request->subjectId, 'mode' => $request->eraseMode, 'deletedBefore' => $this->objects->deleted];
+				return ['erased' => ['t-1']];
+			}
+		};
+		$this->container->expects($this->atLeastOnce())->method('get')->willReturnCallback(
+			fn (string $id): object => ($id === 'OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService') ? $this->requestService : $objects
+		);
 		return $objects;
 	}//end objects()
 
@@ -328,6 +352,59 @@ class BrpRetentionJobTest extends TestCase {
 		$this->assertSame([], $objects->saved);
 		$this->assertSame(['register:crm', 'schema:brpPerson', 'register:crm', 'schema:contact'], $objects->scope);
 	}//end testDeletesTheContactOfADeceasedPerson()
+
+	/**
+	 * The records that point at a deceased contact are pseudonymised before the contact is deleted.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordsOfADeceasedContactArePseudonymisedBeforeTheContactGoes(): void {
+		$objects = $this->objects(
+			[['id' => 'p-1', 'retentionTo' => self::PAST, 'gekoppeldContact' => 'c-1']],
+			['c-1' => ['id' => 'c-1', 'brpPersonId' => 'p-1', 'deceasedOn' => '2025-12-01', 'doNotContact' => true]]
+		);
+
+		$this->sweep();
+
+		$this->assertSame(
+			[['subject' => 'c-1', 'mode' => 'pseudonymise', 'deletedBefore' => ['p-1']]],
+			$this->requestService->requests
+		);
+		$this->assertSame(['p-1', 'c-1'], $objects->deleted);
+	}//end testTheRecordsOfADeceasedContactArePseudonymisedBeforeTheContactGoes()
+
+	/**
+	 * The municipality's setting `delete` removes the whole records instead.
+	 *
+	 * @return void
+	 */
+	public function testTheDeleteSettingRemovesTheRecordsOfADeceasedContact(): void {
+		$this->config['brp.deceased_related_records'] = 'delete';
+		$this->objects(
+			[['id' => 'p-1', 'retentionTo' => self::PAST, 'gekoppeldContact' => 'c-1']],
+			['c-1' => ['id' => 'c-1', 'brpPersonId' => 'p-1', 'deceasedOn' => '2025-12-01']]
+		);
+
+		$this->sweep();
+
+		$this->assertSame('whole-object', $this->requestService->requests[0]['mode']);
+	}//end testTheDeleteSettingRemovesTheRecordsOfADeceasedContact()
+
+	/**
+	 * A contact that is not deceased keeps its records: it is only marked unverified.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordsOfALivingContactAreLeftAlone(): void {
+		$this->objects(
+			[['id' => 'p-1', 'retentionTo' => self::PAST, 'gekoppeldContact' => 'c-1']],
+			['c-1' => ['id' => 'c-1', 'brpPersonId' => 'p-1', 'verifiedBSN' => true]]
+		);
+
+		$this->sweep();
+
+		$this->assertSame([], $this->requestService->requests);
+	}//end testTheRecordsOfALivingContactAreLeftAlone()
 
 	/**
 	 * A contact that now points at another person, or that is gone, is left alone.

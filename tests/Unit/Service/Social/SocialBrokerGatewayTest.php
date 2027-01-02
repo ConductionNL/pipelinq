@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
+use OCA\Pipelinq\Tests\Support\BrokerDouble;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
@@ -90,7 +91,7 @@ class SocialBrokerGatewayTest extends TestCase {
 		);
 
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willThrowException(new CredentialRelinkRequiredException());
+		BrokerDouble::fail(broker: $broker, failure: new CredentialRelinkRequiredException());
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -109,7 +110,7 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAnAccessRefusalIsReportedAsNotPermitted(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willThrowException(new CredentialAccessDeniedException());
+		BrokerDouble::fail(broker: $broker, failure: new CredentialAccessDeniedException());
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -127,7 +128,7 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAnAccountWithNoCredentialIsNotConfigured(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->expects($this->never())->method('request');
+		BrokerDouble::neverCalled(broker: $broker, never: $this->never());
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: '  ',
@@ -146,11 +147,14 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAFourHundredIsTheNetworksOwnRefusal(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturn([
-			'status' => 422,
-			'headers' => [],
-			'body' => '{"error":"Text character limit exceeded"}',
-		]);
+		BrokerDouble::reply(
+			broker: $broker,
+			reply: [
+				'status' => 422,
+				'headers' => [],
+				'body' => '{"error":"Text character limit exceeded"}',
+			]
+		);
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -171,7 +175,7 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAnUnauthorisedAnswerAsksForAReconnect(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturn(['status' => 401, 'headers' => [], 'body' => '{}']);
+		BrokerDouble::reply(broker: $broker, reply: ['status' => 401, 'headers' => [], 'body' => '{}']);
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -190,7 +194,7 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAServerErrorIsRetryable(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturn(['status' => 503, 'headers' => [], 'body' => '']);
+		BrokerDouble::reply(broker: $broker, reply: ['status' => 503, 'headers' => [], 'body' => '']);
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -209,11 +213,14 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testASuccessCarriesTheDecodedBody(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturn([
-			'status' => 200,
-			'headers' => [],
-			'body' => '{"id":"109","url":"https://mastodon.nl/@conduction/109"}',
-		]);
+		BrokerDouble::reply(
+			broker: $broker,
+			reply: [
+				'status' => 200,
+				'headers' => [],
+				'body' => '{"id":"109","url":"https://mastodon.nl/@conduction/109"}',
+			]
+		);
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -235,7 +242,8 @@ class SocialBrokerGatewayTest extends TestCase {
 	public function testACallerSuppliedAuthorizationHeaderNeverReachesTheBroker(): void {
 		$seen = [];
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturnCallback(
+		BrokerDouble::answer(
+			$broker,
 			static function (
 				string $credentialId,
 				string $appId,

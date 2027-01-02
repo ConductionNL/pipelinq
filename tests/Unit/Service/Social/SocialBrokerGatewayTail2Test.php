@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Social\SocialBrokerGateway::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\BrokeredCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BrokerCallSender::class)]
 class SocialBrokerGatewayTail2Test extends TestCase {
 
 	/**

@@ -56,11 +56,6 @@ class AppInfoPropertiesTest extends TestCase {
 		'WebChatController::send' => 'the chat\'s visitor secret, checked against its stored hash; rate-limited per anonymous caller (AnonRateLimit)',
 		'WebChatController::poll' => 'the chat\'s visitor secret, checked against its stored hash; rate-limited per anonymous caller (AnonRateLimit)',
 		'PosPaymentController::webhook' => 'the payment terminal provider\'s webhook signature',
-		'PortalTenantController::config' => 'the portal tenant (requireTenant); returns its public configuration only',
-		'PortalAuditController::index' => 'the portal session token (requireSession)',
-		'PortalDelegationController::index' => 'the portal session token (requireSession)',
-		'PortalDelegationController::create' => 'the portal session token (requireSession)',
-		'PortalDelegationController::destroy' => 'the portal session token (requireSession)',
 		'PortalDocumentController::download' => 'the portal session token and the document token (requireSession, validateToken)',
 		'PortalController::services' => 'the signed booking link (validateSignedLink, HMAC)',
 		'PortalController::availability' => 'the signed booking link (validateSignedLink, HMAC)',
@@ -151,13 +146,6 @@ class AppInfoPropertiesTest extends TestCase {
 		'backgroundServiceAccount#save',
 		'berichtenboxAdmin#retry',
 		'berichtenboxAdmin#stats',
-		'portalAdmin#getConfig',
-		'portalAdmin#saveConfig',
-		'portalAdmin#accounts',
-		'portalAdmin#tenants',
-		'portalAdmin#auditEvents',
-		'portalAdmin#getServiceAccount',
-		'portalAdmin#saveServiceAccount',
 	];
 
 	/**
