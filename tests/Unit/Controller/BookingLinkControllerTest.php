@@ -194,12 +194,39 @@ class BookingLinkControllerTest extends TestCase {
 		$bookings->expects($this->once())->method('book')
 			->with('good', '2026-11-24T10:00:00+01:00', ['name' => 'Anna', 'email' => 'anna@example.org'])
 			->willReturn($outcome);
-		$controller = new PublicBookingLinkController(request: $this->createMock(type: IRequest::class), bookings: $bookings);
+		$request = $this->createMock(type: IRequest::class);
+		$request->method('getParam')->willReturnMap(
+			[
+				['start', '', '2026-11-24T10:00:00+01:00'],
+				['name', '', 'Anna'],
+				['email', '', 'anna@example.org'],
+			]
+		);
+		$controller = new PublicBookingLinkController(request: $request, bookings: $bookings);
 
-		$response = $controller->book(token: 'good', start: '2026-11-24T10:00:00+01:00', name: 'Anna', email: 'anna@example.org');
+		$response = $controller->book(token: 'good');
 
 		$this->assertSame(expected: $status, actual: $response->getStatus());
 		$this->assertSame(expected: ['outcome' => $outcome], actual: $response->getData());
 		$this->assertSame(expected: $outcome === BookingLinkService::UNKNOWN_LINK, actual: $response->isThrottled());
 	}//end testABookingAnswersItsOutcome()
+
+	/**
+	 * A booking whose body leaves out a field passes it to the service as an empty string.
+	 *
+	 * @return void
+	 */
+	public function testABookingReadsAMissingFieldAsEmpty(): void {
+		$bookings = $this->createMock(type: BookingLinkService::class);
+		$bookings->expects($this->once())->method('book')
+			->with('good', '', ['name' => 'Anna', 'email' => ''])
+			->willReturn(BookingLinkService::INVALID);
+		$request = $this->createMock(type: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default): mixed => ($key === 'name' ? 'Anna' : $default)
+		);
+		$controller = new PublicBookingLinkController(request: $request, bookings: $bookings);
+
+		$this->assertSame(expected: ['outcome' => BookingLinkService::INVALID], actual: $controller->book(token: 'good')->getData());
+	}//end testABookingReadsAMissingFieldAsEmpty()
 }//end class
