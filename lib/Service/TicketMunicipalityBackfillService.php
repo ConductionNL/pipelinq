@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
@@ -87,8 +87,8 @@ class TicketMunicipalityBackfillService {
 	public function backfill(): array {
 		$counts   = ['status' => 'done', 'filled' => 0, 'skipped' => 0, 'failed' => 0];
 		$register = $this->resolvedRegisterId();
-		$clients  = $this->appConfig->getValueString(Application::APP_ID, 'client_schema', '');
-		$tickets  = $this->appConfig->getValueString(Application::APP_ID, 'ticket_schema', '');
+		$clients  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		$tickets  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
 		if ($register === '' || $clients === '' || $tickets === '') {
 			$counts['status'] = 'not-configured';
 			return $counts;

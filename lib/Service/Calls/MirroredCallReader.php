@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Util\SerialisedToArray;
@@ -100,7 +100,7 @@ class MirroredCallReader {
 			return false;
 		}
 
-		if ($this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', '') === '') {
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, 'mirroredCall_schema', '') === '') {
 			return false;
 		}
 
@@ -190,7 +190,7 @@ class MirroredCallReader {
 		return [
 			'filters' => [
 				'register' => $this->resolvedRegisterId(),
-				'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
+				'schema' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'mirroredCall_schema', ''),
 				'agentId' => $agentId,
 			],
 			'limit' => self::LOOKBACK,

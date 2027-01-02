@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
@@ -87,8 +87,8 @@ class LedgerProgrammeBackfillService {
 	public function backfill(): array {
 		$counts   = ['status' => 'done', 'filled' => 0, 'skipped' => 0, 'failed' => 0];
 		$register = $this->resolvedRegisterId();
-		$accounts  = $this->appConfig->getValueString(Application::APP_ID, 'klantLoyaltyAccount_schema', '');
-		$ledger  = $this->appConfig->getValueString(Application::APP_ID, 'pointsLedgerEntry_schema', '');
+		$accounts  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'klantLoyaltyAccount_schema', '');
+		$ledger  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pointsLedgerEntry_schema', '');
 		if ($register === '' || $accounts === '' || $ledger === '') {
 			$counts['status'] = 'not-configured';
 			return $counts;

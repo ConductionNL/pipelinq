@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
@@ -136,7 +136,7 @@ class CallerResolver {
 
 		$matches = [];
 		foreach (['client', 'contact'] as $type) {
-			$schema = $this->appConfig->getValueString(Application::APP_ID, $type . '_schema', '');
+			$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $type . '_schema', '');
 			if ($schema === '') {
 				continue;
 			}
@@ -231,7 +231,7 @@ class CallerResolver {
 	 * @return array<int, array{id: string, title: string, status: string}>
 	 */
 	private function openTickets(string $register, string $type, string $id, array $access): array {
-		$schema = $this->appConfig->getValueString(Application::APP_ID, 'ticket_schema', '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
 		if ($schema === '') {
 			return [];
 		}
