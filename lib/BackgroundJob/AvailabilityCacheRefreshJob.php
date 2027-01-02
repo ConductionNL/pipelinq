@@ -32,16 +32,11 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
 use OCA\Pipelinq\Util\RequiredObjectService;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -55,7 +50,7 @@ use Throwable;
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
-class AvailabilityCacheRefreshJob extends TimedJob {
+class AvailabilityCacheRefreshJob extends RegisterScopedTimedJob {
 	use AnyPayloadToArray;
 	use RowIdOf;
 	use RequiredObjectService;
@@ -86,22 +81,15 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time The time factory.
-	 * @param ContainerInterface $container The DI container (OR lookup).
-	 * @param IAppConfig $appConfig The app configuration.
-	 * @param AvailabilityServiceInterface $availabilityService Member 02 — invalidation target.
-	 * @param LoggerInterface $logger The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param RegisterJobContext $context The shared register collaborators.
+	 * @param AvailabilityServiceInterface $availabilityService The invalidation target.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private ContainerInterface $container,
-		private IAppConfig $appConfig,
+		RegisterJobContext $context,
 		private AvailabilityServiceInterface $availabilityService,
-		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
-		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL);
+		parent::__construct(time: $time, context: $context, interval: self::INTERVAL);
 	}//end __construct()
 
 	/**
