@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Portal\PortalQuotes;
+use OCA\Pipelinq\Portal\PortalQuoteStatements;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -89,7 +89,7 @@ final class PortalQuoteAcceptance {
 			return ['status' => 'not_open'];
 		}
 
-		if (trim($name) === '' || array_diff(array_keys(PortalQuotes::STATEMENTS), $ticked) !== []) {
+		if (trim($name) === '' || array_diff(array_keys(PortalQuoteStatements::TICKED), $ticked) !== []) {
 			return ['status' => 'incomplete'];
 		}
 
@@ -97,7 +97,7 @@ final class PortalQuoteAcceptance {
 		$quote['acceptedAt'] = $acceptedAt;
 		$quote['acceptedName'] = mb_substr(trim($name), 0, 255);
 		// The statements in the words the client read on the form.
-		$quote['acceptedStatements'] = array_values(PortalQuotes::STATEMENTS);
+		$quote['acceptedStatements'] = array_values(PortalQuoteStatements::TICKED);
 		$this->quotes->save(schemaKey: self::QUOTE, data: $quote, id: $quoteId);
 		$this->engine->transitionAsSystem(objectId: $quoteId, action: 'accept', app: 'pipelinq');
 

@@ -66,7 +66,7 @@ class WebChatVisitorWrites {
 			throw $e;
 		} catch (ServiceAccountUnavailableException | RuntimeException $e) {
 			$this->logger->error('Pipelinq web chat: a visitor write failed', ['exception' => $e->getMessage()]);
-			throw new WebChatRefusal(message: 'The chat is not available right now.', status: 503);
+			throw new WebChatUnavailable(message: 'The chat is not available right now.');
 		}
 	}//end run()
 }//end class

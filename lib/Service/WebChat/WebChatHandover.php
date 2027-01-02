@@ -181,7 +181,7 @@ class WebChatHandover {
 				_multitenancy: $rbac
 			);
 			if ($found === null) {
-				throw new WebChatRefusal(message: 'The ticket of this chat is not there.', status: 404);
+				throw new WebChatNotFound(message: 'The ticket of this chat is not there.');
 			}
 
 			$ticket = $change($found->getObject());
@@ -191,7 +191,7 @@ class WebChatHandover {
 			throw $e;
 		} catch (Throwable $e) {
 			$this->logger->error('Pipelinq web chat: the ticket of a chat could not be changed', ['ticket' => $ticketId, 'exception' => $e->getMessage()]);
-			throw new WebChatRefusal(message: 'The ticket of this chat could not be changed.', status: 503);
+			throw new WebChatUnavailable(message: 'The ticket of this chat could not be changed.');
 		}
 	}//end updateTicket()
 }//end class

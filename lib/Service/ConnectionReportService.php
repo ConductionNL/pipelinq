@@ -39,7 +39,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Pipelinq\Service\Egress\EgressResult;
-use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialReadiness;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use Override;
@@ -108,9 +108,9 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 * @var array<string, string>
 	 */
 	public const READINESS_STATUS = [
-		SocialBrokerGateway::READY => 'configured',
-		SocialBrokerGateway::PREVIEW => 'limited',
-		SocialBrokerGateway::NOT_CONFIGURED => 'unconfigured',
+		SocialReadiness::READY => 'configured',
+		SocialReadiness::PREVIEW => 'limited',
+		SocialReadiness::NOT_CONFIGURED => 'unconfigured',
 	];
 
 	/**

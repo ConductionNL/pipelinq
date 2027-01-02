@@ -38,12 +38,11 @@ use DateTimeInterface;
  */
 class DemoSeedValues {
 	/**
-	 * Marker prefix carried by every seeded object's lookup field. Nothing
-	 * without it is ever deleted.
+	 * Marker prefix carried by every seeded object's lookup field; kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const DEMO_PREFIX = '[Demo]';
+	public const DEMO_PREFIX = DemoSeedMarker::PREFIX;
 
 	/**
 	 * Resolve `@days:N` / `@datetime:N` / `@week:D[THH:MM]` placeholders to

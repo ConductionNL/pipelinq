@@ -42,12 +42,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
-use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
+use OCA\Pipelinq\Repair\Support\SchemaBackfillHost;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Service\LeadStagePlacer;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -63,18 +60,8 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
  */
 class BackfillLeadRelations implements IRepairStep {
-	use ResolvesRegister;
+	use SchemaBackfillHost;
 	use \OCA\Pipelinq\Service\Support\LeadBackfillSave;
-	use ReadsSchemaRows;
-	use ResolvesObjectService;
-	use FirstAdminUser;
-
-	/**
-	 * Upper bound on rows fetched per schema.
-	 *
-	 * @var int
-	 */
-	private const BATCH_LIMIT = 10000;
 
 	/**
 	 * Constructor.

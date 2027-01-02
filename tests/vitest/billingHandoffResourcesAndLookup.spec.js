@@ -53,6 +53,22 @@ const { default: CustomerLookupModal } =
 	await import('../../src/modals/CustomerLookupModal.vue')
 const { searchCustomers } = await import('../../src/services/posCustomerApi.js')
 
+/** The options of a section with the ones its mixins bring, as the component runs them. */
+function withMixins(comp) {
+	const parts = [...(comp.mixins || []), comp]
+	return {
+		methods: Object.assign({}, ...parts.map((p) => p.methods || {})),
+		computed: Object.assign({}, ...parts.map((p) => p.computed || {})),
+		watch: Object.assign({}, ...parts.map((p) => p.watch || {})),
+		data() {
+			return Object.assign(
+				{},
+				...parts.map((p) => (p.data ? p.data.call(this) : {})),
+			)
+		},
+	}
+}
+
 /**
  * A component context: props and extras, data, computed values as getters
  * and methods bound.
@@ -62,17 +78,18 @@ const { searchCustomers } = await import('../../src/services/posCustomerApi.js')
  * @param {object} [extra] Anything else on `this`.
  * @return {object} The context.
  */
-function context(comp, props = {}, extra = {}) {
+function context(section, props = {}, extra = {}) {
+	const comp = withMixins(section)
 	const ctx = { $emit: vi.fn(), ...props, ...extra }
+	for (const [name, fn] of Object.entries(comp.methods || {})) {
+		ctx[name] = fn.bind(ctx)
+	}
 	Object.assign(ctx, comp.data ? comp.data.call(ctx) : {})
 	for (const [name, def] of Object.entries(comp.computed || {})) {
 		Object.defineProperty(ctx, name, {
 			get: () => def.call(ctx),
 			configurable: true,
 		})
-	}
-	for (const [name, fn] of Object.entries(comp.methods || {})) {
-		ctx[name] = fn.bind(ctx)
 	}
 	return ctx
 }
@@ -113,7 +130,7 @@ describe('ClientBillingHandoffSection', () => {
 			deepLinkUrl: '/shillinq',
 		})
 		s.lastResult = { status: 'synced' }
-		Handoff.watch.resolvedId.handler.call(s)
+		withMixins(Handoff).watch.resolvedId.handler.call(s)
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect([
 			billingApi.getBillingHandoffAvailability.mock.calls[0],

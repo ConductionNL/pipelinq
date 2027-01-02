@@ -104,29 +104,25 @@ class SocialBrokerGateway {
 	public const APP_ID = 'pipelinq';
 
 	/**
-	 * The network can be published to now.
+	 * The network can be published to now; see SocialReadiness, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const READY = 'ready';
+	public const READY = SocialReadiness::READY;
 
 	/**
-	 * The broker ships this provider as a preview: it can be connected and
-	 * publishing is attempted, but something upstream is incomplete and the
-	 * network may refuse. Bluesky is the live example, because AT Protocol
-	 * needs DPoP-bound tokens and the broker's DPoP layer is not written yet.
+	 * The broker ships this provider as a preview; see SocialReadiness, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const PREVIEW = 'preview';
+	public const PREVIEW = SocialReadiness::PREVIEW;
 
 	/**
-	 * No provider is filed for this network at all, so nothing can be
-	 * connected and nothing may be attempted.
+	 * No provider is filed for this network at all; see SocialReadiness, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const NOT_CONFIGURED = 'not_configured';
+	public const NOT_CONFIGURED = SocialReadiness::NOT_CONFIGURED;
 
 	/**
 	 * Headers the broker owns. Whatever an adapter puts here is dropped: the

@@ -55,7 +55,16 @@ describe.each([
 	['contract', 'contractId'],
 	['request', 'requestId'],
 ])('the %s section', (name, prop) => {
-	const resolvedId = (state) => sections[name].computed.resolvedId.call(state)
+	// The section's own id computed (ownId) feeds the shared resolvedId of its mixin.
+	const resolvedId = (state) => {
+		const { computed } = sections[name]
+		const shared = sections[name].mixins[0].computed.resolvedId
+		const ctx = { ...state }
+		Object.defineProperty(ctx, 'ownId', {
+			get: () => computed.ownId.call(ctx),
+		})
+		return shared.call(ctx)
+	}
 
 	it('reads the id from the host when its prop is empty', () => {
 		for (const [cnSectionContext, id] of hosts) {
