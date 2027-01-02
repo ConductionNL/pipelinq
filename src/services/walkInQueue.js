@@ -42,17 +42,16 @@ export function ticketBody(ticket, values) {
  * The ticket that has waited longest, of one office when given.
  *
  * @param {{get: (url: string, config?: object) => Promise<object>}} http An axios-like client.
- * @param {string} url The walk-in tickets URL.
- * @param {string} [locationId] The office whose queue is read; every office when empty.
+ * @param {{url: string, locationId?: string}} source The walk-in tickets URL and the office whose queue is read (every office when empty).
  * @return {Promise<object|null>} The ticket, or null when nobody waits.
  * @spec openspec/changes/desk-appointments/specs/appointment-booking/spec.md
  */
-async function longestWaiting(http, url, locationId) {
+async function longestWaiting(http, source) {
 	const params = { status: 'waiting', _order: { arrivedAt: 'asc' }, _limit: 1 }
-	if (locationId) {
-		params.locationId = locationId
+	if (source.locationId) {
+		params.locationId = source.locationId
 	}
-	const response = await http.get(url, { params })
+	const response = await http.get(source.url, { params })
 	return response?.data?.results?.[0] || null
 }
 
@@ -127,11 +126,10 @@ export function createWalkInHandlers({
 		walkInCallNext: async (scope = {}) => {
 			let next
 			try {
-				next = await longestWaiting(
-					http,
-					generateUrl(walkInPath()),
-					scope.locationId,
-				)
+				next = await longestWaiting(http, {
+					url: generateUrl(walkInPath()),
+					locationId: scope.locationId,
+				})
 			} catch {
 				showError(translate('pipelinq', 'Could not load the queue.'))
 				return false
