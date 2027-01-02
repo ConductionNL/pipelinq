@@ -79,26 +79,16 @@ button, and says summarising is not available.
 
 <script>
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
+import clientSectionIdMixin from '../../mixins/clientSectionIdMixin.js'
 import {
 	fetchSummary,
 	fetchSummaryAvailable,
 } from '../../services/clientHistorySummaryApi.js'
-import { sectionObjectId } from '../../utils/sectionContext.js'
 
 export default {
 	name: 'ClientHistorySummarySection',
 	components: { NcButton, NcLoadingIcon },
-	inject: {
-		cnSectionContext: { default: null },
-	},
-
-	props: {
-		/** The client id (resolved from `@objectId`). */
-		clientId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [clientSectionIdMixin],
 
 	data() {
 		return {
@@ -111,16 +101,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The client id from the prop or the section context.
-		 *
-		 * @return {string}
-		 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.3
-		 */
-		resolvedId() {
-			return this.clientId || sectionObjectId(this.cnSectionContext)
-		},
-
 		/**
 		 * How many records were read and when, and that the text is generated.
 		 *
