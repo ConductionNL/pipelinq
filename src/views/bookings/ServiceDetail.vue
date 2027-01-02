@@ -338,6 +338,11 @@ import { useLiveDetailObject } from '../../composables/useLiveDetailObject.js'
 import { stepAmount } from '../../services/serviceSteps.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import {
+	loadEditSchema,
+	saveEditedObject,
+	saveNewObject,
+} from '../../utils/bookingObjectActions.js'
+import {
 	CANCELLATION_POLICY_LABELS,
 	enumLabel,
 	RESOURCE_TYPE_LABELS,
@@ -879,12 +884,12 @@ export default {
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		async openEditDialog() {
-			await this.objectStore.fetchSchema('appointmentService')
-			if (!this.serviceSchema) {
-				showError(t('pipelinq', 'Could not load the service form.'))
-				return
-			}
-			this.showEditDialog = true
+			this.showEditDialog = await loadEditSchema({
+				objectStore: this.objectStore,
+				objectType: 'appointmentService',
+				schema: () => this.serviceSchema,
+				failure: t('pipelinq', 'Could not load the service form.'),
+			})
 		},
 
 		/**
@@ -895,34 +900,27 @@ export default {
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		async onEditConfirm(formData) {
-			const dialog = this.$refs.editDialog
-			const saved = await this.objectStore.saveObject('appointmentService', {
-				...formData,
+			await saveEditedObject({
+				objectStore: this.objectStore,
+				objectType: 'appointmentService',
 				id: this.serviceId,
+				data: formData,
+				dialog: this.$refs.editDialog,
+				failure: t('pipelinq', 'Failed to save service.'),
 			})
-			if (!saved) {
-				const error = this.objectStore.getError?.('appointmentService')
-				dialog?.setResult({
-					error:
-						error?.message || t('pipelinq', 'Failed to save service.'),
-				})
-				return
-			}
-			dialog?.setResult({ success: true })
-			await this.objectStore.fetchObject('appointmentService', this.serviceId)
 		},
 
 		async onFormSave(formData) {
-			const saved = await this.objectStore.saveObject(
-				'appointmentService',
-				formData,
-			)
+			const saved = await saveNewObject({
+				objectStore: this.objectStore,
+				objectType: 'appointmentService',
+				data: formData,
+				failure: t('pipelinq', 'Failed to save service.'),
+				success: t('pipelinq', 'Service saved.'),
+			})
 			if (!saved) {
-				const error = this.objectStore.getError?.('appointmentService')
-				showError(error?.message || t('pipelinq', 'Failed to save service.'))
 				return
 			}
-			showSuccess(t('pipelinq', 'Service saved.'))
 			this.$router.push({
 				name: 'ServiceDetail',
 				params: { id: saved.id },
