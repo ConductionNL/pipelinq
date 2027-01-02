@@ -55,6 +55,7 @@ interface ProductCatalogServiceInterface {
 	 * @return array<string, mixed>|null The matching product, or null.
 	 *
 	 * @throws OCSBadRequestException If the barcode is empty or malformed.
+	 * @throws \OCA\Pipelinq\Service\AmbiguousBarcodeException If more than one product carries the barcode.
 	 *
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
