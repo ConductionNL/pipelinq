@@ -11,91 +11,77 @@
   - @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
   -->
 <template>
-	<CnDialog
-		:name="t('pipelinq', 'Send reminder')"
-		data-testid="reminder-dialog"
-		@closing="$emit('close')">
-		<div class="reminder-modal">
-			<WaitingQuoteNotice
-				v-if="loading || !quote"
-				:loading="loading"
-				testidPrefix="reminder" />
-			<template v-else-if="!result">
-				<p v-if="recipient" data-testid="reminder-recipient">
-					{{
-						t(
-							'pipelinq',
-							'A reminder about quote {number} goes to {name} ({email}).',
-							{
-								number: quoteNumber,
-								name: recipient.name || recipient.email,
-								email: recipient.email,
-							},
-						)
-					}}
-				</p>
-				<p
-					v-else
-					class="reminder-modal__error"
-					role="alert"
-					data-testid="reminder-no-recipient">
-					{{
-						t(
-							'pipelinq',
-							'This lead has no contact or client with an email address. Add one, then send the reminder.',
-						)
-					}}
-				</p>
-			</template>
-			<template v-else>
-				<p role="status" data-testid="reminder-done">
-					{{
-						t(
-							'pipelinq',
-							'A reminder about quote {number} was sent to {email}.',
-							{ number: result.number, email: result.recipient.email },
-						)
-					}}
-				</p>
-				<p
-					v-if="!result.contactMomentId"
-					class="reminder-modal__error"
-					role="alert">
-					{{
-						t(
-							'pipelinq',
-							'The reminder was sent, but it could not be logged as a contact moment.',
-						)
-					}}
-				</p>
-			</template>
-			<p v-if="error" class="reminder-modal__error" role="alert">
-				{{ error }}
+	<WaitingQuoteDialog
+		:title="t('pipelinq', 'Send reminder')"
+		testidPrefix="reminder"
+		:loading="loading"
+		:quote="quote"
+		:sent="Boolean(result)"
+		:canSend="Boolean(quote && recipient && !result)"
+		:sending="sending"
+		:error="error"
+		@close="$emit('close')"
+		@send="send">
+		<template v-if="!result">
+			<p v-if="recipient" data-testid="reminder-recipient">
+				{{
+					t(
+						'pipelinq',
+						'A reminder about quote {number} goes to {name} ({email}).',
+						{
+							number: quoteNumber,
+							name: recipient.name || recipient.email,
+							email: recipient.email,
+						},
+					)
+				}}
 			</p>
-		</div>
-		<template #actions>
-			<WaitingQuoteSendActions
-				:sent="Boolean(result)"
-				:canSend="Boolean(quote && recipient && !result)"
-				:sending="sending"
-				:label="t('pipelinq', 'Send reminder')"
-				testid="reminder-send"
-				@close="$emit('close')"
-				@send="send" />
+			<p
+				v-else
+				class="waiting-quote-dialog__error"
+				role="alert"
+				data-testid="reminder-no-recipient">
+				{{
+					t(
+						'pipelinq',
+						'This lead has no contact or client with an email address. Add one, then send the reminder.',
+					)
+				}}
+			</p>
 		</template>
-	</CnDialog>
+		<template v-else>
+			<p role="status" data-testid="reminder-done">
+				{{
+					t(
+						'pipelinq',
+						'A reminder about quote {number} was sent to {email}.',
+						{ number: result.number, email: result.recipient.email },
+					)
+				}}
+			</p>
+			<p
+				v-if="!result.contactMomentId"
+				class="waiting-quote-dialog__error"
+				role="alert">
+				{{
+					t(
+						'pipelinq',
+						'The reminder was sent, but it could not be logged as a contact moment.',
+					)
+				}}
+			</p>
+		</template>
+	</WaitingQuoteDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import WaitingQuoteNotice from '../components/WaitingQuoteNotice.vue'
-import WaitingQuoteSendActions from '../components/WaitingQuoteSendActions.vue'
+import WaitingQuoteDialog from '../components/WaitingQuoteDialog.vue'
 import waitingQuoteSendMixin from '../mixins/waitingQuoteSendMixin.js'
 import { sendQuoteReminder } from '../services/quotes.js'
 
 export default {
 	name: 'SendQuoteReminderModal',
-	components: { CnDialog, WaitingQuoteNotice, WaitingQuoteSendActions },
+	components: { WaitingQuoteDialog },
 	mixins: [waitingQuoteSendMixin],
 	emits: ['close'],
 
@@ -131,16 +117,3 @@ export default {
 	},
 }
 </script>
-
-<style scoped>
-.reminder-modal {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	padding-bottom: 8px;
-}
-
-.reminder-modal__error {
-	color: var(--color-error-text);
-}
-</style>
