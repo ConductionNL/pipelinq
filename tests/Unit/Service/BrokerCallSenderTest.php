@@ -17,7 +17,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/pos-psp-keys-via-broker/tasks.md#task-1-brokerhttptransport
+ * @spec openspec/changes/archive/2026-11-24-pos-psp-keys-via-broker/tasks.md#task-1-brokerhttptransport
  */
 
 declare(strict_types=1);
