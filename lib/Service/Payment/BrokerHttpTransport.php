@@ -161,18 +161,9 @@ class BrokerHttpTransport implements HttpTransport {
 	 */
 	private function sent(array $call): array {
 		try {
-			$broker = $this->container->get(self::BROKER_CLASS);
 			$response = (new BrokerCallSender())->send(
-				broker: $broker,
-				call: [
-					'credentialId' => $this->credentialId,
-					'appId' => self::APP_ID,
-					'actingUserId' => $this->actingUserId,
-					'method' => $call['method'],
-					'path' => $this->toPath(url: $call['url']),
-					'headers' => $this->stripBrokerOwnedHeaders(headers: $call['headers']),
-					'body' => $call['body'],
-				]
+				broker: $this->container->get(self::BROKER_CLASS),
+				call: $this->brokerCall(call: $call)
 			);
 		} catch (Throwable $e) {
 			$this->logFailedCall(method: $call['method'], url: $call['url']);
@@ -181,6 +172,27 @@ class BrokerHttpTransport implements HttpTransport {
 
 		return $this->toReply(response: $response);
 	}//end sent()
+
+	/**
+	 * The broker call for one adapter call: the credential, the path and the headers the broker does not own.
+	 *
+	 * @param array{method: string, url: string, headers: array<string, string>, body: string|null} $call The call.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/pos-psp-keys-via-broker/tasks.md#task-1-brokerhttptransport
+	 */
+	private function brokerCall(array $call): array {
+		return [
+			'credentialId' => $this->credentialId,
+			'appId'        => self::APP_ID,
+			'actingUserId' => $this->actingUserId,
+			'method'       => $call['method'],
+			'path'         => $this->toPath(url: $call['url']),
+			'headers'      => $this->stripBrokerOwnedHeaders(headers: $call['headers']),
+			'body'         => $call['body'],
+		];
+	}//end brokerCall()
 
 	/**
 	 * Log a failed broker call.
