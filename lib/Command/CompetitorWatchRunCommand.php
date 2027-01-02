@@ -105,12 +105,12 @@ class CompetitorWatchRunCommand extends Command {
 	}//end execute()
 
 	/**
-	 * Run the due watches, printing the failure when the pass throws.
+	 * Run the due watches once; null (with the failure printed) when the pass throws.
 	 *
-	 * @param InputInterface  $input  The console input (`user`, `limit`).
+	 * @param InputInterface  $input  The console input.
 	 * @param OutputInterface $output The console output.
 	 *
-	 * @return array<string, mixed>|null The pass summary, null when the pass failed.
+	 * @return array<string, mixed>|null The pass summary, or null on failure.
 	 */
 	private function runPass(InputInterface $input, OutputInterface $output): ?array {
 		$user = trim((string)$input->getOption('user'));

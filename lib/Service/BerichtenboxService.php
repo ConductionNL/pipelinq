@@ -561,9 +561,14 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$this->saveMessage(payload: $message);
 
 		$this->auditLogger->logSent(
-			messageId: $ids['messageId'],
-			logiusMessageId: $ids['logiusMessageId'],
-			payloadHash: $ids['bodyHash']
+			entry: new DeliveryAuditEntry(
+				messageId: $ids['messageId'],
+				event: 'sent',
+				payloadHash: $ids['bodyHash'],
+				retentionUntil: null,
+				actor: 'system'
+			),
+			logiusMessageId: $ids['logiusMessageId']
 		);
 	}//end recordSent()
 
@@ -600,9 +605,14 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$this->markFallbackEmailed(message: $message, burgerEmail: $burgerEmail, now: $now);
 
 		$this->auditLogger->logFallback(
-			messageId: $messageId,
-			reason: $reason,
-			payloadHash: $bodyHash
+			entry: new DeliveryAuditEntry(
+				messageId: $messageId,
+				event: 'fallback',
+				payloadHash: $bodyHash,
+				retentionUntil: null,
+				actor: 'system'
+			),
+			reason: $reason
 		);
 	}//end dispatchFallback()
 
@@ -689,9 +699,14 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$message['failureReason'] = $reason;
 		$this->saveMessage(payload: $message);
 		$this->auditLogger->logFailed(
-			messageId: (string)($message['uuid'] ?? ''),
-			reason: $reason,
-			payloadHash: $bodyHash
+			entry: new DeliveryAuditEntry(
+				messageId: (string)($message['uuid'] ?? ''),
+				event: 'failed',
+				payloadHash: $bodyHash,
+				retentionUntil: null,
+				actor: 'system'
+			),
+			reason: $reason
 		);
 	}//end markFailed()
 
@@ -715,9 +730,14 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$this->saveMessage(payload: $message);
 
 		$this->auditLogger->logFailed(
-			messageId: (string)($message['uuid'] ?? ''),
-			reason: $reason . ' (retry ' . $message['retryCount'] . '/' . self::MAX_RETRIES . ')',
-			payloadHash: $bodyHash
+			entry: new DeliveryAuditEntry(
+				messageId: (string)($message['uuid'] ?? ''),
+				event: 'failed',
+				payloadHash: $bodyHash,
+				retentionUntil: null,
+				actor: 'system'
+			),
+			reason: $reason . ' (retry ' . $message['retryCount'] . '/' . self::MAX_RETRIES . ')'
 		);
 	}//end requeueWithBackoff()
 

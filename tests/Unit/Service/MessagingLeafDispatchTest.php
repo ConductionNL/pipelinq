@@ -194,10 +194,7 @@ class MessagingLeafDispatchTest extends TestCase {
 
 		$result = $client->sendTemplate(
 			channelProvider: ['sourceId' => 'whatsapp-cloud-api', 'vendor' => 'meta'],
-			phoneNumber: '+31611111111',
-			templateName: 'welcome',
-			language: 'nl',
-			parameters: ['Jan'],
+			send: ['phoneNumber' => '+31611111111', 'templateName' => 'welcome', 'language' => 'nl', 'parameters' => ['Jan']],
 		);
 
 		$this->assertSame('wamid.ABC', $result['externalMessageId']);
@@ -339,7 +336,7 @@ class MessagingLeafDispatchTest extends TestCase {
 
 		$this->assertSame(
 			['externalMessageId' => 'wamid.1', 'vendor' => ''],
-			$client->sendTemplate(channelProvider: ['sourceId' => 'wa'], phoneNumber: '+316', templateName: 'welcome', language: 'nl', parameters: ['k' => 'Jan', 'x' => 'Piet'])
+			$client->sendTemplate(channelProvider: ['sourceId' => 'wa'], send: ['phoneNumber' => '+316', 'templateName' => 'welcome', 'language' => 'nl', 'parameters' => ['k' => 'Jan', 'x' => 'Piet']])
 		);
 		$client->sendFreeForm(channelProvider: ['openconnectorSourceId' => 'wa2', 'vendor' => 'meta'], phoneNumber: '+317', body: 'hoi');
 		$client->sendFreeForm(channelProvider: ['sourceId' => 'wa'], phoneNumber: '+318', body: 'kijk', mediaIds: ['m-1', 'm-2']);
@@ -354,6 +351,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		);
 
 		$this->expectException(PermanentSmsProviderException::class);
-		$client->sendTemplate(channelProvider: [], phoneNumber: '+316', templateName: 'welcome', language: 'nl', parameters: []);
+		$client->sendTemplate(channelProvider: [], send: ['phoneNumber' => '+316', 'templateName' => 'welcome', 'language' => 'nl', 'parameters' => []]);
 	}//end testEveryWhatsAppBody()
 }//end class

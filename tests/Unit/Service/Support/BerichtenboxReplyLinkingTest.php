@@ -150,8 +150,8 @@ class BerichtenboxReplyLinkingTest extends TestCase {
 				$this->entries[] = ['warning', $message, $context];
 			}
 
-			public function logProcessingError(string $messageId, string $reason, string $payloadHash): void {
-				$this->entries[] = ['error', $messageId, $reason, $payloadHash];
+			public function logProcessingError(\OCA\Pipelinq\Service\DeliveryAuditEntry $entry, string $reason): void {
+				$this->entries[] = ['error', $entry->messageId, $reason, $entry->payloadHash];
 			}
 
 			public function hashPayload(string $text): string {

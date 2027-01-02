@@ -38,8 +38,8 @@ use Psr\Log\LoggerInterface;
  * WhatsAppProviderClient — Meta + BSP transport abstraction.
  *
  * Public entry points:
- * - sendTemplate(channelProvider, phoneNumber, templateName,
- *     language, parameters) — fire a template send.
+ * - sendTemplate(channelProvider, template) — fire a template send; the
+ *     template array carries phoneNumber, templateName, language, parameters.
  * - sendFreeForm(channelProvider, phoneNumber, body, mediaIds?) —
  *     fire a free-form send (caller has already validated the
  *     24h session window).
@@ -94,10 +94,9 @@ class WhatsAppProviderClient {
 	 * Send an HSM template via the provider.
 	 *
 	 * @param array<string, mixed> $channelProvider Provider row.
-	 * @param string $phoneNumber Recipient E.164.
-	 * @param string $templateName Template external id.
-	 * @param string $language Language code (e.g. `nl`).
-	 * @param array<int, string> $parameters Positional template parameters.
+	 * @param array{phoneNumber: string, templateName: string, language: string, parameters: array<int|string, string>} $send The
+	 *        recipient E.164 `phoneNumber`, the template external id `templateName`, the `language` code (e.g. `nl`) and the
+	 *        positional template `parameters`.
 	 *
 	 * @return array{externalMessageId: string, vendor: string} Provider id.
 	 *
@@ -105,17 +104,11 @@ class WhatsAppProviderClient {
 	 * @throws PermanentSmsProviderException On 4xx / config failure.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	public function sendTemplate(
-		array $channelProvider,
-		string $phoneNumber,
-		string $templateName,
-		string $language,
-		array $parameters,
-	): array {
-		$template = ['name' => $templateName, 'language' => $language, 'parameters' => $parameters];
+	public function sendTemplate(array $channelProvider, array $send): array {
+		$template = ['name' => $send['templateName'], 'language' => $send['language'], 'parameters' => $send['parameters']];
 		return $this->sent(
 			channelProvider: $channelProvider,
-			request: ['action' => 'send-template', 'payload' => $this->templatePayload(phoneNumber: $phoneNumber, template: $template)]
+			request: ['action' => 'send-template', 'payload' => $this->templatePayload(phoneNumber: $send['phoneNumber'], template: $template)]
 		);
 	}//end sendTemplate()
 

@@ -434,8 +434,8 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'whatsapp-cloud-api', 'vendor' => 'meta']]);
 		$sent = [];
 		$this->providerClient->method('sendTemplate')->willReturnCallback(
-			static function (array $channelProvider, string $phoneNumber, string $templateName, string $language, array $parameters) use (&$sent): array {
-				$sent = [$phoneNumber, $templateName, $language, $parameters];
+			static function (array $channelProvider, array $send) use (&$sent): array {
+				$sent = [$send['phoneNumber'], $send['templateName'], $send['language'], $send['parameters']];
 				return ['externalMessageId' => 'wamid.2', 'vendor' => 'meta'];
 			}
 		);

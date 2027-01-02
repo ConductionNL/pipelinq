@@ -96,26 +96,14 @@ class DeliveryAuditLogger {
 	/**
 	 * Log "sent" event with Logius id.
 	 *
-	 * @param string $messageId Message UUID.
+	 * @param DeliveryAuditEntry $entry The audited event; its event name is forced to 'sent'.
 	 * @param string $logiusMessageId Logius id.
-	 * @param string $payloadHash SHA-256 of body.
-	 * @param DateTimeInterface|null $retentionUntil Optional retention.
-	 * @param string $actor Actor.
 	 *
 	 * @return void
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	public function logSent(
-		string $messageId,
-		string $logiusMessageId,
-		string $payloadHash,
-		?DateTimeInterface $retentionUntil = null,
-		string $actor = 'system',
-	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'sent', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry, extras: ['logiusMessageId' => $logiusMessageId]);
+	public function logSent(DeliveryAuditEntry $entry, string $logiusMessageId): void {
+		$this->writeEvent(entry: $entry->withEvent(event: 'sent'), extras: ['logiusMessageId' => $logiusMessageId]);
 	}//end logSent()
 
 	/**
@@ -144,51 +132,27 @@ class DeliveryAuditLogger {
 	/**
 	 * Log a fallback event (email-after-5-days or no-mailbox).
 	 *
-	 * @param string $messageId Message UUID.
-	 * @param string $reason Sub-classifier.
-	 * @param string $payloadHash SHA-256.
-	 * @param DateTimeInterface|null $retentionUntil Retention.
-	 * @param string $actor Actor.
+	 * @param DeliveryAuditEntry $entry The audited event; its event name is forced to 'fallback'.
+	 * @param string $reason Reason.
 	 *
 	 * @return void
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	public function logFallback(
-		string $messageId,
-		string $reason,
-		string $payloadHash,
-		?DateTimeInterface $retentionUntil = null,
-		string $actor = 'system',
-	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'fallback', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry, extras: ['reason' => $reason]);
+	public function logFallback(DeliveryAuditEntry $entry, string $reason): void {
+		$this->writeEvent(entry: $entry->withEvent(event: 'fallback'), extras: ['reason' => $reason]);
 	}//end logFallback()
 
 	/**
 	 * Log a failure.
 	 *
-	 * @param string $messageId Message UUID.
-	 * @param string $reason Failure reason.
-	 * @param string $payloadHash SHA-256.
-	 * @param DateTimeInterface|null $retentionUntil Retention.
-	 * @param string $actor Actor.
+	 * @param DeliveryAuditEntry $entry The audited event; its event name is forced to 'failed'.
+	 * @param string $reason Reason.
 	 *
 	 * @return void
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	public function logFailed(
-		string $messageId,
-		string $reason,
-		string $payloadHash,
-		?DateTimeInterface $retentionUntil = null,
-		string $actor = 'system',
-	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'failed', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry, extras: ['reason' => $reason]);
+	public function logFailed(DeliveryAuditEntry $entry, string $reason): void {
+		$this->writeEvent(entry: $entry->withEvent(event: 'failed'), extras: ['reason' => $reason]);
 	}//end logFailed()
 
 	/**
@@ -217,26 +181,14 @@ class DeliveryAuditLogger {
 	/**
 	 * Log a processing-error.
 	 *
-	 * @param string $messageId Message UUID.
-	 * @param string $reason Error.
-	 * @param string $payloadHash SHA-256.
-	 * @param DateTimeInterface|null $retentionUntil Retention.
-	 * @param string $actor Actor.
+	 * @param DeliveryAuditEntry $entry The audited event; its event name is forced to 'processing-error'.
+	 * @param string $reason Reason.
 	 *
 	 * @return void
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	public function logProcessingError(
-		string $messageId,
-		string $reason,
-		string $payloadHash,
-		?DateTimeInterface $retentionUntil = null,
-		string $actor = 'system',
-	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'processing-error', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry, extras: ['reason' => $reason]);
+	public function logProcessingError(DeliveryAuditEntry $entry, string $reason): void {
+		$this->writeEvent(entry: $entry->withEvent(event: 'processing-error'), extras: ['reason' => $reason]);
 	}//end logProcessingError()
 
 	/**
