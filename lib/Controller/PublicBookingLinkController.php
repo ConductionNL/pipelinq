@@ -107,10 +107,10 @@ class PublicBookingLinkController extends Controller {
 	/**
 	 * Book one free slot.
 	 *
+	 * The request body carries `start` (the slot's start, as the slots list gave it), `name` (the booker's name)
+	 * and `email` (the booker's email address); a missing field is read as an empty string.
+	 *
 	 * @param string $token The token from the link.
-	 * @param string $start The slot's start, as the slots list gave it.
-	 * @param string $name  The booker's name.
-	 * @param string $email The booker's email address.
 	 *
 	 * @return JSONResponse `outcome`: 201 booked, 400 invalid, 404 unknown link, 409 not free, 503 no calendar.
 	 *
@@ -120,8 +120,15 @@ class PublicBookingLinkController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 300)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function book(string $token, string $start = '', string $name = '', string $email = ''): JSONResponse {
-		$outcome = $this->bookings->book(token: $token, start: $start, booker: ['name' => $name, 'email' => $email]);
+	public function book(string $token): JSONResponse {
+		$outcome = $this->bookings->book(
+			token: $token,
+			start: (string) $this->request->getParam('start', ''),
+			booker: [
+				'name'  => (string) $this->request->getParam('name', ''),
+				'email' => (string) $this->request->getParam('email', ''),
+			]
+		);
 		$response = new JSONResponse(['outcome' => $outcome], (self::STATUS[$outcome] ?? Http::STATUS_INTERNAL_SERVER_ERROR));
 		if ($outcome === BookingLinkService::UNKNOWN_LINK) {
 			$response->throttle(['action' => self::THROTTLE_ACTION]);
