@@ -100,17 +100,12 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 			return;
 		}
 
-		$tally  = ['updated' => 0, 'unchanged' => 0];
-		$offset = 0;
-		do {
-			$rows = $this->batch(offset: $offset);
-			foreach ($rows as $row) {
+		$tally = ['updated' => 0, 'unchanged' => 0];
+		$this->eachTicket(
+			visit: function (array $row) use (&$tally): void {
 				$tally[$this->backfill(row: $row)]++;
 			}
-
-			$offset += self::BATCH_SIZE;
-			$more    = (count($rows) === self::BATCH_SIZE);
-		} while ($more === true);
+		);
 
 		$output->info(
 			sprintf('Ticket phone numbers: %d stored in E.164, %d unchanged.', $tally['updated'], $tally['unchanged'])
