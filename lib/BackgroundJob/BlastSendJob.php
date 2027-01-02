@@ -33,7 +33,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
-use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BlastDispatchInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
@@ -90,7 +90,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 * @param ITimeFactory $time The time factory.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ContainerInterface $container DI container for lazy OR.
-	 * @param BlastServiceInterface $blastService Dispatch service.
+	 * @param BlastDispatchInterface $blastService Dispatch service.
 	 * @param WebhookProcessorServiceInterface $webhookProcessor Webhook event processor.
 	 * @param LoggerInterface $logger Logger.
 	 * @param SystemAccountRunnerInterface $systemAccount The account the cycle runs as when nobody is signed in (cron).
@@ -103,7 +103,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
-		private BlastServiceInterface $blastService,
+		private BlastDispatchInterface $blastService,
 		private WebhookProcessorServiceInterface $webhookProcessor,
 		private LoggerInterface $logger,
 		private SystemAccountRunnerInterface $systemAccount,
