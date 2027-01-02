@@ -126,12 +126,15 @@ interface BookingServiceInterface {
 	 *
 	 * @param string $serviceId Service UUID/slug.
 	 * @param string $date ISO date `YYYY-MM-DD`.
+	 * @param int $persons How many persons come; the slot grows per extra person.
 	 *
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
 	 *
+	 * @throws InvalidArgumentException When more persons come than the service allows.
+	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public function getAvailableSlots(string $serviceId, string $date): array;
+	public function getAvailableSlots(string $serviceId, string $date, int $persons = 1): array;
 
 	/**
 	 * Mark a booking as a no-show.

@@ -141,7 +141,7 @@ class PortalController extends Controller {
 	/**
 	 * GET /portal/availability — query free slots for a service on a date.
 	 *
-	 * Query parameters: `serviceId` (UUID/slug), `date` (`YYYY-MM-DD`).
+	 * Query parameters: `serviceId` (UUID/slug), `date` (`YYYY-MM-DD`), optional `persons` (default 1).
 	 *
 	 * @return JSONResponse The free slots (200) or 400 on missing/invalid input.
 	 *
@@ -163,7 +163,16 @@ class PortalController extends Controller {
 			return new JSONResponse(['error' => 'date must be YYYY-MM-DD'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$slots = $this->bookingService->getAvailableSlots(serviceId: $serviceId, date: $date);
+		try {
+			$slots = $this->bookingService->getAvailableSlots(
+				serviceId: $serviceId,
+				date: $date,
+				persons: max(1, (int)$this->request->getParam('persons', 1))
+			);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
 		return new JSONResponse(['slots' => $slots], Http::STATUS_OK);
 	}//end availability()
 

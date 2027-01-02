@@ -420,13 +420,16 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @param string $serviceId Service UUID/slug.
 	 * @param string $date ISO date `YYYY-MM-DD`.
+	 * @param int    $persons How many persons come; the slot grows per extra person.
 	 *
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
+	 *
+	 * @throws \InvalidArgumentException When more persons come than the service allows.
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	#[Override]
-	public function getAvailableSlots(string $serviceId, string $date): array {
+	public function getAvailableSlots(string $serviceId, string $date, int $persons = 1): array {
 		if ($serviceId === '' || $this->isValidDate(value: $date) === false) {
 			return [];
 		}
@@ -436,7 +439,7 @@ class BookingService implements BookingServiceInterface {
 			return [];
 		}
 
-		return $this->slotsForResources(service: $service, date: $date);
+		return $this->slotsForResources(service: $service, date: $date, persons: $persons);
 	}//end getAvailableSlots()
 
 	/**
@@ -477,11 +480,17 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @param array<string, mixed> $service The Service.
 	 * @param string               $date    ISO date `YYYY-MM-DD`.
+	 * @param int                  $persons How many persons come.
 	 *
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
 	 */
-	private function slotsForResources(array $service, string $date): array {
-		$duration = (int)($service['durationMinutes'] ?? 0);
+	private function slotsForResources(array $service, string $date, int $persons = 1): array {
+		$duration = PartySlotDuration::minutes(
+			durationMinutes: (int)($service['durationMinutes'] ?? 0),
+			persons: $persons,
+			minutesPerExtraPerson: (int)($service['minutesPerExtraPerson'] ?? 0),
+			maxPersons: (int)($service['maxPersons'] ?? 0)
+		);
 		$merged = [];
 		foreach ($this->loadCandidateResources(service: $service) as $resourceId) {
 			$slots = $this->availabilityService->computeAvailability(
