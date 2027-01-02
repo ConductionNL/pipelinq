@@ -26,7 +26,7 @@
 						{{ recipientText }}
 					</p>
 					<p
-						v-else
+						v-else-if="noRecipientText"
 						class="waiting-quote-dialog__error"
 						role="alert"
 						:data-testid="`${testidPrefix}-no-recipient`">
