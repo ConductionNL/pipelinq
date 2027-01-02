@@ -631,17 +631,35 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 		// Pass 2: active variant barcode match. Each element is guaranteed to be
 		// an array by the method's declared input type (and pass 1 above).
 		foreach ($products as $product) {
-			$variantIndex = $this->matchActiveVariantIndex(product: $product, barcode: $barcode);
-			if ($variantIndex !== null) {
-				$variant = ((array)($product['variants'] ?? []))[$variantIndex];
-				$product['matchedVariantSku'] = (string)($variant['sku'] ?? '');
-				$product['matchedVariantIndex'] = $variantIndex;
-				return ['product' => $product, 'variantIndex' => $variantIndex];
+			$match = $this->variantMatch(product: $product, barcode: $barcode);
+			if ($match !== null) {
+				return $match;
 			}
 		}
 
 		return null;
 	}//end matchProductByBarcode()
+
+	/**
+	 * The match for a product whose active variant carries the barcode, with
+	 * the variant's sku and index stamped on the product; null when none does.
+	 *
+	 * @param array<string, mixed> $product The product to scan.
+	 * @param string               $barcode The (already validated) barcode.
+	 *
+	 * @return array{product: array<string, mixed>, variantIndex: int}|null
+	 */
+	private function variantMatch(array $product, string $barcode): ?array {
+		$variantIndex = $this->matchActiveVariantIndex(product: $product, barcode: $barcode);
+		if ($variantIndex === null) {
+			return null;
+		}
+
+		$variant = ((array)($product['variants'] ?? []))[$variantIndex];
+		$product['matchedVariantSku'] = (string)($variant['sku'] ?? '');
+		$product['matchedVariantIndex'] = $variantIndex;
+		return ['product' => $product, 'variantIndex' => $variantIndex];
+	}//end variantMatch()
 
 	/**
 	 * Find the index of the active variant whose barcode equals the scanned

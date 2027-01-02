@@ -95,12 +95,8 @@ class RapportageService implements RapportageServiceInterface {
 		$buckets = [];
 
 		foreach ($leads as $lead) {
-			if ($pipelineId !== null && $pipelineId !== '' && (string)($lead['pipeline'] ?? '') !== $pipelineId) {
-				continue;
-			}
-
 			$stage = (string)($lead['stage'] ?? '');
-			if ($stage === '') {
+			if ($stage === '' || self::inPipeline(lead: $lead, pipelineId: $pipelineId) === false) {
 				continue;
 			}
 
@@ -113,6 +109,22 @@ class RapportageService implements RapportageServiceInterface {
 
 		return array_values($buckets);
 	}//end getStageValues()
+
+	/**
+	 * Whether a lead belongs to the pipeline asked for; no pipeline asked for keeps every lead.
+	 *
+	 * @param array<string, mixed> $lead       The lead.
+	 * @param string|null          $pipelineId The pipeline id, or null or '' for all.
+	 *
+	 * @return bool
+	 */
+	private static function inPipeline(array $lead, ?string $pipelineId): bool {
+		if ($pipelineId === null || $pipelineId === '') {
+			return true;
+		}
+
+		return (string)($lead['pipeline'] ?? '') === $pipelineId;
+	}//end inPipeline()
 
 	/**
 	 * A stage bucket with one more lead counted: its value and its win-chance weighted value added.

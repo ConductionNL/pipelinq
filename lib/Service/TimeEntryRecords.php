@@ -135,19 +135,33 @@ class TimeEntryRecords {
 	 */
 	public function fetchClient(string $clientId): ?array {
 		$objectService = $this->objectService();
-		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if ($clientId === '' || $objectService === null || $register === '' || $schema === '') {
+		$options = $this->clientFindOptions();
+		if ($clientId === '' || $objectService === null || $options === null) {
 			return null;
 		}
 
-		$entity = $this->findClientEntity(clientId: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
+		$entity = $this->findClientEntity(clientId: $clientId, options: $options);
 		if ($entity === null) {
 			return null;
 		}
 
 		return $this->toArray(object: $entity);
 	}//end fetchClient()
+
+	/**
+	 * The find options for the configured client register and schema, or null when either is not configured.
+	 *
+	 * @return ObjectFindOptions|null The options.
+	 */
+	private function clientFindOptions(): ?ObjectFindOptions {
+		$register = $this->registerResolver->resolve();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end clientFindOptions()
 
 	/**
 	 * Find the client object, treating any lookup failure as "not found".
