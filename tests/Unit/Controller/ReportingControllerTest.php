@@ -33,6 +33,8 @@ use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
@@ -43,6 +45,7 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -250,6 +253,26 @@ class ReportingControllerTest extends TestCase {
 	}//end buildObjectStore()
 
 	/**
+	 * Call an endpoint as a request does: the CRM privilege middleware runs first, with the real check.
+	 *
+	 * @param ReportingController $controller The controller.
+	 * @param string              $method     The endpoint method.
+	 *
+	 * @return JSONResponse|DataDownloadResponse The refusal the middleware answers, or the endpoint's response.
+	 */
+	private function dispatch(ReportingController $controller, string $method): JSONResponse|DataDownloadResponse {
+		$check = new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $controller->$method();
+	}//end dispatch()
+
+	/**
 	 * Build the controller under test.
 	 *
 	 * @return ReportingController
@@ -258,7 +281,6 @@ class ReportingControllerTest extends TestCase {
 		return new ReportingController(
 			request: $this->request,
 			reportingService: $this->reporting,
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			contactReport: $this->createMock(ContactReportServiceInterface::class),
 		);
 	}//end buildController()
@@ -371,7 +393,7 @@ class ReportingControllerTest extends TestCase {
 	public function testGetSlaRequiresAuthentication(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->getSla();
+		$response = $this->dispatch($this->buildController(), 'getSla');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['message' => 'Authentication required'], $response->getData());
@@ -443,7 +465,7 @@ class ReportingControllerTest extends TestCase {
 	public function testGetAgentsRequiresAuthentication(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->getAgents();
+		$response = $this->dispatch($this->buildController(), 'getAgents');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['message' => 'Authentication required'], $response->getData());
@@ -528,7 +550,7 @@ class ReportingControllerTest extends TestCase {
 	public function testGetChannelsRequiresAuthentication(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->getChannels();
+		$response = $this->dispatch($this->buildController(), 'getChannels');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['message' => 'Authentication required'], $response->getData());
@@ -542,7 +564,7 @@ class ReportingControllerTest extends TestCase {
 	public function testExportCsvRequiresAuthentication(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->exportCsv();
+		$response = $this->dispatch($this->buildController(), 'exportCsv');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
@@ -667,11 +689,9 @@ class ReportingControllerTest extends TestCase {
 		$service->method('getChannelTrend')->willReturn([]);
 		$contactReport = $this->createMock(ContactReportServiceInterface::class);
 		$contactReport->method('workbook')->willThrowException(new \RuntimeException('secret detail'));
-		$policy = $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]);
 		$controller = new ReportingController(
 			request: $this->request,
 			reportingService: $service,
-			privilege: new CrmPrivilegeCheck($this->userSession, $policy),
 			contactReport: $contactReport,
 		);
 

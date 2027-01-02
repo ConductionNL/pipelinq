@@ -33,7 +33,7 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\ContactReport\ContactReportFilter;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
@@ -73,13 +73,11 @@ class ReportingController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param ReportingServiceInterface $reportingService The reporting service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param ContactReportServiceInterface $contactReport The contact report, for the Excel and PDF exports.
 	 */
 	public function __construct(
 		IRequest $request,
 		private ReportingServiceInterface $reportingService,
-		private CrmPrivilegeCheck $privilege,
 		private ContactReportServiceInterface $contactReport,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -94,8 +92,9 @@ class ReportingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function getKpis(): JSONResponse {
-		$period = $this->permittedPeriod();
+		$period = $this->validatedPeriod();
 		if ($period instanceof JSONResponse) {
 			return $period;
 		}
@@ -113,8 +112,9 @@ class ReportingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function getChannels(): JSONResponse {
-		$period = $this->permittedPeriod();
+		$period = $this->validatedPeriod();
 		if ($period instanceof JSONResponse) {
 			return $period;
 		}
@@ -139,8 +139,9 @@ class ReportingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function getAgents(): JSONResponse {
-		$period = $this->permittedPeriod();
+		$period = $this->validatedPeriod();
 		if ($period instanceof JSONResponse) {
 			return $period;
 		}
@@ -160,13 +161,8 @@ class ReportingController extends Controller {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function getSla(): JSONResponse {
-		// Reporting aggregates across the customer base — a CRM capability.
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			$targets = $this->reportingService->getAllSlaTargets();
 			return new JSONResponse(['targets' => $targets]);
@@ -280,8 +276,9 @@ class ReportingController extends Controller {
 	 * @spec openspec/changes/wire-rapportage-csv-export/tasks.md#2-build-the-export-table
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function exportCsv(): DataDownloadResponse|JSONResponse {
-		$period = $this->permittedPeriod();
+		$period = $this->validatedPeriod();
 		if ($period instanceof JSONResponse) {
 			return $period;
 		}
@@ -450,21 +447,6 @@ class ReportingController extends Controller {
 		$dayNum = (int)$day->format('N');
 		return $day->sub(new DateInterval('P' . ($dayNum - 1) . 'D'));
 	}//end mondayOf()
-
-	/**
-	 * The requested period for a CRM user, or the refusal: reporting
-	 * aggregates across the customer base, a CRM capability.
-	 *
-	 * @return array{0: string, 1: string}|JSONResponse The period, or the refusal.
-	 */
-	private function permittedPeriod(): array|JSONResponse {
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->validatedPeriod();
-	}//end permittedPeriod()
 
 	/**
 	 * The requested [from, to] period, or the 400 that refuses it.
