@@ -225,3 +225,50 @@ describe('ClientForm.data', () => {
 		}
 	})
 })
+
+describe('ClientForm.selectFields', () => {
+	/**
+	 * @return {object} The shared select props for a sample form context.
+	 */
+	function fields() {
+		return form.computed.selectFields.call({
+			t: (_app, text) => text,
+			userOptions: [{ id: 'u1', displayName: 'Anna' }],
+			searchingUsers: true,
+			industryOptions: ['Retail'],
+			languageOptions: [{ id: 'nl', label: 'Dutch' }],
+			timezoneOptions: ['Europe/Amsterdam'],
+			partyKindChoices: [{ id: 'business', label: 'Business' }],
+		})
+	}
+
+	it('gives each select its options, label and placeholder from the form', () => {
+		const all = fields()
+		expect(all.accountOwner).toMatchObject({
+			inputLabel: 'Account owner',
+			options: [{ id: 'u1', displayName: 'Anna' }],
+			label: 'displayName',
+			filterable: false,
+			loading: true,
+			placeholder: 'Search a user',
+		})
+		expect(all.industry).toMatchObject({
+			multiple: true,
+			options: ['Retail'],
+			'data-testid': 'client-industry-select',
+		})
+		expect(all.timezone.placeholder).toBe('Select a timezone')
+		expect(all.partyKind['data-testid']).toBe('client-party-kind-select')
+		for (const props of Object.values(all)) {
+			expect(props.labelOutside).toBe(true)
+		}
+	})
+
+	it('stores the id of a picked owner, language and kind of party', () => {
+		const all = fields()
+		expect(all.accountOwner.reduce({ id: 'u1' })).toBe('u1')
+		expect(all.correspondenceLanguage.reduce({ id: 'nl' })).toBe('nl')
+		expect(all.partyKind.reduce({ id: 'business' })).toBe('business')
+		expect(all.industry.reduce).toBeUndefined()
+	})
+})
