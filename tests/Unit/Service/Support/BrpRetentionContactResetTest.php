@@ -69,7 +69,7 @@ class BrpRetentionContactResetTest extends TestCase {
 			 * @param string $contactId The contact whose records are erased.
 			 * @return void
 			 */
-			private function eraseRelatedRecords(string $contactId): void {
+			protected function eraseRelatedRecords(string $contactId): void {
 				$this->erasedRelated[] = $contactId;
 			}
 

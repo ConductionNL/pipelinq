@@ -135,5 +135,5 @@ trait BrpRetentionContactReset {
 	 *
 	 * @return void
 	 */
-	abstract private function eraseRelatedRecords(string $contactId): void;
+	abstract protected function eraseRelatedRecords(string $contactId): void;
 }//end trait

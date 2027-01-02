@@ -240,7 +240,7 @@ class BrpRetentionJob extends TimedJob {
 	 *
 	 * @return void
 	 */
-	private function eraseRelatedRecords(string $contactId): void {
+	protected function eraseRelatedRecords(string $contactId): void {
 		(new BrpDeceasedRecordsEraser(container: $this->container, appConfig: $this->appConfig, logger: $this->logger))->erase(contactId: $contactId);
 	}//end eraseRelatedRecords()
 }//end class
