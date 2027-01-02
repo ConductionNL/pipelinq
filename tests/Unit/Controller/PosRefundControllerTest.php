@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PosRefundController;
+use OCA\Pipelinq\Controller\Support\PosControllerContext;
 use OCA\Pipelinq\Kernel\Contracts\PosRefundServiceInterface;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -91,7 +92,7 @@ class PosRefundControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new PosRefundController($request, $this->service, $session, $l10n, $this->logger);
+		return new PosRefundController($request, $this->service, new PosControllerContext($session, $l10n, $this->logger));
 	}//end controller()
 
 	/**
