@@ -42,9 +42,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 			</button>
 		</form>
 
-		<p v-if="message" role="status" aria-live="polite" class="portal-success">
-			{{ message }}
-		</p>
+		<PortalStatusMessage :message="message" />
 		<p v-if="error" id="portal-reset-error" role="alert" class="portal-error">
 			{{ error }}
 		</p>
@@ -52,10 +50,12 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
+import PortalStatusMessage from '../components/PortalStatusMessage.vue'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalPasswordReset',
+	components: { PortalStatusMessage },
 	data() {
 		const params = new URLSearchParams(window.location.search)
 		return {
