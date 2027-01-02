@@ -24,19 +24,15 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
+use OCA\Pipelinq\Listener\Support\DeferringObjectListener;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Listener that enforces forecast-category transition rules on deal updates.
@@ -71,7 +67,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
  */
-class DealUpdatedListener implements IEventListener, DeferredObjectWork {
+class DealUpdatedListener extends DeferringObjectListener implements IEventListener, DeferredObjectWork {
 	use ResolvesRegister;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
@@ -110,29 +106,6 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @var ForecastDealServiceInterface|null
 	 */
 	private ?ForecastDealServiceInterface $dealService = null;
-
-	/**
-	 * Constructor.
-	 *
-	 * The forecast deal service is resolved from the container only for an
-	 * updated lead: this listener runs on every object update of every app,
-	 * and building the service (and its lifecycle graph) for the rest is
-	 * work nobody asked for.
-	 *
-	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
-	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService, forecast deal service).
-	 * @param IAppConfig $appConfig The app configuration.
-	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
-	 * @param LoggerInterface $logger The logger.
-	 */
-	public function __construct(
-		private SchemaMapServiceInterface $schemaMapService,
-		private ContainerInterface $container,
-		private IAppConfig $appConfig,
-		private ListenerDeferralService $deferral,
-		private LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * Handle an object-updated event.
