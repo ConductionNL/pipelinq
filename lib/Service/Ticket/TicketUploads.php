@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Ticket;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use finfo;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCP\AppFramework\Http;
@@ -340,12 +342,8 @@ class TicketUploads {
 		$files = $this->container->get(self::FILE_SERVICE);
 		$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
 		$file  = $files->addFile(
-			objectEntity: $requestId,
-			registerId: $register,
-			fileName: $name,
-			content: $content,
-			share: false,
-			tags: []
+			target: new FileTarget(object: $requestId, registerId: $register),
+			upload: new FileUpload(fileName: $name, content: $content, share: false)
 		);
 
 		return [(string)$file->getId(), $name];
