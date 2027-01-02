@@ -297,26 +297,10 @@ export default {
 }
 </script>
 
+<style scoped src="../handoffSectionLayout.css"></style>
+
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
-
-.request-conversion-section {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-
-.request-conversion-section__reference {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.request-conversion-section__reference-label {
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-}
 
 .request-conversion-section__reference-value {
 	@include reference-value;
