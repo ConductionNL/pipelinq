@@ -64,32 +64,32 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	use SubscriptionContactKey;
 
 	/**
-	 * A membership awaiting its confirmation link.
+	 * A membership awaiting its confirmation link; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_PENDING = 'pending';
+	public const STATE_PENDING = SubscriptionState::PENDING;
 
 	/**
-	 * A membership that may receive a mailing.
+	 * A membership that may receive a mailing; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_CONFIRMED = 'confirmed';
+	public const STATE_CONFIRMED = SubscriptionState::CONFIRMED;
 
 	/**
-	 * A membership the subscriber ended.
+	 * A membership the subscriber ended; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_UNSUBSCRIBED = 'unsubscribed';
+	public const STATE_UNSUBSCRIBED = SubscriptionState::UNSUBSCRIBED;
 
 	/**
-	 * A membership whose address stopped accepting mail.
+	 * A membership whose address stopped accepting mail; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_BOUNCED = 'bounced';
+	public const STATE_BOUNCED = SubscriptionState::BOUNCED;
 
 	/**
 	 * Default Subscription schema slug, matching the register fragment.

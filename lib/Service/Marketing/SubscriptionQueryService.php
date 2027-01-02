@@ -34,7 +34,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionQueryServiceInterface;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\ListTokenService;
-use OCA\Pipelinq\Service\SubscriptionService;
+use OCA\Pipelinq\Service\SubscriptionState;
 use OCA\Pipelinq\Service\Support\SubscriptionContactKey;
 use Override;
 
@@ -135,7 +135,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	 * @return bool
 	 */
 	private function mayReceive(array $subscription, string $listId): bool {
-		if ((string)($subscription['state'] ?? '') !== SubscriptionService::STATE_CONFIRMED) {
+		if ((string)($subscription['state'] ?? '') !== SubscriptionState::CONFIRMED) {
 			return false;
 		}
 
@@ -208,12 +208,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	 */
 	#[Override]
 	public function countsForList(string $listId): array {
-		$counts = [
-			SubscriptionService::STATE_PENDING => 0,
-			SubscriptionService::STATE_CONFIRMED => 0,
-			SubscriptionService::STATE_UNSUBSCRIBED => 0,
-			SubscriptionService::STATE_BOUNCED => 0,
-		];
+		$counts = array_fill_keys(SubscriptionState::all(), 0);
 
 		$total = 0;
 		foreach ($this->rowsForList(listId: $listId) as $subscription) {
