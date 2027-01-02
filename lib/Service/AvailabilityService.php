@@ -215,20 +215,21 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 * @SuppressWarnings(PHPMD.LongVariable) $serviceDurationMinutes is a public named-argument param; renaming breaks callers.
 	 */
 	public function computeAvailabilityAtLocation(string $resourceId, string $locationId, string $date, int $serviceDurationMinutes): array {
+		$opening = new LocationOpening();
 		$location = $this->loadLocation(locationId: $locationId);
 		$resource = $this->loadResource(resourceId: $resourceId);
-		if ($location === null || $resource === null || LocationOpening::resourceWorksAt(resource: $resource, locationId: $locationId) === false) {
+		if ($location === null || $resource === null || $opening->resourceWorksAt(resource: $resource, locationId: $locationId) === false) {
 			return [];
 		}
 
-		$window = LocationOpening::windowFor(location: $location, weekDay: $this->weekDayFor(date: $date), date: $date);
+		$window = $opening->windowFor(location: $location, weekDay: $this->weekDayFor(date: $date), date: $date);
 		if ($window === null) {
 			return [];
 		}
 
 		$slots = $this->computeAvailability(resourceId: $resourceId, date: $date, serviceDurationMinutes: $serviceDurationMinutes);
 
-		return LocationOpening::clip(slots: $slots, window: $window);
+		return $opening->clip(slots: $slots, window: $window);
 	}//end computeAvailabilityAtLocation()
 
 	/**

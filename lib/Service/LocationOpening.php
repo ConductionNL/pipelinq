@@ -42,14 +42,14 @@ final class LocationOpening {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public static function windowFor(array $location, string $weekDay, string $date): ?array {
-		if (($location['status'] ?? 'active') !== 'active' || self::isClosedOn(location: $location, date: $date) === true) {
+	public function windowFor(array $location, string $weekDay, string $date): ?array {
+		if (($location['status'] ?? 'active') !== 'active' || $this->isClosedOn(location: $location, date: $date) === true) {
 			return null;
 		}
 
 		foreach ((array)($location['openingHours'] ?? []) as $entry) {
 			if (is_array($entry) === true && strtolower((string)($entry['day'] ?? '')) === strtolower($weekDay)) {
-				return self::entryWindow(entry: $entry);
+				return $this->entryWindow(entry: $entry);
 			}
 		}
 
@@ -64,7 +64,7 @@ final class LocationOpening {
 	 *
 	 * @return bool
 	 */
-	private static function isClosedOn(array $location, string $date): bool {
+	private function isClosedOn(array $location, string $date): bool {
 		foreach ((array)($location['closingDays'] ?? []) as $closing) {
 			$closed = (string)$closing;
 			if (is_array($closing) === true) {
@@ -86,7 +86,7 @@ final class LocationOpening {
 	 *
 	 * @return array{openTime: string, closeTime: string}|null Null when a time is missing.
 	 */
-	private static function entryWindow(array $entry): ?array {
+	private function entryWindow(array $entry): ?array {
 		$open = (string)($entry['openTime'] ?? '');
 		$close = (string)($entry['closeTime'] ?? '');
 		if ($open === '' || $close === '') {
@@ -106,7 +106,7 @@ final class LocationOpening {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public static function resourceWorksAt(array $resource, string $locationId): bool {
+	public function resourceWorksAt(array $resource, string $locationId): bool {
 		$own = (string)($resource['locationId'] ?? '');
 
 		return $own === '' || $own === $locationId;
@@ -122,10 +122,10 @@ final class LocationOpening {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public static function clip(array $slots, array $window): array {
+	public function clip(array $slots, array $window): array {
 		$inside = array_filter(
 			$slots,
-			static fn (array $slot): bool => $slot['startTime'] >= $window['openTime'] && $slot['endTime'] <= $window['closeTime']
+			fn (array $slot): bool => $slot['startTime'] >= $window['openTime'] && $slot['endTime'] <= $window['closeTime']
 		);
 
 		return array_values($inside);
