@@ -134,7 +134,15 @@ class PortalCleanupService implements PortalCleanupServiceInterface {
 		$target = ['targetObjectType' => 'contact', 'targetObjectId' => (string)$account['linkedContactId']];
 		$accountId = (string)$this->repository->idOf(object: $account);
 		$this->detach(account: $account, id: $accountId);
-		$this->audit->log($accountId, (string)($account['tenantId'] ?? ''), 'account-pseudonymised', 'success', $target);
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: (string)($account['tenantId'] ?? ''),
+				eventType: 'account-pseudonymised',
+				outcome: 'success',
+				details: $target
+			)
+		);
 
 		return true;
 	}//end pseudonymise()

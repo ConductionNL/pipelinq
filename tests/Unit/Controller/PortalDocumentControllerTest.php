@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\PortalDocumentController;
 use OCA\Pipelinq\Service\Portal\DocumentSigningService;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalDelegationService;
 use OCA\Pipelinq\Service\Portal\PortalException;
@@ -424,11 +425,13 @@ class PortalDocumentControllerTest extends TestCase {
 		$this->repository->method('find')->willReturn(self::ACCOUNT);
 		$this->reader->method('find')->willReturn(self::OWN_INVOICE);
 		$this->audit->expects($this->once())->method('log')->with(
-			'acct-1',
-			'tenant-a',
-			'document-download',
-			'success',
-			['targetObjectType' => 'invoice', 'targetObjectId' => 'inv-own']
+			new PortalAuditEvent(
+				accountId: 'acct-1',
+				tenantId: 'tenant-a',
+				eventType: 'document-download',
+				outcome: 'success',
+				details: ['targetObjectType' => 'invoice', 'targetObjectId' => 'inv-own']
+			)
 		);
 
 		$response = $this->build()->download($this->issueToken('inv-own'));

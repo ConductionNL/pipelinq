@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use DateTime;
 use OCA\Pipelinq\Service\Portal\PasswordResetService;
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMailService;
@@ -73,8 +74,8 @@ class PasswordResetServiceTest extends TestCase {
 		);
 		$audit = $this->createMock(PortalAuditService::class);
 		$audit->method('log')->willReturnCallback(
-			function (...$args): void {
-				$this->calls[] = ['audit', $args];
+			function (PortalAuditEvent $event): void {
+				$this->calls[] = ['audit', [$event->accountId, $event->tenantId, $event->eventType, $event->outcome, $event->details]];
 			}
 		);
 

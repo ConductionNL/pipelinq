@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
+
 /**
  * Contract of PortalAuditService.
  *
@@ -77,11 +79,7 @@ interface PortalAuditServiceInterface {
 	 * not break the action being audited, but it is logged to the server log
 	 * so the gap is visible.
 	 *
-	 * @param string|null $accountId The acting portal account id.
-	 * @param string $tenantId The tenant id.
-	 * @param string $eventType The event type (e.g. login-success).
-	 * @param string $outcome The outcome (success|denied|error|pending-verification).
-	 * @param array<string, mixed> $details Event-specific structured detail.
+	 * @param PortalAuditEvent $event The event to append.
 	 *
 	 * @return void
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
@@ -89,11 +87,5 @@ interface PortalAuditServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function log(
-		?string $accountId,
-		string $tenantId,
-		string $eventType,
-		string $outcome,
-		array $details = [],
-	): void;
+	public function log(PortalAuditEvent $event): void;
 }//end interface

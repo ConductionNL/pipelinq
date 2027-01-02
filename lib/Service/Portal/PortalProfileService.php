@@ -143,7 +143,15 @@ class PortalProfileService implements PortalProfileServiceInterface {
 		foreach ($this->changedFields(account: $account, changes: $changes) as $field => [$old, $new]) {
 			$account[$field] = $new;
 			$details = ['fieldName' => $field, 'previousValue' => $old, 'newValue' => $new];
-			$this->audit->log($accountId, $tenantId, 'profile-update', 'success', $details);
+			$this->audit->log(
+				event: new PortalAuditEvent(
+					accountId: $accountId,
+					tenantId: $tenantId,
+					eventType: 'profile-update',
+					outcome: 'success',
+					details: $details
+				)
+			);
 		}
 
 		if (array_key_exists('email', $changes) === true) {
@@ -197,7 +205,15 @@ class PortalProfileService implements PortalProfileServiceInterface {
 		$this->repository->save(self::SCHEMA, $verified, $accountId);
 
 		$details = ['newValue' => $verified['email']];
-		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'email-change', outcome: 'success', details: $details);
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'email-change',
+				outcome: 'success',
+				details: $details
+			)
+		);
 		return true;
 	}//end verifyEmail()
 
@@ -267,7 +283,15 @@ class PortalProfileService implements PortalProfileServiceInterface {
 
 		$this->mailEmailToken(newEmail: $newEmail, plainToken: $token['plain']);
 		$details = ['fieldName' => 'email', 'newValue' => $newEmail];
-		$this->audit->log($accountId, $tenantId, 'profile-update', 'pending-verification', $details);
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'profile-update',
+				outcome: 'pending-verification',
+				details: $details
+			)
+		);
 	}//end startEmailChange()
 
 	/**
