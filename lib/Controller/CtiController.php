@@ -27,6 +27,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\CtiServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -316,7 +317,7 @@ class CtiController extends Controller {
 		}
 
 		return $this->dispositionAnswer(
-			process: fn (): array => $this->ctiService->processDisposition(...(['interactionId' => $id] + $fields))
+			process: fn (): array => $this->ctiService->processDisposition(request: new DispositionRequest(...(['interactionId' => $id] + $fields)))
 		);
 	}//end disposition()
 

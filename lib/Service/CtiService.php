@@ -38,6 +38,7 @@ use OCA\Pipelinq\Service\Cti\CallCompletion;
 use OCA\Pipelinq\Service\Cti\CallRecording;
 use OCA\Pipelinq\Service\Cti\CtiAdapterInterface;
 use OCA\Pipelinq\Service\Cti\CtiWebhookDelivery;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\EventLogPurge;
 use OCA\Pipelinq\Service\Cti\EventLogQuery;
 use OCA\Pipelinq\Service\Cti\PendingCall;
@@ -1425,24 +1426,14 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * Delegates to {@see CtiDispositionService}.
 	 *
-	 * @param string $interactionId Contactmoment UUID.
-	 * @param string $subject Disposition subject.
-	 * @param string $outcome Outcome enum.
-	 * @param string $notes Notes.
-	 * @param string $queue The escalation queue id, or ''.
+	 * @param DispositionRequest $request The contactmoment, subject, outcome, notes and queue id ('' for the first).
 	 *
 	 * @return array{outcome: string, interactionId: string, taskId: string|null}
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
 	#[Override]
-	public function processDisposition(string $interactionId, string $subject, string $outcome, string $notes, string $queue=''): array {
-		return $this->dispositionService->processDisposition(
-			interactionId: $interactionId,
-			subject: $subject,
-			outcome: $outcome,
-			notes: $notes,
-			queue: $queue,
-		);
+	public function processDisposition(DispositionRequest $request): array {
+		return $this->dispositionService->processDisposition(request: $request);
 	}//end processDisposition()
 
 	/**

@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\TicketService;
@@ -138,7 +139,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Unknown disposition outcome: maybe');
 
-		$this->service()->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'maybe', notes: '');
+		$this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'maybe', notes: ''));
 	}//end testAnUnknownOutcomeIsRefused()
 
 	/**
@@ -168,13 +169,13 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Unknown escalation queue: nope');
 
-		$this->service(['cti_escalation_queues' => self::QUEUES])->processDisposition(
+		$this->service(['cti_escalation_queues' => self::QUEUES])->processDisposition(new DispositionRequest(
 			interactionId: 'cm-1',
 			subject: 'S',
 			outcome: 'escalated',
 			notes: '',
 			queue: 'nope',
-		);
+		));
 	}//end testAnUnknownEscalationQueueIsRefused()
 
 	/**
@@ -203,7 +204,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 			->willReturn($this->savedEntity('task-9'));
 
 		$result = $this->service(['cti_escalation_queues' => self::QUEUES, 'register' => 'reg-1', 'task_schema' => 'task-1'])
-			->processDisposition(interactionId: 'cm-1', subject: 'Bouwvergunning', outcome: 'escalated', notes: 'Bel terug');
+			->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'Bouwvergunning', outcome: 'escalated', notes: 'Bel terug'));
 
 		$this->assertSame(['outcome' => 'escalated', 'interactionId' => 'cm-1', 'taskId' => 'task-9'], $result);
 	}//end testEscalatingWithoutAQueueUsesTheFirstQueue()
@@ -226,7 +227,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 				]))
 			->willReturn($this->savedEntity('task-2'));
 
-		$result = $this->service()->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'escalated', notes: '');
+		$result = $this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'escalated', notes: ''));
 
 		$this->assertSame('task-2', $result['taskId']);
 	}//end testEscalatingWithNoQueuesCreatesAnUnassignedTask()
@@ -253,7 +254,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 		$this->logger->expects($this->never())->method('error');
 
-		$result = $this->service()->processDisposition(interactionId: 'cm-1', subject: 'Vraag', outcome: 'resolved', notes: 'Opgelost');
+		$result = $this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'Vraag', outcome: 'resolved', notes: 'Opgelost'));
 
 		$this->assertSame(['outcome' => 'resolved', 'interactionId' => 'cm-1', 'taskId' => null], $result);
 	}//end testTheDispositionIsWrittenOntoTheContactmoment()
@@ -273,7 +274,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$saved->setUuid('task-uuid');
 		$this->objectService->expects($this->once())->method('saveObject')->willReturn($saved);
 
-		$result = $this->service()->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: 'n');
+		$result = $this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: 'n'));
 
 		$this->assertSame('task-uuid', $result['taskId']);
 	}//end testAFailedContactmomentWriteIsLoggedAndTheTaskStillCreated()
@@ -294,7 +295,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 			));
 
 		$result = $this->service(['register' => 'reg-1'])
-			->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: '');
+			->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: ''));
 
 		$this->assertNull($result['taskId']);
 	}//end testACallbackWithoutTaskSchemaSkipsTheTask()
@@ -308,7 +309,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$this->ticketService->method('isConfigured')->willReturn(false);
 		$this->objectService->expects($this->once())->method('saveObject')->willReturn(new ObjectEntity());
 
-		$result = $this->service()->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: '');
+		$result = $this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: ''));
 
 		$this->assertNull($result['taskId']);
 	}//end testASavedEntityWithoutUuidYieldsNoTaskId()
@@ -340,7 +341,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$container->method('get')->willReturn($arrayObjects);
 		$this->container = $container;
 
-		$result = $this->service()->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: '');
+		$result = $this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: ''));
 
 		$this->assertNull($result['taskId']);
 		$this->assertSame(1, $arrayObjects->calls);
@@ -358,7 +359,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 			->method('error')
 			->with('CTI disposition: task save failed', ['exception' => 'schema invalid', 'interactionId' => 'cm-1']);
 
-		$result = $this->service()->processDisposition(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: '');
+		$result = $this->service()->processDisposition(new DispositionRequest(interactionId: 'cm-1', subject: 'S', outcome: 'callback', notes: ''));
 
 		$this->assertSame(['outcome' => 'callback', 'interactionId' => 'cm-1', 'taskId' => null], $result);
 	}//end testAFailedTaskSaveIsLogged()

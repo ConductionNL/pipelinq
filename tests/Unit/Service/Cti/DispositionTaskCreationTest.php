@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\TicketService;
@@ -154,7 +155,7 @@ final class DispositionTaskCreationTest extends TestCase {
 	public function testCallbackCreatesTask(): void {
 		$this->answer = ['id' => 'task-1'];
 
-		$result = $this->service()->processDisposition('cm-1', 'Terugbellen', 'callback', 'Na 14:00');
+		$result = $this->service()->processDisposition(new DispositionRequest('cm-1', 'Terugbellen', 'callback', 'Na 14:00'));
 
 		$this->assertSame(['outcome' => 'callback', 'interactionId' => 'cm-1', 'taskId' => 'task-1'], $result);
 		$this->assertSame(
@@ -179,7 +180,7 @@ final class DispositionTaskCreationTest extends TestCase {
 	public function testEscalationAssignsTheQueueGroup(): void {
 		$this->answer = ['uuid' => 'task-2'];
 
-		$result = $this->service()->processDisposition('cm-1', 'Klacht', 'escalated', '', 'q-1');
+		$result = $this->service()->processDisposition(new DispositionRequest('cm-1', 'Klacht', 'escalated', '', 'q-1'));
 
 		$this->assertSame('task-2', $result['taskId']);
 		$this->assertSame(
@@ -205,7 +206,7 @@ final class DispositionTaskCreationTest extends TestCase {
 				return 'task-3';
 			}
 		};
-		$this->assertSame('task-3', $this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertSame('task-3', $this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 
 		$this->answer = new class {
 			/**
@@ -217,16 +218,16 @@ final class DispositionTaskCreationTest extends TestCase {
 				return '';
 			}
 		};
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 
 		$this->answer = new \stdClass();
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 
 		$this->answer = ['title' => 'no id'];
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 
 		$this->answer = 42;
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 
 	}//end testTaskIdIsReadFromTheAnswer()
 
@@ -251,7 +252,7 @@ final class DispositionTaskCreationTest extends TestCase {
 				}
 			);
 
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 		$this->assertSame([], $this->saves);
 
 	}//end testMissingTaskSchemaSkipsTheTask()
@@ -267,7 +268,7 @@ final class DispositionTaskCreationTest extends TestCase {
 			->method('error')
 			->with('CTI disposition: task save failed', ['exception' => 'validation failed', 'interactionId' => 'cm-1']);
 
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'callback', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'callback', 'n'))['taskId']);
 
 	}//end testFailedSaveIsLogged()
 
@@ -279,7 +280,7 @@ final class DispositionTaskCreationTest extends TestCase {
 	public function testResolvedWritesNoTask(): void {
 		$this->answer = ['id' => 'task-1'];
 
-		$this->assertNull($this->service()->processDisposition('cm-1', 'S', 'resolved', 'n')['taskId']);
+		$this->assertNull($this->service()->processDisposition(new DispositionRequest('cm-1', 'S', 'resolved', 'n'))['taskId']);
 		$this->assertSame([], $this->saves);
 
 	}//end testResolvedWritesNoTask()

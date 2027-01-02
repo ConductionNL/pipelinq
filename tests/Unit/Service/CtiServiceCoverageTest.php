@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Service\Cti\AdapterRegistry;
 use OCA\Pipelinq\Service\Cti\CtiAdapterInterface;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
@@ -884,7 +885,7 @@ class CtiServiceCoverageTest extends TestCase {
 	 */
 	public function testDispositionAndQueuesAreDelegated(): void {
 		$this->disposition->expects($this->once())->method('processDisposition')
-			->with('cm-1', 'Paspoort', 'resolved', 'notes', 'q-2')
+			->with($this->equalTo(new DispositionRequest('cm-1', 'Paspoort', 'resolved', 'notes', 'q-2')))
 			->willReturn(['outcome' => 'resolved', 'interactionId' => 'cm-1', 'taskId' => null]);
 		$this->disposition->expects($this->once())->method('queueChoices')
 			->willReturn([['id' => 'q-2', 'label' => 'Backoffice']]);
@@ -892,7 +893,7 @@ class CtiServiceCoverageTest extends TestCase {
 
 		$this->assertSame(
 			['outcome' => 'resolved', 'interactionId' => 'cm-1', 'taskId' => null],
-			$service->processDisposition('cm-1', 'Paspoort', 'resolved', 'notes', 'q-2')
+			$service->processDisposition(new DispositionRequest('cm-1', 'Paspoort', 'resolved', 'notes', 'q-2'))
 		);
 		$this->assertSame([['id' => 'q-2', 'label' => 'Backoffice']], $service->escalationQueues());
 	}//end testDispositionAndQueuesAreDelegated()
