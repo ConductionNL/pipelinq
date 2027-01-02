@@ -76,8 +76,8 @@ class BerichtenboxFiveDayFallbackTest extends TestCase {
 		$audit = new class {
 			public array $entries = [];
 
-			public function logFallback(string $messageId, string $reason, string $payloadHash): void {
-				$this->entries[] = [$messageId, $reason, $payloadHash];
+			public function logFallback(\OCA\Pipelinq\Service\DeliveryAuditEntry $entry, string $reason): void {
+				$this->entries[] = [$entry->messageId, $reason, $entry->payloadHash];
 			}
 
 			public function hashPayload(string $payload): string {

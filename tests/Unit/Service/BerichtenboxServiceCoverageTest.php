@@ -295,7 +295,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 			->willReturn(['mailboxAvailable' => true, 'optedOut' => false]);
 		$this->logius->method('sendMessage')->willThrowException(new RuntimeException('logius 503'));
 		$this->audit->expects($this->once())->method('logFailed')
-			->with('msg-5', 'logius 503', 'hash');
+			->with($this->auditEntry('msg-5', 'hash'), 'logius 503');
 
 		$this->service()->dispatchOne(['uuid' => 'msg-5', 'body' => 'b', 'retryCount' => 5]);
 
@@ -316,7 +316,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->resolver->method('resolve')->willReturn(['mailboxAvailable' => true, 'optedOut' => false]);
 		$this->logius->method('sendMessage')->willThrowException(new RuntimeException('timeout'));
 		$this->audit->expects($this->once())->method('logFailed')
-			->with('msg-r', 'timeout (retry 3/5)', 'hash');
+			->with($this->auditEntry('msg-r', 'hash'), 'timeout (retry 3/5)');
 
 		$before = time();
 		$this->service()->dispatchOne(['uuid' => 'msg-r', 'retryCount' => 2]);
@@ -383,7 +383,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->email->expects($this->once())->method('send')
 			->with($this->arrayHasKey('burgerEmail'), 'b@example.nl', false)
 			->willReturn(true);
-		$this->audit->expects($this->once())->method('logFallback')->with('msg-e', 'opted-out', 'hash');
+		$this->audit->expects($this->once())->method('logFallback')->with($this->auditEntry('msg-e', 'hash'), 'opted-out');
 
 		$this->service()->dispatchOne(['uuid' => 'msg-e', 'burgerEmail' => 'b@example.nl']);
 
@@ -417,7 +417,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->resolver->method('resolve')->willReturn(['mailboxAvailable' => false, 'optedOut' => false]);
 		$this->email->method('send')->willThrowException(new RuntimeException('smtp down'));
 		$this->audit->expects($this->once())->method('logFailed')
-			->with('msg-s', 'smtp down (retry 1/5)', 'hash');
+			->with($this->auditEntry('msg-s', 'hash'), 'smtp down (retry 1/5)');
 
 		$this->service()->dispatchOne(['uuid' => 'msg-s', 'burgerEmail' => 'b@example.nl']);
 
@@ -494,7 +494,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 			->with('Berichtenbox 5-day fallback skipped: no burgerEmail.', ['messageId' => 'no-email']);
 		$this->logger->expects($this->once())->method('warning')
 			->with('5-day fallback email send failed.', ['exception' => 'smtp']);
-		$this->audit->expects($this->once())->method('logFallback')->with('ok', '5-day-unread', 'hash');
+		$this->audit->expects($this->once())->method('logFallback')->with($this->auditEntry('ok', 'hash'), '5-day-unread');
 
 		$this->assertSame(1, $this->service()->processFallbackQueue());
 
@@ -551,7 +551,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->logius->method('newUuidV4')->willReturn('reply-1');
 		$this->tickets->expects($this->never())->method('save');
 		$this->audit->expects($this->once())->method('logProcessingError')
-			->with('reply-1', 'BerichtenboxReply register or schema not configured.', 'hash');
+			->with($this->auditEntry('reply-1', 'hash'), 'BerichtenboxReply register or schema not configured.');
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('BerichtenboxReply register or schema not configured.');
@@ -571,7 +571,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->logius->method('newUuidV4')->willReturn('reply-2');
 		$this->tickets->method('isConfigured')->willReturn(false);
 		$this->audit->expects($this->once())->method('logProcessingError')
-			->with('reply-2', 'Contactmoment register or schema not configured.', 'hash');
+			->with($this->auditEntry('reply-2', 'hash'), 'Contactmoment register or schema not configured.');
 		$this->audit->expects($this->never())->method('logReplyReceived');
 
 		try {
@@ -857,4 +857,20 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		);
 		$this->assertNotSame($this->encryption()->hashBsn('123456789', 'tenant-a'), $saved['bsnHash']);
 	}//end testQueueOutboundMessageWithoutTemplateStoreOrTenant()
+
+	/**
+	 * Constraint matching an audit entry by message id and payload hash.
+	 *
+	 * @param string $messageId   Expected message id.
+	 * @param string $payloadHash Expected payload hash.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback
+	 */
+	private function auditEntry(string $messageId, string $payloadHash): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			static fn ($entry): bool => $entry instanceof \OCA\Pipelinq\Service\DeliveryAuditEntry
+				&& $entry->messageId === $messageId
+				&& $entry->payloadHash === $payloadHash
+		);
+	}//end auditEntry()
 }//end class

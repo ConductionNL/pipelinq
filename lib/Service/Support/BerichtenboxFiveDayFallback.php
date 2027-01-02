@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Support;
 
 use DateTimeImmutable;
+use OCA\Pipelinq\Service\DeliveryAuditEntry;
 
 /**
  * The five-day e-mail fallback of an unread message.
@@ -58,9 +59,14 @@ trait BerichtenboxFiveDayFallback {
 		$this->markFallbackEmailed(message: $message, burgerEmail: $burgerEmail, now: $now);
 
 		$this->auditLogger->logFallback(
-			messageId: (string)($message['uuid'] ?? ''),
-			reason: '5-day-unread',
-			payloadHash: $this->auditLogger->hashPayload((string)($message['body'] ?? ''))
+			entry: new DeliveryAuditEntry(
+				messageId: (string)($message['uuid'] ?? ''),
+				event: 'fallback',
+				payloadHash: $this->auditLogger->hashPayload((string)($message['body'] ?? '')),
+				retentionUntil: null,
+				actor: 'system'
+			),
+			reason: '5-day-unread'
 		);
 		return true;
 	}//end sendFiveDayFallback()
