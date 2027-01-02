@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Quote;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -143,12 +145,8 @@ class QuoteSigningDocument {
 			$taken = self::names(files: $files->getFiles($quoteId));
 			$name  = TicketUploads::freeName(name: self::originalName(name: $signed->getName()), taken: $taken);
 			$files->addFile(
-				objectEntity: $quoteId,
-				registerId: $registerId,
-				fileName: $name,
-				content: $signed->getContent(),
-				share: false,
-				tags: []
+				target: new FileTarget(object: $quoteId, registerId: $registerId),
+				upload: new FileUpload(fileName: $name, content: $signed->getContent(), share: false)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('Pipelinq: the signed copy of a quote could not be stored', ['quote' => $quoteId, 'exception' => $e->getMessage()]);
