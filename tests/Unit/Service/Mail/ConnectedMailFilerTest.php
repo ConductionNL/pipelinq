@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Mail;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Mail\ConnectedMailFiler;
 use OCA\Pipelinq\Service\Mail\ConnectedMailReader;
 use PHPUnit\Framework\TestCase;
@@ -86,11 +88,13 @@ class ConnectedMailFilerTest extends TestCase {
 			}
 
 			/**
-			 * @param mixed ...$args The named arguments.
+			 * @param FileTarget $target The object.
+			 * @param FileUpload $upload The file.
 			 *
 			 * @return object
 			 */
-			public function addFile(mixed ...$args): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$args = ['objectEntity' => $target->object, 'registerId' => $target->registerId, 'fileName' => $upload->fileName, 'content' => $upload->content, 'share' => $upload->share, 'tags' => $upload->tags];
 				$this->added[] = $args;
 				return new \stdClass();
 			}

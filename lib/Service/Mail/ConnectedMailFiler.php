@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Mail;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -192,12 +194,8 @@ class ConnectedMailFiler {
 		$names = self::freeNames(items: $items, taken: self::names(files: $files->getFiles($record['id'])));
 		foreach ($items as $index => $item) {
 			$files->addFile(
-				objectEntity: $record['id'],
-				registerId: $record['register'],
-				fileName: $names[$index],
-				content: $item['content'],
-				share: false,
-				tags: []
+				target: new FileTarget(object: $record['id'], registerId: $record['register']),
+				upload: new FileUpload(fileName: $names[$index], content: $item['content'], share: false)
 			);
 		}
 
