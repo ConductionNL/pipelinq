@@ -185,10 +185,12 @@ class SemanticHandoffController extends Controller {
 
 		$result = $this->handover->convert(
 			id: $id,
-			request: $request,
-			caseType: (string)$this->request->getParam('caseType', ''),
-			keepOpen: filter_var($this->request->getParam('keepOpen', false), FILTER_VALIDATE_BOOLEAN),
-			informCustomer: filter_var($this->request->getParam('informCustomer', false), FILTER_VALIDATE_BOOLEAN)
+			conversion: [
+				'request' => $request,
+				'caseType' => (string)$this->request->getParam('caseType', ''),
+				'keepOpen' => filter_var($this->request->getParam('keepOpen', false), FILTER_VALIDATE_BOOLEAN),
+				'informCustomer' => filter_var($this->request->getParam('informCustomer', false), FILTER_VALIDATE_BOOLEAN),
+			]
 		);
 
 		return $this->deprecated(

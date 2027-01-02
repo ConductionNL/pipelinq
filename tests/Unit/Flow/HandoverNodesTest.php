@@ -92,7 +92,7 @@ class HandoverNodesTest extends TestCase {
 		$request = ['ticketType' => 'request', 'status' => 'in_progress', 'title' => 'Vergunning dakkapel'];
 		$this->handover->method('loadRequestTicket')->with('req-1')->willReturn($request);
 		$this->handover->expects(self::once())->method('convert')
-			->with('req-1', $request, '0c6d5c7e-36c4-4a6e-9f4d-0d0a7b1c2e3f', true, true)
+			->with('req-1', ['request' => $request, 'caseType' => '0c6d5c7e-36c4-4a6e-9f4d-0d0a7b1c2e3f', 'keepOpen' => true, 'informCustomer' => true])
 			->willReturn(['status' => 200, 'body' => ['status' => 'converted', 'caseReference' => 'case-9']]);
 		$node = new ConvertRequestToCaseNode($this->handover, $this->privilege(), $this->createMock(IL10N::class), $this->createMock(IURLGenerator::class));
 
