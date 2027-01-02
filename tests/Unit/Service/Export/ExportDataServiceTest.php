@@ -264,6 +264,26 @@ class ExportDataServiceTest extends TestCase {
 	}//end testAddTombstoneMarker()
 
 	/**
+	 * Only a set value in a soft-delete field marks a row deleted; null, false, '' and a missing field do not.
+	 *
+	 * @return void
+	 */
+	public function testTombstoneMarkerReadsEachSoftDeleteFieldAndValue(): void {
+		$rows = [
+			['id' => 1, 'deleted' => false, 'deletedAt' => '', 'deleted_at' => null],
+			['id' => 2, 'deleted' => false, 'deleted_at' => '2026-01-01'],
+			['id' => 3, '_deleted' => true],
+			['id' => 4, 'deleted' => 0],
+			['id' => 5],
+		];
+
+		$marked = $this->service->addTombstoneMarker(rows: $rows);
+
+		$this->assertSame([false, true, true, true, false], array_column($marked, '_deleted'));
+		$this->assertSame([1, 2, 3, 4, 5], array_column($marked, 'id'));
+	}//end testTombstoneMarkerReadsEachSoftDeleteFieldAndValue()
+
+	/**
 	 * The incremental cursor returns the maximum watermark value across rows.
 	 *
 	 * @return void
