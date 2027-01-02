@@ -104,6 +104,23 @@ class CronExpressionHelperTest extends TestCase {
 	}//end testIsDueDayOfWeekSunday()
 
 	/**
+	 * A weekly report on `0 7 * * 1` is due on Monday at 07:00 and at no other minute of that week.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/report-periods-and-delivery/spec.md#scenario-a-weekly-report-on-monday-morning
+	 */
+	public function testAMondayMorningScheduleIsDueOnMondayAtSeven(): void {
+		$expression = '0 7 * * 1';
+
+		// 2026-06-08 is a Monday.
+		$this->assertTrue(condition: $this->cron->isDue(expression: $expression, when: new DateTimeImmutable(datetime: '2026-06-08 07:00:00')));
+		$this->assertFalse(condition: $this->cron->isDue(expression: $expression, when: new DateTimeImmutable(datetime: '2026-06-08 07:01:00')));
+		$this->assertFalse(condition: $this->cron->isDue(expression: $expression, when: new DateTimeImmutable(datetime: '2026-06-08 08:00:00')));
+		$this->assertFalse(condition: $this->cron->isDue(expression: $expression, when: new DateTimeImmutable(datetime: '2026-06-09 07:00:00')));
+	}//end testAMondayMorningScheduleIsDueOnMondayAtSeven()
+
+	/**
 	 * An invalid expression is never due.
 	 *
 	 * @return void
