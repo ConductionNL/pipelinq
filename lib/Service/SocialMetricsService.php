@@ -157,9 +157,23 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return false;
 		}
 
-		$result = $this->read(read: $read, account: $account);
+		return $this->pullAndStore(publication: $publication, read: $read, account: $account);
+	}//end pullOne()
+
+	/**
+	 * Read the numbers through the metered read and store them; a rejected read is recorded as a failed pull.
+	 *
+	 * @param array<string, mixed> $publication The publication row.
+	 * @param MeteredRead          $read        The metered read.
+	 * @param array<string, mixed> $account     The account.
+	 *
+	 * @return bool True when fresh numbers were stored.
+	 */
+	private function pullAndStore(array $publication, MeteredRead $read, array $account): bool {
+		$externalId = trim((string)($publication['externalId'] ?? ''));
+		$result     = $this->read(read: $read, account: $account);
 		if ($result->accepted === false) {
-			return $this->rejectPull(result: $result, accountId: $accountId);
+			return $this->rejectPull(result: $result, accountId: (string)($publication['accountId'] ?? ''));
 		}
 
 		return $this->storeMetrics(
@@ -170,7 +184,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 				'cost' => $read->adapter->costPerRead(),
 			]
 		);
-	}//end pullOne()
+	}//end pullAndStore()
 
 	/**
 	 * The metered metrics read for a publication, or null when the network cannot report one.
