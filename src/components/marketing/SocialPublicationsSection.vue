@@ -167,10 +167,7 @@ export default {
 
 	data() {
 		return {
-			loading: false,
-			loaded: false,
 			busy: '',
-			error: '',
 			rows: [],
 			share: null,
 		}
@@ -226,25 +223,22 @@ export default {
 		},
 
 		/**
+		 * Read the post's publications (the mixin's `load()` calls this).
+		 *
+		 * @param {string} id The post id.
 		 * @return {Promise<void>} Resolves once the rows are in.
 		 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 		 */
-		async load() {
-			const id = this.effectiveId()
-			if (!id) {
-				return
-			}
+		async readSection(id) {
+			this.rows = await fetchPublications(id)
+		},
 
-			this.loading = true
-			this.error = ''
-			try {
-				this.rows = await fetchPublications(id)
-			} catch {
-				this.error = t('pipelinq', 'The publications could not be loaded.')
-			} finally {
-				this.loading = false
-				this.loaded = true
-			}
+		/**
+		 * @return {string} The error shown when the publications cannot be read.
+		 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
+		 */
+		loadFailedMessage() {
+			return t('pipelinq', 'The publications could not be loaded.')
 		},
 
 		/**

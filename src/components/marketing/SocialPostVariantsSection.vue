@@ -129,8 +129,6 @@ export default {
 
 	data() {
 		return {
-			loading: false,
-			error: '',
 			post: null,
 			accounts: [],
 		}
@@ -185,29 +183,27 @@ export default {
 		},
 
 		/**
+		 * Read the post and the accounts (the mixin's `load()` calls this).
+		 *
+		 * @param {string} id The post id.
 		 * @return {Promise<void>} Resolves once the post and accounts are in.
 		 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 		 */
-		async load() {
-			const id = this.effectiveId()
-			if (!id) {
-				return
-			}
+		async readSection(id) {
+			const [post, accounts] = await Promise.all([
+				fetchPost(id),
+				fetchAccounts(),
+			])
+			this.post = post
+			this.accounts = accounts.data
+		},
 
-			this.loading = true
-			this.error = ''
-			try {
-				const [post, accounts] = await Promise.all([
-					fetchPost(id),
-					fetchAccounts(),
-				])
-				this.post = post
-				this.accounts = accounts.data
-			} catch {
-				this.error = t('pipelinq', 'The post could not be loaded.')
-			} finally {
-				this.loading = false
-			}
+		/**
+		 * @return {string} The error shown when the post cannot be read.
+		 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
+		 */
+		loadFailedMessage() {
+			return t('pipelinq', 'The post could not be loaded.')
 		},
 
 		/**
