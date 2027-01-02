@@ -64,7 +64,8 @@ class BsnErasure {
 	 *
 	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
 	 *
-	 * @throws \Throwable When the pseudonym secret is missing (nothing is deleted), a delete fails (nothing is pseudonymised) or the pseudonymisation fails.
+	 * @throws \Throwable When the pseudonym secret is missing (nothing is deleted), a delete fails
+	 *                    (nothing is pseudonymised) or the pseudonymisation fails.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
