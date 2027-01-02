@@ -69,6 +69,15 @@ final class CrmPrivilegeMiddlewareTestController {
 	}//end translatedShape()
 
 	/**
+	 * Own bodies.
+	 *
+	 * @return void
+	 */
+	#[CrmPrivileged(unauthenticated: ['error' => 'notAuthenticated'], forbidden: ['error' => 'forbidden'])]
+	public function ownBodies(): void {
+	}//end ownBodies()
+
+	/**
 	 * No marker.
 	 *
 	 * @return void
@@ -121,6 +130,8 @@ final class CrmPrivilegeMiddlewareTest extends TestCase {
 			'message, not privileged'    => ['messageShape', 'sanne', Http::STATUS_FORBIDDEN, ['message' => 'Forbidden']],
 			'translated, signed out'     => ['translatedShape', null, Http::STATUS_UNAUTHORIZED, ['error' => 'nl:Authentication required']],
 			'translated, not privileged' => ['translatedShape', 'sanne', Http::STATUS_FORBIDDEN, ['error' => 'nl:Forbidden']],
+			'own bodies, signed out'     => ['ownBodies', null, Http::STATUS_UNAUTHORIZED, ['error' => 'notAuthenticated']],
+			'own bodies, not privileged' => ['ownBodies', 'sanne', Http::STATUS_FORBIDDEN, ['error' => 'forbidden']],
 		];
 	}//end refusals()
 

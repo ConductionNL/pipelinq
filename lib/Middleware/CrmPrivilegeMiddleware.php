@@ -73,7 +73,7 @@ class CrmPrivilegeMiddleware extends Middleware {
 			return;
 		}
 
-		$refusal = $this->refusal(shape: $marker->shape);
+		$refusal = $this->refusal(marker: $marker);
 		if ($refusal !== null) {
 			throw new CrmPrivilegeRefused(response: $refusal);
 		}
@@ -102,14 +102,18 @@ class CrmPrivilegeMiddleware extends Middleware {
 	}//end afterException()
 
 	/**
-	 * The refusal in the asked shape, or null when the caller may go on.
+	 * The refusal the marker asks for, or null when the caller may go on.
 	 *
-	 * @param string $shape One of the CrmPrivileged SHAPE_ constants.
+	 * @param CrmPrivileged $marker The method's marker.
 	 *
 	 * @return JSONResponse|null The refusal.
 	 */
-	private function refusal(string $shape): ?JSONResponse {
-		return match ($shape) {
+	private function refusal(CrmPrivileged $marker): ?JSONResponse {
+		if ($marker->unauthenticated !== null && $marker->forbidden !== null) {
+			return $this->check->refusalWith(unauthenticated: $marker->unauthenticated, forbidden: $marker->forbidden);
+		}
+
+		return match ($marker->shape) {
 			CrmPrivileged::SHAPE_MESSAGE => $this->check->refusalAsMessage(),
 			CrmPrivileged::SHAPE_TRANSLATED => $this->check->translatedRefusal(l10n: $this->l10n),
 			default => $this->check->refusal(),

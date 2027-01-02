@@ -53,10 +53,14 @@ final class CrmPrivileged {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $shape The refusal body shape: one of the SHAPE_ constants.
+	 * @param string                    $shape           The refusal body shape: one of the SHAPE_ constants.
+	 * @param array<string, mixed>|null $unauthenticated Own 401 body, as CrmPrivilegeCheck::refusalWith(); overrides the shape with $forbidden.
+	 * @param array<string, mixed>|null $forbidden       Own 403 body, as CrmPrivilegeCheck::refusalWith(); overrides the shape with $unauthenticated.
 	 */
 	public function __construct(
 		public readonly string $shape=self::SHAPE_ERROR,
+		public readonly ?array $unauthenticated=null,
+		public readonly ?array $forbidden=null,
 	) {
 	}//end __construct()
 }//end class
