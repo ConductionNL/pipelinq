@@ -37,6 +37,7 @@ const PAGE_TYPES = [
 	'reports',
 	'store',
 	'flow',
+	'settings',
 ]
 
 /**

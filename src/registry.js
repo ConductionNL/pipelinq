@@ -568,9 +568,13 @@ const BlastPerformanceDashboardView = lazyComponent(
 	() => import('./views/blasts/PerformanceDashboard.vue'),
 	'BlastPerformanceDashboardView',
 )
-const MyBookingLinkView = lazyComponent(
-	() => import('./views/bookings/MyBookingLink.vue'),
-	'MyBookingLinkView',
+const BookingLinkSection = lazyComponent(
+	() => import('./components/bookings/BookingLinkSection.vue'),
+	'BookingLinkSection',
+)
+const BookedThroughLinkSection = lazyComponent(
+	() => import('./components/bookings/BookedThroughLinkSection.vue'),
+	'BookedThroughLinkSection',
 )
 const ResourceDetailView = lazyComponent(
 	() => import('./views/bookings/ResourceDetail.vue'),
@@ -1639,10 +1643,15 @@ const registry = {
 	},
 
 	// --- Personal booking link (specify-capability-rows 34.1, board PqBookingLink). ---
-	MyBookingLinkView: {
-		kind: 'page',
-		component: MyBookingLinkView,
-		_note: "The signed-in user's booking link with copy, send by email and switch off; the recipient opens the public /book/{token} page.",
+	BookingLinkSection: {
+		kind: 'section',
+		component: BookingLinkSection,
+		_note: 'MyBookingLink settings page: the personal booking link with Copy, Send by email and switch off (pipelinq#7000).',
+	},
+	BookedThroughLinkSection: {
+		kind: 'section',
+		component: BookedThroughLinkSection,
+		_note: 'MyBookingLink settings page: the appointments booked through the link (pipelinq#7000).',
 	},
 
 	// --- Appointment booking — admin views (appointment-booking 11 of 12). ---

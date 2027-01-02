@@ -462,11 +462,35 @@
 		{
 			"id": "MyBookingLink",
 			"route": "/booking-link",
-			"type": "custom",
+			"type": "settings",
 			"title": "My booking link",
-			"component": "MyBookingLinkView",
-			"config": {},
-			"_note": "Board PqBookingLink, left half: the signed-in user's personal booking link (GET/DELETE /api/booking-link) with copy, send by email and switch off. The recipient's page is the public /book/{token} (BookingLinkPageController). Custom because copying a link to the clipboard and a mailto are no declarative primitive."
+			"config": {
+				"sections": [
+					{
+						"id": "link",
+						"title": "Send a link, let the other person pick a slot",
+						"description": "Whoever opens the link sees only the free slots in your calendar and picks one. The appointment lands in your calendar.",
+						"component": "BookingLinkSection"
+					},
+					{
+						"id": "choices",
+						"title": "What the other person can choose",
+						"endpoint": { "load": "/apps/pipelinq/api/booking-link/choices", "save": "/apps/pipelinq/api/booking-link/choices" },
+						"fields": [
+							{ "key": "duration", "label": "Duration", "type": "radio", "options": [{ "value": 15, "label": "15 minutes" }, { "value": 30, "label": "30 minutes" }, { "value": 60, "label": "60 minutes" }] },
+							{ "key": "window", "label": "Within", "type": "radio", "options": [{ "value": "working-hours", "label": "working hours, 9:00 to 17:00" }, { "value": "mornings-to-four-no-friday", "label": "9:00 to 16:00, not on Friday" }] },
+							{ "key": "how", "label": "How", "type": "radio", "options": [{ "value": "phone-or-video", "label": "phone or video call, the other person chooses" }, { "value": "phone", "label": "phone only" }, { "value": "desk", "label": "at the desk" }] },
+							{ "key": "private", "type": "note", "text": "Your calendar itself stays private: the other person only sees which slots are free, never what is already in it." }
+						]
+					},
+					{
+						"id": "booked",
+						"title": "Booked through the link",
+						"component": "BookedThroughLinkSection"
+					}
+				]
+			},
+			"_note": "Board PqBookingLink, left half, as a settings page (story pipelinq#7000). The choices are an endpoint section over /api/booking-link/choices. The link with Copy, Send by email and switch off, and the list of bookings, are registered section components: a settings field cannot show a read-only link with Copy, a mailto button or an endpoint list. The recipient's page is the public /book/{token} (BookingLinkPageController)."
 		}
 	]
 }
