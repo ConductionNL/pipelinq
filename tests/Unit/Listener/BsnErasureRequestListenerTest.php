@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Event\DataSubjectErasedEvent;
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\Pipelinq\Listener\BsnErasureRequestListener;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\DataDeletionService;
@@ -66,7 +67,7 @@ class BsnErasureRequestListenerTest extends TestCase {
 	public function testAnErasedBsnRunsTheBsnErasure(): void {
 		$this->deletion->expects($this->once())->method('eraseBsnDataUnlessKeptBack')->with(rawBsn: '111222333', summary: ['held' => ['a']]);
 
-		$this->listener->handle(new DataSubjectErasedEvent(subjectId: '111222333', summary: ['held' => ['a']]));
+		$this->listener->handle(new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: '111222333'), summary: ['held' => ['a']]));
 	}//end testAnErasedBsnRunsTheBsnErasure()
 
 	/**
@@ -77,8 +78,8 @@ class BsnErasureRequestListenerTest extends TestCase {
 	public function testAnotherSubjectOrEventRunsNothing(): void {
 		$this->deletion->expects($this->never())->method('eraseBsnDataUnlessKeptBack');
 
-		$this->listener->handle(new DataSubjectErasedEvent(subjectId: 'jan@example.com'));
-		$this->listener->handle(new DataSubjectErasedEvent(subjectId: '111222334'));
+		$this->listener->handle(new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: 'jan@example.com')));
+		$this->listener->handle(new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: '111222334')));
 		$this->listener->handle(new Event());
 	}//end testAnotherSubjectOrEventRunsNothing()
 
@@ -91,6 +92,6 @@ class BsnErasureRequestListenerTest extends TestCase {
 		$this->deletion->method('eraseBsnDataUnlessKeptBack')->willThrowException(new RuntimeException('delete failed'));
 
 		$this->expectException(RuntimeException::class);
-		$this->listener->handle(new DataSubjectErasedEvent(subjectId: '111222333'));
+		$this->listener->handle(new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: '111222333')));
 	}//end testAFailedDeleteIsNotSwallowed()
 }//end class
