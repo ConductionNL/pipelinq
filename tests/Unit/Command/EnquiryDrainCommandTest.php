@@ -67,7 +67,7 @@ class EnquiryDrainCommandTest extends TestCase {
 	public function testDefaultRunIsReadOnlyAndReports(): void {
 		$tester = $this->tester();
 		$this->drain->expects($this->once())->method('drain')
-			->with('20', '26', 'source', ['status' => 'new'], false)
+			->with(['register' => '20', 'schema' => '26', 'keyProperty' => 'source', 'openFilter' => ['status' => 'new']], false)
 			->willReturn(
 				[
 					'delivered' => [['id' => 'e-1', 'key' => 'website-support', 'destination' => 'ticket', 'reference' => '']],
@@ -94,7 +94,7 @@ class EnquiryDrainCommandTest extends TestCase {
 	public function testApplyAtZeroPendingExitsZero(): void {
 		$tester = $this->tester();
 		$this->drain->expects($this->once())->method('drain')
-			->with('20', '26', 'source', ['status' => 'new'], true)
+			->with(['register' => '20', 'schema' => '26', 'keyProperty' => 'source', 'openFilter' => ['status' => 'new']], true)
 			->willReturn(['delivered' => [['id' => 'e-1', 'key' => 'website-support', 'destination' => 'ticket', 'reference' => 'T-1']], 'refused' => [], 'unmapped' => [], 'pending' => 0]);
 
 		$this->assertSame(0, $tester->execute(['--apply' => true]));
@@ -110,7 +110,7 @@ class EnquiryDrainCommandTest extends TestCase {
 		$tester = $this->tester();
 		$empty = ['delivered' => [], 'refused' => [], 'unmapped' => [], 'pending' => 0];
 		$this->drain->expects($this->exactly(2))->method('drain')->willReturnCallback(
-			static function (string $register, string $schema, string $key, array $filter, bool $apply) use ($empty): array {
+			static function (array $held, bool $apply) use ($empty): array {
 				return $empty;
 			}
 		);
@@ -143,8 +143,9 @@ class EnquiryDrainCommandTest extends TestCase {
 		$tester = $this->tester();
 		$calls  = [];
 		$this->drain->method('drain')->willReturnCallback(
-			static function (string $register, string $schema, string $key, array $filter, bool $apply) use (&$calls): array {
-				$calls[] = [$register, $schema, $key, $filter, $apply];
+			static function (array $held, bool $apply) use (&$calls): array {
+				$calls[] = [$held['register'], $held['schema'], $held['keyProperty'], $held['openFilter'], $apply];
+				$schema = $held['schema'];
 				if ($schema === 'intakeSubmission') {
 					throw new \RuntimeException('schema missing');
 				}
@@ -162,8 +163,9 @@ class EnquiryDrainCommandTest extends TestCase {
 		$calls  = [];
 		$tester = $this->tester(config: ['register' => '20']);
 		$this->drain->method('drain')->willReturnCallback(
-			static function (string $register, string $schema, string $key, array $filter, bool $apply) use (&$calls): array {
-				$calls[] = [$register, $schema, $key, $filter, $apply];
+			static function (array $held, bool $apply) use (&$calls): array {
+				$calls[] = [$held['register'], $held['schema'], $held['keyProperty'], $held['openFilter'], $apply];
+				$schema = $held['schema'];
 				return ['delivered' => [], 'refused' => [], 'unmapped' => [], 'pending' => 3];
 			}
 		);

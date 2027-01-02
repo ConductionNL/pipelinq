@@ -47,7 +47,7 @@ class EnquiryDrainCommandReportLinesTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '20', 'enquiry_schema' => '26'][$key] ?? $default)
 		);
 		$drain = $this->createMock(HeldObjectDrain::class);
-		$drain->expects($this->once())->method('drain')->with('20', '26', 'source', ['status' => 'new'], true)->willReturn(
+		$drain->expects($this->once())->method('drain')->with(['register' => '20', 'schema' => '26', 'keyProperty' => 'source', 'openFilter' => ['status' => 'new']], true)->willReturn(
 			[
 				'delivered' => [
 					['id' => 'e-1', 'key' => 'contact-form', 'destination' => 'lead', 'reference' => 'L-9', 'notRemoved' => 'locked'],

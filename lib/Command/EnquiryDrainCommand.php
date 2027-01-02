@@ -173,10 +173,12 @@ class EnquiryDrainCommand extends Command {
 	 */
 	private function drained(array $source, array $run): array {
 		return $this->drain->drain(
-			register: $run['register'],
-			schema: $source['schema'],
-			keyProperty: 'source',
-			openFilter: $source['openFilter'],
+			held: [
+				'register'    => $run['register'],
+				'schema'      => $source['schema'],
+				'keyProperty' => 'source',
+				'openFilter'  => $source['openFilter'],
+			],
 			apply: $run['apply']
 		);
 	}//end drained()
