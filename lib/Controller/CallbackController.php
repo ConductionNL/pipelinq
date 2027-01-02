@@ -25,6 +25,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ScheduledTaskServiceInterface;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -264,11 +265,8 @@ class CallbackController extends Controller {
 			$author = $completion['user']->getUID();
 
 			$this->notificationService->notifyTaskCompleted(
-				$taskData['subject'] ?? '',
-				$completion['resultText'],
-				$createdBy,
-				$completion['id'],
-				$author
+				notice: new ObjectNotice(title: $taskData['subject'] ?? '', recipientId: $createdBy, objectId: $completion['id'], author: $author),
+				resultText: $completion['resultText']
 			);
 		}
 	}//end notifyCreator()
@@ -335,7 +333,10 @@ class CallbackController extends Controller {
 		if ($assigneeType === 'user') {
 			$author = $user->getUID();
 
-			$this->notificationService->notifyTaskReassigned($taskData['subject'] ?? '', $assignee, $id, $author, $taskData['deadline'] ?? '');
+			$this->notificationService->notifyTaskReassigned(
+				notice: new ObjectNotice(title: $taskData['subject'] ?? '', recipientId: $assignee, objectId: $id, author: $author),
+				deadline: $taskData['deadline'] ?? ''
+			);
 		}
 
 		return new JSONResponse(['task' => $taskData]);
