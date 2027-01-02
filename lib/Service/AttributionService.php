@@ -591,6 +591,27 @@ class AttributionService implements AttributionServiceInterface {
 			return null;
 		}
 
+		return $this->writeObject(
+			objectService: $objectService,
+			register: $register,
+			schemaSlug: $schemaSlug,
+			payload: $payload,
+			id: $id
+		);
+	}//end saveObject()
+
+	/**
+	 * Hand a payload to the object service; a failed save is logged and answers null.
+	 *
+	 * @param object               $objectService OpenRegister ObjectService.
+	 * @param string               $register      Register slug.
+	 * @param string               $schemaSlug    Schema slug.
+	 * @param array<string, mixed> $payload       Payload.
+	 * @param string|null          $id            Existing object id or null.
+	 *
+	 * @return array<string, mixed>|null Saved row or null on failure.
+	 */
+	private function writeObject(object $objectService, string $register, string $schemaSlug, array $payload, ?string $id): ?array {
 		try {
 			$saved = $objectService->saveObject(
 				object: $payload,
@@ -608,7 +629,7 @@ class AttributionService implements AttributionServiceInterface {
 		}
 
 		return $this->toArray(value: $saved);
-	}//end saveObject()
+	}//end writeObject()
 
 	/**
 	 * Resolve the AttributionLink schema slug from app config.
