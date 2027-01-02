@@ -807,6 +807,23 @@ class SmsAdapter implements SmsAdapterInterface {
 			return null;
 		}
 
+		$row = $this->storedMessage(objectService: $objectService, messageId: $messageId);
+		if ($row === null || $this->isOwnInbound(row: $row, contactId: $contactId) === false) {
+			return null;
+		}
+
+		return $messageId;
+	}//end verifiedInbound()
+
+	/**
+	 * A stored message as an array, or null when it cannot be read.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $messageId     The message id.
+	 *
+	 * @return array<string, mixed>|null The stored message.
+	 */
+	private function storedMessage(object $objectService, string $messageId): ?array {
 		try {
 			$found = $objectService->find(
 				id: $messageId,
@@ -819,12 +836,8 @@ class SmsAdapter implements SmsAdapterInterface {
 			return null;
 		}
 
-		if ($this->isOwnInbound(row: $this->toArray(value: $found), contactId: $contactId) === false) {
-			return null;
-		}
-
-		return $messageId;
-	}//end verifiedInbound()
+		return $this->toArray(value: $found);
+	}//end storedMessage()
 
 	/**
 	 * Whether a stored message is an inbound SMS of this contact.

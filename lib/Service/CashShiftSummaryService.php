@@ -111,33 +111,63 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	 */
 	private function summaryOf(array $shift, string $shiftId): array {
 		$drops = $this->shifts->fetchByShift(schemaKey: 'cashDrop_schema', shiftId: $shiftId);
-		$total = 0.0;
-		foreach ($drops as $drop) {
-			$total += (float)($drop['amount'] ?? 0);
-		}
-
-		// The newest difference: the pending one, else the last read.
-		$diffs = $this->shifts->fetchByShift(schemaKey: 'cashDiff_schema', shiftId: $shiftId);
-		$pending = array_values(array_filter($diffs, fn (array $row): bool => ($row['status'] ?? '') === 'pending'));
-		$diff = $pending[0] ?? ($diffs[count($diffs) - 1] ?? []);
-
-		$difference = null;
-		$tolerance = null;
-		if ($diff !== []) {
-			$difference = (float)($diff['diffAmount'] ?? 0);
-			$tolerance = (float)($diff['tolerancePercentage'] ?? 0);
-		}
+		$diff = $this->newestDifference(diffs: $this->shifts->fetchByShift(schemaKey: 'cashDiff_schema', shiftId: $shiftId));
 
 		return [
 			'id' => $shiftId,
 			'floatAmount' => (float)($shift['floatAmount'] ?? 0),
 			'dropCount' => count($drops),
-			'dropTotal' => round($total, 2),
-			'difference' => $difference,
-			'tolerancePercentage' => $tolerance,
+			'dropTotal' => $this->dropTotal(drops: $drops),
+			'difference' => $this->differenceField(diff: $diff, key: 'diffAmount'),
+			'tolerancePercentage' => $this->differenceField(diff: $diff, key: 'tolerancePercentage'),
 			'outcome' => $this->outcomeOf(status: (string)($shift['status'] ?? ''), diff: $diff),
 		];
 	}//end summaryOf()
+
+	/**
+	 * The sum of the drops' amounts, in cents precision.
+	 *
+	 * @param array<int, array<string, mixed>> $drops The shift's cash drops.
+	 *
+	 * @return float The total.
+	 */
+	private function dropTotal(array $drops): float {
+		$total = 0.0;
+		foreach ($drops as $drop) {
+			$total += (float)($drop['amount'] ?? 0);
+		}
+
+		return round($total, 2);
+	}//end dropTotal()
+
+	/**
+	 * The newest difference: the pending one, else the last read.
+	 *
+	 * @param array<int, array<string, mixed>> $diffs The shift's differences.
+	 *
+	 * @return array<string, mixed> The difference, or [] when there is none.
+	 */
+	private function newestDifference(array $diffs): array {
+		$pending = array_values(array_filter($diffs, fn (array $row): bool => ($row['status'] ?? '') === 'pending'));
+
+		return ($pending[0] ?? ($diffs[count($diffs) - 1] ?? []));
+	}//end newestDifference()
+
+	/**
+	 * One numeric field of a difference, or null when the shift has none.
+	 *
+	 * @param array<string, mixed> $diff The newest difference.
+	 * @param string               $key  The field.
+	 *
+	 * @return float|null The value.
+	 */
+	private function differenceField(array $diff, string $key): ?float {
+		if ($diff === []) {
+			return null;
+		}
+
+		return (float)($diff[$key] ?? 0);
+	}//end differenceField()
 
 	/**
 	 * The outcome word of a shift: open, counted, approved (an exact count),

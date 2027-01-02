@@ -239,19 +239,12 @@ class ClientRiskService implements ClientRiskServiceInterface {
 			return $tally;
 		}
 
-		$now    = ($now ?? new DateTimeImmutable('now'));
+		$run    = ['now' => ($now ?? new DateTimeImmutable('now')), 'register' => $register, 'schema' => $schema];
 		$offset = 0;
 		do {
 			$clients = $this->rows(schemaKey: 'client_schema', filters: [], offset: $offset);
 			foreach ($clients as $client) {
-				$risk    = $this->assess(clientId: $this->rowId(row: $client), client: $client, now: $now);
-				$written = $this->store(client: $client, risk: $risk, register: $register, schema: $schema);
-				$outcome = 'unchanged';
-				if ($written === true) {
-					$outcome = 'written';
-				}
-
-				$tally[$outcome]++;
+				$tally[$this->recomputeOne(client: $client, run: $run)]++;
 			}
 
 			$offset += self::BATCH_SIZE;
@@ -260,6 +253,24 @@ class ClientRiskService implements ClientRiskServiceInterface {
 
 		return $tally;
 	}//end recomputeAll()
+
+	/**
+	 * Assess one client and store the result.
+	 *
+	 * @param array<string, mixed>                                              $client The client row.
+	 * @param array{now: DateTimeImmutable, register: string, schema: string} $run    The moment to judge at, and where the risk is stored.
+	 *
+	 * @return string 'written' when the stored risk changed, else 'unchanged'.
+	 */
+	private function recomputeOne(array $client, array $run): string {
+		$risk    = $this->assess(clientId: $this->rowId(row: $client), client: $client, now: $run['now']);
+		$written = $this->store(client: $client, risk: $risk, register: $run['register'], schema: $run['schema']);
+		if ($written === true) {
+			return 'written';
+		}
+
+		return 'unchanged';
+	}//end recomputeOne()
 
 	/**
 	 * Store a risk on a client unless its level and reasons are what is stored.

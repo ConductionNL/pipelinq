@@ -448,12 +448,10 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 		}
 
 		return $this->savedWorkItem(
-			workItem: [
-				'programme' => trim($programmeId),
-				'domainObjectType' => trim($domainObjectType),
-				'domainObjectRef' => trim($domainObjectRef),
-				'title' => trim($title),
-			]
+			workItem: array_map(
+				'trim',
+				['programme' => $programmeId, 'domainObjectType' => $domainObjectType, 'domainObjectRef' => $domainObjectRef, 'title' => $title]
+			)
 		);
 	}//end linkWork()
 
