@@ -63,7 +63,6 @@
 </template>
 
 <script>
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import ClientAutocomplete from '../../components/widgets/ClientAutocomplete.vue'
 import { leadSourceLabel } from '../../services/leadSourceLabels.js'
@@ -71,7 +70,6 @@ import { initializeStores } from '../../store/store.js'
 import { toText } from '../../utils/widgetText.js'
 import createWidgetMixin from './createWidgetMixin.js'
 import {
-	createWidgetObject,
 	optionValue,
 	readWidgetObjects,
 	widgetObjectsUrl,
@@ -188,24 +186,14 @@ export default {
 			if (!this.form.title) {
 				return
 			}
-			if (!this.config?.lead) {
-				console.error('Lead schema not configured')
-				return
-			}
-
-			this.submitting = true
-			try {
-				const id = await createWidgetObject(this.config.lead, {
-					body: this.leadBody(),
-					failure: 'Failed to create lead',
-				})
-				this.successLink = generateUrl('/apps/pipelinq/leads/' + id)
-				this.success = true
-			} catch (err) {
-				console.error('CreateLeadWidget create error:', err)
-			} finally {
-				this.submitting = false
-			}
+			await this.submitCreated({
+				schema: 'lead',
+				name: 'Lead',
+				widget: 'CreateLeadWidget',
+				path: '/apps/pipelinq/leads/',
+				body: () => this.leadBody(),
+				failure: 'Failed to create lead',
+			})
 		},
 
 		/**
@@ -260,10 +248,7 @@ export default {
 				value: '',
 				source: null,
 			}
-			this.selectedClient = null
-			this.submitted = false
-			this.success = false
-			this.successLink = ''
+			this.clearSubmitState()
 		},
 	},
 }
