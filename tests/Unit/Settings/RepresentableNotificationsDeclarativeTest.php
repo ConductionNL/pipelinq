@@ -45,6 +45,7 @@ class RepresentableNotificationsDeclarativeTest extends TestCase {
 	private const IMPERATIVE_METHODS = [
 		'__construct',
 		'notifyAssignment',
+		'notifyReassignedAway',
 		'notifyTaskCompleted',
 		'notifyTaskAssigned',
 		'notifyTaskReassigned',

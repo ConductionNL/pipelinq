@@ -10742,6 +10742,8 @@
         "Task assigned: {title}": "Task assigned: {title}",
         "Task reassigned to you: %s": "Task reassigned to you: %s",
         "Task reassigned to you: {title}": "Task reassigned to you: {title}",
+        "Request '%1$s' has been reassigned to %2$s": "Request '%1$s' has been reassigned to %2$s",
+        "Request '{title}' has been reassigned to {newAssignee}": "Request '{title}' has been reassigned to {newAssignee}",
         "Task completed: %1$s (%2$s)": "Task completed: %1$s (%2$s)",
         "Task completed: {title}": "Task completed: {title}",
         "Task expired: %1$s (deadline: %2$s)": "Task expired: %1$s (deadline: %2$s)",
