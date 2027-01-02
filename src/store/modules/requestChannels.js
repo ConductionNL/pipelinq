@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import {
-	keepingError,
+	addSettingsTag,
 	loadSettingsTags,
-	replaceTag,
-	sendSettingsTagChange,
+	removeSettingsTag,
+	renameSettingsTag,
 	settingsTagsUrl,
 } from './settingsTags.js'
 
@@ -33,15 +33,7 @@ export const useRequestChannelsStore = defineStore('requestChannels', {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-store/tasks.md#task-39
 		 */
 		async addChannel(name) {
-			return keepingError(this, async () => {
-				const data = await sendSettingsTagChange(API_BASE, {
-					method: 'POST',
-					body: { name },
-					failure: 'Failed to add channel',
-				})
-				this.tags.push(data.tag)
-				return data.tag
-			})
+			return addSettingsTag(this, API_BASE, { name, noun: 'channel' })
 		},
 
 		/**
@@ -49,13 +41,7 @@ export const useRequestChannelsStore = defineStore('requestChannels', {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-store/tasks.md#task-41
 		 */
 		async removeChannel(id) {
-			await keepingError(this, async () => {
-				await sendSettingsTagChange(`${API_BASE}/${id}`, {
-					method: 'DELETE',
-					failure: 'Failed to remove channel',
-				})
-				this.tags = this.tags.filter((t) => t.id !== id)
-			})
+			await removeSettingsTag(this, API_BASE, { id, noun: 'channel' })
 		},
 
 		/**
@@ -64,15 +50,7 @@ export const useRequestChannelsStore = defineStore('requestChannels', {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-store/tasks.md#task-42
 		 */
 		async renameChannel(id, name) {
-			return keepingError(this, async () => {
-				const data = await sendSettingsTagChange(`${API_BASE}/${id}`, {
-					method: 'PUT',
-					body: { name },
-					failure: 'Failed to rename channel',
-				})
-				replaceTag(this, { id, tag: data.tag })
-				return data.tag
-			})
+			return renameSettingsTag(this, API_BASE, { id, name, noun: 'channel' })
 		},
 	},
 })

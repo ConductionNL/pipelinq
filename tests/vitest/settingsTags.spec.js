@@ -14,8 +14,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 
 const {
+	addSettingsTag,
 	keepingError,
 	loadSettingsTags,
+	removeSettingsTag,
+	renameSettingsTag,
 	replaceTag,
 	sendSettingsTagChange,
 	settingsTagsUrl,
@@ -201,5 +204,82 @@ describe('replaceTag', () => {
 		replaceTag(store, { id: 'zzz', tag: { id: 'zzz', name: 'X' } })
 
 		expect(store.tags).toEqual([{ id: 'a', name: 'Web' }])
+	})
+})
+
+describe('addSettingsTag, removeSettingsTag and renameSettingsTag', () => {
+	it('adds the tag the server answered, naming what the list holds when it fails', async () => {
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ success: true, tag: { id: 'n', name: 'Web' } }),
+		})
+		const store = { error: null, tags: [{ id: 'a' }] }
+
+		const added = await addSettingsTag(store, '/list', {
+			name: 'Web',
+			noun: 'source',
+		})
+
+		expect(added).toEqual({ id: 'n', name: 'Web' })
+		expect(store.tags).toEqual([{ id: 'a' }, { id: 'n', name: 'Web' }])
+		expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ name: 'Web' })
+
+		fetch.mockResolvedValueOnce({ ok: false, status: 500 })
+		await expect(
+			addSettingsTag(store, '/list', { name: 'X', noun: 'source' }),
+		).rejects.toThrow('Failed to add source (500)')
+		expect(store.error).toBe('Failed to add source (500)')
+		expect(store.tags).toHaveLength(2)
+	})
+
+	it('removes the tag from the list and the store, and keeps a failure in error', async () => {
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ success: true }),
+		})
+		const store = { error: null, tags: [{ id: 'a' }, { id: 'b' }] }
+
+		await removeSettingsTag(store, '/list', { id: 'a', noun: 'channel' })
+
+		expect(fetch.mock.calls[0][0]).toBe('/list/a')
+		expect(fetch.mock.calls[0][1].method).toBe('DELETE')
+		expect(store.tags).toEqual([{ id: 'b' }])
+
+		fetch.mockResolvedValueOnce({ ok: false, status: 404 })
+		await expect(
+			removeSettingsTag(store, '/list', { id: 'b', noun: 'channel' }),
+		).rejects.toThrow('Failed to remove channel (404)')
+		expect(store.tags).toEqual([{ id: 'b' }])
+	})
+
+	it('renames the tag in place and keeps a failure in error', async () => {
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ success: true, tag: { id: 'a', name: 'New' } }),
+		})
+		const store = { error: null, tags: [{ id: 'a', name: 'Old' }] }
+
+		const renamed = await renameSettingsTag(store, '/list', {
+			id: 'a',
+			name: 'New',
+			noun: 'source',
+		})
+
+		expect(renamed).toEqual({ id: 'a', name: 'New' })
+		expect(store.tags).toEqual([{ id: 'a', name: 'New' }])
+		expect(fetch.mock.calls[0][1].method).toBe('PUT')
+
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ success: false, message: 'Taken' }),
+		})
+		await expect(
+			renameSettingsTag(store, '/list', {
+				id: 'a',
+				name: 'Dup',
+				noun: 'source',
+			}),
+		).rejects.toThrow('Taken')
+		expect(store.error).toBe('Taken')
 	})
 })
