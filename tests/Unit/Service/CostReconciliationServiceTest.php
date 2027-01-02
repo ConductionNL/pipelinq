@@ -54,6 +54,8 @@ use PHPUnit\Framework\Attributes\UsesTrait;
 #[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ProviderCost::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredTenantId::class)]
 class CostReconciliationServiceTest extends TestCase {
 	/** @var ContainerInterface&MockObject */
 	private ContainerInterface $container;
