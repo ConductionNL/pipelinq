@@ -60,6 +60,7 @@ vi.mock('../../src/store/modules/object.js', () => ({
 let subscriptions
 let billing
 let contactLog
+let ticketPageDialog
 let history
 
 beforeAll(async () => {
@@ -72,6 +73,9 @@ beforeAll(async () => {
 		await import('../../src/components/dashboard/BillingCategoryWidget.vue')
 	).default
 	contactLog = (await import('../../src/dialogs/ContactLogDialog.vue')).default
+	ticketPageDialog = (
+		await import('../../src/mixins/ticketPageDialogMixin.js')
+	).default
 	history = (await import('../../src/components/CommunicationHistory.vue')).default
 }, 60000)
 
@@ -283,6 +287,7 @@ describe('ContactLogDialog', () => {
 	 */
 	function ctx(state) {
 		return {
+			...ticketPageDialog.methods,
 			...contactLog.methods,
 			ticketId: 't1',
 			ticket: null,
