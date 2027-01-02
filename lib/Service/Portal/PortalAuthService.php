@@ -114,12 +114,9 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 * whether a second factor is still required (half-open session) or the
 	 * login is complete (full session token).
 	 *
-	 * @param string $email The login email.
-	 * @param string $password The plaintext password.
-	 * @param string $tenantId The resolved tenant id.
-	 * @param string|null $totpCode An optional TOTP code provided up-front.
-	 * @param string $ipHash Hash of the client IP.
-	 * @param string $userAgentHash Hash of the client user agent.
+	 * @param array{email: string, password: string, tenantId: string, totpCode: string|null} $credentials The login email, the
+	 *        plaintext password, the resolved tenant id and an optional TOTP code provided up-front.
+	 * @param array{ipHash: string, userAgentHash: string} $client Hash of the client IP and of the client user agent.
 	 *
 	 * @return array{status: string, mfaRequired: bool, accountId: string, token?: string, sessionId?: string, mfaSecret?: string, otpauthUri?: string}
 	 *
@@ -131,19 +128,15 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 *   audit are all unspecified
 	 */
 	#[Override]
-	public function login(
-		string $email,
-		string $password,
-		string $tenantId,
-		?string $totpCode,
-		string $ipHash,
-		string $userAgentHash,
-	): array {
+	public function login(array $credentials, array $client): array {
 		$this->repository->requireWritable();
-		$run = new PortalLoginRun(tenantId: $tenantId, client: new PortalClient(ipHash: $ipHash, userAgentHash: $userAgentHash));
-		$this->authenticate(run: $run, credentials: ['email' => $email, 'password' => $password]);
+		$run = new PortalLoginRun(
+			tenantId: $credentials['tenantId'],
+			client: new PortalClient(ipHash: $client['ipHash'], userAgentHash: $client['userAgentHash'])
+		);
+		$this->authenticate(run: $run, credentials: ['email' => $credentials['email'], 'password' => $credentials['password']]);
 
-		return $this->loggedIn(run: $run, totpCode: $totpCode);
+		return $this->loggedIn(run: $run, totpCode: $credentials['totpCode']);
 	}//end login()
 
 	/**

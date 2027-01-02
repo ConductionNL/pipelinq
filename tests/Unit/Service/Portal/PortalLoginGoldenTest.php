@@ -138,7 +138,10 @@ class PortalLoginGoldenTest extends TestCase {
 		);
 
 		try {
-			$outcome = ['result' => $auth->login(($case['email'] ?? 'jan@pietersen.nl'), ($case['password'] ?? 'secret-pw'), 'tenant-a', ($case['code'] ?? null), 'ip-hash', 'ua-hash')];
+			$outcome = ['result' => $auth->login(
+				['email' => ($case['email'] ?? 'jan@pietersen.nl'), 'password' => ($case['password'] ?? 'secret-pw'), 'tenantId' => 'tenant-a', 'totpCode' => ($case['code'] ?? null)],
+				['ipHash' => 'ip-hash', 'userAgentHash' => 'ua-hash']
+			)];
 		} catch (PortalException $e) {
 			$outcome = ['refused' => [$e->getStatus(), $e->getErrorCode(), $e->getMessage()]];
 		}
