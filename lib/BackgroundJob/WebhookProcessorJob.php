@@ -188,12 +188,12 @@ class WebhookProcessorJob extends TimedJob {
 	 */
 	private function dispatchRow(array $row): array {
 		try {
-			return $this->dispatchChannel(
-				channel: (string)($row['channel'] ?? ''),
-				body: (string)($row['rawBody'] ?? ''),
-				signature: (string)($row['signature'] ?? ''),
-				providerId: (string)($row['providerId'] ?? '')
-			);
+			$inbound = [
+				'rawBody' => (string)($row['rawBody'] ?? ''),
+				'signature' => (string)($row['signature'] ?? ''),
+				'providerId' => (string)($row['providerId'] ?? ''),
+			];
+			return $this->dispatchChannel(channel: (string)($row['channel'] ?? ''), inbound: $inbound);
 		} catch (Throwable $e) {
 			return $this->dispatchFailed(row: $row, error: $e);
 		}
@@ -257,28 +257,18 @@ class WebhookProcessorJob extends TimedJob {
 	/**
 	 * Dispatch a webhook to the adapter matching its channel.
 	 *
-	 * @param string $channel Channel identifier.
-	 * @param string $body Raw request body.
-	 * @param string $signature Provider signature header.
-	 * @param string $providerId Provider message identifier.
+	 * @param string                $channel Channel identifier.
+	 * @param array<string, string> $inbound `rawBody` (raw request body), `signature` (provider signature header) and `providerId` (provider message identifier).
 	 *
 	 * @return array<string, mixed> Adapter result (unknownChannel when unmatched).
 	 */
-	private function dispatchChannel(string $channel, string $body, string $signature, string $providerId): array {
+	private function dispatchChannel(string $channel, array $inbound): array {
 		if ($channel === 'whatsapp') {
-			return $this->whatsAppAdapter->handleInboundWebhook(
-				rawBody: $body,
-				signature: $signature,
-				providerId: $providerId,
-			);
+			return $this->whatsAppAdapter->handleInboundWebhook(...$inbound);
 		}
 
 		if ($channel === 'sms') {
-			return $this->smsAdapter->handleInboundWebhook(
-				rawBody: $body,
-				signature: $signature,
-				providerId: $providerId,
-			);
+			return $this->smsAdapter->handleInboundWebhook(...$inbound);
 		}
 
 		return ['status' => 'unknownChannel'];
