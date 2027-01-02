@@ -21,25 +21,24 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Service\Portal\PortalDelegationService;
 use OCA\Pipelinq\Service\Portal\PortalInvoiceService;
-use OCA\Pipelinq\Service\Portal\PortalOrderService;
 use OCA\Pipelinq\Service\Portal\PortalScopeResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Both facades read posTransaction rows of the account's own client and of
+ * The invoice facade reads posTransaction rows of the account's own client and of
  * clients that delegated `view-invoices`, and refuse every other row. This pins
- * which ids each facade returns, list and by id, own and delegated.
+ * which ids the facade returns, list and by id, own and delegated.
  */
 class PortalPosFacadeGoldenTest extends TestCase {
 	/**
-	 * Run the same scenario through both facades.
+	 * Run the scenario through the invoice facade.
 	 *
 	 * @return void
 	 */
 	public function testOwnDelegatedAndRefusedRows(): void {
-		foreach ([PortalOrderService::class, PortalInvoiceService::class] as $class) {
+		foreach ([PortalInvoiceService::class] as $class) {
 			$portalRepo = new FakePortalObjectRepository(InstalledAppConfig::wire($this->createMock(IAppConfig::class)));
 			$reader = new FakeMainRegisterReader(InstalledAppConfig::wire($this->createMock(IAppConfig::class)));
 			$time = $this->createMock(ITimeFactory::class);

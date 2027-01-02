@@ -10,7 +10,7 @@
 
 ## 2. Register
 
-- [ ] 2.1 `47-desk-appointments.json`: the `appointmentLocation` schema and the new properties on service, resource and booking, all optional (REQ-APT-DESK-001).
+- [x] 2.1 `47-desk-appointments.json`: the `appointmentLocation` schema and the new properties on service, resource and booking, all optional (REQ-APT-DESK-001).
 
 ## 3. Availability
 

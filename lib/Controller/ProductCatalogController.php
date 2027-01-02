@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -86,9 +87,10 @@ class ProductCatalogController extends Controller {
 	/**
 	 * Look up a product by barcode (product or variant barcode).
 	 *
-	 * @return JSONResponse The matching product, or 404 when none matches.
+	 * @return JSONResponse The matching product, 404 when none matches, or 409 naming the products when more than one carries the barcode.
 	 *
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
 	#[NoAdminRequired]
 	public function lookupBarcode(): JSONResponse {
@@ -99,27 +101,52 @@ class ProductCatalogController extends Controller {
 
 		$barcode = (string)$this->request->getParam('barcode', '');
 
-		return $this->run(
-			action: function () use ($barcode): array {
-				$product = $this->service->lookupByBarcode(barcode: $barcode);
-				if ($product === null) {
-					throw new OCSNotFoundException(
-						$this->l10n->t('No product found for barcode %s', [$barcode])
-					);
-				}
-
-				// Surface the matched variant index (null on a top-level match)
-				// so the client can address the variant without re-searching.
-				$variantIndex = null;
-				if (isset($product['matchedVariantIndex']) === true) {
-					$variantIndex = (int)$product['matchedVariantIndex'];
-				}
-
-				return ['product' => $product, 'variantIndex' => $variantIndex];
-			},
-			label: 'lookupBarcode'
+		return $this->posResponses()->run(
+			respond: fn (): JSONResponse => $this->lookupAnswer(barcode: $barcode),
+			logLabel: 'ProductCatalogController::lookupBarcode'
 		);
 	}//end lookupBarcode()
+
+	/**
+	 * The answer for one scanned barcode: the product, 404, or 409 naming the products that share it.
+	 *
+	 * @param string $barcode The scanned barcode.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private function lookupAnswer(string $barcode): JSONResponse {
+		try {
+			$product = $this->service->lookupByBarcode(barcode: $barcode);
+		} catch (AmbiguousBarcodeException $e) {
+			$body = ['status' => 'ambiguous', 'barcode' => $e->getBarcode(), 'products' => $e->getProducts()];
+			return new JSONResponse($body, Http::STATUS_CONFLICT);
+		}
+
+		if ($product === null) {
+			throw new OCSNotFoundException($this->l10n->t('No product found for barcode %s', [$barcode]));
+		}
+
+		return new JSONResponse(['product' => $product, 'variantIndex' => self::matchedVariantIndex(product: $product)]);
+	}//end lookupAnswer()
+
+	/**
+	 * The index of the variant a scan matched, or null on a top-level match.
+	 *
+	 * @param array<string, mixed> $product The matched product.
+	 *
+	 * @return int|null The zero-based variant index, or null.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private static function matchedVariantIndex(array $product): ?int {
+		if (isset($product['matchedVariantIndex']) === true) {
+			return (int)$product['matchedVariantIndex'];
+		}
+
+		return null;
+	}//end matchedVariantIndex()
 
 	/**
 	 * Resolve the server-authoritative effective unit price for a product.

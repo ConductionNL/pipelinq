@@ -26,7 +26,7 @@
   - CnDetailPage renders above the section, so the section never repeats it.
   - Inside it two h4 headings keep the two directions apart: "Replies from
   - the customer" over `portalReplies` (what the resident wrote, see
-  - DossierQuestionService::reply and PortalRequestService::addReply) and
+  - DossierQuestionService::reply and the portal reply code) and
   - "Answer to the customer" over the employee's own message. A single
   - "Answer to the customer" frame put the resident's words under the
   - employee's heading (Woo round 5).

@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\Controller\PortalContractController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractSignature::class)]
-#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractAnswer::class)]
 #[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
 #[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]

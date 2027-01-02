@@ -4,13 +4,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The customer portal's own views, driven through their methods against a
- * stubbed portalApi: delegations and the embeddable widget's messages to its
- * host page.
+ * stubbed portalApi: the delegations page.
  *
  * @spec exclude client-side behaviour of the customer portal views; no requirement governs it (customer-portal)
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) =>
@@ -28,14 +27,9 @@ const portalApi = vi.hoisted(() => ({
 }))
 const tokens = vi.hoisted(() => ({ setToken: vi.fn(), getToken: vi.fn() }))
 vi.mock('../../src/portal/portalApi.js', () => ({ portalApi, ...tokens }))
-vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({
-	default: { name: 'PortalDashboard', render: () => null },
-}))
 
 const { default: PortalDelegations } =
 	await import('../../src/portal/views/PortalDelegations.vue')
-const { default: PortalWidget } =
-	await import('../../src/portal/views/PortalWidget.vue')
 
 /**
  * A component's `this`: its data, bound methods and computed getters.
@@ -118,71 +112,5 @@ describe('PortalDelegations', () => {
 		portalApi.revokeDelegation.mockRejectedValue(new Error('Not yours.'))
 		await vm.revoke({ id: 'd3' })
 		expect(vm.error).toBe('Not yours.')
-	})
-})
-
-describe('PortalWidget', () => {
-	const top = window.top
-
-	afterEach(() => {
-		Object.defineProperty(window, 'top', { value: top, configurable: true })
-		vi.restoreAllMocks()
-	})
-
-	it('posts its height and the logout to the host page only when embedded', () => {
-		const post = vi
-			.spyOn(window.parent, 'postMessage')
-			.mockImplementation(() => {})
-		const vm = context(PortalWidget, { $refs: { root: { scrollHeight: 420 } } })
-		expect(vm.isEmbedded).toBe(false)
-		vm.postResize()
-		vm.onLogout()
-		expect(post).not.toHaveBeenCalled()
-
-		Object.defineProperty(window, 'top', { value: {}, configurable: true })
-		expect(vm.isEmbedded).toBe(true)
-		vm.postResize()
-		vm.onLogout()
-		expect(post.mock.calls).toEqual([
-			[{ type: 'portal:resize', height: 420 }, '*'],
-			[{ type: 'portal:logout' }, '*'],
-		])
-	})
-
-	it('an embedded widget without its root posts no height', () => {
-		const post = vi
-			.spyOn(window.parent, 'postMessage')
-			.mockImplementation(() => {})
-		Object.defineProperty(window, 'top', { value: {}, configurable: true })
-		context(PortalWidget, { $refs: {} }).postResize()
-		expect(post).not.toHaveBeenCalled()
-	})
-
-	it('follows its own size once mounted and stops when unmounted', () => {
-		const observed = []
-		const disconnect = vi.fn()
-		vi.stubGlobal(
-			'ResizeObserver',
-			class {
-				constructor(callback) {
-					this.callback = callback
-				}
-
-				observe(el) {
-					observed.push(el)
-				}
-
-				disconnect() {
-					disconnect()
-				}
-			},
-		)
-		const root = { scrollHeight: 10 }
-		const vm = context(PortalWidget, { $refs: { root } })
-		PortalWidget.mounted.call(vm)
-		expect(observed).toEqual([root])
-		PortalWidget.beforeUnmount.call(vm)
-		expect(disconnect).toHaveBeenCalledTimes(1)
-		vi.unstubAllGlobals()
 	})
 })

@@ -579,10 +579,6 @@ const ServiceDetailView = lazyComponent(
 	() => import('./views/bookings/ServiceDetail.vue'),
 	'ServiceDetailView',
 )
-const KccAgentPanelView = lazyComponent(
-	() => import('./views/kcc/KccAgentPanel.vue'),
-	'KccAgentPanelView',
-)
 const ContractInvoicingSection = lazyComponent(
 	() => import('./views/contracts/ContractInvoicingSection.vue'),
 	'ContractInvoicingSection',
@@ -1514,11 +1510,6 @@ const registry = {
 		kind: 'actions',
 		component: ExportDestinationTestAction,
 		_note: 'The Test connection button of the ExportDestinationDetail form page: calls the export controller for the destination in the route, which a manifest form page cannot declare.',
-	},
-	KccAgentPanelView: {
-		kind: 'page',
-		component: KccAgentPanelView,
-		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
 	},
 	ExportRunDetailView: {
 		kind: 'page',

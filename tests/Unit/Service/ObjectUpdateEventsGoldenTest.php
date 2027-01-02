@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every dispatcher call (by name, arguments by name) that an update of a
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\ObjectEventHandlerService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ObjectUpdateDiffService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectUpdateEventsGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ObjectUpdateEventsGolden.json';
 
