@@ -1,0 +1,579 @@
+{
+	"$comment": "pipelinq's desk appointments in the Zuiddrecht set: two offices with their opening hours and closing days, a desk and two members of staff at each, the passport, identity card and moving services residents book, and a booking at each office, as the Afspraak maken page draws them.",
+	"objects": [
+		{
+			"key": "locatie-stadskantoor",
+			"register": "pipelinq",
+			"schema": "appointmentLocation",
+			"data": {
+				"name": "Stadskantoor",
+				"address": "Stationsplein 1, 3311 AB Zuiddrecht",
+				"timeZone": "Europe/Amsterdam",
+				"openingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "20:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "12:30"
+					}
+				],
+				"closingDays": [
+					{
+						"date": "{{date:8}}",
+						"reason": "Teamdag gemeente"
+					}
+				],
+				"status": "active"
+			}
+		},
+		{
+			"key": "locatie-wijkpost-noord",
+			"register": "pipelinq",
+			"schema": "appointmentLocation",
+			"data": {
+				"name": "Wijkpost Noord",
+				"address": "Noordlaan 12, 3312 CD Zuiddrecht",
+				"timeZone": "Europe/Amsterdam",
+				"openingHours": [
+					{
+						"day": "tuesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "09:00",
+						"closeTime": "13:00"
+					}
+				],
+				"closingDays": [
+					{
+						"date": "{{date:8}}",
+						"reason": "Teamdag gemeente"
+					},
+					{
+						"date": "{{date:9}}",
+						"reason": "Wijkpost gesloten voor verbouwing"
+					}
+				],
+				"status": "active"
+			}
+		},
+		{
+			"key": "resource-loket-stadskantoor-1",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Loket 1, stadskantoor",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-stadskantoor.id}}",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-loket-stadskantoor-2",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Loket 2, stadskantoor",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-stadskantoor.id}}",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-medewerker-stadskantoor-amina",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Amina El Idrissi",
+				"type": "staff",
+				"skills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-stadskantoor.id}}",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-medewerker-stadskantoor-rob",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Rob van Dijk",
+				"type": "staff",
+				"skills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-stadskantoor.id}}",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-loket-wijkpost-1",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Loket 1, wijkpost noord",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-wijkpost-noord.id}}",
+				"workingHours": [
+					{
+						"day": "tuesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-loket-wijkpost-2",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Loket 2, wijkpost noord",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-wijkpost-noord.id}}",
+				"workingHours": [
+					{
+						"day": "tuesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-medewerker-wijkpost-lotte",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Lotte Mulder",
+				"type": "staff",
+				"skills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-wijkpost-noord.id}}",
+				"workingHours": [
+					{
+						"day": "tuesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "resource-medewerker-wijkpost-yusuf",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Yusuf Demir",
+				"type": "staff",
+				"skills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"locationId": "{{object:locatie-wijkpost-noord.id}}",
+				"workingHours": [
+					{
+						"day": "tuesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "09:00",
+						"closeTime": "16:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "dienst-paspoort-aanvragen",
+			"register": "pipelinq",
+			"schema": "appointmentService",
+			"data": {
+				"name": "Paspoort aanvragen",
+				"description": "Vraag een paspoort aan bij een van onze twee locaties.",
+				"durationMinutes": 20,
+				"bufferBeforeMinutes": 0,
+				"bufferAfterMinutes": 5,
+				"bookableOnline": true,
+				"requiredResourceTypes": [
+					"staff",
+					"room"
+				],
+				"requiredSkills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"requiresDeposit": false,
+				"cancellationPolicy": "free",
+				"currency": "EUR",
+				"status": "active",
+				"locationIds": [
+					"{{object:locatie-stadskantoor.id}}",
+					"{{object:locatie-wijkpost-noord.id}}"
+				],
+				"maxPersons": 4,
+				"minutesPerExtraPerson": 10,
+				"documentsToBring": [
+					"Pasfoto van minder dan 6 maanden oud",
+					"Uw huidige paspoort of identiteitskaart"
+				]
+			}
+		},
+		{
+			"key": "dienst-identiteitskaart-aanvragen",
+			"register": "pipelinq",
+			"schema": "appointmentService",
+			"data": {
+				"name": "Identiteitskaart aanvragen",
+				"description": "Vraag een identiteitskaart aan bij een van onze twee locaties.",
+				"durationMinutes": 20,
+				"bufferBeforeMinutes": 0,
+				"bufferAfterMinutes": 5,
+				"bookableOnline": true,
+				"requiredResourceTypes": [
+					"staff",
+					"room"
+				],
+				"requiredSkills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"requiresDeposit": false,
+				"cancellationPolicy": "free",
+				"currency": "EUR",
+				"status": "active",
+				"locationIds": [
+					"{{object:locatie-stadskantoor.id}}",
+					"{{object:locatie-wijkpost-noord.id}}"
+				],
+				"maxPersons": 4,
+				"minutesPerExtraPerson": 10,
+				"documentsToBring": [
+					"Pasfoto van minder dan 6 maanden oud",
+					"Uw huidige paspoort of identiteitskaart"
+				]
+			}
+		},
+		{
+			"key": "dienst-verhuizing-doorgeven",
+			"register": "pipelinq",
+			"schema": "appointmentService",
+			"data": {
+				"name": "Verhuizing doorgeven",
+				"description": "Geef uw verhuizing door, ook voor uw gezin.",
+				"durationMinutes": 15,
+				"bufferBeforeMinutes": 0,
+				"bufferAfterMinutes": 5,
+				"bookableOnline": true,
+				"requiredResourceTypes": [
+					"staff",
+					"room"
+				],
+				"requiredSkills": [
+					"burgerzaken",
+					"identiteitscontrole"
+				],
+				"requiresDeposit": false,
+				"cancellationPolicy": "free",
+				"currency": "EUR",
+				"status": "active",
+				"locationIds": [
+					"{{object:locatie-stadskantoor.id}}",
+					"{{object:locatie-wijkpost-noord.id}}"
+				],
+				"maxPersons": 6,
+				"minutesPerExtraPerson": 5,
+				"documentsToBring": [
+					"Een geldig identiteitsbewijs",
+					"Huurcontract of koopakte van het nieuwe adres"
+				]
+			}
+		},
+		{
+			"key": "booking-loket-paspoort-stadskantoor",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:client-henk.id}}",
+				"serviceId": "{{object:dienst-paspoort-aanvragen.id}}",
+				"startAt": "{{datetime:7 10:00}}",
+				"endAt": "{{datetime:7 10:20}}",
+				"status": "confirmed",
+				"source": "portal",
+				"locationId": "{{object:locatie-stadskantoor.id}}",
+				"persons": 1,
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:resource-medewerker-stadskantoor-amina.id}}",
+						"startAt": "{{datetime:7 10:00}}",
+						"endAt": "{{datetime:7 10:20}}"
+					},
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:resource-loket-stadskantoor-1.id}}",
+						"startAt": "{{datetime:7 10:00}}",
+						"endAt": "{{datetime:7 10:20}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "booking-loket-verhuizing-stadskantoor",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:client-sanne.id}}",
+				"serviceId": "{{object:dienst-verhuizing-doorgeven.id}}",
+				"startAt": "{{datetime:10 14:00}}",
+				"endAt": "{{datetime:10 14:25}}",
+				"status": "confirmed",
+				"source": "portal",
+				"locationId": "{{object:locatie-stadskantoor.id}}",
+				"persons": 2,
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:resource-medewerker-stadskantoor-rob.id}}",
+						"startAt": "{{datetime:10 14:00}}",
+						"endAt": "{{datetime:10 14:25}}"
+					},
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:resource-loket-stadskantoor-2.id}}",
+						"startAt": "{{datetime:10 14:00}}",
+						"endAt": "{{datetime:10 14:25}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "booking-loket-idkaart-wijkpost",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:client-fatima.id}}",
+				"serviceId": "{{object:dienst-identiteitskaart-aanvragen.id}}",
+				"startAt": "{{datetime:11 09:30}}",
+				"endAt": "{{datetime:11 09:50}}",
+				"status": "confirmed",
+				"source": "portal",
+				"locationId": "{{object:locatie-wijkpost-noord.id}}",
+				"persons": 1,
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:resource-medewerker-wijkpost-lotte.id}}",
+						"startAt": "{{datetime:11 09:30}}",
+						"endAt": "{{datetime:11 09:50}}"
+					},
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:resource-loket-wijkpost-1.id}}",
+						"startAt": "{{datetime:11 09:30}}",
+						"endAt": "{{datetime:11 09:50}}"
+					}
+				]
+			}
+		}
+	]
+}
