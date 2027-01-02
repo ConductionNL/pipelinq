@@ -119,7 +119,7 @@ class TimeEntryWipController extends Controller {
 			return new JSONResponse(['error' => 'Time entry not found.'], 404);
 		}
 
-		return $this->redispatch(register: $register, schema: $schema, uuid: $uuid, entry: $entry);
+		return $this->redispatch(target: ['register' => $register, 'schema' => $schema, 'uuid' => $uuid], entry: $entry);
 	}//end retry()
 
 	/**
@@ -144,16 +144,14 @@ class TimeEntryWipController extends Controller {
 	/**
 	 * Re-dispatch a loaded time entry and persist each status it passes through.
 	 *
-	 * @param string $register The register id.
-	 * @param string $schema The schema id.
-	 * @param string $uuid The time entry UUID.
+	 * @param array{register: string, schema: string, uuid: string} $target The register id, schema id and time entry UUID.
 	 * @param array<string, mixed> $entry The time entry data.
 	 *
 	 * @return JSONResponse The new WIP sync status.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
-	private function redispatch(string $register, string $schema, string $uuid, array $entry): JSONResponse {
+	private function redispatch(array $target, array $entry): JSONResponse {
 		// Idempotency: already synced entries are returned as-is without re-dispatch
 		// (REQ-WIP-001 idempotent scenario). The caller sees the current status,
 		// no duplicate event is emitted.
@@ -163,13 +161,13 @@ class TimeEntryWipController extends Controller {
 
 		// Reset to pending before re-dispatch (REQ-WIP-003 manual retry).
 		$entry['wipSyncStatus'] = 'pending';
-		$this->saveObjectData(register: $register, schema: $schema, uuid: $uuid, data: $entry);
+		$this->saveObjectData(register: $target['register'], schema: $target['schema'], uuid: $target['uuid'], data: $entry);
 
 		if ($this->dispatchEntry(entry: $entry) === true) {
-			return $this->markSynced(register: $register, schema: $schema, uuid: $uuid, entry: $entry);
+			return $this->markSynced(target: $target, entry: $entry);
 		}
 
-		return $this->markFailed(register: $register, schema: $schema, uuid: $uuid, entry: $entry);
+		return $this->markFailed(target: $target, entry: $entry);
 	}//end redispatch()
 
 	/**
@@ -214,19 +212,17 @@ class TimeEntryWipController extends Controller {
 	/**
 	 * Mark an entry synced, persist it and build the response.
 	 *
-	 * @param string $register The register id.
-	 * @param string $schema The schema id.
-	 * @param string $uuid The time entry UUID.
+	 * @param array{register: string, schema: string, uuid: string} $target The register id, schema id and time entry UUID.
 	 * @param array<string, mixed> $entry The time entry data.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
-	private function markSynced(string $register, string $schema, string $uuid, array $entry): JSONResponse {
+	private function markSynced(array $target, array $entry): JSONResponse {
 		$entry['wipSyncStatus'] = 'synced';
 		$entry['wipSyncedAt'] = $this->wipService->now();
-		$this->saveObjectData(register: $register, schema: $schema, uuid: $uuid, data: $entry);
+		$this->saveObjectData(register: $target['register'], schema: $target['schema'], uuid: $target['uuid'], data: $entry);
 
 		return new JSONResponse(
 			[
@@ -240,18 +236,16 @@ class TimeEntryWipController extends Controller {
 	/**
 	 * Mark an entry failed, persist it and build the 502 response.
 	 *
-	 * @param string $register The register id.
-	 * @param string $schema The schema id.
-	 * @param string $uuid The time entry UUID.
+	 * @param array{register: string, schema: string, uuid: string} $target The register id, schema id and time entry UUID.
 	 * @param array<string, mixed> $entry The time entry data.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
-	private function markFailed(string $register, string $schema, string $uuid, array $entry): JSONResponse {
+	private function markFailed(array $target, array $entry): JSONResponse {
 		$entry['wipSyncStatus'] = 'failed';
-		$this->saveObjectData(register: $register, schema: $schema, uuid: $uuid, data: $entry);
+		$this->saveObjectData(register: $target['register'], schema: $target['schema'], uuid: $target['uuid'], data: $entry);
 
 		return new JSONResponse(
 			[
