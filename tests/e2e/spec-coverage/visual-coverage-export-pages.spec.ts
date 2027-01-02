@@ -17,7 +17,7 @@
  * All five pages are `type: "custom"` manifest entries, so the route maps
  * straight onto the .vue file rather than onto the manifest renderer:
  *
- *   /export/destinations       ExportDestinationsView   ExportDestinations.vue
+ *   /export/destinations       manifest index page (ExportDestinations)
  *   /export/destinations/new   manifest form page (ExportDestinationNew)
  *   /export/jobs/new           ExportJobFormView        ExportJobForm.vue
  *   /export/runs               ExportRunsView           ExportRuns.vue
@@ -91,8 +91,8 @@ function indexTitle(page: Page) {
 		.first()
 }
 
-// ── src/views/export/ExportDestinations.vue — route `/export/destinations` ────
-test('ExportDestinations: /export/destinations mounts src/views/export/ExportDestinations.vue', async ({
+// ── ExportDestinations — manifest index page on `/export/destinations` ─────────
+test('ExportDestinations: /export/destinations is a manifest index page', async ({
 	page,
 }) => {
 	await openSpaRoute(page, '/export/destinations')

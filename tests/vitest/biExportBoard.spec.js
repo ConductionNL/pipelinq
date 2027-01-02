@@ -52,9 +52,9 @@ describe('the BI export pages (pl2 PqBiExport)', () => {
 			['Destinations', 'ExportDestinations'],
 			['Runs', 'ExportRuns'],
 		])
-		for (const name of ['ExportJobs.vue', 'ExportDestinations.vue']) {
-			expect(view(name), name).toContain(':pageTabs="pageTabs"')
-		}
+		expect(view('ExportJobs.vue')).toContain(':pageTabs="pageTabs"')
+		const destinations = manifest.pages.find((page) => page.id === 'ExportDestinations')
+		expect(destinations.config.pageTabs).toEqual(runs.config.pageTabs)
 	})
 
 	it("puts Test run in each job's row menu, the outlined ⋯ the board draws", () => {

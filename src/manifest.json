@@ -14088,14 +14088,42 @@
 		},
 		{
 			"id": "ExportDestinations",
-			"_note": "ExportDestinations.vue is a CnIndexPage specialised for export destinations with a connection-test action in the header; kept as a host-app component while that test-connection action lives outside the library.",
+			"_note": "The export destination list is an index page over the exportDestination schema. New destination goes to the ExportDestinationNew page, a row opens ExportDestinationDetail, and Test connection is a row action that calls the registered testExportDestination handler, which reports a valid or a failed connection (story pipelinq#6992).",
 			"route": "/export/destinations",
-			"type": "custom",
+			"type": "index",
 			"title": "Export destinations",
-			"component": "ExportDestinationsView",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportDestination"
+				"schema": "exportDestination",
+				"description": "Data-warehouse and object-storage targets for BI exports",
+				"showAdd": false,
+				"showFormDialog": false,
+				"showCopyAction": false,
+				"showEditAction": false,
+				"rowRoute": "ExportDestinationDetail",
+				"emptyText": "No destinations yet",
+				"headerActions": [
+					{
+						"id": "new-destination",
+						"label": "New destination",
+						"handler": "navigate",
+						"route": "ExportDestinationNew",
+						"icon": "Plus"
+					}
+				],
+				"pageTabs": [
+					{ "id": "jobs", "label": "Jobs", "route": "ExportJobs", "countFrom": { "register": "pipelinq", "schema": "exportJob" } },
+					{ "id": "destinations", "label": "Destinations", "route": "ExportDestinations", "countFrom": { "register": "pipelinq", "schema": "exportDestination" } },
+					{ "id": "runs", "label": "Runs", "route": "ExportRuns", "countFrom": { "register": "pipelinq", "schema": "exportRun" } }
+				],
+				"actions": [
+					{
+						"id": "test-connection",
+						"label": "Test connection",
+						"handler": "testExportDestination"
+					}
+				],
+				"columns": ["name", "type", "connectorSourceId", "validationStatus", "lastValidatedAt"]
 			}
 		},
 		{
