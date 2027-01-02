@@ -70,7 +70,7 @@ final class AgentPanelRows {
 	 * @param array<string, mixed>|null $call     The focused call, or null without one.
 	 * @param string                    $absence  Why there is no call (an ABSENT_* constant); read only without one.
 	 *
-	 * @return array{caller: array<string, mixed>, items: array<int, array<string, string>>} The rows.
+	 * @return array{caller: array<string, mixed>, items: array<int, array<string, string>>} Rows.
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
