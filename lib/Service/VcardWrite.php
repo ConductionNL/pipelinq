@@ -37,10 +37,12 @@ final class VcardWrite {
 	 *
 	 * @param array<string, mixed> $properties  The vCard properties.
 	 * @param string|null          $existingUid The linked card UID, if any.
+	 * @param string|null          $mintKey     The object id a fresh UID is derived from when the linked card is gone; null keeps the UID.
 	 */
 	public function __construct(
 		public readonly array $properties,
 		public readonly ?string $existingUid,
+		public readonly ?string $mintKey=null,
 	) {
 	}//end __construct()
 

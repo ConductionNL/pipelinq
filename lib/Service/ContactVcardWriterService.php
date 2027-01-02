@@ -74,7 +74,12 @@ class ContactVcardWriterService {
 	 */
 	public function writeToAddressBook(array $properties, array $objData, string $objectType): ?string {
 		$existingUid = $objData['contactsUid'] ?? null;
-		$write = new VcardWrite(properties: $properties, existingUid: $existingUid);
+		$mintKey = (string)($objData['id'] ?? $objData['@self']['id'] ?? '');
+		if ($mintKey === '') {
+			$mintKey = null;
+		}
+
+		$write = new VcardWrite(properties: $properties, existingUid: $existingUid, mintKey: $mintKey);
 		$target = $this->writableTarget(write: $write, noBooksMessage: 'Pipelinq: No addressbooks available for sync');
 		if ($target === null) {
 			return null;
@@ -85,9 +90,9 @@ class ContactVcardWriterService {
 			return null;
 		}
 
-		$contactsUid = $this->extractContactsUid(result: $created['result'], existingUid: $existingUid);
+		$contactsUid = $this->extractContactsUid(result: $created['result'], existingUid: $target[1]['UID'] ?? null);
 
-		if ($contactsUid !== null && $write->isLinked() === false) {
+		if ($contactsUid !== null && $contactsUid !== $existingUid) {
 			$this->storeContactsUidOnObject(updateData: array_replace($objData, ['contactsUid' => $contactsUid]), objectType: $objectType);
 		}
 
@@ -229,8 +234,54 @@ class ContactVcardWriterService {
 			return [$book, $properties];
 		}
 
+		if ($write->mintKey !== null) {
+			return $this->mintedTarget(addressBooks: $addressBooks, write: $write);
+		}
+
 		return $this->firstWritableTarget(addressBooks: $addressBooks, properties: $properties);
 	}//end linkedOrWritableTarget()
+
+	/**
+	 * The target for a linked card that is gone: a fresh UID, never the deleted one.
+	 *
+	 * The fresh UID is derived from the object id and the stale UID, so a save whose
+	 * store-back failed finds the card it made (by URI) instead of making a second one.
+	 *
+	 * @param array<int, mixed> $addressBooks The user's addressbooks.
+	 * @param VcardWrite        $write        The vCard properties, the stale UID and the object id.
+	 *
+	 * @return array{0: mixed, 1: array<string, mixed>}|null The addressbook and properties, carrying the fresh UID.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
+	 */
+	private function mintedTarget(array $addressBooks, VcardWrite $write): array|null {
+		$fresh = $this->freshUid(objectId: (string)$write->mintKey, staleUid: (string)$write->existingUid);
+		$properties = $write->properties;
+		$properties['UID'] = $fresh;
+		foreach ($addressBooks as $book) {
+			$uri = $this->findCardUri(addressBook: $book, uid: $fresh);
+			if ($uri !== null && $this->isWritable(addressBook: $book) === true) {
+				$properties['URI'] = $uri;
+				return [$book, $properties];
+			}
+		}
+
+		return $this->firstWritableTarget(addressBooks: $addressBooks, properties: $properties);
+	}//end mintedTarget()
+
+	/**
+	 * A UID (name-based, version 5 layout) for the replacement of a deleted card.
+	 *
+	 * @param string $objectId The Pipelinq object id.
+	 * @param string $staleUid The UID of the card that is gone.
+	 *
+	 * @return string The new UID, different from the stale one.
+	 */
+	private function freshUid(string $objectId, string $staleUid): string {
+		$hex = substr(sha1('pipelinq-contact:'.$objectId.':'.$staleUid), 0, 32);
+		$variant = dechex((hexdec($hex[16]) & 0x3) | 0x8);
+		return substr($hex, 0, 8).'-'.substr($hex, 8, 4).'-5'.substr($hex, 13, 3).'-'.$variant.substr($hex, 17, 3).'-'.substr($hex, 20, 12);
+	}//end freshUid()
 
 	/**
 	 * The first writable addressbook; null (logged) when there is none.
@@ -383,7 +434,7 @@ class ContactVcardWriterService {
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'Pipelinq: Failed to store contactsUid back on object',
-				['exception' => $e->getMessage()]
+				['exception' => $e->getMessage(), 'id' => ($updateData['id'] ?? $updateData['@self']['id'] ?? null)]
 			);
 		}//end try
 	}//end storeContactsUidOnObject()
