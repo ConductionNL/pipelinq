@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CtiServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,14 +45,12 @@ class CtiEscalationQueueController extends Controller {
 	 *
 	 * @param IRequest                $request     The request.
 	 * @param CtiServiceInterface              $ctiService  The CTI service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private CtiServiceInterface $ctiService,
-		private CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -65,13 +63,10 @@ class CtiEscalationQueueController extends Controller {
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function index(): JSONResponse {
-		// Same posture as the disposition: only an agent who may close a call sees where it can go.
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+		// Same posture as the disposition: only an agent who may close a call sees where it can go
+		// (#[CrmPrivileged] refuses everyone else before this runs).
 		return new JSONResponse(['queues' => $this->ctiService->escalationQueues()]);
 	}//end index()
 }//end class
