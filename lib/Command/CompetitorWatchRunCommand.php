@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Command;
 
-use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
 use OCA\Pipelinq\Service\Support\CompetitorWatchSettings;
 use Override;
@@ -53,11 +53,11 @@ class CompetitorWatchRunCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param CompetitorWatchServiceInterface $watches The watch service.
+	 * @param CompetitorWatchRunnerInterface $watches The watch service.
 	 * @param ConnectorEgressInterface $egress Whether an egress source is configured.
 	 */
 	public function __construct(
-		private CompetitorWatchServiceInterface $watches,
+		private CompetitorWatchRunnerInterface $watches,
 		private ConnectorEgressInterface $egress,
 	) {
 		parent::__construct();

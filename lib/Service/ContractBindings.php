@@ -58,6 +58,7 @@ use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\CoachingPointAgreementInterface;
+use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
@@ -537,6 +538,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(ChannelProviderRepositoryInterface::class, ChannelProviderRepository::class);
 		$context->registerServiceAlias(CoachingPointAgreementInterface::class, CoachingPointAgreement::class);
 		$context->registerServiceAlias(CompetitorWatchServiceInterface::class, CompetitorWatchService::class);
+		$context->registerServiceAlias(CompetitorWatchRunnerInterface::class, CompetitorWatchService::class);
 		$context->registerServiceAlias(ComplianceServiceInterface::class, ComplianceService::class);
 		$context->registerServiceAlias(ConnectionAuditServiceInterface::class, ConnectionAuditService::class);
 		$context->registerServiceAlias(ConnectionReportServiceInterface::class, ConnectionReportService::class);
