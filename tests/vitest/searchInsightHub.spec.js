@@ -90,8 +90,8 @@ describe('the four tabs', () => {
 		for (const name of ['SearchQueriesWidget', 'SearchKeywordsWidget', 'SearchCompetitorsWidget', 'SearchConnectionAuditWidget']) {
 			expect(registry).toMatch(new RegExp(`${name}: \\{\\s*kind: 'widget',\\s*component: workspaceTabWidget\\(`))
 		}
-		expect(registry).toMatch(/KeywordIntelligenceView,\s*\(\{ workspace \}\) => \(\{ embedded: true, days: Number\(workspace\.days\) \|\| 28 \}\)/)
-		expect(registry).toMatch(/CompetitorWatchesView,\s*\(\) => \(\{ embedded: true \}\)/)
+		expect(registry).toMatch(/section: KeywordIntelligenceView,\s*mapProps: \(\{ workspace \}\) => \(\{ embedded: true, days: Number\(workspace\.days\) \|\| 28 \}\)/)
+		expect(registry).toMatch(/section: CompetitorWatchesView,\s*mapProps: \(\) => \(\{ embedded: true \}\)/)
 		expect(hub).toMatch(/days: \{\s*type: Number,\s*default: 28/)
 	})
 

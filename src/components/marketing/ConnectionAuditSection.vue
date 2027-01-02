@@ -91,6 +91,12 @@ export default {
 		Refresh,
 	},
 
+	/**
+	 * The app's look class for the tab.
+	 *
+	 * @return {{lookClass: object}}
+	 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+	 */
 	setup() {
 		const { lookClass } = useLook()
 		return { lookClass }
@@ -177,6 +183,12 @@ export default {
 			}
 		},
 
+		/**
+		 * Run the audit again and say how it went.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+		 */
 		async rerunAudit() {
 			this.auditRunning = true
 			const ok = await this.fetchAudit(true)
@@ -188,6 +200,13 @@ export default {
 			}
 		},
 
+		/**
+		 * The readable name of a network.
+		 *
+		 * @param {string} network The stored network key.
+		 * @return {string}
+		 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+		 */
 		networkLabel(network) {
 			const labels = {
 				mastodon: 'Mastodon',

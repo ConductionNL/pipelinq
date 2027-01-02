@@ -115,7 +115,11 @@ export default {
 	},
 
 	props: {
-		/** The period in days, from the page filter `days`. */
+		/**
+		 * The period in days, from the page filter `days`.
+		 *
+		 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+		 */
 		days: {
 			type: Number,
 			default: 28,
@@ -144,6 +148,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The period in days, 28 when the filter holds no number.
+		 *
+		 * @return {number}
+		 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+		 */
+		periodDays() {
+			return Number(this.days) || 28
+		},
+
 		/**
 		 * The search query columns: every one sorts and filters from its head.
 		 *
@@ -201,6 +215,12 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Read the queries again when the page filter picks another period.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+		 */
 		days() {
 			this.fetchRows()
 		},
@@ -218,11 +238,18 @@ export default {
 			this.sortOrder = event?.order || 'asc'
 		},
 
+		/**
+		 * Read the top queries of the chosen period.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
+		 * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
+		 */
 		async fetchRows() {
 			this.loading = true
 			this.error = ''
 			const today = new Date()
-			const start = new Date(today.getTime() - (Number(this.days) || 28) * DAY)
+			const start = new Date(today.getTime() - this.periodDays * DAY)
 			try {
 				const url = generateUrl(
 					'/apps/pipelinq/api/marketing/search-queries',

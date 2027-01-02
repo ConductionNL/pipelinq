@@ -21,10 +21,14 @@ const Section = {
 	},
 }
 
-const Widget = workspaceTabWidget('SectionWidget', Section, ({ workspace }) => ({
-	days: Number(workspace.days) || 28,
-	embedded: true,
-}))
+const Widget = workspaceTabWidget({
+	name: 'SectionWidget',
+	section: Section,
+	mapProps: ({ workspace }) => ({
+		days: Number(workspace.days) || 28,
+		embedded: true,
+	}),
+})
 
 describe('workspaceValues', () => {
 	it('unwraps a ref and accepts a plain object', () => {

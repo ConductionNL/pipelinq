@@ -20,6 +20,7 @@ import { h, isRef } from 'vue'
  *
  * @param {object|null} injected The injected `cnWorkspaceContext`.
  * @return {object} The workspace values, never null.
+ * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
  */
 export function workspaceValues(injected) {
 	if (!injected) {
@@ -32,13 +33,15 @@ export function workspaceValues(injected) {
 /**
  * Build a grid widget around a section that takes page-level values.
  *
- * @param {string} name The widget component name.
- * @param {object} section The section component to render.
- * @param {(ctx: {workspace: object, content: object}) => object} mapProps
+ * @param {object} options The widget to build.
+ * @param {string} options.name The widget component name.
+ * @param {object} options.section The section component to render.
+ * @param {(ctx: {workspace: object, content: object}) => object} options.mapProps
  *   The section's props from the page's workspace and the widget's content.
  * @return {object} A Vue component.
+ * @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
  */
-export function workspaceTabWidget(name, section, mapProps) {
+export function workspaceTabWidget({ name, section, mapProps }) {
 	return {
 		name,
 		inheritAttrs: false,
@@ -49,10 +52,13 @@ export function workspaceTabWidget(name, section, mapProps) {
 			content: { type: Object, default: () => ({}) },
 		},
 		render() {
-			return h(section, mapProps({
-				workspace: workspaceValues(this.cnWorkspaceContext),
-				content: this.content || {},
-			}))
+			return h(
+				section,
+				mapProps({
+					workspace: workspaceValues(this.cnWorkspaceContext),
+					content: this.content || {},
+				}),
+			)
 		},
 	}
 }
