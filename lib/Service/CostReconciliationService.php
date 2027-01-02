@@ -182,9 +182,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		}
 
 		try {
-			$this->container->get(BudgetService::class)->recordCost(
-				charge: new ProviderCost(tenantId: $this->getTenantId(), providerId: $providerId, costEur: (float)($row['costEur'] ?? 0.0))
-			);
+			$this->container->get(BudgetService::class)->recordCost(charge: $this->chargeOf(row: $row, providerId: $providerId));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'CostReconciliationService.reconcile: adding the cost to the budget failed',
@@ -192,6 +190,18 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 			);
 		}
 	}//end addToBudget()
+
+	/**
+	 * The EUR cost of a reconciled row, for the tenant of this instance.
+	 *
+	 * @param array<string, mixed> $row        The reconciled message row.
+	 * @param string               $providerId The provider the message went through.
+	 *
+	 * @return ProviderCost The charge.
+	 */
+	private function chargeOf(array $row, string $providerId): ProviderCost {
+		return new ProviderCost(tenantId: $this->getTenantId(), providerId: $providerId, costEur: (float)($row['costEur'] ?? 0.0));
+	}//end chargeOf()
 
 	/**
 	 * Whether a message row's cost still waits for currency conversion.
