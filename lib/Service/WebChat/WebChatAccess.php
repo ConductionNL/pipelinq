@@ -91,11 +91,11 @@ class WebChatAccess {
 			$channel = $this->store->activeChannel(token: $token);
 		} catch (RuntimeException $e) {
 			$this->logger->error('Pipelinq web chat: channels cannot be read', ['exception' => $e->getMessage()]);
-			throw new WebChatRefusal(message: 'The chat is not available right now.', status: 503);
+			throw new WebChatUnavailable(message: 'The chat is not available right now.');
 		}
 
 		if ($channel === null) {
-			throw new WebChatRefusal(message: 'This chat is not available.', status: 404);
+			throw new WebChatNotFound(message: 'This chat is not available.');
 		}
 
 		return $channel;
@@ -120,7 +120,7 @@ class WebChatAccess {
 
 		$hash = (string)($conversation['visitorSecretHash'] ?? '');
 		if ($secret === '' || $hash === '' || hash_equals($hash, $this->hashOf(secret: $secret)) === false) {
-			throw new WebChatRefusal(message: 'This chat is not known.', status: 403);
+			throw new WebChatNotFound(message: 'This chat is not known.', status: 403);
 		}
 
 		return [$channel, $conversation];
@@ -146,7 +146,7 @@ class WebChatAccess {
 			|| ($conversation['channel'] ?? null) !== 'chat'
 			|| (string)($conversation['webChatChannel'] ?? '') !== $this->store->idOf(row: $channel)
 		) {
-			throw new WebChatRefusal(message: 'This chat is not known.', status: 404);
+			throw new WebChatNotFound(message: 'This chat is not known.');
 		}
 
 		return $conversation;
@@ -166,7 +166,7 @@ class WebChatAccess {
 	public function readableOrRefuse(string $conversationId): array {
 		$conversation = $this->store->readableConversation(id: $conversationId);
 		if ($conversation === null || ($conversation['channel'] ?? null) !== 'chat') {
-			throw new WebChatRefusal(message: 'This chat is not known.', status: 404);
+			throw new WebChatNotFound(message: 'This chat is not known.');
 		}
 
 		return $conversation;
@@ -186,7 +186,7 @@ class WebChatAccess {
 	public function openReadableOrRefuse(string $conversationId): array {
 		$conversation = $this->readableOrRefuse(conversationId: $conversationId);
 		if (($conversation['status'] ?? 'open') === 'closed') {
-			throw new WebChatRefusal(message: 'This chat has ended.', status: 409);
+			throw new WebChatEnded();
 		}
 
 		return $conversation;
