@@ -60,7 +60,8 @@ class ActivityItemNormalizer {
 	 * carries `userName`, its author's display name (the user id when the user
 	 * is unknown).
 	 *
-	 * @param array{type: string, object: array<string,mixed>} $source The internal source-type key (interaction|task|emailLink|calendarLink|note|message) and the raw row.
+	 * @param array{type: string, object: array<string,mixed>} $source The source-type key
+	 *        (interaction|task|emailLink|calendarLink|note|message) and the raw row.
 	 * @param ActivityOrigin $origin The originating entity type and id, for back-reference.
 	 *
 	 * @return array<string,mixed>|null The normalised item, or null if it should be skipped.

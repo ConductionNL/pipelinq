@@ -92,7 +92,8 @@ class ActivityService {
 		}
 
 		$subject = new ActivitySubject(subject: $type, type: 'pipelinq_assignment', parameters: ['title' => $target->title, 'entityType' => $entityType]);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: $entityType, objectId: $target->objectId, affectedUser: $target->affectedUser()));
+		$object = new ActivityObject(objectType: $entityType, objectId: $target->objectId, affectedUser: $target->affectedUser());
+		$this->publish(subject: $subject, object: $object);
 	}//end publishCreated()
 
 	/**
@@ -112,7 +113,8 @@ class ActivityService {
 
 		$parameters = ['title' => $target->title, 'entityType' => $target->entityType, 'assignee' => $target->assignee];
 		$subject = new ActivitySubject(subject: $type, type: 'pipelinq_assignment', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: $target->entityType, objectId: $target->objectId, affectedUser: $target->assignee));
+		$object = new ActivityObject(objectType: $target->entityType, objectId: $target->objectId, affectedUser: $target->assignee);
+		$this->publish(subject: $subject, object: $object);
 	}//end publishAssigned()
 
 	/**
@@ -128,7 +130,8 @@ class ActivityService {
 	public function publishStageChanged(ObjectEventTarget $target, string $newStage): void {
 		$parameters = ['title' => $target->title, 'stage' => $newStage];
 		$subject = new ActivitySubject(subject: 'lead_stage_changed', type: 'pipelinq_stage_status', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'lead', objectId: $target->objectId, affectedUser: $target->affectedUser()));
+		$object = new ActivityObject(objectType: 'lead', objectId: $target->objectId, affectedUser: $target->affectedUser());
+		$this->publish(subject: $subject, object: $object);
 	}//end publishStageChanged()
 
 	/**
@@ -144,7 +147,8 @@ class ActivityService {
 	public function publishStatusChanged(ObjectEventTarget $target, string $newStatus): void {
 		$parameters = ['title' => $target->title, 'status' => $newStatus];
 		$subject = new ActivitySubject(subject: 'ticket_status_changed', type: 'pipelinq_stage_status', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'ticket', objectId: $target->objectId, affectedUser: $target->affectedUser()));
+		$object = new ActivityObject(objectType: 'ticket', objectId: $target->objectId, affectedUser: $target->affectedUser());
+		$this->publish(subject: $subject, object: $object);
 	}//end publishStatusChanged()
 
 	/**
@@ -159,7 +163,8 @@ class ActivityService {
 	public function publishNoteAdded(ObjectEventTarget $target): void {
 		$parameters = ['title' => $target->title, 'entityType' => $target->entityType];
 		$subject = new ActivitySubject(subject: 'note_added', type: 'pipelinq_notes', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: $target->entityType, objectId: $target->objectId, affectedUser: $target->affectedUser()));
+		$object = new ActivityObject(objectType: $target->entityType, objectId: $target->objectId, affectedUser: $target->affectedUser());
+		$this->publish(subject: $subject, object: $object);
 	}//end publishNoteAdded()
 
 	/**
