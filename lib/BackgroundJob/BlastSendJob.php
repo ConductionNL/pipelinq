@@ -35,8 +35,8 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\JsonConfigArray;
 use OCA\Pipelinq\Util\ObjectServiceTarget;
@@ -93,7 +93,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 * @param BlastServiceInterface $blastService Dispatch service.
 	 * @param WebhookProcessorServiceInterface $webhookProcessor Webhook event processor.
 	 * @param LoggerInterface $logger Logger.
-	 * @param SystemServiceAccount $systemAccount The account the cycle runs as when nobody is signed in (cron).
+	 * @param SystemAccountRunnerInterface $systemAccount The account the cycle runs as when nobody is signed in (cron).
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
@@ -106,7 +106,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 		private BlastServiceInterface $blastService,
 		private WebhookProcessorServiceInterface $webhookProcessor,
 		private LoggerInterface $logger,
-		private SystemServiceAccount $systemAccount,
+		private SystemAccountRunnerInterface $systemAccount,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);

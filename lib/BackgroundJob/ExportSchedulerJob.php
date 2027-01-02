@@ -34,7 +34,7 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\CronExpressionHelperInterface;
 use OCA\Pipelinq\Kernel\Contracts\ExportJobServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ExportRunServiceInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Override;
@@ -68,7 +68,7 @@ class ExportSchedulerJob extends TimedJob {
 	 * @param ExportRunServiceInterface $runs The run service.
 	 * @param CronExpressionHelperInterface $cron The cron helper.
 	 * @param LoggerInterface $logger The logger.
-	 * @param SystemServiceAccount $systemAccount The account the run records are written as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface $systemAccount The account the run records are written as when nobody is signed in.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -76,7 +76,7 @@ class ExportSchedulerJob extends TimedJob {
 		private ExportRunServiceInterface $runs,
 		private CronExpressionHelperInterface $cron,
 		private LoggerInterface $logger,
-		private SystemServiceAccount $systemAccount,
+		private SystemAccountRunnerInterface $systemAccount,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);

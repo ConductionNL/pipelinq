@@ -33,8 +33,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskRecurrenceInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Util\ResultToArray;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -70,12 +70,12 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	 * Constructor.
 	 *
 	 * @param ScheduledTaskStore   $store         Where tasks live, and OpenRegister's object service.
-	 * @param SystemServiceAccount $systemAccount The account the writes run as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface $systemAccount The account the writes run as when nobody is signed in.
 	 * @param LoggerInterface      $logger        Logger.
 	 */
 	public function __construct(
 		private readonly ScheduledTaskStore $store,
-		private readonly SystemServiceAccount $systemAccount,
+		private readonly SystemAccountRunnerInterface $systemAccount,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

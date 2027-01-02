@@ -250,6 +250,7 @@ use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyInvitationSenderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
@@ -832,6 +833,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(SurveyDispatchServiceInterface::class, SurveyDispatchService::class);
 		$context->registerServiceAlias(SurveyInvitationSenderInterface::class, SurveyInvitationSender::class);
 		$context->registerServiceAlias(SurveyResponseServiceInterface::class, SurveyResponseService::class);
+		$context->registerServiceAlias(SystemAccountRunnerInterface::class, SystemServiceAccount::class);
 		$context->registerServiceAlias(SystemTagServiceInterface::class, SystemTagService::class);
 	}//end registerAliasesPart15()
 
