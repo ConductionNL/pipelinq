@@ -396,6 +396,19 @@ final class ContractBindings {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$this->registerNumberedAliases(context: $context);
+		$this->registerLaterNumberedAliases(context: $context);
+		$this->registerNamedContracts(context: $context);
+	}//end register()
+
+	/**
+	 * Alias the contracts registered in numbered parts 1 to 9.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerNumberedAliases(IRegistrationContext $context): void {
 		$this->registerAliasesPart1(context: $context);
 		$this->registerAliasesPart2(context: $context);
 		$this->registerAliasesPart3(context: $context);
@@ -405,6 +418,16 @@ final class ContractBindings {
 		$this->registerAliasesPart7(context: $context);
 		$this->registerAliasesPart8(context: $context);
 		$this->registerAliasesPart9(context: $context);
+	}//end registerNumberedAliases()
+
+	/**
+	 * Alias the contracts registered in numbered parts 10 to 18.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerLaterNumberedAliases(IRegistrationContext $context): void {
 		$this->registerAliasesPart10(context: $context);
 		$this->registerAliasesPart11(context: $context);
 		$this->registerAliasesPart12(context: $context);
@@ -414,13 +437,23 @@ final class ContractBindings {
 		$this->registerAliasesPart16(context: $context);
 		$this->registerAliasesPart17(context: $context);
 		$this->registerAliasesPart18(context: $context);
+	}//end registerLaterNumberedAliases()
+
+	/**
+	 * Alias the contracts registered in named groups.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerNamedContracts(IRegistrationContext $context): void {
 		$this->registerObjectStoreContracts(context: $context);
 		$this->registerClientContracts(context: $context);
 		$this->registerMyWorkContracts(context: $context);
 		$this->registerTelephonyContracts(context: $context);
 		$this->registerPortalContracts(context: $context);
 		$this->registerLeadContracts(context: $context);
-	}//end register()
+	}//end registerNamedContracts()
 
 	/**
 	 * Alias contracts ActivityTimelineServiceInterface to BookingServiceInterface (in registration order) to their implementations.

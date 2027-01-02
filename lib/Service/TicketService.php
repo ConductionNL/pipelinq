@@ -526,13 +526,7 @@ class TicketService implements TicketServiceInterface {
 				'client' => $client,
 			]
 		);
-		$refusal = ($this->records()->refusal(
-			id: $id,
-			changes: $changes,
-			status: $status,
-			statusRefusal: 'The status of a ticket cannot be set by updateTicket: use startTicket, completeTicket, '
-				. 'convertTicket, resolveTicket, rejectTicket or closeTicket.'
-		) ?? $this->configurationRefusal());
+		$refusal = $this->updateRefusal(id: $id, attempt: ['changes' => $changes, 'status' => $status]);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -550,6 +544,25 @@ class TicketService implements TicketServiceInterface {
 
 		return $this->writeTicket(ticketType: (string)($stored['ticketType'] ?? ''), payload: array_merge($stored, $changes), uuid: $id);
 	}//end updateTicket()
+
+	/**
+	 * The refusal for an updateTicket() call (a bad id or change, a status, or
+	 * a missing configuration), or null when it may be written.
+	 *
+	 * @param string                                                      $id      The ticket id.
+	 * @param array{changes: array<string, mixed>, status: string|null} $attempt The filled fields and the status the caller tried to set.
+	 *
+	 * @return array<string, mixed>|null The refusal.
+	 */
+	private function updateRefusal(string $id, array $attempt): ?array {
+		return ($this->records()->refusal(
+			id: $id,
+			changes: $attempt['changes'],
+			status: $attempt['status'],
+			statusRefusal: 'The status of a ticket cannot be set by updateTicket: use startTicket, completeTicket, '
+				. 'convertTicket, resolveTicket, rejectTicket or closeTicket.'
+		) ?? $this->configurationRefusal());
+	}//end updateRefusal()
 
 	/**
 	 * The refusal for a createTicket() call, or null when it may be written.

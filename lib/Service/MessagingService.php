@@ -429,13 +429,7 @@ class MessagingService implements MessagingServiceInterface {
 
 		$row['metadata'] = $this->mergedMetadata(row: $row, fields: $fields);
 		try {
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->registerSlug(), schema: $this->messageSchema()),
-					uuid: $rowId
-				)
-			);
+			$this->saveMessageRow(objectService: $objectService, row: ['row' => $row, 'uuid' => $rowId]);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'MessagingService.resend: could not link the resent message',
@@ -443,6 +437,24 @@ class MessagingService implements MessagingServiceInterface {
 			);
 		}
 	}//end mergeMetadata()
+
+	/**
+	 * Save a message row under its id in the message schema.
+	 *
+	 * @param object                                           $objectService The OpenRegister ObjectService.
+	 * @param array{row: array<string, mixed>, uuid: string} $row           The row and its id.
+	 *
+	 * @return void
+	 */
+	private function saveMessageRow(object $objectService, array $row): void {
+		$objectService->saveObject(
+			object: $row['row'],
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $this->registerSlug(), schema: $this->messageSchema()),
+				uuid: $row['uuid']
+			)
+		);
+	}//end saveMessageRow()
 
 	/**
 	 * The row's metadata with the fields laid over it; a non-array metadata counts as empty.

@@ -448,14 +448,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			);
 		}
 
-		if ($requested !== null && trim($requested) !== '') {
-			$requestedNorm = strtolower(trim($requested));
-			if ($requestedNorm !== strtolower($customerEmail)) {
-				throw new OCSBadRequestException(
-					'Het bonnetje kan alleen naar het e-mailadres van de gekoppelde klant worden gestuurd.'
-				);
-			}
-		}
+		self::refuseOtherAddress(requested: $requested, customerEmail: $customerEmail);
 
 		if ($this->mailer->validateMailAddress($customerEmail) === false) {
 			throw new OCSBadRequestException($this->l10n->t("The customer's email address is not valid."));
@@ -463,6 +456,28 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 
 		return $customerEmail;
 	}//end resolveCustomerRecipient()
+
+	/**
+	 * Refuse a requested address that is not the linked customer's (case ignored); no request passes.
+	 *
+	 * @param string|null $requested     The address the caller asked for, or null.
+	 * @param string      $customerEmail The linked customer's address.
+	 *
+	 * @return void
+	 *
+	 * @throws OCSBadRequestException When another address is asked for.
+	 */
+	private static function refuseOtherAddress(?string $requested, string $customerEmail): void {
+		if ($requested === null || trim($requested) === '') {
+			return;
+		}
+
+		if (strtolower(trim($requested)) !== strtolower($customerEmail)) {
+			throw new OCSBadRequestException(
+				'Het bonnetje kan alleen naar het e-mailadres van de gekoppelde klant worden gestuurd.'
+			);
+		}
+	}//end refuseOtherAddress()
 
 	/**
 	 * Look up the email of the transaction's linked client/customer.
