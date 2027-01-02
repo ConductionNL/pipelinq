@@ -39,6 +39,10 @@ use Override;
 /**
  * A carried-out erasure of a BSN runs the BSN erasure.
  *
+ * OpenRegister dispatches the event after every real erasure, whatever its
+ * summary says; DataDeletionService keeps the BSN rows when that summary reports
+ * data held back, withheld or failed.
+ *
  * A failed delete is not caught here: DataDeletionService logs it, rethrows, and
  * leaves the audit hashes as they were, and the event dispatcher records the failure.
  *
@@ -78,6 +82,6 @@ class BsnErasureRequestListener implements IEventListener {
 			return;
 		}
 
-		$this->deletion->eraseBsnData(rawBsn: $subject);
+		$this->deletion->eraseBsnDataUnlessKeptBack(rawBsn: $subject, summary: $event->getSummary());
 	}//end handle()
 }//end class

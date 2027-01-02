@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Controller\Support\AnswersPortalWrite;
-use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
+use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalContractAnswer;
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
 class PortalContractController extends Controller {
-	use VerifiesPortalAssertion;
+	use VerifiesEndpointAssertion;
 	use AnswersPortalWrite;
 
 	/**

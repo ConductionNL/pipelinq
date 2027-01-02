@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCA\Pipelinq\Service\ProductCatalogService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * Tests for ProductCatalogService.
  */
 #[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AmbiguousBarcodeException::class)]
 #[UsesClass(\OCA\Pipelinq\Service\QuoteLine::class)]
 #[UsesClass(\OCA\Pipelinq\Service\VatRates::class)]
 class ProductCatalogServiceTest extends TestCase {
@@ -413,6 +415,30 @@ class ProductCatalogServiceTest extends TestCase {
 		$this->assertSame('Shampoo Keratine', $match['product']['name']);
 		$this->assertNull($match['variantIndex']);
 	}//end testMatchProductByBarcodeTopLevel()
+
+	/**
+	 * Two products that carry the same barcode are ambiguous: nothing is returned.
+	 *
+	 * @return void
+	 */
+	public function testMatchProductByBarcodeRefusesABarcodeTwoProductsCarry(): void {
+		$products = [
+			['id' => 'p-1', 'name' => 'Coffee', 'barcode' => '8712345000124'],
+			['id' => 'p-2', 'name' => 'Decaf', 'barcode' => '8712345000124'],
+			['id' => 'p-3', 'name' => 'Tea', 'barcode' => '8720608064038'],
+		];
+
+		try {
+			$this->service->matchProductByBarcode($products, '8712345000124');
+			$this->fail('An ambiguous barcode must not resolve to the first product');
+		} catch (AmbiguousBarcodeException $e) {
+			$this->assertSame('8712345000124', $e->getBarcode());
+			$this->assertSame(
+				[['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']],
+				$e->getProducts()
+			);
+		}
+	}//end testMatchProductByBarcodeRefusesABarcodeTwoProductsCarry()
 
 	/**
 	 * matchProductByBarcode resolves a variant barcode to the parent product

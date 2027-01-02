@@ -9,14 +9,6 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 		</a>
 		<header v-if="!embedded && authenticated" class="portal-header">
 			<span class="portal-brand">{{ branding.displayName }}</span>
-			<nav class="portal-nav" :aria-label="t('pipelinq', 'Portal navigation')">
-				<router-link to="/dashboard">
-					{{ t('pipelinq', 'Documents') }}
-				</router-link>
-				<router-link to="/requests">
-					{{ t('pipelinq', 'Requests') }}
-				</router-link>
-			</nav>
 		</header>
 		<main id="portal-main-content" class="portal-main" tabindex="-1">
 			<router-view />
