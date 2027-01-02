@@ -103,6 +103,8 @@ class BrpDeathRecorder {
 	/**
 	 * Record the death on every cached person row; the number of contacts marked.
 	 *
+	 * Each row is handled on its own: a failing row is logged and the rest go on.
+	 *
 	 * @param iterable<mixed>   $rows       The cached BRP person rows.
 	 * @param DateTimeImmutable $deceasedOn The date of death.
 	 *
@@ -121,7 +123,8 @@ class BrpDeathRecorder {
 	 * Mark the person's contact, then schedule the person's deletion; 1 when a contact was marked.
 	 *
 	 * The contact goes first: stopping messages matters more than the deletion date, so a
-	 * failing second write must not leave the contact unmarked.
+	 * failing second write must not leave the contact unmarked, nor take the count away.
+	 * Each write fails on its own and is logged for this row.
 	 *
 	 * @param array<string,mixed> $person     The cached BRP person.
 	 * @param DateTimeImmutable   $deceasedOn The date of death.
@@ -129,8 +132,19 @@ class BrpDeathRecorder {
 	 * @return int
 	 */
 	private function recordPerson(array $person, DateTimeImmutable $deceasedOn): int {
-		$marked = $this->markContact(contactId: (string)($person['gekoppeldContact'] ?? ''), deceasedOn: $deceasedOn);
-		$this->schedulePersonDeletion(person: $person, deceasedOn: $deceasedOn);
+		$marked = 0;
+		try {
+			$marked = $this->markContact(contactId: (string)($person['gekoppeldContact'] ?? ''), deceasedOn: $deceasedOn);
+		} catch (Throwable $e) {
+			$this->logger->error('BRP death: the contact of a person row could not be marked', ['error' => $e->getMessage()]);
+		}
+
+		try {
+			$this->schedulePersonDeletion(person: $person, deceasedOn: $deceasedOn);
+		} catch (Throwable $e) {
+			$this->logger->error('BRP death: the deletion date of a person row could not be saved', ['error' => $e->getMessage()]);
+		}
+
 		return $marked;
 	}//end recordPerson()
 

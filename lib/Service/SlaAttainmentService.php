@@ -570,13 +570,8 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 * @return array{byTarget: array<string, int>, policyId: string}|null Null when filtered out or not fully-met-in-range.
 	 */
 	private function evaluateTrackedObjectRow(mixed $row, array $context): ?array {
-		$array = $this->normalise(row: $row);
-		$slaStatus = $array['slaStatus'] ?? null;
-		if (is_array($slaStatus) === false) {
-			return null;
-		}
-
-		if ($context['policyFilter'] !== '' && (string)($slaStatus['policyId'] ?? '') !== $context['policyFilter']) {
+		$slaStatus = $this->filteredSlaStatus(row: $row, policyFilter: $context['policyFilter']);
+		if ($slaStatus === null) {
 			return null;
 		}
 
@@ -590,6 +585,27 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 			'policyId' => (string)($slaStatus['policyId'] ?? ''),
 		];
 	}//end evaluateTrackedObjectRow()
+
+	/**
+	 * A tracked-object row's slaStatus, or null when it has none or it belongs to another policy than the filter.
+	 *
+	 * @param mixed  $row          Raw row.
+	 * @param string $policyFilter The policy id to keep, or '' for every policy.
+	 *
+	 * @return array<string, mixed>|null The slaStatus.
+	 */
+	private function filteredSlaStatus(mixed $row, string $policyFilter): ?array {
+		$slaStatus = $this->normalise(row: $row)['slaStatus'] ?? null;
+		if (is_array($slaStatus) === false) {
+			return null;
+		}
+
+		if ($policyFilter !== '' && (string)($slaStatus['policyId'] ?? '') !== $policyFilter) {
+			return null;
+		}
+
+		return $slaStatus;
+	}//end filteredSlaStatus()
 
 	/**
 	 * Evaluate every SLA target on a tracked object.
