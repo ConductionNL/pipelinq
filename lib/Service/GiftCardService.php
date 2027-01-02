@@ -572,42 +572,29 @@ class GiftCardService implements GiftCardServiceInterface {
 			return [];
 		}
 
-		$rows = $this->cardsOf(customerId: $customerId, register: $register, schema: $schema);
+		$rows = $this->findCards(filters: ['customerId' => $customerId, 'register' => $register, 'schema' => $schema]);
+		$rowList = [];
+		if (is_array($rows) === true) {
+			$rowList = array_values($rows);
+		}
 
-		return array_map([$this, 'toArray'], $rows);
+		return array_map([$this, 'toArray'], $rowList);
 	}//end listForKlant()
 
 	/**
-	 * The gift card rows of a customer; a failed read answers no rows.
+	 * Read the gift card rows that match the filters; a failed read answers no rows.
 	 *
-	 * @param string $customerId The customer id.
-	 * @param string $register   The gift card register.
-	 * @param string $schema     The gift card schema.
+	 * @param array<string, string> $filters The filters, including register and schema.
 	 *
-	 * @return array<int, mixed> The rows.
+	 * @return mixed The rows, or an empty list when the read failed.
 	 */
-	private function cardsOf(string $customerId, string $register, string $schema): array {
+	private function findCards(array $filters): mixed {
 		try {
-			$rows = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'customerId' => $customerId,
-						'register' => $register,
-						'schema' => $schema,
-					],
-					'limit' => 1000,
-				]
-			);
+			return $this->getObjectService()->findAll(config: ['filters' => $filters, 'limit' => 1000]);
 		} catch (\Throwable $e) {
 			return [];
 		}
-
-		if (is_array($rows) === true) {
-			return array_values($rows);
-		}
-
-		return [];
-	}//end cardsOf()
+	}//end findCards()
 
 	/**
 	 * Verify a plaintext PIN against a bcrypt hash.
