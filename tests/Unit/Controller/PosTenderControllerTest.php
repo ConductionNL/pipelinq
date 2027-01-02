@@ -115,9 +115,9 @@ class PosTenderControllerTest extends TestCase {
 	public function testIndexTypesReturnsResults(): void {
 		$this->loginAs();
 		$this->request->method('getParam')->willReturn('0');
-		$this->service->method('listTenderTypes')->with(false)->willReturn(
+		$this->service->method('listTenderTypes')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([false], array_slice($args, 0, count([false]))) ?? 
 			[['id' => 't1', 'code' => 'CASH']]
-		);
+		));
 
 		$response = $this->controller->indexTypes();
 
@@ -256,10 +256,8 @@ class PosTenderControllerTest extends TestCase {
 	 */
 	public function testIndexTendersReturnsResultsAndValidation(): void {
 		$this->loginAs();
-		$this->service->method('getTendersForTransaction')->with('tx1')
-			->willReturn([['id' => 'a', 'amount' => 10.0]]);
-		$this->service->method('validateTenderSum')->with('tx1')
-			->willReturn(['tenderSum' => 10.0, 'transactionTotal' => 10.0, 'variance' => 0.0, 'balanced' => true]);
+		$this->service->method('getTendersForTransaction')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx1'], array_slice($args, 0, count(['tx1']))) ?? [['id' => 'a', 'amount' => 10.0]]));
+		$this->service->method('validateTenderSum')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx1'], array_slice($args, 0, count(['tx1']))) ?? ['tenderSum' => 10.0, 'transactionTotal' => 10.0, 'variance' => 0.0, 'balanced' => true]));
 
 		$response = $this->controller->indexTenders(transactionId: 'tx1');
 

@@ -73,7 +73,8 @@ final class PortalRequestSteps {
 	 */
 	public const DETAIL_FIELDS = [
 		'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall',
-		'title', 'description', 'noticedAt', 'impactScope', 'desiredStart', 'category',
+		'title', 'description', 'noticedAt', 'impactScope', 'desiredStart',
+		'organisationName', 'package', 'userCount', 'requestedAddress', 'dataLocation', 'category',
 	];
 
 	/**

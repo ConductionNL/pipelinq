@@ -36,7 +36,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Finding the quote's PDF, copying it for signing and storing the signed copy.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteSigningDocument::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalRequestAttachments::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Ticket\TicketUploads::class)]
 class QuoteSigningDocumentCoverageTest extends TestCase {
 
 	/**

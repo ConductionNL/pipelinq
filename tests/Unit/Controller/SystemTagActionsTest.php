@@ -27,6 +27,7 @@ use OCA\Pipelinq\Controller\SystemTagKind;
 use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
+use OCP\SystemTag\TagNotFoundException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +59,7 @@ class SystemTagActionsTest extends TestCase {
 	 */
 	public function testTheList(): void {
 		$service = $this->createMock(SystemTagServiceInterface::class);
-		$service->method('getTags')->with('lead')->willReturn([['id' => 1, 'name' => 'warm']]);
+		$service->expects($this->once())->method('getTags')->with('lead')->willReturn([['id' => 1, 'name' => 'warm']]);
 
 		$response = self::actions($service)->index(user: $this->createMock(IUser::class));
 		self::assertSame(['success' => true, 'tags' => [['id' => 1, 'name' => 'warm']]], $response->getData());
@@ -98,6 +99,21 @@ class SystemTagActionsTest extends TestCase {
 		self::assertSame(['success' => true, 'tag' => ['id' => 5, 'name' => 'heet']], $actions->rename(id: '5', name: 'heet')->getData());
 		self::assertSame(['success' => false, 'message' => 'Tag not found'], $actions->rename(id: '99', name: 'x')->getData());
 	}//end testCreateAndRename()
+
+	/**
+	 * Renaming a tag that no longer exists answers 404 with a not-found message.
+	 *
+	 * @return void
+	 */
+	public function testRenameOfAMissingTagAnswers404(): void {
+		$service = $this->createMock(SystemTagServiceInterface::class);
+		$service->method('renameTag')->willThrowException(new TagNotFoundException('gone'));
+
+		$response = self::actions($service)->rename(id: '99', name: 'x');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['success' => false, 'message' => 'Tag not found'], $response->getData());
+	}//end testRenameOfAMissingTagAnswers404()
 
 	/**
 	 * Deleting answers success, or logs and hides an unexpected failure.

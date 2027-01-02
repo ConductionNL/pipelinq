@@ -158,7 +158,7 @@ class LedgerProgrammeBackfillServiceTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn(['admin' => $this->admin]);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['admin'], array_slice($args, 0, count(['admin']))) ?? $group));
 
 		return new LedgerProgrammeBackfillService(
 			appConfig: $appConfig,

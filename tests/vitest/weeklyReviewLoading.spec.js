@@ -3,20 +3,20 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * How the weekly review page reads and recomposes the review, the error it
- * shows when either fails, and how it labels the week and when it was
+ * How the weekly review section reads the review, re-reads it on the page's
+ * refresh signal, the error it shows when a read fails, and how it labels the week and when it was
  * composed. The journeys API is mocked.
  *
  * @spec openspec/specs/commercial-dashboard/spec.md
  */
 
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { emit } from '@nextcloud/event-bus'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 const api = vi.hoisted(() => ({
 	fetchWeeklyReview: vi.fn(),
-	generateWeeklyReview: vi.fn(),
 }))
 
 vi.mock('../../src/services/journeysApi.js', () => api)
@@ -33,8 +33,6 @@ vi.mock('@conduction/nextcloud-vue', () => {
 		},
 	})
 	return {
-		CnBuildiqEditButton: stub('CnBuildiqEditButton'),
-		CnPageHeader: stub('CnPageHeader'),
 		CnStatusBadge: stub('CnStatusBadge'),
 	}
 })
@@ -62,6 +60,9 @@ globalThis.t = (_app, text) => text
 const { default: WeeklyReview } =
 	await import('../../src/views/marketing/WeeklyReview.vue')
 
+// A mounted section keeps listening for the page refresh until it is unmounted.
+enableAutoUnmount(afterEach)
+
 /**
  * Mount the page.
  *
@@ -73,7 +74,6 @@ function mountPage() {
 
 beforeEach(() => {
 	api.fetchWeeklyReview.mockReset()
-	api.generateWeeklyReview.mockReset()
 })
 
 describe('WeeklyReview loading', () => {
@@ -106,32 +106,33 @@ describe('WeeklyReview loading', () => {
 	})
 })
 
-describe('WeeklyReview recomposing', () => {
-	it('replaces the review and clears an earlier error', async () => {
-		api.fetchWeeklyReview.mockRejectedValue(new Error('network'))
-		api.generateWeeklyReview.mockResolvedValue({ weekStarting: '2026-11-09' })
+describe('WeeklyReview page refresh', () => {
+	it('reads the review again when the page refreshes and tells the page to wait', async () => {
+		api.fetchWeeklyReview.mockResolvedValueOnce(null)
 		const wrapper = mountPage()
 		await flushPromises()
-		await wrapper.vm.regenerate()
-		expect(api.generateWeeklyReview).toHaveBeenCalledTimes(1)
-		expect(wrapper.vm.error).toBe('')
+		api.fetchWeeklyReview.mockResolvedValueOnce({ weekStarting: '2026-11-09' })
+		let waited
+		emit('cn:page:refresh', {
+			waitUntil: (done) => {
+				waited = done
+			},
+		})
+		await waited
+		expect(api.fetchWeeklyReview).toHaveBeenCalledTimes(2)
 		expect(wrapper.vm.review).toEqual({ weekStarting: '2026-11-09' })
+		expect(wrapper.vm.error).toBe('')
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
-	it('shows the server error or its own message when composing fails', async () => {
+	it('stops listening once it is gone', async () => {
 		api.fetchWeeklyReview.mockResolvedValue(null)
 		const wrapper = mountPage()
 		await flushPromises()
-		api.generateWeeklyReview.mockRejectedValueOnce({
-			response: { data: { error: 'Busy' } },
-		})
-		await wrapper.vm.regenerate()
-		expect(wrapper.vm.error).toBe('Busy')
-		api.generateWeeklyReview.mockRejectedValueOnce(new Error('network'))
-		await wrapper.vm.regenerate()
-		expect(wrapper.vm.error).toBe('Could not compose the weekly review.')
-		expect(wrapper.vm.loading).toBe(false)
+		wrapper.unmount()
+		emit('cn:page:refresh', {})
+		await flushPromises()
+		expect(api.fetchWeeklyReview).toHaveBeenCalledTimes(1)
 	})
 })
 
@@ -166,14 +167,5 @@ describe('WeeklyReview labels', () => {
 		expect(wrapper.vm.generatedLabel).toBe('')
 		wrapper.vm.review = {}
 		expect(wrapper.vm.generatedLabel).toBe('')
-	})
-
-	it('opens the subtitle with a capitalised date', async () => {
-		api.fetchWeeklyReview.mockResolvedValue(null)
-		const wrapper = mountPage()
-		await flushPromises()
-		expect(wrapper.vm.subtitle).toMatch(
-			/^[A-Z].+ · newsletters, posts and search traffic of last week$/,
-		)
 	})
 })

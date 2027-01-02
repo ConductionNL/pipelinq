@@ -4958,7 +4958,7 @@
             "get": {
                 "operationId": "kcc-agent-panel-show",
                 "summary": "The signed-in agent's open calls for the agent panel",
-                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The answer also carries `panel`: the caller and the open items as flat rows, each with the address it opens. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "kcc-agent-panel"
                 ],
@@ -14356,6 +14356,64 @@
                 }
             }
         },
+        "/prospects/{kvk}/client": {
+            "post": {
+                "operationId": "prospect-client-create",
+                "summary": "Add a prospect as a client",
+                "description": "Add the prospect with this KVK number, from the current prospect results, as a client, together with its contact. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "kvk",
+                        "in": "path",
+                        "required": true,
+                        "description": "The prospect's KVK number.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The client was created.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The client form was refused.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "description": "No prospect with this KVK number in the current results.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/rapportage/agents": {
             "get": {
                 "operationId": "reporting-get-agents",
@@ -14671,37 +14729,6 @@
                     },
                     "403": {
                         "description": "The signed-in user lacks the CRM privilege."
-                    }
-                }
-            }
-        },
-        "/rapportage/pipeline-stats": {
-            "get": {
-                "operationId": "rapportage-get-pipeline-stats",
-                "summary": "Aggregate lead analytics for the Rapportage dashboard",
-                "description": "Aggregate lead analytics for the Rapportage dashboard. Available to any authenticated Nextcloud user (REQ-LM-009). The endpoint returns 401 for unauthenticated requests, 500 on aggregation failure with a static error string (no exception leakage). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "rapportage"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }

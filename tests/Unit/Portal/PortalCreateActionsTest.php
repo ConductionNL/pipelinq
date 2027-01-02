@@ -78,4 +78,25 @@ final class PortalCreateActionsTest extends TestCase {
 		$this->assertSame(['ticketType' => 'complaint'], $action['defaults']);
 		$this->assertSame(['title', 'description', 'complaintCategory'], $action['fields']);
 	}//end testTheComplaintFormStampsTheTicketTypeAndUsesItsOwnClassification()
+
+	/**
+	 * The request form whitelists the five environment details, asks them in
+	 * its first step and offers the package and data location choices.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestFormCarriesTheEnvironmentDetails(): void {
+		$action = (new PortalCreateActions())->request();
+		$five = ['organisationName', 'package', 'userCount', 'requestedAddress', 'dataLocation'];
+
+		foreach ($five as $field) {
+			$this->assertContains(needle: $field, haystack: $action['fields']);
+			$this->assertContains(needle: $field, haystack: $action['steps'][0]['fields']);
+			$this->assertSame(expected: ['aanvraag'], actual: $action['fieldConfigs'][$field]['visibleWhen']['value']);
+		}
+
+		$this->assertSame(expected: 'static', actual: $action['optionsProviders']['package']['type']);
+		$this->assertSame(expected: 'static', actual: $action['optionsProviders']['dataLocation']['type']);
+		$this->assertSame(expected: ['ticketType' => 'request'], actual: $action['defaults']);
+	}//end testTheRequestFormCarriesTheEnvironmentDetails()
 }//end class

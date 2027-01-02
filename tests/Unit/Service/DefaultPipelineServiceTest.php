@@ -100,8 +100,10 @@ class DefaultPipelineServiceTest extends TestCase {
 	 */
 	private function systemAccount(IUserSession $session, ?IUser $account=null): SystemServiceAccount {
 		$account ??= $this->createMock(IUser::class);
-		$users     = $this->createMock(IUserManager::class);
-		$users->method('get')->with(SystemServiceAccount::USER_ID)->willReturn($account);
+		$users     = $this->createStub(IUserManager::class);
+		$users->method('get')->willReturnCallback(
+			fn (string $userId): ?IUser => $userId === SystemServiceAccount::USER_ID ? $account : null
+		);
 
 		return new SystemServiceAccount(
 			userManager: $users,

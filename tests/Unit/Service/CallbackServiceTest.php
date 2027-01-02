@@ -195,7 +195,7 @@ class CallbackServiceTest extends TestCase {
 	 */
 	public function testValidateClaimEligible(): void {
 		$taskData = ['assigneeGroupId' => 'afdeling-burgerzaken', 'assigneeUserId' => null];
-		$this->groupManager->method('isInGroup')->with('agent-001', 'afdeling-burgerzaken')->willReturn(true);
+		$this->groupManager->method('isInGroup')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['agent-001', 'afdeling-burgerzaken'], array_slice($args, 0, count(['agent-001', 'afdeling-burgerzaken']))) ?? true));
 
 		$result = $this->service->validateClaim($taskData);
 
@@ -209,7 +209,7 @@ class CallbackServiceTest extends TestCase {
 	 */
 	public function testValidateClaimNotInGroup(): void {
 		$taskData = ['assigneeGroupId' => 'afdeling-vergunningen', 'assigneeUserId' => null];
-		$this->groupManager->method('isInGroup')->with('agent-001', 'afdeling-vergunningen')->willReturn(false);
+		$this->groupManager->method('isInGroup')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['agent-001', 'afdeling-vergunningen'], array_slice($args, 0, count(['agent-001', 'afdeling-vergunningen']))) ?? false));
 
 		$result = $this->service->validateClaim($taskData);
 

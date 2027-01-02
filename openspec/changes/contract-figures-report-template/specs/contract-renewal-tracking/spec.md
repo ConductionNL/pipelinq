@@ -7,7 +7,7 @@ The recurring revenue summary (MRR, ARR, the number of active and expiring contr
 - **GIVEN** a fixture of contracts and the figures the current contract figures code produces for it
 - **WHEN** the template `contract-figures` renders through the engine for the same period and filters
 - **THEN** every figure equals the old output, or the OpenSpec change names each deliberate difference
-@e2e exclude covered by ContractFiguresParityTest::testTheTemplateGivesTheOldFigures, ::testAnEmptyPeriodGivesZeroRenewals and ::testArrIsAnnualisedFromTheUnroundedMonthlyFigure (phpunit): the shipped template, read by a fake engine, gives the old code's MRR, ARR, status counts and renewal figures on one fixture, and the one named difference (ARR from the unrounded MRR) is pinned; the engine itself is OpenRegister's and is not run here.
+@e2e exclude covered by ContractFiguresParityTest::testTheTemplateGivesTheFigures, ::testAnEmptyPeriodGivesZeroRenewals and ::testArrIsAnnualisedFromTheUnroundedMonthlyFigure (phpunit): the shipped template, read by a fake engine, gives the old code's MRR, ARR, status counts and renewal figures on one fixture, and the one named difference (ARR from the unrounded MRR) is pinned; the engine itself is OpenRegister's and is not run here.
 
 #### Scenario: The template is pipelinq's own
 - **GIVEN** pipelinq's register configuration

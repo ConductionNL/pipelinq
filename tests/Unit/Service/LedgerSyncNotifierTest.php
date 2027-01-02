@@ -50,7 +50,7 @@ class LedgerSyncNotifierTest extends TestCase {
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->expects($this->once())->method('get')->with('admin')->willReturn($group);
 
 		$sent = [];
 		$notifications = $this->createMock(NotificationService::class);

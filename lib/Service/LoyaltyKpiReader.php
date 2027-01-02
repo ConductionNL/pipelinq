@@ -109,6 +109,30 @@ class LoyaltyKpiReader {
 	}//end figures()
 
 	/**
+	 * The points and accounts of a programme that pass an inactivity cutoff, from the engine's render.
+	 *
+	 * @param string $programmeId The programme UUID.
+	 * @param string $cutoff The day (Y-m-d): accounts last active before it, holding points, count.
+	 *
+	 * @return array{points: int, accounts: int}
+	 *
+	 * @throws RuntimeException When the template is not installed or its render lacks a section.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
+	 */
+	public function expiring(string $programmeId, string $cutoff): array {
+		$template = $this->parameters->bind(template: $this->template(), values: ['programmeId' => $programmeId, 'expiryCutoff' => $cutoff]);
+		$rendered = $this->generator->generate(template: $template, period: $this->period(query: []), format: 'json');
+		$sections = $this->sectionsByKey(template: $template, document: json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+		$points = $this->metricValues(section: $this->section(sections: $sections, key: 'expiringPoints'), names: ['expiringPoints']);
+
+		return [
+			'points' => (int)$points['expiringPoints'],
+			'accounts' => (int)$this->totalValue(section: $this->section(sections: $sections, key: 'expiringAccounts')),
+		];
+	}//end expiring()
+
+	/**
 	 * The programme's report as a file from the engine's own writer, for downloads and schedules.
 	 *
 	 * @param array{programmeId: string, from?: string|null, to?: string|null, pointValue?: float} $query The programme and the period, as for figures().
@@ -142,7 +166,19 @@ class LoyaltyKpiReader {
 	private function renderedSections(array $query): array {
 		$template = $this->boundTemplate(query: $query);
 		$rendered = $this->generator->generate(template: $template, period: $this->period(query: $query), format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		return $this->sectionsByKey(template: $template, document: json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+	}//end renderedSections()
+
+	/**
+	 * A rendered document's sections by the key the template gives them.
+	 *
+	 * @param array<string, mixed> $template The bound template.
+	 * @param array<string, mixed> $document The engine's json render.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function sectionsByKey(array $template, array $document): array {
 		$templated = array_values((array)$template['sections']);
 		$sections = [];
 		foreach ((array)($document['sections'] ?? []) as $position => $section) {
@@ -150,7 +186,7 @@ class LoyaltyKpiReader {
 		}
 
 		return $sections;
-	}//end renderedSections()
+	}//end sectionsByKey()
 
 	/**
 	 * The installed template with the programme bound into its data sources and, when given,

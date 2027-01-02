@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\AppointmentFiguresController;
 use OCA\Pipelinq\Kernel\Contracts\BookingFiguresServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\AppointmentFiguresReader;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -45,6 +46,11 @@ class AppointmentFiguresControllerTest extends TestCase
     private BookingFiguresServiceInterface $figures;
 
     /**
+     * @var AppointmentFiguresReader&MockObject
+     */
+    private AppointmentFiguresReader $reader;
+
+    /**
      * @var IUserSession&MockObject
      */
     private IUserSession $session;
@@ -62,6 +68,7 @@ class AppointmentFiguresControllerTest extends TestCase
     protected function setUp(): void
     {
         $this->figures = $this->createMock(BookingFiguresServiceInterface::class);
+        $this->reader  = $this->createMock(AppointmentFiguresReader::class);
         $this->session = $this->createMock(IUserSession::class);
         $this->policy  = $this->createMock(ObjectOwnerAccessPolicy::class);
     }//end setUp()
@@ -79,6 +86,7 @@ class AppointmentFiguresControllerTest extends TestCase
         return new AppointmentFiguresController(
             $this->createMock(IRequest::class),
             $this->figures,
+            $this->reader,
             $this->session,
             $this->policy,
             $l10n
@@ -129,7 +137,7 @@ class AppointmentFiguresControllerTest extends TestCase
     public function testSignedOutIsUnauthorized(string $method): void
     {
         $this->caller(null);
-        $this->figures->expects($this->never())->method('serviceFigures');
+        $this->reader->expects($this->never())->method('serviceFigures');
         $this->figures->expects($this->never())->method('resourceFigures');
 
         $response = $this->controller()->$method('abc');
@@ -149,7 +157,7 @@ class AppointmentFiguresControllerTest extends TestCase
     public function testUnprivilegedIsForbidden(string $method): void
     {
         $this->caller('bob', false);
-        $this->figures->expects($this->never())->method('serviceFigures');
+        $this->reader->expects($this->never())->method('serviceFigures');
         $this->figures->expects($this->never())->method('resourceFigures');
 
         $response = $this->controller()->$method('abc');
@@ -166,7 +174,7 @@ class AppointmentFiguresControllerTest extends TestCase
     public function testServiceFiguresAreReadForThePrivilegedCaller(): void
     {
         $this->caller('alice');
-        $this->figures->expects($this->once())->method('serviceFigures')->with('svc-1')
+        $this->reader->expects($this->once())->method('serviceFigures')->with('svc-1')
             ->willReturn(['bookingsThisWeek' => 4, 'noShowsThisMonth' => 1]);
 
         $response = $this->controller()->serviceFigures('svc-1');
@@ -174,6 +182,22 @@ class AppointmentFiguresControllerTest extends TestCase
         $this->assertSame(200, $response->getStatus());
         $this->assertSame(['bookingsThisWeek' => 4, 'noShowsThisMonth' => 1], $response->getData());
     }//end testServiceFiguresAreReadForThePrivilegedCaller()
+
+    /**
+     * When the engine cannot render the report the service figures answer 503, not zeros.
+     *
+     * @return void
+     */
+    public function testAnUnavailableEngineAnswers503(): void
+    {
+        $this->caller('alice');
+        $this->reader->method('serviceFigures')->willThrowException(new \RuntimeException('not installed'));
+
+        $response = $this->controller()->serviceFigures('svc-1');
+
+        $this->assertSame(503, $response->getStatus());
+        $this->assertSame(['message' => 'The appointment figures are not available'], $response->getData());
+    }//end testAnUnavailableEngineAnswers503()
 
     /**
      * A privileged caller gets the resource's figures for the id asked.

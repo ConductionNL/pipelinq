@@ -352,4 +352,29 @@ class DataDeletionServiceTest extends TestCase {
 
 		(new DataDeletionService(container: $container, logger: $logger))->eraseBsnData(rawBsn: '123456782');
 	}//end testEraseBsnDataReportsAFailedErasure()
+
+	/**
+	 * A failed pseudonymisation of the audit records is reported and logged, with no completed line.
+	 *
+	 * @return void
+	 */
+	public function testEraseBsnDataReportsAFailedPseudonymisation(): void {
+		$persons = $this->createMock(BrpCacheServiceInterface::class);
+		$persons->method('erase')->willReturn(1);
+		$optOuts = $this->createMock(OptOutServiceInterface::class);
+		$optOuts->method('erase')->willReturn(1);
+		$audit = $this->createMock(BsnAuditServiceInterface::class);
+		$audit->method('pseudonymise')->willThrowException(new \RuntimeException('immutable'));
+		$erasure = new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($erasure);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::never())->method('info');
+		$logger->expects(self::once())->method('error');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('immutable');
+
+		(new DataDeletionService(container: $container, logger: $logger))->eraseBsnData(rawBsn: '123456782');
+	}//end testEraseBsnDataReportsAFailedPseudonymisation()
 }//end class

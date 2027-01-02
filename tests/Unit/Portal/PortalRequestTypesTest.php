@@ -209,4 +209,66 @@ class PortalRequestTypesTest extends TestCase {
 			actual: array_column(array: $options, column_key: 'value')
 		);
 	}//end testABugAsksWhenAndHowManyAndAnApplicationItsStart()
+
+	/**
+	 * An application for an environment asks for the organisation, the package,
+	 * the number of users, the address and the data location (pipelinq#7019).
+	 *
+	 * @return void
+	 */
+	public function testAnEnvironmentRequestAsksForItsFiveDetails(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+		$five = ['organisationName', 'package', 'userCount', 'requestedAddress', 'dataLocation'];
+		foreach ($five as $field) {
+			$this->assertContains(needle: $field, haystack: PortalRequestTypes::fields());
+			$this->assertContains(needle: $field, haystack: PortalRequestTypes::TYPE_FIELDS['aanvraag']);
+			$this->assertSame(
+				expected: ['field' => 'requestType', 'op' => 'in', 'value' => ['aanvraag']],
+				actual: $configs[$field]['visibleWhen'],
+				message: "{$field} shows for an application only"
+			);
+			$this->assertArrayNotHasKey(key: 'required', array: $configs[$field], message: "{$field} stays optional");
+		}
+
+		$this->assertSame(expected: 'Pakket', actual: $configs['package']['label']);
+		$this->assertSame(expected: 'Aantal gebruikers', actual: $configs['userCount']['label']);
+		$this->assertSame(expected: 'number', actual: $configs['userCount']['input']);
+		$this->assertSame(expected: 'pills', actual: $configs['package']['widget']);
+		$this->assertSame(expected: 'pills', actual: $configs['dataLocation']['widget']);
+		$this->assertArrayNotHasKey(key: 'widget', array: $configs['organisationName']);
+	}//end testAnEnvironmentRequestAsksForItsFiveDetails()
+
+	/**
+	 * A bug, an outage or a question never asks for the environment details.
+	 *
+	 * @return void
+	 */
+	public function testOtherTypesDoNotAskForTheEnvironmentDetails(): void {
+		foreach (['bug', 'storing', 'vraag'] as $type) {
+			foreach (['organisationName', 'package', 'userCount', 'requestedAddress', 'dataLocation'] as $field) {
+				$this->assertNotContains(needle: $field, haystack: PortalRequestTypes::TYPE_FIELDS[$type]);
+			}
+		}
+	}//end testOtherTypesDoNotAskForTheEnvironmentDetails()
+
+	/**
+	 * The package and the data location are choices, each ending with Anders and N.v.t.
+	 *
+	 * @return void
+	 */
+	public function testThePackageAndTheDataLocationAreChoices(): void {
+		$providers = PortalRequestTypes::optionsProviders();
+
+		$this->assertSame(expected: 'static', actual: $providers['package']['type']);
+		$this->assertSame(
+			expected: ['start', 'gemeente', 'gemeentePlus', 'anders', 'nvt'],
+			actual: array_column(array: $providers['package']['options'], column_key: 'value')
+		);
+		$this->assertSame(
+			expected: ['nl', 'eu', 'anders', 'nvt'],
+			actual: array_column(array: $providers['dataLocation']['options'], column_key: 'value')
+		);
+		$this->assertSame(expected: 'Nederland', actual: $providers['dataLocation']['options'][0]['label']);
+		$this->assertArrayNotHasKey(key: 'userCount', array: $providers);
+	}//end testThePackageAndTheDataLocationAreChoices()
 }//end class

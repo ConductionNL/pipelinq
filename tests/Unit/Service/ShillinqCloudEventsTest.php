@@ -63,7 +63,7 @@ class ShillinqCloudEventsTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\WebhookService')->willReturn($webhooks);
+		$container->expects($this->once())->method('get')->with('OCA\OpenRegister\Service\WebhookService')->willReturn($webhooks);
 
 		self::assertTrue((new ShillinqCloudEvents(container: $container, logger: $this->createMock(LoggerInterface::class)))->dispatch(cloudEvent: $cloudEvent, handOff: 'order'));
 		self::assertSame([['name' => 'nl.conduction.pipelinq.order.won', 'payload' => $cloudEvent]], $webhooks->calls);

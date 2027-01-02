@@ -5,6 +5,7 @@
   "scripts": {
     "prebuild": "node scripts/check-vue-demi.js",
     "build": "NODE_ENV=production webpack --config webpack.config.js --progress",
+    "check:example-sets": "bash scripts/check-example-sets.sh",
     "check:e2e-nav": "node scripts/check-e2e-navigation.js",
     "check:l10n-js": "node scripts/build-l10n-js.js --check",
     "check:backend-l10n": "node scripts/backend-l10n-keys.js --check",
@@ -46,7 +47,7 @@
     }
   },
   "dependencies": {
-    "@conduction/nextcloud-vue": "2.313.0-dev.50",
+    "@conduction/nextcloud-vue": "2.313.0-dev.97",
     "@nextcloud/axios": "~2.6.0",
     "@nextcloud/capabilities": "^1.2.1",
     "@nextcloud/dialogs": "^8.0.0",
@@ -57,7 +58,7 @@
     "@nextcloud/vue": "^9.15.0",
     "@vueuse/core": "^15.1.0",
     "dexie": "^4.4.6",
-    "dompurify": "^3.5.0",
+    "dompurify": "^3.5.2",
     "gridstack": "^14.2.0",
     "marked": "^18.4.5",
     "pinia": "^4.1.1",

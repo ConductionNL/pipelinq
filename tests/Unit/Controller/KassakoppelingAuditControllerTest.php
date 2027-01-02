@@ -296,7 +296,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportRejectsNonAdmin(): void {
 		$this->loginAs('user_john');
-		$this->groupManager->method('isAdmin')->with('user_john')->willReturn(false);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['user_john'], array_slice($args, 0, count(['user_john']))) ?? false));
 		$this->service->expects($this->never())->method('exportForBelastingdienst');
 
 		$response = $this->controller->export();
@@ -311,7 +311,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportRequiresDateRange(): void {
 		$this->loginAs('admin');
-		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['admin'], array_slice($args, 0, count(['admin']))) ?? true));
 		$this->request->method('getParam')->willReturn('');
 		$this->service->expects($this->never())->method('exportForBelastingdienst');
 
@@ -327,7 +327,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportReturnsDownloadForAdmin(): void {
 		$this->loginAs('admin');
-		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['admin'], array_slice($args, 0, count(['admin']))) ?? true));
 		$this->request->method('getParam')->willReturnMap([
 			['from', '', '2026-05-01'],
 			['to', '', '2026-05-31'],

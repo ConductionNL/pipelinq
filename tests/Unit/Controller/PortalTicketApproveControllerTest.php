@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalOwnTicketController::approve.
+ * Unit tests for EndpointOwnTicketController::approve.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -26,12 +26,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCA\Pipelinq\Controller\PortalOwnTicketController;
-use OCA\Pipelinq\Controller\Support\PortalOwnTicketAction;
+use OCA\Pipelinq\Controller\EndpointOwnTicketController;
+use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
-use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketApproval;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketResolution;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -75,9 +75,9 @@ class PortalTicketApproveControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $ticket The stored ticket `r-1`.
 	 *
-	 * @return PortalOwnTicketController
+	 * @return EndpointOwnTicketController
 	 */
-	private function controller(array $ticket): PortalOwnTicketController {
+	private function controller(array $ticket): EndpointOwnTicketController {
 		$this->tickets->method('find')->willReturnMap(
 			[
 				['ticket', 'r-1', $ticket],
@@ -96,16 +96,16 @@ class PortalTicketApproveControllerTest extends TestCase {
 		$verifier = $this->createStub(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'org-1']);
 
-		return new PortalOwnTicketController(
+		return new EndpointOwnTicketController(
 			request: $request,
-			action: new PortalOwnTicketAction(
+			action: new EndpointOwnTicketAction(
 				request: $request,
 				verifier: $verifier,
 				throttler: $this->createMock(type: IThrottler::class),
 				logger: new NullLogger()
 			),
-			resolution: new PortalTicketResolution(tickets: $this->tickets, engine: $this->engine),
-			approval: new PortalTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(type: ITimeFactory::class))
+			resolution: new EndpointTicketResolution(tickets: $this->tickets, engine: $this->engine),
+			approval: new EndpointTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(type: ITimeFactory::class))
 		);
 	}//end controller()
 

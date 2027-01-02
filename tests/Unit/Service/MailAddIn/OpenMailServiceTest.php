@@ -196,7 +196,7 @@ class OpenMailServiceTest extends TestCase {
 			'contact/' . self::ANNA => ['name' => 'Anna Bakker', 'email' => 'anna@bakkerij-korenschoof.nl', 'client' => self::BAKKERIJ],
 			'client/' . self::BAKKERIJ => ['name' => 'Bakkerij de Korenschoof'],
 		];
-		$this->matcher->method('matchEmailToEntities')->with('anna@bakkerij-korenschoof.nl')
+		$this->matcher->expects($this->once())->method('matchEmailToEntities')->with('anna@bakkerij-korenschoof.nl')
 			->willReturn([['entityType' => 'contact', 'entityId' => self::ANNA]]);
 		$this->matcher->expects($this->never())->method('matchDomainToOrganization');
 

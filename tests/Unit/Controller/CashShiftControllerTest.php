@@ -378,7 +378,7 @@ class CashShiftControllerTest extends TestCase {
 	 */
 	public function testSummaryWithKeysThatAreNotAListAsksForNone(): void {
 		$this->loginAs('clerk');
-		$this->request->method('getParam')->with('keys', [])->willReturn('s1,s2');
+		$this->request->expects($this->once())->method('getParam')->with('keys', [])->willReturn('s1,s2');
 		$this->summaries->expects($this->once())->method('summarise')->with([])->willReturn([]);
 
 		$response = $this->controller->summary(measure: 'outcome');

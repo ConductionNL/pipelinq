@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Service\LedgerProgrammeBackfillService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Fills in the programme of existing ledger entries from their account.
@@ -53,7 +54,7 @@ class BackfillLedgerProgramme implements IRepairStep {
 	 *
 	 * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Give existing ledger entries their account\'s programme, without notifying anyone';
 	}//end getName()
@@ -67,7 +68,7 @@ class BackfillLedgerProgramme implements IRepairStep {
 	 *
 	 * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill();
 		$reason = match ($result['status']) {
