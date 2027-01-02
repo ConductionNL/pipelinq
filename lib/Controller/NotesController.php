@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NoteEventServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SettingsReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\AppFramework\Controller;
@@ -93,7 +93,7 @@ class NotesController extends Controller {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectService $objectService OpenRegister's object service.
 	 * @param IGroupManager $groupManager The group manager.
-	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param SettingsReaderInterface $settingsService The settings service.
 	 * @param TicketServiceInterface $ticketService The unified ticket resolver.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud controllers are wired
@@ -109,7 +109,7 @@ class NotesController extends Controller {
 		private LoggerInterface $logger,
 		private ObjectService $objectService,
 		private IGroupManager $groupManager,
-		private SettingsServiceInterface $settingsService,
+		private SettingsReaderInterface $settingsService,
 		private TicketServiceInterface $ticketService,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
