@@ -81,6 +81,12 @@ The booking list, the appointment board and the walk-in queue SHALL filter by lo
 - WHEN an employee at "Stadskantoor" clicks "Call next"
 - THEN the oldest waiting ticket of "Stadskantoor" is called
 
+#### Scenario: An office is added
+- GIVEN a functional administrator on the services and resources page
+- WHEN she adds an office with its address, opening hours and closing days
+- THEN it is stored as an `appointmentLocation` object and a desk or service can be assigned to it
+- @e2e exclude the page is manifest configuration over the schema-driven form dialog; proven by tests/Unit/Settings/LocationManagementPageTest.php (phpunit), and no live stack was available to record a browser run
+
 ### Requirement: The Zuiddrecht example set books desk appointments (REQ-APT-DESK-006)
 
 The example set for Gemeente Zuiddrecht SHALL hold the services "Paspoort aanvragen", "Identiteitskaart aanvragen" and "Verhuizing doorgeven" with their documents to bring, the locations "Stadskantoor" and "Wijkpost Noord" with opening hours, two desks and two members of staff per location, and a few bookings this week.

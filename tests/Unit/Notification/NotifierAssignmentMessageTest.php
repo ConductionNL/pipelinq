@@ -33,7 +33,8 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * A task assigned, reassigned, completed or expired carries its deadline or result in the notification's message.
+ * A task assigned, reassigned, completed or expired carries its deadline or result in the notification's message;
+ * a request that moved to a colleague names who has it now.
  */
 #[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierAssignmentMessageTest extends TestCase {
@@ -182,4 +183,21 @@ class NotifierAssignmentMessageTest extends TestCase {
 		$calls = $this->prepare(subject: 'task_assigned', params: ['title' => 'Bellen', 'client' => 'Bakkerij'], objectType: 'task', objectId: 'task-10');
 		$this->assertSame(['Client: Bakkerij'], $calls['setParsedMessage']);
 	}//end testAnAssignedTaskNamesItsClient()
+
+	/**
+	 * The previous handler of a request is told which colleague has it now.
+	 *
+	 * @return void
+	 */
+	public function testAReassignedAwayRequestNamesTheNewHandler(): void {
+		$calls = $this->prepare(
+			subject: 'ticket_reassigned_away',
+			params: ['title' => 'Storing waterleiding', 'entityType' => 'ticket', 'author' => 'admin', 'newAssignee' => 'maria'],
+			objectType: 'ticket',
+			objectId: 'req-1'
+		);
+
+		$this->assertSame(["Request 'Storing waterleiding' has been reassigned to maria"], $calls['setParsedSubject']);
+		$this->assertSame(["Request '{title}' has been reassigned to maria", ['title' => ['type' => 'highlight', 'id' => 'req-1', 'name' => 'Storing waterleiding']]], $calls['setRichSubject']);
+	}//end testAReassignedAwayRequestNamesTheNewHandler()
 }//end class

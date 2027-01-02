@@ -256,8 +256,8 @@ class PortalControllerTest extends TestCase {
 		);
 
 		$booking->expects($this->once())
-			->method('getAvailableSlots')
-			->with('svc-1', '2026-06-10')
+			->method('getPartySlots')
+			->with('svc-1', ['date' => '2026-06-10', 'persons' => 1])
 			->willReturn(
 				[
 					[
@@ -275,6 +275,26 @@ class PortalControllerTest extends TestCase {
 		$this->assertCount(1, $data['slots']);
 		$this->assertSame('res-1', $data['slots'][0]['resourceId']);
 	}//end testAvailabilityReturnsSlots()
+
+	/**
+	 * GET /portal/availability answers 400 with the maximum when too many persons are asked for.
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityRefusesTooManyPersons(): void {
+		[$controller, $booking] = $this->build(
+			requestParams: ['serviceId' => 'svc-1', 'date' => '2026-06-10', 'persons' => '6']
+		);
+		$booking->expects($this->once())
+			->method('getPartySlots')
+			->with('svc-1', ['date' => '2026-06-10', 'persons' => 6])
+			->willThrowException(new \InvalidArgumentException('An appointment holds at most 5 persons.'));
+
+		$response = $controller->availability();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('An appointment holds at most 5 persons.', $response->getData()['error']);
+	}//end testAvailabilityRefusesTooManyPersons()
 
 	/**
 	 * GET /portal/availability returns 400 when params are missing.
