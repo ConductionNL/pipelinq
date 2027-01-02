@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMfaService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
+use OCA\Pipelinq\Service\Portal\PortalSessionRequest;
 use OCA\Pipelinq\Service\Portal\PortalTenantService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\IHasher;
@@ -212,8 +213,8 @@ class PortalLoginGoldenTest extends TestCase {
 	private function sessions(): PortalSessionManager {
 		$sessions = $this->createMock(PortalSessionManager::class);
 		$sessions->method('createSession')->willReturnCallback(
-			function (string $accountId, string $tenantId, string $ipHash, string $userAgentHash, int $ttlHours = 8, bool $mfaPending = false): array {
-				$this->trace[] = ['createSession', $accountId, $tenantId, $ipHash, $userAgentHash, $ttlHours, $mfaPending];
+			function (PortalSessionRequest $request): array {
+				$this->trace[] = ['createSession', $request->accountId, $request->tenantId, $request->client->ipHash, $request->client->userAgentHash, $request->ttlHours, $request->mfaPending];
 				return ['token' => 'tok-1', 'session' => ['id' => 'ses-1']];
 			}
 		);
