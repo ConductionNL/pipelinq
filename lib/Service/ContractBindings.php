@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastAudienceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BookingCustomerInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingFiguresServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BrpCacheServiceInterface;
@@ -497,6 +498,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(BlastAudienceInterface::class, BlastService::class);
 		$context->registerServiceAlias(BookingFiguresServiceInterface::class, BookingFiguresService::class);
 		$context->registerServiceAlias(BookingServiceInterface::class, BookingService::class);
+		$context->registerServiceAlias(BookingCustomerInterface::class, BookingService::class);
 	}//end registerAliasesPart1()
 
 	/**
