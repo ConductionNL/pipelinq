@@ -282,19 +282,10 @@ class LeadService {
 		?string $notes = null,
 		?string $status = null,
 	): array {
-		$id = trim($id);
+		$id    = trim($id);
+		$title = trim((string)$title);
 		$changes = $this->records()->filled(
-			fields: [
-				'title' => trim((string)$title),
-				'client' => $client,
-				'value' => $value,
-				'source' => $source,
-				'assignee' => $assignee,
-				'stage' => $stage,
-				'expectedCloseDate' => $expectedCloseDate,
-				'priority' => $priority,
-				'notes' => $notes,
-			]
+			fields: compact('title', 'client', 'value', 'source', 'assignee', 'stage', 'expectedCloseDate', 'priority', 'notes')
 		);
 
 		$refusal = $this->records()->refusal(
@@ -305,26 +296,25 @@ class LeadService {
 			return $refusal;
 		}
 
-		$config = $this->resolveLeadContext();
-		if (isset($config['error']) === true) {
-			return $config;
-		}
-
-		return $this->applyLeadUpdate(id: $id, changes: $changes, config: $config);
+		return $this->applyLeadUpdate(id: $id, changes: $changes);
 	}//end updateLead()
 
 	/**
-	 * Read the lead, merge the changes, stamp a stage change and save.
+	 * Resolve the register, read the lead, merge the changes, stamp a stage change and save.
 	 *
 	 * @param string               $id      The lead uuid.
 	 * @param array<string, mixed> $changes The fields to change.
-	 * @param array<string, mixed> $config  The register and schema.
 	 *
 	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
-	private function applyLeadUpdate(string $id, array $changes, array $config): array {
+	private function applyLeadUpdate(string $id, array $changes): array {
+		$config = $this->resolveLeadContext();
+		if (isset($config['error']) === true) {
+			return $config;
+		}
+
 		$lead = $this->storedLead(id: $id, config: $config);
 		if (isset($lead['error']) === true) {
 			return $lead;
