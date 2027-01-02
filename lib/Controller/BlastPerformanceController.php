@@ -26,12 +26,10 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastPerformanceOverviewInterface;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Answers GET /api/blasts/performance behind the same CRM check as the
@@ -43,16 +41,14 @@ class BlastPerformanceController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                          $request     The request.
-	 * @param BlastPerformanceOverviewInterface $overview    The Blast performance page in one read.
-	 * @param IUserSession                      $userSession Current user session.
-	 * @param ObjectOwnerAccessPolicy           $policy      Per-object owner access policy.
+	 * @param IRequest                          $request    The request.
+	 * @param BlastPerformanceOverviewInterface $overview   The Blast performance page in one read.
+	 * @param CrmCallerGate                     $callerGate The CRM check the marketing controllers share.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly BlastPerformanceOverviewInterface $overview,
-		private readonly IUserSession $userSession,
-		private readonly ObjectOwnerAccessPolicy $policy,
+		private readonly CrmCallerGate $callerGate,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -73,8 +69,7 @@ class BlastPerformanceController extends Controller {
 	#[NoAdminRequired]
 	public function overview(?string $from=null, ?string $to=null): JSONResponse {
 		// Blasts are a CRM capability; admins bypass via the policy.
-		$gate = new CrmCallerGate(userSession: $this->userSession, policy: $this->policy);
-		$uid  = $gate->requirePrivilegedUserId();
+		$uid = $this->callerGate->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}

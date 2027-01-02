@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\BlastPerformanceController;
+use OCA\Pipelinq\Controller\CrmCallerGate;
 use OCA\Pipelinq\Kernel\Contracts\BlastPerformanceOverviewInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Http;
@@ -74,7 +75,7 @@ class BlastPerformanceControllerTest extends TestCase {
 			}
 		);
 
-		return new BlastPerformanceController($this->createStub(IRequest::class), $overview, $session, $policy);
+		return new BlastPerformanceController($this->createStub(IRequest::class), $overview, new CrmCallerGate(userSession: $session, policy: $policy));
 	}//end controllerFor()
 
 	/**
