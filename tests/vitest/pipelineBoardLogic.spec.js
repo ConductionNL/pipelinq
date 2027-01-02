@@ -649,3 +649,58 @@ describe('opening and exporting', () => {
 		]).toEqual([false, [{ id: 'l' }], 1])
 	})
 })
+
+describe('the bindings the board and list views share', () => {
+	const { computed, methods } = PipelineBoard
+
+	it('gives both quick-filter bars the same tabs, counts and active chip', () => {
+		const ctx = { chipTabs: ['All', 'Mine'], chipCounts: [4, 1], chipIndex: 1 }
+		expect(computed.chipBarBindings.call(ctx)).toEqual({
+			tabs: ['All', 'Mine'],
+			counts: [4, 1],
+			activeIndex: 1,
+		})
+	})
+
+	it('selects the picked chip, and the first one when the chips are cleared', () => {
+		const ctx = { chipIndex: 0 }
+		methods.setChipIndex.call(ctx, 2)
+		expect(ctx.chipIndex).toBe(2)
+		methods.setChipIndex.call(ctx, null)
+		expect(ctx.chipIndex).toBe(0)
+	})
+
+	it('wires a column list to the drag handlers of its own stage', () => {
+		const ctx = {
+			onDragStart: vi.fn(),
+			onDragEnd: vi.fn(),
+			onCardDropped: vi.fn(),
+		}
+		const stage = { name: 'Won' }
+		const listeners = methods.stageListListeners.call(ctx, stage)
+		listeners.start()
+		listeners.end()
+		listeners.change({ added: { element: { id: 'l1' } } })
+		expect(ctx.onDragStart).toHaveBeenCalledWith('Won')
+		expect(ctx.onDragEnd).toHaveBeenCalledTimes(1)
+		expect(ctx.onCardDropped).toHaveBeenCalledWith(
+			{ added: { element: { id: 'l1' } } },
+			stage,
+		)
+	})
+
+	it('gives a card its item, schema, the stages and its column property', () => {
+		const item = { id: 'l1', _schemaSlug: 'lead' }
+		const ctx = {
+			sortedStages: [{ name: 'New' }],
+			getColumnProperty: (row) =>
+				row._schemaSlug === 'lead' ? 'stage' : 'status',
+		}
+		expect(methods.cardBindings.call(ctx, item)).toEqual({
+			item,
+			entityType: 'lead',
+			stages: [{ name: 'New' }],
+			columnProperty: 'stage',
+		})
+	})
+})

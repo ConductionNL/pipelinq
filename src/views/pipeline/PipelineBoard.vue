@@ -67,12 +67,8 @@
 			<template #filters>
 				<CnQuickFilterBar
 					class="pipeline-board__chips"
-					:tabs="chipTabs"
-					:counts="chipCounts"
-					:activeIndex="chipIndex"
-					@update:activeIndex="
-						(value) => (chipIndex = value === null ? 0 : value)
-					" />
+					v-bind="chipBarBindings"
+					@update:activeIndex="setChipIndex" />
 			</template>
 			<template #filter-menu>
 				<NcActions
@@ -183,12 +179,8 @@
 		<CnQuickFilterBar
 			v-if="!isBoard"
 			class="pipeline-board__chips"
-			:tabs="chipTabs"
-			:counts="chipCounts"
-			:activeIndex="chipIndex"
-			@update:activeIndex="
-				(value) => (chipIndex = value === null ? 0 : value)
-			" />
+			v-bind="chipBarBindings"
+			@update:activeIndex="setChipIndex" />
 		<div v-if="!isBoard" class="pipeline-board__header">
 			<div class="pipeline-board__controls">
 				<NcSelect
@@ -314,7 +306,9 @@
 			<div v-for="stage in openStages" :key="stage.name" class="kanban-column">
 				<div
 					class="kanban-column__header"
-					:style="stage.color ? { '--kanban-column-accent': stage.color } : {}">
+					:style="
+						stage.color ? { '--kanban-column-accent': stage.color } : {}
+					">
 					<div class="column-header-top">
 						<span class="column-title">
 							<span
@@ -442,15 +436,10 @@
 					:move="onCardMove"
 					class="kanban-column__body"
 					:class="dropListClass(stage.name)"
-					@start="onDragStart(stage.name)"
-					@end="onDragEnd"
-					@change="onCardDropped($event, stage)">
+					v-on="stageListListeners(stage)">
 					<template #item="{ element: item }">
 						<PipelineCard
-							:item="item"
-							:entityType="item._schemaSlug"
-							:stages="sortedStages"
-							:columnProperty="getColumnProperty(item)"
+							v-bind="cardBindings(item)"
 							:boardLook="isBoard"
 							@open="openItem"
 							@refresh="refreshItems" />
@@ -488,15 +477,10 @@
 						class="closed-items"
 						:class="dropListClass(stage.name)"
 						@click.stop
-						@start="onDragStart(stage.name)"
-						@end="onDragEnd"
-						@change="onCardDropped($event, stage)">
+						v-on="stageListListeners(stage)">
 						<template #item="{ element: item }">
 							<PipelineCard
-								:item="item"
-								:entityType="item._schemaSlug"
-								:stages="sortedStages"
-								:columnProperty="getColumnProperty(item)"
+								v-bind="cardBindings(item)"
 								@open="openItem"
 								@refresh="refreshItems" />
 						</template>
@@ -817,6 +801,20 @@ export default {
 		 */
 		dragOptions() {
 			return DRAG_OPTIONS
+		},
+
+		/**
+		 * The quick-filter chips' props, the same above the board and above the list.
+		 *
+		 * @return {object} The tabs, their counts and the active chip.
+		 * @spec exclude presentational binding helper — no business logic
+		 */
+		chipBarBindings() {
+			return {
+				tabs: this.chipTabs,
+				counts: this.chipCounts,
+				activeIndex: this.chipIndex,
+			}
 		},
 
 		/**
@@ -1843,6 +1841,47 @@ export default {
 				return true
 			}
 			return evt.dragged.parentNode !== evt.to
+		},
+
+		/**
+		 * Select a quick-filter chip; clearing the chips selects the first.
+		 *
+		 * @param {number|null} value The chip picked, or null when cleared.
+		 * @spec exclude presentational binding helper — no business logic
+		 */
+		setChipIndex(value) {
+			this.chipIndex = value === null ? 0 : value
+		},
+
+		/**
+		 * The drag listeners of a column's card list, open or expanded closed.
+		 *
+		 * @param {object} stage The column's stage.
+		 * @return {object} The start, end and change listeners.
+		 * @spec exclude presentational binding helper — no business logic
+		 */
+		stageListListeners(stage) {
+			return {
+				start: () => this.onDragStart(stage.name),
+				end: this.onDragEnd,
+				change: (event) => this.onCardDropped(event, stage),
+			}
+		},
+
+		/**
+		 * The props every card on the board gets.
+		 *
+		 * @param {object} item The lead or request on the card.
+		 * @return {object} The card's props.
+		 * @spec exclude presentational binding helper — no business logic
+		 */
+		cardBindings(item) {
+			return {
+				item,
+				entityType: item._schemaSlug,
+				stages: this.sortedStages,
+				columnProperty: this.getColumnProperty(item),
+			}
 		},
 
 		/**
