@@ -59,21 +59,11 @@ trait BrpRetentionContactReset {
 			}
 
 			if ((string)($existingArr['deceasedOn'] ?? '') !== '') {
-				$sweep->objects->setRegister($sweep->register)
-					->setSchema($sweep->contactSchema)
-					->deleteObject(new ObjectDeletion(uuid: $contactId));
+				$this->deleteContact(sweep: $sweep, contactId: $contactId);
 				return;
 			}
 
-			$existingArr['verifiedBSN'] = false;
-			// Per spec REQ-BSN-008-01: brpPersoonId stays (dangling pointer to deleted record).
-			$sweep->objects->saveObject(
-				object: $existingArr,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $sweep->register, schema: $sweep->contactSchema),
-					uuid: $contactId
-				)
-			);
+			$this->saveUnverified(sweep: $sweep, contact: ['id' => $contactId, 'data' => $existingArr]);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'BRP retention: contact reset failed',
@@ -81,6 +71,40 @@ trait BrpRetentionContactReset {
 			);
 		}//end try
 	}//end resetContact()
+
+	/**
+	 * Delete a contact the BRP reported deceased (REQ-BSN-008-03).
+	 *
+	 * @param BrpRetentionSweep $sweep     The retention pass.
+	 * @param string            $contactId The contact UUID.
+	 *
+	 * @return void
+	 */
+	private function deleteContact(BrpRetentionSweep $sweep, string $contactId): void {
+		$sweep->objects->setRegister($sweep->register)
+			->setSchema($sweep->contactSchema)
+			->deleteObject(new ObjectDeletion(uuid: $contactId));
+	}//end deleteContact()
+
+	/**
+	 * Save the contact with verifiedBSN off; brpPersonId stays (REQ-BSN-008-01: a dangling pointer to the deleted record).
+	 *
+	 * @param BrpRetentionSweep                           $sweep   The retention pass.
+	 * @param array{id: string, data: array<string, mixed>} $contact The contact UUID and its data.
+	 *
+	 * @return void
+	 */
+	private function saveUnverified(BrpRetentionSweep $sweep, array $contact): void {
+		$data = $contact['data'];
+		$data['verifiedBSN'] = false;
+		$sweep->objects->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $sweep->register, schema: $sweep->contactSchema),
+				uuid: $contact['id']
+			)
+		);
+	}//end saveUnverified()
 
 	/**
 	 * The contact when it still points at the deleted persoon, else null.

@@ -54,7 +54,11 @@ class DeceasedContactCheck {
 	}//end __construct()
 
 	/**
-	 * Whether the contact has a `deceasedOn` date; false when it cannot be read.
+	 * Whether the contact has a `deceasedOn` date.
+	 *
+	 * Fails open: a contact that cannot be read (missing configuration, no such
+	 * contact, a failing store) counts as not deceased, so the send goes on to the
+	 * consent check rather than being refused for a read error.
 	 *
 	 * @param string $contactId Contact UUID or slug.
 	 *
@@ -69,13 +73,29 @@ class DeceasedContactCheck {
 			return false;
 		}
 
+		return trim((string)($this->contactData(contactId: $contactId, target: [$register, $schema])['deceasedOn'] ?? '')) !== '';
+	}//end isDeceased()
+
+	/**
+	 * The stored contact data, or [] when it cannot be read.
+	 *
+	 * @param string                    $contactId Contact UUID or slug.
+	 * @param array{0:string, 1:string} $target    The register and the contact schema.
+	 *
+	 * @return array<mixed>
+	 */
+	private function contactData(string $contactId, array $target): array {
+		[$register, $schema] = $target;
 		try {
-			$contact = $this->objectService->find(id: $contactId, options: new ObjectFindOptions(register: $register, schema: $schema));
+			$data = $this->objectService->find(id: $contactId, options: new ObjectFindOptions(register: $register, schema: $schema))?->jsonSerialize();
 		} catch (Throwable $e) {
-			return false;
+			return [];
 		}
 
-		$data = $contact?->jsonSerialize();
-		return is_array($data) === true && trim((string)($data['deceasedOn'] ?? '')) !== '';
-	}//end isDeceased()
+		if (is_array($data) === false) {
+			return [];
+		}
+
+		return $data;
+	}//end contactData()
 }//end class

@@ -227,6 +227,38 @@ class BrpDeathRecorderTest extends TestCase {
 	}//end testMissingContactIsNotSaved()
 
 	/**
+	 * The contact is marked before the person's deletion is scheduled, so a failing
+	 * person save still leaves the contact marked and its messages stopped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	public function testTheContactIsMarkedEvenWhenThePersonSaveFails(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn([['id' => 'p-1', 'gekoppeldContact' => 'c-1']]);
+		$contact = $this->createMock(ObjectEntityInterface::class);
+		$contact->method('jsonSerialize')->willReturn(['id' => 'c-1', 'name' => 'A. Jansen']);
+		$objects->method('find')->willReturn($contact);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options): ObjectEntityInterface {
+				if ($options->target->schema === 'brpPersoon') {
+					throw new RuntimeException('person store down');
+				}
+
+				$this->saved[] = [$options->target->schema, $options->uuid, $object];
+				return $this->createMock(ObjectEntityInterface::class);
+			}
+		);
+		$this->objectService = $objects;
+
+		self::assertSame(0, $this->recorder()->record(self::BSN, self::deathDate()));
+		self::assertSame(['contact'], array_column($this->saved, 0));
+		self::assertTrue($this->saved[0][2]['doNotContact']);
+		self::assertSame('2026-12-01', $this->saved[0][2]['deceasedOn']);
+	}//end testTheContactIsMarkedEvenWhenThePersonSaveFails()
+
+	/**
 	 * A failing store is logged and reported as nothing marked, never thrown.
 	 *
 	 * @return void

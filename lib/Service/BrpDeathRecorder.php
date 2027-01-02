@@ -93,19 +93,46 @@ class BrpDeathRecorder {
 		DateTimeImmutable $deceasedOn,
 	): int {
 		try {
-			$marked = 0;
-			foreach (($this->rowsForBsn(rawBsn: $rawBsn) ?? []) as $row) {
-				$person = $this->toArray(value: $row);
-				$this->schedulePersonDeletion(person: $person, deceasedOn: $deceasedOn);
-				$marked += $this->markContact(contactId: (string)($person['gekoppeldContact'] ?? ''), deceasedOn: $deceasedOn);
-			}
-
-			return $marked;
+			return $this->recordRows(rows: ($this->rowsForBsn(rawBsn: $rawBsn) ?? []), deceasedOn: $deceasedOn);
 		} catch (Throwable $e) {
 			$this->logger->error('BRP death could not be recorded', ['error' => $e->getMessage()]);
 			return 0;
 		}//end try
 	}//end record()
+
+	/**
+	 * Record the death on every cached person row; the number of contacts marked.
+	 *
+	 * @param iterable<mixed>   $rows       The cached BRP person rows.
+	 * @param DateTimeImmutable $deceasedOn The date of death.
+	 *
+	 * @return int
+	 */
+	private function recordRows(iterable $rows, DateTimeImmutable $deceasedOn): int {
+		$marked = 0;
+		foreach ($rows as $row) {
+			$marked += $this->recordPerson(person: $this->toArray(value: $row), deceasedOn: $deceasedOn);
+		}
+
+		return $marked;
+	}//end recordRows()
+
+	/**
+	 * Mark the person's contact, then schedule the person's deletion; 1 when a contact was marked.
+	 *
+	 * The contact goes first: stopping messages matters more than the deletion date, so a
+	 * failing second write must not leave the contact unmarked.
+	 *
+	 * @param array<string,mixed> $person     The cached BRP person.
+	 * @param DateTimeImmutable   $deceasedOn The date of death.
+	 *
+	 * @return int
+	 */
+	private function recordPerson(array $person, DateTimeImmutable $deceasedOn): int {
+		$marked = $this->markContact(contactId: (string)($person['gekoppeldContact'] ?? ''), deceasedOn: $deceasedOn);
+		$this->schedulePersonDeletion(person: $person, deceasedOn: $deceasedOn);
+		return $marked;
+	}//end recordPerson()
 
 	/**
 	 * The date the record of a person who died on the given date is deleted.
@@ -156,15 +183,9 @@ class BrpDeathRecorder {
 	 * @return int
 	 */
 	private function markContact(string $contactId, DateTimeImmutable $deceasedOn): int {
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
-		if ($contactId === '' || $schema === '') {
-			return 0;
-		}
-
-		$register = $this->config()[0];
-		$contact = $this->toArray(
-			value: $this->getObjectService()->find(id: $contactId, options: new ObjectFindOptions(register: $register, schema: $schema))
-		);
+		$target = $this->contactTarget();
+		[$register, $schema] = $target;
+		$contact = $this->readContact(contactId: $contactId, target: $target);
 		if ($contact === []) {
 			return 0;
 		}
@@ -177,6 +198,34 @@ class BrpDeathRecorder {
 		);
 		return 1;
 	}//end markContact()
+
+	/**
+	 * The contact as stored, or [] when there is no id, no contact schema or no such contact.
+	 *
+	 * @param string                    $contactId The contact UUID, or ''.
+	 * @param array{0:string, 1:string} $target    The register and the contact schema ('' when none is configured).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function readContact(string $contactId, array $target): array {
+		[$register, $schema] = $target;
+		if ($contactId === '' || $schema === '') {
+			return [];
+		}
+
+		return $this->toArray(
+			value: $this->getObjectService()->find(id: $contactId, options: new ObjectFindOptions(register: $register, schema: $schema))
+		);
+	}//end readContact()
+
+	/**
+	 * The register and the configured contact schema ('' when none is configured).
+	 *
+	 * @return array{0:string, 1:string}
+	 */
+	private function contactTarget(): array {
+		return [$this->config()[0], $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '')];
+	}//end contactTarget()
 
 	/**
 	 * Resolve [register, BRP person schema].
