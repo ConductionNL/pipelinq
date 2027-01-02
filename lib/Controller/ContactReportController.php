@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Controller;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\ContactReport\ContactReportFilter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -50,12 +50,10 @@ class ContactReportController extends Controller {
 	 *
 	 * @param IRequest                      $request   The request.
 	 * @param ContactReportServiceInterface $report    The contact report.
-	 * @param CrmPrivilegeCheck             $privilege The session user and the CRM privilege check.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ContactReportServiceInterface $report,
-		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -69,8 +67,9 @@ class ContactReportController extends Controller {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-lists-the-top-10-subjects
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function topSubjects(): JSONResponse {
-		$period = $this->permittedPeriod();
+		$period = $this->requestedPeriod();
 		if ($period instanceof JSONResponse) {
 			return $period;
 		}
@@ -88,8 +87,9 @@ class ContactReportController extends Controller {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-shows-occupancy-per-employee-and-hour
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function occupancy(): JSONResponse {
-		$period = $this->permittedPeriod();
+		$period = $this->requestedPeriod();
 		if ($period instanceof JSONResponse) {
 			return $period;
 		}
@@ -107,12 +107,8 @@ class ContactReportController extends Controller {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-forecasts-the-coming-week
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function forecast(): JSONResponse {
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		return $this->reportOrFailure(report: fn (): array => $this->report->forecast(filter: $this->filter()));
 	}//end forecast()
 
@@ -130,16 +126,11 @@ class ContactReportController extends Controller {
 	}//end filter()
 
 	/**
-	 * The requested period for a CRM user, or the refusal.
+	 * The requested period, or the 400 that refuses it. The 401/403 comes from #[CrmPrivileged] before the endpoint runs.
 	 *
-	 * @return array{0: string, 1: string}|JSONResponse The [from, to] period, or the refusal.
+	 * @return array{0: string, 1: string}|JSONResponse The [from, to] period, or the 400.
 	 */
-	private function permittedPeriod(): array|JSONResponse {
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+	private function requestedPeriod(): array|JSONResponse {
 		$from = $this->request->getParam('from', '');
 		$to = $this->request->getParam('to', '');
 		$invalid = $this->periodRefusal(from: $from, to: $to);
@@ -148,7 +139,7 @@ class ContactReportController extends Controller {
 		}
 
 		return [$from, $to];
-	}//end permittedPeriod()
+	}//end requestedPeriod()
 
 	/**
 	 * The 400 for a missing or unparseable period bound, or null when both are fine.
