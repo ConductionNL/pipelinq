@@ -275,35 +275,65 @@ class BsnAuditServiceCoverageTest extends TestCase {
 	}//end testRecordLookupReturnsEmptyWhenSaveThrows()
 
 	/**
-	 * pseudonymise skips (returns 0, warns) when no pseudonym secret is configured.
+	 * pseudonymise refuses (throws, naming the setting, and warns) when no pseudonym secret is configured.
 	 *
 	 * @return void
 	 */
-	public function testPseudonymiseSkipsWithoutSecret(): void {
+	public function testPseudonymiseRefusesWithoutSecret(): void {
 		$this->configure(['register' => 'reg-1', 'bsnAuditRecord_schema' => 'audit-s']);
 		$this->objectService->expects($this->never())->method('findAll');
 		$this->objectService->expects($this->never())->method('saveObject');
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with('No pseudonym secret configured; RTBF pseudonymise skipped', ['actor' => 'system']);
+			->with('No pseudonym secret configured; RTBF pseudonymise refused', ['actor' => 'system']);
 
-		self::assertSame(0, $this->service()->pseudonymise(self::BSN));
-	}//end testPseudonymiseSkipsWithoutSecret()
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('brp.pseudonym_secret');
+
+		$this->service()->pseudonymise(self::BSN);
+	}//end testPseudonymiseRefusesWithoutSecret()
 
 	/**
-	 * pseudonymise returns 0 and logs when the register is not configured.
+	 * assertPseudonymisable refuses, naming the setting, when no pseudonym secret is configured.
 	 *
 	 * @return void
 	 */
-	public function testPseudonymiseReturnsZeroWhenNotConfigured(): void {
+	public function testAssertPseudonymisableNamesTheMissingSecret(): void {
+		$this->configure(['register' => 'reg-1', 'bsnAuditRecord_schema' => 'audit-s']);
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('brp.pseudonym_secret');
+
+		$this->service()->assertPseudonymisable();
+	}//end testAssertPseudonymisableNamesTheMissingSecret()
+
+	/**
+	 * assertPseudonymisable passes when a pseudonym secret is configured.
+	 *
+	 * @return void
+	 */
+	public function testAssertPseudonymisablePassesWithASecret(): void {
+		$this->configure(['register' => 'reg-1', 'bsnAuditRecord_schema' => 'audit-s', 'brp.pseudonym_secret' => 's3cret']);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->service()->assertPseudonymisable();
+	}//end testAssertPseudonymisablePassesWithASecret()
+
+	/**
+	 * pseudonymise logs and throws when the register is not configured.
+	 *
+	 * @return void
+	 */
+	public function testPseudonymiseThrowsWhenNotConfigured(): void {
 		$this->configure(['brp.pseudonym_secret' => 's3cret']);
 		$this->objectService->expects($this->never())->method('findAll');
 		$this->logger->expects($this->once())
 			->method('error')
 			->with('BSN audit pseudonymise failed', ['error' => 'bsnAuditRecord register/schema not configured.']);
 
-		self::assertSame(0, $this->service()->pseudonymise(self::BSN));
-	}//end testPseudonymiseReturnsZeroWhenNotConfigured()
+		$this->expectException(RuntimeException::class);
+
+		$this->service()->pseudonymise(self::BSN);
+	}//end testPseudonymiseThrowsWhenNotConfigured()
 
 	/**
 	 * A full page of records is followed by another read, so a citizen with more audit records than a page is pseudonymised completely.
@@ -374,11 +404,11 @@ class BsnAuditServiceCoverageTest extends TestCase {
 	}//end testPseudonymiseRewritesIdentifiableRecords()
 
 	/**
-	 * pseudonymise returns 0 and logs when a save fails mid-way.
+	 * pseudonymise logs and rethrows when a save fails mid-way, so the erasure is not reported as done.
 	 *
 	 * @return void
 	 */
-	public function testPseudonymiseReturnsZeroWhenSaveFails(): void {
+	public function testPseudonymiseRethrowsWhenSaveFails(): void {
 		$this->configure(['register' => 'reg-1', 'bsnAuditRecord_schema' => 'audit-s', 'brp.pseudonym_secret' => 's3cret']);
 		$this->objectService->method('findAll')->willReturn([['id' => 'u-1']]);
 		$this->objectService->method('saveObject')->willThrowException(new RuntimeException('immutable'));
@@ -386,8 +416,11 @@ class BsnAuditServiceCoverageTest extends TestCase {
 			->method('error')
 			->with('BSN audit pseudonymise failed', ['error' => 'immutable']);
 
-		self::assertSame(0, $this->service()->pseudonymise(self::BSN));
-	}//end testPseudonymiseReturnsZeroWhenSaveFails()
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('immutable');
+
+		$this->service()->pseudonymise(self::BSN);
+	}//end testPseudonymiseRethrowsWhenSaveFails()
 
 	/**
 	 * IPv6 anonymisation keeps the /48 prefix and zeroes the remaining 80 bits.
