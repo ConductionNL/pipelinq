@@ -89,23 +89,23 @@ class PartyKindController extends Controller {
 	/**
 	 * Link a party to a record under a kind.
 	 *
-	 * @param string $recordType The `<app>:<schema>:<type>` literal.
-	 * @param string $recordId The record.
-	 * @param string $party The party.
-	 * @param string $kind The party kind code.
+	 * Read from the request: `recordType` (the `<app>:<schema>:<type>` literal),
+	 * `recordId` (the record), `party` (the party) and `kind` (the party kind code).
 	 *
 	 * @return JSONResponse The link, or the refusal naming what it refused.
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
 	#[NoAdminRequired]
-	public function link(
-		string $recordType = '',
-		string $recordId = '',
-		string $party = '',
-		string $kind = '',
-	): JSONResponse {
-		return $this->respond(result: $this->linkService->link(recordType: $recordType, recordId: $recordId, party: $party, kind: $kind));
+	public function link(): JSONResponse {
+		return $this->respond(
+			result: $this->linkService->link(
+				recordType: (string) $this->request->getParam('recordType', ''),
+				recordId: (string) $this->request->getParam('recordId', ''),
+				party: (string) $this->request->getParam('party', ''),
+				kind: (string) $this->request->getParam('kind', ''),
+			)
+		);
 	}//end link()
 
 	/**

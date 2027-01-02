@@ -73,9 +73,11 @@ class ProgrammeControllerTest extends TestCase {
 	/**
 	 * Build the controller over doubles.
 	 *
+	 * @param array<string, string> $requestParams The request parameters the action reads.
+	 *
 	 * @return ProgrammeController The controller under test.
 	 */
-	private function controller(): ProgrammeController {
+	private function controller(array $requestParams = []): ProgrammeController {
 		$this->portfolio = $this->getMockBuilder(ProgrammePortfolioService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['presentWorkItem', 'workItemsOf', 'linkWork', 'progressFor', 'tasksOf', 'read'])
@@ -112,8 +114,13 @@ class ProgrammeControllerTest extends TestCase {
 		$this->appManager = $this->createMock(IAppManager::class);
 		$this->appManager->method('getEnabledApps')->willReturn(['pipelinq']);
 
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $requestParams[$key] ?? $default
+		);
+
 		return new ProgrammeController(
-			$this->createMock(IRequest::class),
+			$request,
 			$this->portfolio,
 			$this->estimation,
 			$objectService,
@@ -148,16 +155,12 @@ class ProgrammeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedLinkKeepsItsStatus(): void {
-		$controller = $this->controller();
+		$controller = $this->controller(['domainObjectType' => 'dossiq:case', 'domainObjectRef' => 'zaak-1']);
 		$this->portfolio->method('linkWork')->willReturn(
 			['status' => 409, 'error' => 'This work is already in programme prog-2.']
 		);
 
-		$response = $controller->linkWork(
-			programmeId: 'prog-1',
-			domainObjectType: 'dossiq:case',
-			domainObjectRef: 'zaak-1',
-		);
+		$response = $controller->linkWork(programmeId: 'prog-1');
 
 		$this->assertSame(409, $response->getStatus());
 		$this->assertStringContainsString('prog-2', $response->getData()['error']);

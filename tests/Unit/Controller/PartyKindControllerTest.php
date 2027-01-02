@@ -49,9 +49,11 @@ class PartyKindControllerTest extends TestCase {
 	/**
 	 * Build the controller over doubles.
 	 *
+	 * @param array<string, string> $requestParams The request parameters the action reads.
+	 *
 	 * @return PartyKindController The controller under test.
 	 */
-	private function controller(): PartyKindController {
+	private function controller(array $requestParams = []): PartyKindController {
 		$this->registry = $this->getMockBuilder(PartyKindRegistryService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['acceptanceFor', 'kindsFor'])
@@ -62,8 +64,13 @@ class PartyKindControllerTest extends TestCase {
 			->onlyMethods(['link', 'import', 'end'])
 			->getMock();
 
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $requestParams[$key] ?? $default
+		);
+
 		return new PartyKindController(
-			$this->createMock(IRequest::class),
+			$request,
 			$this->registry,
 			$this->links,
 		);
@@ -126,12 +133,12 @@ class PartyKindControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLinkPassesTheFieldsAndCarriesTheStatus(): void {
-		$controller = $this->controller();
+		$controller = $this->controller(['recordType' => 'pipelinq:ticket', 'recordId' => 't-1', 'party' => 'party-9', 'kind' => 'aanvrager']);
 		$this->links->expects($this->once())->method('link')
 			->with('pipelinq:ticket', 't-1', 'party-9', 'aanvrager')
 			->willReturn(['status' => 201, 'link' => ['id' => 'link-7']]);
 
-		$response = $controller->link(recordType: 'pipelinq:ticket', recordId: 't-1', party: 'party-9', kind: 'aanvrager');
+		$response = $controller->link();
 
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame(['link' => ['id' => 'link-7']], $response->getData());
