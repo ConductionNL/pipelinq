@@ -37,7 +37,7 @@ namespace OCA\Pipelinq\Service\Social;
  *
  * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
  */
-class SocialAdapterRegistry {
+class SocialAdapterRegistry implements SocialReadinessLookupInterface {
 	/**
 	 * Every network the `socialAccount.network` enum declares, in the order it
 	 * declares them. Restated here so a schema value with no adapter is a
@@ -85,6 +85,7 @@ class SocialAdapterRegistry {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	public function forNetwork(string $network): ?SocialNetworkAdapter {
 		return ($this->adapters[$network] ?? null);
 	}//end forNetwork()
@@ -108,6 +109,7 @@ class SocialAdapterRegistry {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[\Override]
 	public function readiness(): array {
 		$out = [];
 		foreach (self::NETWORKS as $network) {
@@ -126,6 +128,7 @@ class SocialAdapterRegistry {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[\Override]
 	public function readinessFor(string $network): array {
 		$adapter = $this->forNetwork(network: $network);
 		if ($adapter === null) {
@@ -147,6 +150,7 @@ class SocialAdapterRegistry {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
+	#[\Override]
 	public function providerFor(string $network): string {
 		return ($this->forNetwork(network: $network)?->brokerProvider() ?? '');
 	}//end providerFor()

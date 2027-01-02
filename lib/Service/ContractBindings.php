@@ -371,7 +371,10 @@ use OCA\Pipelinq\Service\Settings\SchemaSlugMap;
 use OCA\Pipelinq\Service\Sla\SlaEntitySweeper;
 use OCA\Pipelinq\Service\Sla\SlaSweepSource;
 use OCA\Pipelinq\Service\Social\ConnectionAuditService;
+use OCA\Pipelinq\Service\Social\SocialAdapterLookupInterface;
+use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
+use OCA\Pipelinq\Service\Social\SocialReadinessLookupInterface;
 use OCA\Pipelinq\Service\Store\StoreInstallLedger;
 use OCA\Pipelinq\Service\Store\StoreTemplateAssembler;
 use OCA\Pipelinq\Service\Upl\UplListImporter;
@@ -892,7 +895,7 @@ final class ContractBindings {
 	}//end registerAliasesPart17()
 
 	/**
-	 * Alias contracts ZtcClientInterface to ZtcClientInterface (in registration order) to their implementations.
+	 * Alias contracts ZtcClientInterface and the two social adapter lookups (in registration order) to their implementations.
 	 *
 	 * @param IRegistrationContext $context Registration context
 	 *
@@ -902,6 +905,8 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart18(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ZtcClientInterface::class, ZtcClient::class);
+		$context->registerServiceAlias(SocialAdapterLookupInterface::class, SocialAdapterRegistry::class);
+		$context->registerServiceAlias(SocialReadinessLookupInterface::class, SocialAdapterRegistry::class);
 	}//end registerAliasesPart18()
 
 

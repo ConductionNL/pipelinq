@@ -51,7 +51,7 @@ use OCA\Pipelinq\Kernel\Contracts\SocialMetricsServiceInterface;
 use OCA\Pipelinq\Service\Social\MeteredRead;
 use OCA\Pipelinq\Service\Social\NetworkTotals;
 use OCA\Pipelinq\Service\Social\SocialAdapterCall;
-use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
+use OCA\Pipelinq\Service\Social\SocialAdapterLookupInterface;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
@@ -86,7 +86,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @param SocialPublicationStore $publications The per-account result rows.
 	 * @param SocialAccountService $accounts The connected accounts.
-	 * @param SocialAdapterRegistry $registry The network adapters.
+	 * @param SocialAdapterLookupInterface $registry The network adapters.
 	 * @param SocialBrokerGateway $gateway The brokered egress seam.
 	 * @param BudgetService $budget The per-tenant spend budget, for the network that charges to read.
 	 * @param IAppConfig $appConfig App config, for the tenant id.
@@ -96,7 +96,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	public function __construct(
 		private readonly SocialPublicationStore $publications,
 		private readonly SocialAccountService $accounts,
-		private readonly SocialAdapterRegistry $registry,
+		private readonly SocialAdapterLookupInterface $registry,
 		private readonly SocialBrokerGateway $gateway,
 		private readonly BudgetService $budget,
 		private readonly IAppConfig $appConfig,
