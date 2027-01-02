@@ -96,9 +96,20 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 			return $client;
 		}
 
-		$register  = $this->registerResolver->resolve();
-		$person    = (($client['type'] ?? '') === 'person');
-		$leads     = $this->rows(
+		return ['status' => 200] + $this->lines(client: $client, clientId: $clientId);
+	}//end businessOf()
+
+	/**
+	 * The five summary values of a found client.
+	 *
+	 * @param array<string, mixed> $client   The client object.
+	 * @param string               $clientId The client id.
+	 *
+	 * @return array<string, string> The lines and the Shillinq link.
+	 */
+	private function lines(array $client, string $clientId): array {
+		$register = $this->registerResolver->resolve();
+		$leads    = $this->rows(
 			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'lead_schema', default: 'lead')),
 			filters: ['client' => $clientId, 'status' => 'open']
 		);
@@ -106,17 +117,19 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'contract_schema', default: 'salesContract')),
 			filters: ['clientRef' => $clientId]
 		);
-		$projects  = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
+		$projects = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
 
 		return [
-			'status'        => 200,
 			'leadsLine'     => $this->leadsLine(leads: $leads),
 			'contractsLine' => $this->contractsLine(contracts: $contracts),
 			'projectsLine'  => $this->projectsLine(projects: $projects),
-			'invoicesLine'  => $this->invoicesLine(customerRef: (string)($client['shillinqOrganisationRef'] ?? ''), person: $person),
+			'invoicesLine'  => $this->invoicesLine(
+				customerRef: (string)($client['shillinqOrganisationRef'] ?? ''),
+				person: (($client['type'] ?? '') === 'person')
+			),
 			'shillinqUrl'   => $this->shillinqUrl(),
 		];
-	}//end businessOf()
+	}//end lines()
 
 	/**
 	 * "1 open lead: evenementenpakket, € 12.500", the largest first.
