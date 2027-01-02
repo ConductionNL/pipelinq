@@ -1,0 +1,158 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2027 Conduction B.V.",
+    "description": "demo-access-answer-flow (pipelinq#7112). `autoReplySentAt` records when an automatic answer went to the person who sent the form; the flow below fills it, and its empty value is what the flow looks for. The flow `Answer a demo access request` mails the access details of the Zuiddrecht demo to the requester of every `demo-access` lead that has no answer yet, then stamps the lead and adds a note. It runs on a schedule and not on `object.created`, because a website lead is written by the disabled `pipelinq-system` account and a mail step refuses to send as a disabled account. The schedule acts as `admin`, like the competitor-watch flow: OpenRegister lets a schedule name only the account that switches it on, unless a delegation grant exists, so the administrator who adopts and enables the flow is the account it runs as. The password is the pipelinq setting `flow_secret_demo_access_password`, read by the `pipelinq.secret-setting` step, and never part of this file. The flow arrives disabled and ownerless and is published as version 1 on import (OpenRegister adoption contract)."
+  },
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "properties": {
+          "autoReplySentAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Automatic answer sent at",
+            "description": "When an automatic answer went to the person who sent the form. Empty when none was sent."
+          }
+        },
+        "configuration": {
+          "x-openregister-flows": [
+            {
+              "name": "Answer a demo access request",
+              "app": "pipelinq",
+              "description": "Mails the access details of the Zuiddrecht demo to the requester of every demo-access lead without an answer, then records on the lead when it was sent (demo-access-answer-flow). Runs every five minutes as admin. Needs the pipelinq setting flow_secret_demo_access_password. Off until an administrator adopts and enables it.",
+              "trigger": "schedule",
+              "cron": "*/5 * * * *",
+              "enabled": false,
+              "executionMode": "async",
+              "nodes": [
+                {
+                  "id": "every-five-minutes",
+                  "type": "openregister.trigger-schedule",
+                  "config": {
+                    "cron": "*/5 * * * *",
+                    "runAs": "admin"
+                  }
+                },
+                {
+                  "id": "unanswered-requests",
+                  "type": "openregister.object-read",
+                  "config": {
+                    "register": "pipelinq",
+                    "schema": "lead",
+                    "filters": {
+                      "source": "demo-access",
+                      "autoReplySentAt": "IS NULL"
+                    },
+                    "fanOut": true,
+                    "limit": 10
+                  }
+                },
+                {
+                  "id": "access-password",
+                  "type": "pipelinq.secret-setting",
+                  "config": {
+                    "setting": "demo_access_password",
+                    "field": "demoPassword"
+                  }
+                },
+                {
+                  "id": "mail-access-details",
+                  "type": "openregister.send-email",
+                  "config": {
+                    "recipients": "{{ submitterEmail }}",
+                    "externalRecipients": "object",
+                    "messageCategory": "account",
+                    "subject": "Uw toegang tot de demo van Zuiddrecht",
+                    "body": "Goedendag,\n\nU vroeg toegang tot de demo van de gemeente Zuiddrecht. Hieronder staan uw gegevens.\n\nInloggen: https://cloud.zuiddrecht.nl\nWachtwoord: {{ demoPassword }}\n\nKies een van deze accounts. Elk account toont de werkplek vanuit een andere rol:\npieter, marieke, sanne, hanneke, communicatie, beheer, nieuw\n\nAlles in de demo is verzonnen. Anderen zien wat u invoert, dus gebruik geen echte persoonsgegevens.\n\nLog in en kies het account dat het best bij uw werk past. Een vraag? Beantwoord dan deze mail.\n\nMet vriendelijke groet,\nConduction"
+                  }
+                },
+                {
+                  "id": "stamp-and-forget-password",
+                  "type": "openregister.set-fields",
+                  "config": {
+                    "compute": {
+                      "autoReplySentAt": {
+                        "now": []
+                      }
+                    },
+                    "remove": [
+                      "demoPassword"
+                    ]
+                  }
+                },
+                {
+                  "id": "record-answer",
+                  "type": "openregister.object-write",
+                  "config": {
+                    "register": "pipelinq",
+                    "schema": "lead",
+                    "operation": "update",
+                    "match": {
+                      "uuid": "{{ uuid }}"
+                    },
+                    "fields": {
+                      "autoReplySentAt": "{{ autoReplySentAt }}"
+                    },
+                    "output": "recorded"
+                  }
+                },
+                {
+                  "id": "note-on-lead",
+                  "type": "openregister.object-note",
+                  "config": {
+                    "message": "Automatisch antwoord met de toegangsgegevens van de demo verstuurd naar {{ submitterEmail }}.",
+                    "dedupe": "message"
+                  }
+                },
+                {
+                  "id": "end",
+                  "type": "openregister.end",
+                  "config": {}
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e-read",
+                  "from": "every-five-minutes",
+                  "to": "unanswered-requests"
+                },
+                {
+                  "id": "e-password",
+                  "from": "unanswered-requests",
+                  "to": "access-password"
+                },
+                {
+                  "id": "e-mail",
+                  "from": "access-password",
+                  "to": "mail-access-details"
+                },
+                {
+                  "id": "e-stamp",
+                  "from": "mail-access-details",
+                  "to": "stamp-and-forget-password"
+                },
+                {
+                  "id": "e-record",
+                  "from": "stamp-and-forget-password",
+                  "to": "record-answer"
+                },
+                {
+                  "id": "e-note",
+                  "from": "record-answer",
+                  "to": "note-on-lead"
+                },
+                {
+                  "id": "e-end",
+                  "from": "note-on-lead",
+                  "to": "end"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

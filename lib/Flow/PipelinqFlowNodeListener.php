@@ -83,6 +83,8 @@ class PipelinqFlowNodeListener implements IEventListener {
 		ConvertRequestToCaseNode::class,
 		SendContractToInvoicingNode::class,
 		ConvertTicketToRequestNode::class,
+		// Puts a flow_secret_ setting on the items, for a message step to name.
+		SecretSettingNode::class,
 	];
 
 	/**
