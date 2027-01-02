@@ -22,6 +22,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\KvkSearchController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\KvkApiClient;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -37,6 +39,13 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
  */
 class KvkSearchControllerTest extends TestCase {
+
+	/**
+	 * The privilege middleware of the controller built last.
+	 *
+	 * @var CrmPrivilegeMiddleware
+	 */
+	private CrmPrivilegeMiddleware $middleware;
 	/**
 	 * A controller wired to the given KVK client, privilege and query.
 	 *
@@ -53,13 +62,17 @@ class KvkSearchControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$this->middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(
+				userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
+				policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged])
+			),
+			l10n: $l10n
+		);
+
 		return new KvkSearchController(
 			$request,
 			$kvk,
-			new CrmPrivilegeCheck(
-				$this->createConfiguredMock(IUserSession::class, ['getUser' => $user]),
-				$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])
-			),
 			$l10n,
 		);
 	}//end controller()
@@ -74,9 +87,16 @@ class KvkSearchControllerTest extends TestCase {
 		$kvk->expects($this->never())->method('searchByName');
 		$kvk->expects($this->never())->method('companyByNumber');
 
-		$response = $this->controller($kvk, false, 'Bakkerij')->search();
+		$controller = $this->controller($kvk, false, 'Bakkerij');
+		try {
+			$this->middleware->beforeController($controller, 'search');
+			$this->fail(message: 'search() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $this->middleware->afterException($controller, 'search', $refused);
+		}
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
 	}//end testAUserWithoutTheCrmCapabilityIsRefused()
 
 	/**
