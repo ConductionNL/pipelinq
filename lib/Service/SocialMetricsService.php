@@ -157,21 +157,21 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return false;
 		}
 
-		return $this->pullAndStore(publication: $publication, read: $read, account: $account);
+		return $this->pullAndStore(publication: $publication, source: ['read' => $read, 'account' => $account]);
 	}//end pullOne()
 
 	/**
 	 * Read the numbers through the metered read and store them; a rejected read is recorded as a failed pull.
 	 *
-	 * @param array<string, mixed> $publication The publication row.
-	 * @param MeteredRead          $read        The metered read.
-	 * @param array<string, mixed> $account     The account.
+	 * @param array<string, mixed>                                    $publication The publication row.
+	 * @param array{read: MeteredRead, account: array<string, mixed>} $source      The metered read and the account.
 	 *
 	 * @return bool True when fresh numbers were stored.
 	 */
-	private function pullAndStore(array $publication, MeteredRead $read, array $account): bool {
+	private function pullAndStore(array $publication, array $source): bool {
+		$read       = $source['read'];
 		$externalId = trim((string)($publication['externalId'] ?? ''));
-		$result     = $this->read(read: $read, account: $account);
+		$result     = $this->read(read: $read, account: $source['account']);
 		if ($result->accepted === false) {
 			return $this->rejectPull(result: $result, accountId: (string)($publication['accountId'] ?? ''));
 		}

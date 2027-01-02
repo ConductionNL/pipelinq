@@ -1062,24 +1062,25 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['failed:whatsapp'];
 		}
 
-		$content = $this->whatsAppContent(escalation: $escalation, recipient: $recipient, adapter: $adapter);
+		$route   = ['adapter' => $adapter, 'recipient' => $recipient];
+		$content = $this->whatsAppContent(escalation: $escalation, route: $route);
 		if ($content === null) {
 			return ['template-missing:whatsapp'];
 		}
 
-		return $this->sendWhatsApp(adapter: $adapter, recipient: $recipient, content: $content);
+		return $this->sendWhatsApp(route: $route, content: $content);
 	}//end dispatchWhatsAppEscalation()
 
 	/**
 	 * Send a WhatsApp escalation through the adapter; a send that throws is logged and marked failed.
 	 *
-	 * @param object                                        $adapter   The WhatsApp adapter.
-	 * @param SlaRecipient                                  $recipient The recipient.
-	 * @param array{body: string, templateId: string|null} $content   The body and template.
+	 * @param array{adapter: object, recipient: SlaRecipient} $route   The WhatsApp adapter and the recipient.
+	 * @param array{body: string, templateId: string|null}    $content The body and template.
 	 *
 	 * @return array<int, string> Notified actor identifiers / markers.
 	 */
-	private function sendWhatsApp(object $adapter, SlaRecipient $recipient, array $content): array {
+	private function sendWhatsApp(array $route, array $content): array {
+		[$adapter, $recipient] = [$route['adapter'], $route['recipient']];
 		try {
 			$outcome = $adapter->send(
 				contact: $recipient->contact,
@@ -1099,19 +1100,18 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	/**
 	 * The body and template of a WhatsApp escalation: the template when the policy names one, else a session message.
 	 *
-	 * @param SlaEscalation $escalation The escalation.
-	 * @param SlaRecipient  $recipient  The recipient.
-	 * @param object        $adapter    The WhatsApp adapter.
+	 * @param SlaEscalation                                   $escalation The escalation.
+	 * @param array{adapter: object, recipient: SlaRecipient} $route      The WhatsApp adapter and the recipient.
 	 *
 	 * @return array{body: string, templateId: string|null}|null Null when there is no template and no open session window.
 	 */
-	private function whatsAppContent(SlaEscalation $escalation, SlaRecipient $recipient, object $adapter): ?array {
+	private function whatsAppContent(SlaEscalation $escalation, array $route): ?array {
 		$templateId = $escalation->templateId();
 		if ($templateId !== '') {
 			return ['body' => '', 'templateId' => $templateId];
 		}
 
-		if ($this->inSessionWindow(adapter: $adapter, contactId: $recipient->contactId) === false) {
+		if ($this->inSessionWindow(adapter: $route['adapter'], contactId: $route['recipient']->contactId) === false) {
 			return null;
 		}
 

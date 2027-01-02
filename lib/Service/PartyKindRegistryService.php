@@ -125,26 +125,25 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 			return array_values(array_filter($vocabulary, static fn (array $kind): bool => ($kind['active'] ?? true) !== false));
 		}
 
-		return $this->declaredKinds(recordType: $recordType, declared: $declared, vocabulary: $vocabulary);
+		return $this->declaredKinds(acceptance: ['recordType' => $recordType, 'declared' => $declared], vocabulary: $vocabulary);
 	}//end kindsFor()
 
 	/**
 	 * The vocabulary kinds a record type declared, in declared order; an unknown code is logged and skipped.
 	 *
-	 * @param string                           $recordType The `<app>:<schema>:<type>` literal.
-	 * @param array<int, string>               $declared   The declared codes.
-	 * @param array<string, array<string,mixed>> $vocabulary The kinds by code.
+	 * @param array{recordType: string, declared: array<int, string>} $acceptance The `<app>:<schema>:<type>` literal and its declared codes.
+	 * @param array<string, array<string,mixed>>                      $vocabulary The kinds by code.
 	 *
 	 * @return array<int, array<string, mixed>> The offered kinds, in order.
 	 */
-	private function declaredKinds(string $recordType, array $declared, array $vocabulary): array {
+	private function declaredKinds(array $acceptance, array $vocabulary): array {
 		$offered = [];
-		foreach ($declared as $code) {
+		foreach ($acceptance['declared'] as $code) {
 			$kind = ($vocabulary[$code] ?? null);
 			if ($kind === null) {
 				$this->logger->warning(
 					'PartyKindRegistryService: an acceptance names a kind nobody declares',
-					['recordType' => $recordType, 'kind' => $code]
+					['recordType' => $acceptance['recordType'], 'kind' => $code]
 				);
 				continue;
 			}

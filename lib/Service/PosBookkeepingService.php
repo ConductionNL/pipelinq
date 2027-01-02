@@ -737,23 +737,19 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 			'time' => $this->now(),
 			'subject' => (string)($zReport['reference'] ?? $zReportId),
 			'datacontenttype' => 'application/json',
-			'data' => $this->raiseData(zReport: $zReport, zReportId: $zReportId, idempotencyKey: $idempotencyKey),
+			'data' => ['idempotencyKey' => $idempotencyKey, 'zReportId' => $zReportId] + $this->raiseData(zReport: $zReport),
 		];
 	}//end buildRaisePayload()
 
 	/**
-	 * The data block of the journal raise event.
+	 * The Z-report's part of the data block of the journal raise event; the caller puts the keys in front.
 	 *
-	 * @param array<string, mixed> $zReport        The Z-report.
-	 * @param string               $zReportId      The Z-report id.
-	 * @param string               $idempotencyKey The idempotency key.
+	 * @param array<string, mixed> $zReport The Z-report.
 	 *
-	 * @return array<string, mixed> The data block.
+	 * @return array<string, mixed> The data block without its idempotency key and Z-report id.
 	 */
-	private function raiseData(array $zReport, string $zReportId, string $idempotencyKey): array {
+	private function raiseData(array $zReport): array {
 		return [
-			'idempotencyKey' => $idempotencyKey,
-			'zReportId' => $zReportId,
 			'reference' => (string)($zReport['reference'] ?? ''),
 			'postingDate' => (string)($zReport['reportDate'] ?? ''),
 			'terminalId' => (string)($zReport['terminalId'] ?? ''),
