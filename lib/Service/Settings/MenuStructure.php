@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Settings;
 
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
+use Override;
 
 /**
  * The structure settings: their keys, their values and how a stored value reads.
@@ -95,7 +96,7 @@ class MenuStructure implements MenuStructureInterface {
 	 *
 	 * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-101
 	 */
-	#[\Override]
+	#[Override]
 	public function normalise(string $stored): string {
 		if (strtolower(trim($stored)) === self::FULL) {
 			return self::FULL;
@@ -117,7 +118,7 @@ class MenuStructure implements MenuStructureInterface {
 	 *
 	 * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-104
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseModules(string $stored): string {
 		$wanted = array_map(
 			static fn (string $word): string => strtolower(trim($word)),

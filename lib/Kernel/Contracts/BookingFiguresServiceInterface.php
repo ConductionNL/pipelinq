@@ -36,17 +36,6 @@ namespace OCA\Pipelinq\Kernel\Contracts;
 interface BookingFiguresServiceInterface {
 
 	/**
-	 * A service's bookings starting this week and its no-shows this month.
-	 *
-	 * @param string $serviceId The service id.
-	 *
-	 * @return array{bookingsThisWeek: int, noShowsThisMonth: int}
-	 *
-	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
-	 */
-	public function serviceFigures(string $serviceId): array;
-
-	/**
 	 * A resource's bookings this week and the share of its bookable time they fill.
 	 *
 	 * Bookable time is the resource's working hours on each day of this week,

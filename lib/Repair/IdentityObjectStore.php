@@ -114,4 +114,22 @@ final class IdentityObjectStore {
 				->saveObject(object: $object, options: $options)
 		);
 	}//end save()
+
+	/**
+	 * Save a pipelinq object back under its own id, without its `@self` block.
+	 *
+	 * @param IdentityCollection  $collection The collection to save into.
+	 * @param array<string,mixed> $object     The object as read (its `id`, else `uuid`, is the UUID).
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the object service refuses the save; the caller decides how to report it.
+	 *
+	 * @spec openspec/specs/unify-client-contact/spec.md
+	 */
+	public function saveObject(IdentityCollection $collection, array $object): void {
+		$uuid = (string)($object['id'] ?? $object['uuid'] ?? '');
+		unset($object['@self']);
+		$this->save(collection: $collection, record: new IdentityRecord(object: $object, uuid: $uuid));
+	}//end saveObject()
 }//end class
