@@ -54,13 +54,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					})
 				}}</small>
 			</div>
-			<p
-				v-if="message"
-				role="status"
-				aria-live="polite"
-				class="portal-success">
-				{{ message }}
-			</p>
+			<PortalStatusMessage :message="message" />
 			<p
 				v-if="error"
 				id="portal-profile-error"
@@ -76,10 +70,12 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
+import PortalStatusMessage from '../components/PortalStatusMessage.vue'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalProfile',
+	components: { PortalStatusMessage },
 	data() {
 		return {
 			form: {
