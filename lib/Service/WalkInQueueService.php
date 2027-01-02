@@ -213,24 +213,29 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * @return array<string, string> The fields.
 	 */
 	private function optionalTicketFields(array $data): array {
-		$fields     = [];
-		$customerId = trim((string)($data['customerId'] ?? ''));
-		if ($customerId !== '') {
-			$fields['customerId'] = $customerId;
-		}
-
-		$locationId = trim((string)($data['locationId'] ?? ''));
-		if ($locationId !== '') {
-			$fields['locationId'] = $locationId;
-		}
-
-		$phone = trim((string)($data['phone'] ?? ''));
-		if ($phone !== '') {
-			$fields['phone'] = $this->truncate(value: $phone, max: 32);
-		}
+		$fields = array_filter(
+			[
+				'customerId' => self::trimmedField(data: $data, key: 'customerId'),
+				'locationId' => self::trimmedField(data: $data, key: 'locationId'),
+				'phone' => $this->truncate(value: self::trimmedField(data: $data, key: 'phone'), max: 32),
+			],
+			static fn (string $value): bool => $value !== ''
+		);
 
 		return array_merge($fields, $this->serviceFields(serviceId: trim((string)($data['serviceId'] ?? ''))));
 	}//end optionalTicketFields()
+
+	/**
+	 * One input field as a trimmed string; '' when absent.
+	 *
+	 * @param array<string, mixed> $data The create input.
+	 * @param string               $key  The field.
+	 *
+	 * @return string The trimmed value.
+	 */
+	private static function trimmedField(array $data, string $key): string {
+		return trim((string)($data[$key] ?? ''));
+	}//end trimmedField()
 
 	/**
 	 * The service of a new ticket and when it is expected to be ready, each only when known.
@@ -276,15 +281,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 			return '';
 		}
 
-		usort(
-			$waiting,
-			static function (array $left, array $right): int {
-				return strcmp(
-					(string)($left['arrivedAt'] ?? ''),
-					(string)($right['arrivedAt'] ?? '')
-				);
-			}
-		);
+		$waiting = self::oldestFirst(tickets: $waiting);
 
 		$first = $waiting[0];
 		$ticket = $this->ticketAsArray(value: $first);
@@ -296,6 +293,22 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 		$this->callTicket(ticketId: $uuid, assignedResourceId: $assignedResourceId, preloaded: $ticket);
 		return $uuid;
 	}//end callNext()
+
+	/**
+	 * The tickets ordered by arrival, the longest waiting first.
+	 *
+	 * @param array<int, array<string, mixed>> $tickets The tickets.
+	 *
+	 * @return array<int, array<string, mixed>> The ordered tickets.
+	 */
+	private static function oldestFirst(array $tickets): array {
+		usort(
+			$tickets,
+			static fn (array $left, array $right): int => strcmp((string)($left['arrivedAt'] ?? ''), (string)($right['arrivedAt'] ?? ''))
+		);
+
+		return $tickets;
+	}//end oldestFirst()
 
 	/**
 	 * Transition a specific ticket from `waiting` to `called`.
