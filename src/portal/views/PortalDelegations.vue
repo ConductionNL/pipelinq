@@ -91,13 +91,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					v-model="form.validUntil"
 					type="date" />
 			</div>
-			<p
-				v-if="message"
-				role="status"
-				aria-live="polite"
-				class="portal-success">
-				{{ message }}
-			</p>
+			<PortalStatusMessage :message="message" />
 			<button type="submit" class="portal-button-primary">
 				{{ t('pipelinq', 'Grant access') }}
 			</button>
@@ -106,10 +100,12 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
+import PortalStatusMessage from '../components/PortalStatusMessage.vue'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalDelegations',
+	components: { PortalStatusMessage },
 	data() {
 		return {
 			delegations: [],
