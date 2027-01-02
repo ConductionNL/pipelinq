@@ -591,24 +591,34 @@ class AttributionService implements AttributionServiceInterface {
 			return null;
 		}
 
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schemaSlug), uuid: $id);
+		return $this->writeObject(
+			objectService: $objectService,
+			write: ['payload' => $payload, 'options' => $options, 'schema' => $schemaSlug]
+		);
+	}//end saveObject()
+
+	/**
+	 * Hand a payload to the object service; a failed save is logged and answers null.
+	 *
+	 * @param object                                                                           $objectService OpenRegister ObjectService.
+	 * @param array{payload: array<string, mixed>, options: ObjectSaveOptions, schema: string} $write         Payload, options, schema slug.
+	 *
+	 * @return array<string, mixed>|null Saved row or null on failure.
+	 */
+	private function writeObject(object $objectService, array $write): ?array {
 		try {
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schemaSlug),
-					uuid: $id
-				)
-			);
+			$saved = $objectService->saveObject(object: $write['payload'], options: $write['options']);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'AttributionService.saveObject: save failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
+				['schema' => $write['schema'], 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
 
 		return $this->toArray(value: $saved);
-	}//end saveObject()
+	}//end writeObject()
 
 	/**
 	 * Resolve the AttributionLink schema slug from app config.

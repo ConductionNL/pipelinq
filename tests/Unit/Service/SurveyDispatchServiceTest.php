@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
+use OCA\Pipelinq\Service\SurveyInvitationOccasion;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
@@ -179,9 +180,12 @@ class SurveyDispatchServiceTest extends TestCase {
 	 */
 	public function testAnOptedOutContactIsSuppressed(): void {
 		$invitation = $this->service()->buildInvitation(
-			rule: $this->rule(),
-			contact: ['contactsUid' => 'c1', 'email' => 'jan@example.org', 'surveyOptOut' => true],
-			entity: ['id' => 'cm-1'],
+			occasion: new SurveyInvitationOccasion(
+				rule: $this->rule(),
+				contact: ['contactsUid' => 'c1', 'email' => 'jan@example.org', 'surveyOptOut' => true],
+				entity: ['id' => 'cm-1'],
+				now: new DateTimeImmutable()
+			),
 		);
 
 		$this->assertSame('suppressed', $invitation['status']);
@@ -202,13 +206,15 @@ class SurveyDispatchServiceTest extends TestCase {
 		$now = new DateTimeImmutable('2026-09-18T10:00:00+00:00');
 
 		$invitation = $this->service()->buildInvitation(
-			rule: $this->rule(),
-			contact: ['contactsUid' => 'c1', 'email' => 'jan@example.org'],
-			entity: ['id' => 'cm-1'],
+			occasion: new SurveyInvitationOccasion(
+				rule: $this->rule(),
+				contact: ['contactsUid' => 'c1', 'email' => 'jan@example.org'],
+				entity: ['id' => 'cm-1'],
+				now: $now
+			),
 			recentInvitations: [
 				['surveyRef' => 'a-different-survey', 'sentAt' => '2026-09-13T10:00:00+00:00'],
 			],
-			now: $now,
 		);
 
 		$this->assertSame('suppressed', $invitation['status']);
@@ -227,11 +233,13 @@ class SurveyDispatchServiceTest extends TestCase {
 		$now = new DateTimeImmutable('2026-09-18T10:00:00+00:00');
 
 		$invitation = $this->service()->buildInvitation(
-			rule: $this->rule(),
-			contact: ['contactsUid' => 'c1', 'email' => 'jan@example.org'],
-			entity: ['id' => 'cm-1'],
+			occasion: new SurveyInvitationOccasion(
+				rule: $this->rule(),
+				contact: ['contactsUid' => 'c1', 'email' => 'jan@example.org'],
+				entity: ['id' => 'cm-1'],
+				now: $now
+			),
 			recentInvitations: [['sentAt' => '2026-01-01T10:00:00+00:00']],
-			now: $now,
 		);
 
 		$this->assertSame('scheduled', $invitation['status']);
@@ -252,9 +260,12 @@ class SurveyDispatchServiceTest extends TestCase {
 	 */
 	public function testAContactWithNoAddressIsSuppressed(): void {
 		$invitation = $this->service()->buildInvitation(
-			rule: $this->rule(),
-			contact: ['contactsUid' => 'c1'],
-			entity: ['id' => 'cm-1'],
+			occasion: new SurveyInvitationOccasion(
+				rule: $this->rule(),
+				contact: ['contactsUid' => 'c1'],
+				entity: ['id' => 'cm-1'],
+				now: new DateTimeImmutable()
+			),
 		);
 
 		$this->assertSame('suppressed', $invitation['status']);
