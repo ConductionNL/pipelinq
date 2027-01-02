@@ -17,6 +17,7 @@ const reads = new Map()
  * Forget the answers, so the next read asks again.
  *
  * @return {void}
+ * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
 export function forgetBlastPerformance() {
 	reads.clear()
@@ -27,6 +28,7 @@ export function forgetBlastPerformance() {
  *
  * @param {number} days How many days back; 0 for every blast.
  * @return {Promise<{overview: Array<object>, abTests: Array<object>, attribution: object}>} The page.
+ * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
 export function readBlastPerformance(days) {
 	const key = String(Number(days) || 0)

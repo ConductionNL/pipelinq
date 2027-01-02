@@ -22,9 +22,10 @@
 				<NcButton
 					variant="secondary"
 					:disabled="rows.length === 0"
+					data-testid="blast-performance-download"
 					@click="downloadOverview">
 					<template #icon>
-						<Download :size="18" />
+						<Download :size="16" />
 					</template>
 					{{ t('pipelinq', 'Download') }}
 				</NcButton>
@@ -265,10 +266,20 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The overview rows.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		rows() {
 			return this.data.overview
 		},
 
+		/**
+		 * The overview columns.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		columns() {
 			return [
 				{ key: 'name', label: this.t('pipelinq', 'Name') },
@@ -281,6 +292,11 @@ export default {
 			]
 		},
 
+		/**
+		 * The colour of each blast status.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		statusColors() {
 			return {
 				draft: 'default',
@@ -293,6 +309,11 @@ export default {
 			}
 		},
 
+		/**
+		 * The overview rows in the chosen order.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		sortedRows() {
 			const dir = this.sortOrder === 'asc' ? 1 : -1
 			const key = this.sortKey
@@ -306,6 +327,11 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Reload when the period changes.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		days() {
 			this.load()
 		},
@@ -316,6 +342,11 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read the page answer, and the site traffic on the Attribution tab.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		async load() {
 			this.loading = true
 			this.error = ''
@@ -332,6 +363,11 @@ export default {
 			}
 		},
 
+		/**
+		 * Read the site traffic of every listed blast.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-attribution-dashboard-sums-revenue-per-blast
+		 */
 		async loadTraffic() {
 			this.trafficState = 'loading'
 			const { rows, connected, asked, answered } = await readTrafficRows(
@@ -348,11 +384,22 @@ export default {
 			this.trafficState = trafficOutcome({ asked, answered })
 		},
 
+		/**
+		 * Download the overview rows as CSV.
+		 *
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		downloadOverview() {
 			const keys = ['name', 'segmentName', 'status', 'sent', 'openRate', 'clickRate', 'unsubscribed']
 			downloadCsv('blast-performance.csv', this.sortedRows, keys)
 		},
 
+		/**
+		 * Sort the overview by a column; a second click flips the order.
+		 *
+		 * @param {string} key The column key.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		onSort(key) {
 			if (this.sortKey === key) {
 				this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc'
@@ -362,6 +409,13 @@ export default {
 			}
 		},
 
+		/**
+		 * The aria-sort value of an overview column.
+		 *
+		 * @param {string} key The column key.
+		 * @return {string} The aria-sort value.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		ariaSort(key) {
 			if (this.sortKey !== key) {
 				return 'none'
@@ -369,6 +423,13 @@ export default {
 			return this.sortOrder === 'asc' ? 'ascending' : 'descending'
 		},
 
+		/**
+		 * The two variants of an A/B pair, marking the higher one once final.
+		 *
+		 * @param {object} pair The A/B pair from the endpoint.
+		 * @return {Array<object>} The two variants.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-a-b-significance-reported-in-dashboard
+		 */
 		variants(pair) {
 			const winner = pair.final ? pair.higherVariant : null
 			return [
@@ -377,10 +438,24 @@ export default {
 			]
 		},
 
+		/**
+		 * The p-value of an A/B pair as text.
+		 *
+		 * @param {object} pair The A/B pair from the endpoint.
+		 * @return {string} The p-value, or a dash.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-a-b-significance-reported-in-dashboard
+		 */
 		pValueLabel(pair) {
 			return typeof pair.pValue === 'number' ? pair.pValue.toFixed(2) : '—'
 		},
 
+		/**
+		 * The verdict of an A/B pair in words.
+		 *
+		 * @param {object} pair The A/B pair from the endpoint.
+		 * @return {string} The verdict.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-a-b-significance-reported-in-dashboard
+		 */
 		verdictLabel(pair) {
 			if (pair.pValue === null || pair.pValue === undefined) {
 				return this.t('pipelinq', 'Results not yet available.')
@@ -394,10 +469,24 @@ export default {
 			return this.t('pipelinq', 'Variant A significantly higher (p<0.05).', { sanitize: false })
 		},
 
+		/**
+		 * A fraction as a whole percentage.
+		 *
+		 * @param {number} fraction A share between 0 and 1.
+		 * @return {string} The percentage.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		formatPercent(fraction) {
 			return wholePercent(fraction)
 		},
 
+		/**
+		 * A value as EUR text.
+		 *
+		 * @param {number} value The amount.
+		 * @return {string} The amount.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-attribution-dashboard-sums-revenue-per-blast
+		 */
 		formatEur(value) {
 			if (typeof value !== 'number' || isNaN(value)) {
 				return '—'
@@ -405,6 +494,13 @@ export default {
 			return `EUR ${value.toLocaleString('nl-NL', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 		},
 
+		/**
+		 * The label of a blast status.
+		 *
+		 * @param {string} status The blast status.
+		 * @return {string} The label.
+		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+		 */
 		statusLabel(status) {
 			const map = {
 				draft: this.t('pipelinq', 'Draft'),

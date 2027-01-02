@@ -53,7 +53,7 @@ class BlastPerformanceControllerTest extends TestCase {
 	 *
 	 * @return BlastPerformanceController
 	 */
-	private function controllerFor(bool $signedIn, bool $privileged): BlastPerformanceController {
+	private function controllerFor(bool $signedIn, bool $privileged, string $days='0'): BlastPerformanceController {
 		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($signedIn === true) {
@@ -75,7 +75,10 @@ class BlastPerformanceControllerTest extends TestCase {
 			}
 		);
 
-		return new BlastPerformanceController($this->createStub(IRequest::class), $overview, new CrmCallerGate(userSession: $session, policy: $policy));
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParam')->willReturn($days);
+
+		return new BlastPerformanceController($request, $overview, new CrmCallerGate(userSession: $session, policy: $policy));
 	}//end controllerFor()
 
 	/**
@@ -97,7 +100,7 @@ class BlastPerformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDaysBackBecomeTheStartOfThePeriod(): void {
-		$this->controllerFor(signedIn: true, privileged: true)->overview(null, null, 30);
+		$this->controllerFor(signedIn: true, privileged: true, days: '30')->overview(null, null);
 
 		$this->assertSame([[gmdate('Y-m-d', (time() - (30 * 86400))), null]], $this->asked);
 	}//end testDaysBackBecomeTheStartOfThePeriod()
@@ -108,9 +111,8 @@ class BlastPerformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExplicitStartWinsAndZeroDaysIsOpen(): void {
-		$controller = $this->controllerFor(signedIn: true, privileged: true);
-		$controller->overview('2026-03-01', null, 30);
-		$controller->overview(null, null, 0);
+		$this->controllerFor(signedIn: true, privileged: true, days: '30')->overview('2026-03-01', null);
+		$this->controllerFor(signedIn: true, privileged: true, days: '0')->overview(null, null);
 
 		$this->assertSame([['2026-03-01', null], [null, null]], $this->asked);
 	}//end testAnExplicitStartWinsAndZeroDaysIsOpen()

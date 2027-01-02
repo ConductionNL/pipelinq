@@ -57,28 +57,46 @@ class BlastPerformanceController extends Controller {
 	 * GET /api/blasts/performance: `overview` has one row per blast sent in
 	 * the period, `abTests` one row per A/B pair with its chi-square verdict,
 	 * and `attribution` the deals attributed per blast and in total. Only
-	 * blasts the caller may read count.
+	 * blasts the caller may read count. The query parameter `days`, how many
+	 * days back from today the period starts, stands in for an empty `from`.
 	 *
 	 * @param string|null $from Period start `YYYY-MM-DD`; open when empty.
 	 * @param string|null $to   Period end `YYYY-MM-DD`, inclusive; open when empty.
-	 * @param int|null    $days How many days back from today the period starts, used when `from` is empty; 0 or less is open.
 	 *
 	 * @return JSONResponse The overview, or 401/403.
 	 *
 	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
 	 */
 	#[NoAdminRequired]
-	public function overview(?string $from=null, ?string $to=null, ?int $days=null): JSONResponse {
+	public function overview(?string $from=null, ?string $to=null): JSONResponse {
 		// Blasts are a CRM capability; admins bypass via the policy.
 		$uid = $this->callerGate->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
 
-		if (($from === null || $from === '') && $days !== null && $days > 0) {
-			$from = gmdate('Y-m-d', (time() - ($days * 86400)));
+		return new JSONResponse($this->overview->forPeriod(from: $this->periodStart(from: $from), to: $to));
+	}//end overview()
+
+	/**
+	 * The period start: `from` when given, else `days` back from today, else open.
+	 *
+	 * @param string|null $from The `from` parameter.
+	 *
+	 * @return string|null The day `YYYY-MM-DD`, or null when open.
+	 *
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+	 */
+	private function periodStart(?string $from): ?string {
+		if ($from !== null && $from !== '') {
+			return $from;
 		}
 
-		return new JSONResponse($this->overview->forPeriod(from: $from, to: $to));
-	}//end overview()
+		$days = (int)$this->request->getParam('days', 0);
+		if ($days > 0) {
+			return gmdate('Y-m-d', (time() - ($days * 86400)));
+		}
+
+		return $from;
+	}//end periodStart()
 }//end class
