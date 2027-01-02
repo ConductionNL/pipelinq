@@ -31,7 +31,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RapportageServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -49,12 +49,10 @@ class RapportageController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param RapportageServiceInterface $rapportageService Analytics aggregation service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 */
 	public function __construct(
 		IRequest $request,
 		private RapportageServiceInterface $rapportageService,
-		private CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -73,14 +71,10 @@ class RapportageController extends Controller {
 	 * @spec openspec/specs/lead-management/spec.md
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function getPipelineStats(): JSONResponse {
-		// Pipeline statistics aggregate the whole sales pipeline — a CRM
-		// capability, not an any-authenticated-user one.
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+		// Pipeline statistics aggregate the whole sales pipeline: a CRM
+		// capability, refused to everyone else by #[CrmPrivileged] before this runs.
 		try {
 			$stats = $this->pipelineStats(
 				pipelineId: $this->optionalParam(key: 'pipelineId'),
