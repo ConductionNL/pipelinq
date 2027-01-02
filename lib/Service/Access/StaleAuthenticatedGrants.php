@@ -101,7 +101,10 @@ class StaleAuthenticatedGrants {
 
 			$fallback = (array)($components['registers'][$slug]['authorization'] ?? []);
 			foreach ((array)$register->getSchemas() as $schemaId) {
-				$written += $this->repairSchema(schemas: $schemas, schemaId: $schemaId, shipped: (array)($components['schemas'] ?? []), fallback: $fallback);
+				$written += $this->repairSchema(
+					schemas: $schemas,
+					target: ['schemaId' => $schemaId, 'shipped' => (array)($components['schemas'] ?? []), 'fallback' => $fallback]
+				);
 			}
 		}
 
@@ -111,15 +114,16 @@ class StaleAuthenticatedGrants {
 	/**
 	 * Repair one installed schema against its shipped block.
 	 *
-	 * @param object               $schemas  The schema mapper.
-	 * @param mixed                $schemaId The schema id.
-	 * @param array<string, mixed> $shipped  The shipped schemas by slug; a schema missing here ships no block.
-	 * @param array<string, mixed> $fallback The shipped block of the schema's register.
+	 * @param object               $schemas The schema mapper.
+	 * @param array<string, mixed> $target  The `schemaId`, the `shipped` schemas by slug (a schema missing there
+	 *                                      ships no block) and the `fallback`, the shipped block of the schema's register.
 	 *
 	 * @return int 1 when written, else 0.
 	 */
-	private function repairSchema(object $schemas, mixed $schemaId, array $shipped, array $fallback): int {
-		$schema = $this->findSchema(schemas: $schemas, schemaId: $schemaId);
+	private function repairSchema(object $schemas, array $target): int {
+		$shipped  = (array)$target['shipped'];
+		$fallback = (array)$target['fallback'];
+		$schema   = $this->findSchema(schemas: $schemas, schemaId: $target['schemaId']);
 		if ($schema === null) {
 			return 0;
 		}

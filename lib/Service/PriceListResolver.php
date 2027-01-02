@@ -43,40 +43,21 @@ class PriceListResolver {
 	 * product itself; without a variant only product entries count. Lists of
 	 * equal priority are tried newest `validFrom` first, then lowest id.
 	 *
-	 * @param array<int, array<string, mixed>> $lists      Every price list.
-	 * @param array<string, mixed>             $client     The client the line is for.
-	 * @param string                           $productId  The product's id.
-	 * @param string|null                      $variantSku The variant, if any.
-	 * @param float                            $quantity   The quantity.
-	 * @param string                           $currency   The quote's currency.
-	 * @param DateTimeImmutable                $day        The day the price is for.
+	 * @param array<string, mixed> $source The `lists` (every price list) and the `client` the line is for.
+	 * @param PriceListLine        $line   The product, variant, quantity, currency and day to price.
 	 *
 	 * @return array{unitPrice: float, priceListId: string, priceListTitle: string, minQuantity: float}|null
 	 *
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
-	public function select(
-		array $lists,
-		array $client,
-		string $productId,
-		?string $variantSku,
-		float $quantity,
-		string $currency,
-		DateTimeImmutable $day
-	): ?array {
-		if ($productId === '') {
+	public function select(array $source, PriceListLine $line): ?array {
+		if ($line->productId === '') {
 			return null;
 		}
 
-		$line = new PriceListLine(
-			productId: $productId,
-			sku: trim((string) $variantSku),
-			quantity: $quantity,
-			currency: $currency,
-			day: $day
-		);
+		$usable = $this->usableLists(lists: $source['lists'], line: $line);
 
-		return self::firstMatch(lists: $this->candidates(lists: $this->usableLists(lists: $lists, line: $line), client: $client), line: $line);
+		return self::firstMatch(lists: $this->candidates(lists: $usable, client: $source['client']), line: $line);
 	}//end select()
 
 	/**

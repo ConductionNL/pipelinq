@@ -76,13 +76,8 @@ class CallSummaryWriter {
 			return '';
 		}
 
-		try {
-			$factory = $this->container->get(self::PROVIDER_CLASS);
-		} catch (Throwable) {
-			return '';
-		}
-
-		if (is_object($factory) === false || method_exists($factory, 'generateText') === false) {
+		$factory = $this->textProvider();
+		if ($factory === null) {
 			return '';
 		}
 
@@ -95,6 +90,25 @@ class CallSummaryWriter {
 
 		return trim((string) $answer);
 	}//end summarise()
+
+	/**
+	 * Hermiq's text provider, or null when hermiq is not there or cannot generate text.
+	 *
+	 * @return object|null The provider.
+	 */
+	private function textProvider(): ?object {
+		try {
+			$factory = $this->container->get(self::PROVIDER_CLASS);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (is_object($factory) === false || method_exists($factory, 'generateText') === false) {
+			return null;
+		}
+
+		return $factory;
+	}//end textProvider()
 
 	/**
 	 * The instruction and the transcript, cut to MAX_INPUT characters.

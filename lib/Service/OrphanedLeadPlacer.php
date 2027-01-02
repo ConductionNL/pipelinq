@@ -135,11 +135,24 @@ final class OrphanedLeadPlacer {
 		$wantWon = ($status === 'won');
 		$stages = array_filter(
 			(array)($pipeline['stages'] ?? []),
-			static fn ($stage): bool => is_array($stage) === true
-				&& trim((string)($stage['name'] ?? '')) !== ''
-				&& ($stage['isClosed'] ?? false) === true
-				&& (($stage['isWon'] ?? false) === true) === $wantWon
+			static fn ($stage): bool => self::isClosedStageOfKind(stage: $stage, wantWon: $wantWon)
 		);
 		return $this->placer->lowestStage(stages: $stages);
 	}//end closedStageFor()
+
+	/**
+	 * Whether a stage is a named closed stage of the wanted kind (won or lost).
+	 *
+	 * @param mixed $stage   The stage.
+	 * @param bool  $wantWon True for a won stage, false for a lost one.
+	 *
+	 * @return bool
+	 */
+	private static function isClosedStageOfKind(mixed $stage, bool $wantWon): bool {
+		if (is_array($stage) === false || trim((string)($stage['name'] ?? '')) === '') {
+			return false;
+		}
+
+		return ($stage['isClosed'] ?? false) === true && (($stage['isWon'] ?? false) === true) === $wantWon;
+	}//end isClosedStageOfKind()
 }//end class

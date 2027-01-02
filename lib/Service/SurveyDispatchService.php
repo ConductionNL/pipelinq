@@ -360,33 +360,21 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * persist a suppressed invitation with the same code path as a scheduled
 	 * one.
 	 *
-	 * @param array<string, mixed> $rule The matching rule.
-	 * @param array<string, mixed> $contact The recipient.
-	 * @param array<string, mixed> $entity The record that completed.
+	 * @param SurveyInvitationOccasion $occasion The rule, recipient, record that completed and the moment to judge at.
 	 * @param array<int, array<string, mixed>> $recentInvitations This contact's invitations.
-	 * @param DateTimeImmutable|null $now The moment to judge at.
 	 *
 	 * @return array<string, mixed> The invitation to persist.
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
-	public function buildInvitation(
-		array $rule,
-		array $contact,
-		array $entity,
-		array $recentInvitations = [],
-		?DateTimeImmutable $now = null,
-	): array {
-		$now = ($now ?? new DateTimeImmutable());
-		$invitation = $this->draftInvitation(
-			occasion: new SurveyInvitationOccasion(rule: $rule, contact: $contact, entity: $entity, now: $now)
-		);
+	public function buildInvitation(SurveyInvitationOccasion $occasion, array $recentInvitations = []): array {
+		$invitation = $this->draftInvitation(occasion: $occasion);
 
 		$reason = $this->suppressionReason(
-			rule: $rule,
-			contact: $contact,
+			rule: $occasion->rule,
+			contact: $occasion->contact,
 			recentInvitations: $recentInvitations,
-			now: $now,
+			now: $occasion->now,
 		);
 
 		return $this->withStatus(invitation: $invitation, reason: $reason);
@@ -491,9 +479,12 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 		$written = [];
 		foreach ($rules as $rule) {
 			$invitation = $this->buildInvitation(
-				rule: $rule,
-				contact: $contact,
-				entity: $interaction['entity'],
+				occasion: new SurveyInvitationOccasion(
+					rule: $rule,
+					contact: $contact,
+					entity: $interaction['entity'],
+					now: new DateTimeImmutable()
+				),
 				recentInvitations: $recent,
 			);
 

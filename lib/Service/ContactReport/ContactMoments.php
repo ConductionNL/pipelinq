@@ -120,16 +120,28 @@ class ContactMoments {
 	 * @return bool Whether it counts.
 	 */
 	private static function passes(array $moment, ContactReportFilter $filter, ?array $members): bool {
-		if ($filter->channel !== '' && $moment['channel'] !== $filter->channel) {
+		if (self::matches(wanted: $filter->channel, value: $moment['channel']) === false) {
 			return false;
 		}
 
-		if ($filter->employee !== '' && $moment['employee'] !== $filter->employee) {
+		if (self::matches(wanted: $filter->employee, value: $moment['employee']) === false) {
 			return false;
 		}
 
 		return $members === null || isset($members[$moment['employee']]) === true;
 	}//end passes()
+
+	/**
+	 * Whether a value meets one filter field; an empty field lets every value through.
+	 *
+	 * @param string $wanted The filter field, or ''.
+	 * @param mixed  $value  The moment's value.
+	 *
+	 * @return bool Whether it does.
+	 */
+	private static function matches(string $wanted, mixed $value): bool {
+		return $wanted === '' || $value === $wanted;
+	}//end matches()
 
 	/**
 	 * Whether a day lies in the window, both bounds included.

@@ -116,10 +116,24 @@ class CallMirror implements CallMirrorInterface {
 			return null;
 		}
 
+		return $this->writeAsServiceAccount(call: $call, key: $key, location: [$register, $schema], now: ($now ?? time()));
+	}//end mirror()
+
+	/**
+	 * Write the call event's row as the background service account, or null when that fails.
+	 *
+	 * @param array<string, mixed>        $call     The event.
+	 * @param array<string, string>       $key      The call id, kind and source that make the event unique.
+	 * @param array{0: string, 1: string} $location The register and schema.
+	 * @param int                         $now      Unix time the row is stamped with.
+	 *
+	 * @return string|null The row's id, or null when nothing was written.
+	 */
+	private function writeAsServiceAccount(array $call, array $key, array $location, int $now): ?string {
 		try {
 			// The account is asked for first: without one nothing is read either.
 			return $this->account->runAs(
-				operation: fn (): string => $this->writeOnce(call: $call, key: $key, location: [$register, $schema], now: ($now ?? time()))
+				operation: fn (): string => $this->writeOnce(call: $call, key: $key, location: $location, now: $now)
 			);
 		} catch (ServiceAccountUnavailableException $e) {
 			// BackgroundServiceAccount::refuse() has logged why. Nothing was read or written.
@@ -128,7 +142,7 @@ class CallMirror implements CallMirrorInterface {
 			$this->logger->error('CallMirror: a call event is not mirrored', ['kind' => $key['kind'], 'exception' => $e->getMessage()]);
 			return null;
 		}//end try
-	}//end mirror()
+	}//end writeAsServiceAccount()
 
 	/**
 	 * Write the call event's row, or answer the id of the row already written for it.

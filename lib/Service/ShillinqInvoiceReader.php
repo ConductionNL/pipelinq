@@ -151,15 +151,7 @@ class ShillinqInvoiceReader {
 		}
 
 		try {
-			$schema = $this->invoiceSchema();
-			if ($schema === null) {
-				return false;
-			}
-
-			return $this->mayRead(
-				handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
-				schema: $schema
-			);
+			return $this->grantedOnInvoiceSchema();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ShillinqInvoiceReader: the invoice read right could not be checked',
@@ -168,6 +160,25 @@ class ShillinqInvoiceReader {
 			return false;
 		}//end try
 	}//end callerMayRead()
+
+	/**
+	 * Whether OpenRegister grants the caller read on the invoice schema; false when the register holds none.
+	 *
+	 * @return bool True when the right is granted.
+	 *
+	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+	 */
+	private function grantedOnInvoiceSchema(): bool {
+		$schema = $this->invoiceSchema();
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->mayRead(
+			handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
+			schema: $schema
+		);
+	}//end grantedOnInvoiceSchema()
 
 	/**
 	 * The invoice schema of the Shillinq register, or null when the register holds none.

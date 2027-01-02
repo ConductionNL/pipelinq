@@ -230,10 +230,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	#[Override]
 	public function recordSubmission(array $touchpoint, string $landingPage): ?array {
 		$contactId = trim((string)($touchpoint['contactId'] ?? ''));
-		$contact = null;
-		if ($contactId !== '') {
-			$contact = $this->store->find(schemaSlug: self::CONTACT_SLUG, id: $contactId);
-		}
+		$contact = $this->storedOrNull(schemaSlug: self::CONTACT_SLUG, id: $contactId);
 
 		$clientId = self::reference(value: ($contact['client'] ?? null));
 		$row = array_merge($touchpoint, ['clientId' => $clientId, 'landingPage' => trim($landingPage)]);
@@ -247,15 +244,29 @@ class TouchpointService implements TouchpointServiceInterface {
 			$this->updateTouches(stored: ['schemaSlug' => self::CONTACT_SLUG, 'id' => $contactId, 'record' => $contact], touch: $touch);
 		}
 
-		if ($clientId !== '') {
-			$client = $this->store->find(schemaSlug: self::CLIENT_SLUG, id: $clientId);
-			if ($client !== null) {
-				$this->updateTouches(stored: ['schemaSlug' => self::CLIENT_SLUG, 'id' => $clientId, 'record' => $client], touch: $touch);
-			}
+		$client = $this->storedOrNull(schemaSlug: self::CLIENT_SLUG, id: $clientId);
+		if ($client !== null) {
+			$this->updateTouches(stored: ['schemaSlug' => self::CLIENT_SLUG, 'id' => $clientId, 'record' => $client], touch: $touch);
 		}
 
 		return $saved;
 	}//end recordSubmission()
+
+	/**
+	 * The stored record with this id, or null when the id is empty or nothing is stored under it.
+	 *
+	 * @param string $schemaSlug The schema slug.
+	 * @param string $id         The id, or ''.
+	 *
+	 * @return array<string, mixed>|null The record.
+	 */
+	private function storedOrNull(string $schemaSlug, string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		return $this->store->find(schemaSlug: $schemaSlug, id: $id);
+	}//end storedOrNull()
 
 
 	/**

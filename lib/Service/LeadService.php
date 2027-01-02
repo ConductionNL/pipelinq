@@ -325,21 +325,53 @@ class LeadService {
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	private function applyLeadUpdate(string $id, array $changes, array $config): array {
+		$lead = $this->storedLead(id: $id, config: $config);
+		if (isset($lead['error']) === true) {
+			return $lead;
+		}
+
+		$saved = $this->saveMergedLead(id: $id, lead: $lead, changes: $this->withStageStamp(lead: $lead, changes: $changes), config: $config);
+		if (isset($saved['error']) === true) {
+			return $saved;
+		}
+
+		return ['lead' => $saved];
+	}//end applyLeadUpdate()
+
+	/**
+	 * Read the stored lead.
+	 *
+	 * @param string               $id     The lead uuid.
+	 * @param array<string, mixed> $config The resolved register and schema.
+	 *
+	 * @return array<string, mixed> The lead, or an MCP error envelope.
+	 */
+	private function storedLead(string $id, array $config): array {
 		$objectService = $this->getObjectService();
-		$lead = $this->records()->stored(
+
+		return $this->records()->stored(
 			find: static fn (): mixed => $objectService->find(
 				id: $id,
 				options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
 			),
 			subject: 'lead'
 		);
-		if (isset($lead['error']) === true) {
-			return $lead;
-		}
+	}//end storedLead()
 
-		$changes = $this->withStageStamp(lead: $lead, changes: $changes);
+	/**
+	 * Save the lead with its changes merged in.
+	 *
+	 * @param string               $id      The lead uuid.
+	 * @param array<string, mixed> $lead    The stored lead.
+	 * @param array<string, mixed> $changes The changes, stage stamp included.
+	 * @param array<string, mixed> $config  The resolved register and schema.
+	 *
+	 * @return array<string, mixed> The saved lead, or an MCP error envelope.
+	 */
+	private function saveMergedLead(string $id, array $lead, array $changes, array $config): array {
+		$objectService = $this->getObjectService();
 
-		$saved = $this->records()->saved(
+		return $this->records()->saved(
 			save: static fn (): mixed => $objectService->saveObject(
 				object: array_merge($lead, $changes),
 				options: new ObjectSaveOptions(
@@ -349,12 +381,7 @@ class LeadService {
 			),
 			operation: 'update lead'
 		);
-		if (isset($saved['error']) === true) {
-			return $saved;
-		}
-
-		return ['lead' => $saved];
-	}//end applyLeadUpdate()
+	}//end saveMergedLead()
 
 	/**
 	 * Stamp `stageEnteredAt` when the update moves the lead to another stage.

@@ -467,23 +467,17 @@ class SegmentSignalService {
 			filters: ['clientRef' => $clientId]
 		);
 
-		$nearest = null;
-		foreach ($rows as $row) {
-			if ((string)($row['clientRef'] ?? '') !== $clientId) {
-				continue;
-			}
+		$own  = array_filter($rows, static fn (array $row): bool => (string)($row['clientRef'] ?? '') === $clientId);
+		$days = array_filter(
+			array_map(fn (array $row): ?int => $this->daysUntil(value: ($row['endDate'] ?? null)), $own),
+			static fn (?int $count): bool => $count !== null
+		);
 
-			$days = $this->daysUntil(value: ($row['endDate'] ?? null));
-			if ($days === null) {
-				continue;
-			}
-
-			if ($nearest === null || $days < $nearest) {
-				$nearest = $days;
-			}
+		if ($days === []) {
+			return null;
 		}
 
-		return $nearest;
+		return min($days);
 	}//end renewalDays()
 
 	/**
