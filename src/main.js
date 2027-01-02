@@ -42,6 +42,7 @@ import menuLayout from './menu-layout.json'
 import simpleMenuLayout from './menu-layout.simple.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { createLinkRedirect } from './services/createDeepLink.js'
 import { applyInstanceDelta } from './services/instanceDelta.js'
 import { installPageRefreshOnCreate } from './services/pageRefreshOnCreate.js'
 import { loadPersistedOverrides } from './services/persistedOverrides.js'
@@ -280,6 +281,10 @@ function routesFromManifest(manifest) {
 	if (homePage && manifest.pages.some((page) => page.id === homePage)) {
 		routes.push({ path: '/', redirect: { name: homePage } })
 	}
+	// The Pipeline board is the Leads list in its board view (ADR-097, one index page per schema); links by route name still land.
+	routes.push({ name: 'Pipeline', path: '/pipeline', redirect: { name: 'Leads', query: { _view: 'board' } } })
+	// The Keywords page is a section of Search insight (declarative-pages-g1); old links still land.
+	routes.push({ path: '/marketing/keywords', redirect: '/marketing/search-queries' })
 	// The cash register audit log moved from /kassakoppeling/audit; old links still land.
 	routes.push({ path: '/kassakoppeling/audit', redirect: '/cash-register-audit' })
 	routes.push({
@@ -363,6 +368,10 @@ function mountApp(manifest) {
 		history: createLeanWebHistory(createWebHistory, routerBase()),
 		routes: routesFromManifest(manifest),
 	})
+	// /tickets?new=1 (and any manifest index page with a createModal) opens its
+	// create dialog through the library's `?action=create` (create-deep-links).
+	const pagesById = new Map((manifest.pages || []).map((page) => [page.id, page]))
+	router.beforeEach((to) => createLinkRedirect(to, pagesById.get(to.name)) ?? true)
 	// A new deal line item refreshes the page, so the Line items count follows
 	// (round3-review-points).
 	installPageRefreshOnCreate(window)

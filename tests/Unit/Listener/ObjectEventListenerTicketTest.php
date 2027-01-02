@@ -69,15 +69,15 @@ class ObjectEventListenerTicketTest extends TestCase {
 	 * @return ObjectEventListener
 	 */
 	private function listener(string $entityType = 'ticket'): ObjectEventListener {
-		$schemas = $this->createMock(type: SchemaMapService::class);
+		$schemas = $this->createStub(type: SchemaMapService::class);
 		$schemas->method('resolveEntityType')->willReturn($entityType);
 
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$config = $this->createMock(type: IConfig::class);
+		$config = $this->createStub(type: IConfig::class);
 		$config->method('getUserValue')->willReturn('true');
 
 		$dispatcher = new ObjectEventDispatcher(
@@ -90,8 +90,8 @@ class ObjectEventListenerTicketTest extends TestCase {
 			userSession: $session
 		);
 
-		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with(ObjectEventDispatcher::class)->willReturn($dispatcher);
+		$container = $this->createStub(type: ContainerInterface::class);
+		$container->method('get')->willReturnMap([[ObjectEventDispatcher::class, $dispatcher]]);
 
 		return new ObjectEventListener(
 			handlerService: new ObjectEventHandlerService(
@@ -108,10 +108,10 @@ class ObjectEventListenerTicketTest extends TestCase {
 	 * @return INotificationManager
 	 */
 	private function notificationManager(): INotificationManager {
-		$manager = $this->createMock(type: INotificationManager::class);
+		$manager = $this->createStub(type: INotificationManager::class);
 		$manager->method('createNotification')->willReturnCallback(function (): INotification {
 			$sent         = ['', '', '', ''];
-			$notification = $this->createMock(type: INotification::class);
+			$notification = $this->createStub(type: INotification::class);
 			$notification->method('setApp')->willReturnSelf();
 			$notification->method('setDateTime')->willReturnSelf();
 			$notification->method('setUser')->willReturnCallback(function (string $user) use (&$sent, $notification) {
@@ -139,10 +139,10 @@ class ObjectEventListenerTicketTest extends TestCase {
 	 * @return IActivityManager
 	 */
 	private function activityManager(): IActivityManager {
-		$manager = $this->createMock(type: IActivityManager::class);
+		$manager = $this->createStub(type: IActivityManager::class);
 		$manager->method('generateEvent')->willReturnCallback(function (): IEvent {
 			$seen  = ['', '', 0];
-			$event = $this->createMock(type: IEvent::class);
+			$event = $this->createStub(type: IEvent::class);
 			foreach (['setApp', 'setType', 'setAuthor', 'setTimestamp', 'setAffectedUser'] as $method) {
 				$event->method($method)->willReturnSelf();
 			}

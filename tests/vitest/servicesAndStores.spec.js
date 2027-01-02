@@ -273,11 +273,6 @@ describe('API services', () => {
 		await journeys.fetchJourney('j1')
 		await journeys.fetchWeeklyReview()
 		await journeys.fetchSegmentSignals()
-		await journeys.generateWeeklyReview('2026-05-11')
-		expect(http.post).toHaveBeenLastCalledWith(
-			`${P}/api/weekly-review/generate`,
-			{ weekStarting: '2026-05-11' },
-		)
 	})
 
 	it('reaches the mailing list endpoints', async () => {

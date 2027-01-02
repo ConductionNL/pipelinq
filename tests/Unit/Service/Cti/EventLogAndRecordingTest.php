@@ -205,6 +205,7 @@ class EventLogAndRecordingTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturn($log);
 
 		$logger = $this->createMock(LoggerInterface::class);

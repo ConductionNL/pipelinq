@@ -78,15 +78,15 @@ class StoreControllerEdgeTest extends TestCase {
 	 * @return StoreController
 	 */
 	private function controller(array $params = [], bool $signedIn = true): StoreController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $params) === true ? $params[$key] : $default)
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(($signedIn === true ? $this->createMock(IUser::class) : null));
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->written[$key] ?? (str_ends_with($key, '_schema') === true ? '51' : $default))
 		);
@@ -97,14 +97,14 @@ class StoreControllerEdgeTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(RegisterResolverServiceInterface::class);
+		$resolver = $this->createStub(RegisterResolverServiceInterface::class);
 		$resolver->method('resolve')->willReturn('18');
 
 		$this->store   = $this->createMock(GenericStoreService::class);
 		$this->ledger  = $this->createMock(StoreInstallLedgerInterface::class);
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 
-		$authorizer = $this->createMock(StoreActionAuthorizer::class);
+		$authorizer = $this->createStub(StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 
 		return new StoreController(

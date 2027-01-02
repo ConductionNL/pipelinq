@@ -95,7 +95,7 @@ class MyWorkControllerTest extends TestCase {
 	private function controller(?string $uid, string $scope='mine'): MyWorkController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

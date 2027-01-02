@@ -755,7 +755,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidCustomerEmailIsRefused(): void {
-		$this->mailer->method('validateMailAddress')->with('klant@example.nl')->willReturn(false);
+		$this->mailer->expects($this->once())->method('validateMailAddress')->with('klant@example.nl')->willReturn(false);
 		$this->mailer->expects($this->never())->method('createMessage');
 		$this->mailer->expects($this->never())->method('send');
 

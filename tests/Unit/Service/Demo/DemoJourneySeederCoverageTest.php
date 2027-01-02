@@ -77,7 +77,7 @@ class DemoJourneySeederCoverageTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(JourneyService::FLOW_SERVICE)->willReturn($flows);
+		$container->expects($this->once())->method('get')->with(JourneyService::FLOW_SERVICE)->willReturn($flows);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			'Pipelinq demo seed: left a demo journey flow in place',

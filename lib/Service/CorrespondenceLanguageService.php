@@ -53,6 +53,7 @@ use OCP\IConfig;
 use OCP\L10N\IFactory;
 use Override;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -336,12 +337,19 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 * @param string               $partyId The party record's uuid, when the record carries none.
 	 *
 	 * @return ObjectSaveOptions The save options.
+	 *
+	 * @throws RuntimeException When the client schema is not configured.
 	 */
 	private function partySaveOptions(array $party, string $partyId): ObjectSaveOptions {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($schema === '') {
+			throw new RuntimeException('The client schema is not configured.');
+		}
+
 		return new ObjectSaveOptions(
 			target: new ObjectFindTarget(
 				register: $this->resolvedRegisterId(),
-				schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
+				schema: $schema
 			),
 			uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
 		);

@@ -106,13 +106,13 @@ class MarketingIntelligenceControllerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(bool $signedIn): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($signedIn === false) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketer');
 		$session->method('getUser')->willReturn($user);
 
@@ -127,7 +127,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy
 	 */
 	private function policy(bool $privileged): ObjectOwnerAccessPolicy {
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		return $policy;
@@ -149,10 +149,10 @@ class MarketingIntelligenceControllerTest extends TestCase {
 		array $rows = [],
 		bool $crawled = false,
 	): KeywordIntelligenceController {
-		$report = $this->createMock(SearchQueryReportService::class);
+		$report = $this->createStub(SearchQueryReportService::class);
 		$report->method('rows')->willReturn(['from' => '2026-08-08', 'to' => '2026-09-05', 'rows' => $rows]);
 
-		$crawler = $this->createMock(SiteContentCrawler::class);
+		$crawler = $this->createStub(SiteContentCrawler::class);
 		$crawler->method('crawl')->willReturn(
 			[
 				'crawled' => $crawled,
@@ -162,7 +162,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			]
 		);
 
-		$targets = $this->createMock(KeywordTargetService::class);
+		$targets = $this->createStub(KeywordTargetService::class);
 		$targets->method('confirmedTerms')->willReturn([]);
 		$targets->method('all')->willReturn([]);
 		$targets->method('confirm')->willReturnCallback(
@@ -176,10 +176,10 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => (isset($this->params[$key]) === true ? $this->params[$key] : $default)
 		);
@@ -330,13 +330,13 @@ class MarketingIntelligenceControllerTest extends TestCase {
 		bool $configured = false,
 		array $watch = [],
 	): CompetitorWatchController {
-		$watches = $this->createMock(CompetitorWatchService::class);
+		$watches = $this->createStub(CompetitorWatchService::class);
 		$watches->method('competitors')->willReturn([['id' => 'c1', 'name' => 'Voorbeeld B.V.']]);
 		$watches->method('watches')->willReturn([['id' => 'w1', 'competitorId' => 'c1', 'kind' => 'rss']]);
 		$watches->method('watch')->willReturn(($watch === [] ? null : $watch));
 		$watches->method('runOne')->willReturn(['outcome' => 'ok', 'reason' => '', 'events' => 2]);
 
-		$events = $this->createMock(WatchEventStore::class);
+		$events = $this->createStub(WatchEventStore::class);
 		$events->method('all')->willReturn(
 			[
 				['id' => 'e1', 'seenAt' => '2026-09-01T00:00:00Z', 'url' => 'https://example.org/1'],
@@ -344,12 +344,12 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			]
 		);
 
-		$egress = $this->createMock(ConnectorEgress::class);
+		$egress = $this->createStub(ConnectorEgress::class);
 		$egress->method('isConfigured')->willReturn($configured);
 
 		return new CompetitorWatchController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			watches: $watches,
 			events: $events,
 			egress: $egress,
@@ -437,21 +437,21 @@ class MarketingIntelligenceControllerTest extends TestCase {
 		bool $privileged = true,
 		array $report = ['connected' => false, 'reason' => 'No Matomo source is configured under matomo.source_id.'],
 	): MarketingConnectorController {
-		$matomo = $this->createMock(MatomoReportService::class);
+		$matomo = $this->createStub(MatomoReportService::class);
 		$matomo->method('report')->willReturn($report);
 
-		$audit = $this->createMock(ConnectionAuditService::class);
+		$audit = $this->createStub(ConnectionAuditService::class);
 		$audit->method('rows')->willReturn(
 			[['network' => 'linkedin', 'counterpartHandle' => 'voorbeeld-bv', 'weFollowThem' => 'unknown']]
 		);
 		$audit->method('run')->willReturn(['pairs' => 1, 'answered' => 0, 'unknown' => 1]);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788600000);
 
 		return new MarketingConnectorController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			matomo: $matomo,
 			audit: $audit,
 			time: $time,
@@ -504,7 +504,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMatomoWindowIsValidated(): void {
-		$matomo = $this->createMock(MatomoReportService::class);
+		$matomo = $this->createStub(MatomoReportService::class);
 		$seen = [];
 		$matomo->method('report')->willReturnCallback(
 			static function (string $from, string $to) use (&$seen): array {
@@ -514,13 +514,13 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788600000);
 		$controller = new MarketingConnectorController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			matomo: $matomo,
-			audit: $this->createMock(ConnectionAuditService::class),
+			audit: $this->createStub(ConnectionAuditService::class),
 			time: $time,
 			privilege: new CrmPrivilegeCheck($this->session(signedIn: true), $this->policy(privileged: true))
 		);

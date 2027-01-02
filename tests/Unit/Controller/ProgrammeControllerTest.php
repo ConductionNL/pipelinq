@@ -95,25 +95,25 @@ class ProgrammeControllerTest extends TestCase {
 			->onlyMethods(['chartFor'])
 			->getMock();
 
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (): ?ObjectEntityInterface {
 				if ($this->stored === null) {
 					return null;
 				}
 
-				$entity = $this->createMock(ObjectEntityInterface::class);
+				$entity = $this->createStub(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($this->stored);
 
 				return $entity;
 			}
 		);
 
-		$this->appManager = $this->createMock(IAppManager::class);
+		$this->appManager = $this->createStub(IAppManager::class);
 		$this->appManager->method('getEnabledApps')->willReturn(['pipelinq']);
 
 		return new ProgrammeController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->portfolio,
 			$this->estimation,
 			$objectService,

@@ -77,8 +77,6 @@ vi.mock('../../src/store/modules/object.js', () => ({
 
 const { default: ExportJobForm } =
 	await import('../../src/views/export/ExportJobForm.vue')
-const { default: ExportDestinationForm } =
-	await import('../../src/views/export/ExportDestinationForm.vue')
 const { default: ExportTestRunModal } =
 	await import('../../src/modals/ExportTestRunModal.vue')
 const { default: SearchQueries } =
@@ -236,76 +234,6 @@ describe('ExportJobForm', () => {
 			true,
 			{ name: 'ExportJobs' },
 		])
-	})
-})
-
-describe('ExportDestinationForm', () => {
-	const form = (props = {}) =>
-		context(
-			ExportDestinationForm,
-			{ exportDestinationId: null, id: null, ...props },
-			{ objectStore },
-		)
-
-	it('loads an existing destination and keeps the defaults for a new one', async () => {
-		const fresh = form()
-		await ExportDestinationForm.mounted.call(fresh)
-		expect([
-			objectStore.fetchObject.mock.calls.length,
-			fresh.selectedType.id,
-			fresh.selectedCompression.id,
-		]).toEqual([0, 's3', 'none'])
-		objectStore.fetchObject.mockResolvedValueOnce({
-			name: 'Lake',
-			compression: 'zstd',
-		})
-		const f = form({ exportDestinationId: 'd1' })
-		await ExportDestinationForm.mounted.call(f)
-		expect([f.model.name, f.model.type, f.selectedCompression.id]).toEqual([
-			'Lake',
-			's3',
-			'zstd',
-		])
-		f.model.type = 'ftp'
-		expect(f.selectedType).toBeNull()
-		objectStore.fetchObject.mockRejectedValueOnce(new Error('x'))
-		await f.load()
-		expect(toasts).toEqual([['error', 'Could not load the destination']])
-	})
-
-	it('saves with the id when editing and goes back to the list', async () => {
-		const f = form({ id: 'd1' })
-		await f.save()
-		expect(objectStore.saveObject.mock.calls[0][1].id).toBe('d1')
-		expect([toasts[0], f.$router.push.mock.calls[0][0]]).toEqual([
-			['success', 'Destination saved'],
-			{ name: 'ExportDestinations' },
-		])
-		objectStore.saveObject.mockRejectedValueOnce(new Error('x'))
-		await form().save()
-		expect([
-			toasts.at(-1),
-			'id' in objectStore.saveObject.mock.calls[1][1],
-		]).toEqual([['error', 'Could not save the destination'], false])
-	})
-
-	it('reports the connection test', async () => {
-		const f = form({ id: 'd1' })
-		exportApi.testDestination
-			.mockResolvedValueOnce({ valid: true })
-			.mockResolvedValueOnce({ valid: false })
-			.mockRejectedValueOnce(new Error('x'))
-		await f.testConnection()
-		await f.testConnection()
-		await f.testConnection()
-		expect(exportApi.testDestination).toHaveBeenCalledWith('d1')
-		expect(toasts).toEqual([
-			['success', 'Connection valid'],
-			['error', 'Connection failed'],
-			['error', 'Connection test failed'],
-		])
-		f.goBack()
-		expect(f.busy).toBe(false)
 	})
 })
 

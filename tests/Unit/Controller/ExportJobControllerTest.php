@@ -200,7 +200,7 @@ class ExportJobControllerTest extends TestCase {
 	 * @return IL10N&MockObject The translator.
 	 */
 	private function translator(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return $l10n;
@@ -220,7 +220,7 @@ class ExportJobControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->policy->method('isExportAdmin')->willReturn($isAdmin);
@@ -257,7 +257,7 @@ class ExportJobControllerTest extends TestCase {
 	 * @return ExportJobController The wired controller.
 	 */
 	private function wiredController(ObjectServiceInterface $objects, array $body = []): ExportJobController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -268,7 +268,7 @@ class ExportJobControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -292,7 +292,7 @@ class ExportJobControllerTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$data = $this->createMock(ExportDataService::class);
+		$data = $this->createStub(ExportDataService::class);
 		$data->method('schemaExists')->willReturn(true);
 
 		$jobService = new ExportJobService(
@@ -306,14 +306,14 @@ class ExportJobControllerTest extends TestCase {
 			summary: new ExportRunSummary(cron: new CronExpressionHelper()),
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($body);
 
-		$policy = $this->createMock(ExportAccessPolicy::class);
+		$policy = $this->createStub(ExportAccessPolicy::class);
 		$policy->method('isExportAdmin')->willReturn(true);
 
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('analyst');
 		$session->method('getUser')->willReturn($user);
 
@@ -383,7 +383,7 @@ class ExportJobControllerTest extends TestCase {
 	 */
 	public function testShowJobReturnsJob(): void {
 		$this->authenticate('analyst');
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
 
 		$response = $this->controller->showJob('job-1');
 		$data = $response->getData();
@@ -528,7 +528,7 @@ class ExportJobControllerTest extends TestCase {
 	 */
 	public function testTestRunReturnsSampleResult(): void {
 		$this->authenticate('analyst');
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
 		$this->jobs->expects($this->once())
 			->method('testRun')
 			->with(job: self::STORED_JOB)
@@ -561,7 +561,7 @@ class ExportJobControllerTest extends TestCase {
 		$this->authenticate('analyst');
 		$this->request->expects($this->never())->method('getParam');
 		$this->request->expects($this->never())->method('getParams');
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
 		$this->jobs->method('testRun')->willReturn(
 			['success' => false, 'sample_rows' => 0, 'errors' => ['No source schemas selected.'], 'samples' => []]
 		);
@@ -1095,7 +1095,7 @@ class ExportJobControllerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('ExportJobController::showJob failed', ['exception' => 'disk full']);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('analyst-1');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->policy->expects($this->once())->method('isExportAdmin')->with('analyst-1')->willReturn(true);
@@ -1147,7 +1147,7 @@ class ExportJobControllerTest extends TestCase {
 	 */
 	public function testDescribeScheduleAnswersInDutchForADutchUser(): void {
 		$this->authenticate(uid: 'analyst');
-		$this->request->method('getParam')->with('expression', '')->willReturn(value: ' 0 2 * * * ');
+		$this->request->expects($this->once())->method('getParam')->with('expression', '')->willReturn(value: ' 0 2 * * * ');
 		$this->jobs->expects($this->once())->method('describeSchedule')
 			->with('0 2 * * *', 'nl')
 			->willReturn(value: 'Dagelijks om 02:00');

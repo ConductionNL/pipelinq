@@ -11,20 +11,20 @@
   - Competitors: the competitor watches (CompetitorWatches, embedded);
   - Connection audit: the stored follow audit, with Check again.
 
+  The body section of the declarative SearchQueries dashboard page: the page owns
+  the title, the description, the documentation link and the editor button; this
+  section keeps the period, the Download of the query rows and the four cards.
+
   @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
   @spec openspec/specs/marketing/spec.md
 -->
 <template>
 	<div class="search-queries" :class="lookClass">
-		<CnPageHeader
-			:title="t('pipelinq', 'Search insight')"
-			:description="
-				t(
-					'pipelinq',
-					'Where residents find us in search engines, and what others publish · four pages under Marketing',
-				)
-			">
-			<template #extra>
+		<section class="search-queries__card" data-testid="search-queries-section">
+			<div class="search-queries__card-head">
+				<h2 class="search-queries__card-title">
+					{{ t('pipelinq', 'Search queries') }}
+				</h2>
 				<div class="search-queries__header-actions">
 					<NcButton
 						variant="secondary"
@@ -36,16 +36,7 @@
 						</template>
 						{{ t('pipelinq', 'Download') }}
 					</NcButton>
-					<CnBuildiqEditButton />
 				</div>
-			</template>
-		</CnPageHeader>
-
-		<section class="search-queries__card" data-testid="search-queries-section">
-			<div class="search-queries__card-head">
-				<h2 class="search-queries__card-title">
-					{{ t('pipelinq', 'Search queries') }}
-				</h2>
 				<div class="search-queries__period">
 					<span class="search-queries__period-label">{{
 						t('pipelinq', 'Period')
@@ -212,9 +203,7 @@
 
 <script>
 import {
-	CnBuildiqEditButton,
 	CnDataTable,
-	CnPageHeader,
 	CnSegmentedControl,
 	useLook,
 } from '@conduction/nextcloud-vue'
@@ -242,9 +231,7 @@ const AUDIT_ROWS = 5
 export default {
 	name: 'SearchQueries',
 	components: {
-		CnBuildiqEditButton,
 		CnDataTable,
-		CnPageHeader,
 		CnSegmentedControl,
 		CompetitorWatches,
 		Download,

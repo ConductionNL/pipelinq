@@ -73,7 +73,7 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 // --- Lead-management analytics dashboard (lead-management REQ-LM-006..008).
 //     Declarative type:"dashboard" (pipelinq-dashboards-declarative): the four
 //     bespoke chart/table widgets are hosted in one kind:'section' bodyWidget
-//     (LeadAnalyticsSection) that self-fetches /api/rapportage/pipeline-stats
+//     (LeadAnalyticsSection) that renders the engine's lead-pipeline template
 //     once and keeps the in-widget filtering (pipeline selector + win/loss
 //     date-range re-fetch) the legacy view had. ---
 // What the resident reads of a request ticket (portal-resident-view-preview). ---
@@ -136,9 +136,6 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 //     app component, because CnFlowSidebar has to mount in the NC app
 //     sidebar for the canvas to keep full width. ---
 // --- Forecast roll-up (lib gap: no forecast/quota/override page type). ---
-// --- Leads list (lead-management spec REQ-LM-002 / REQ-LM-004 / REQ-LM-005).
-//     Wraps CnIndexPage to add the stale filter, overdue row highlighting
-//     and CSV import/export via the platform mass dialogs. ---
 // --- Search intelligence (marketing-search-intelligence, phase 5): the
 //     four derivations over those same rows, the competitor watches, and
 //     the follow audit. Each is a computed read, not a row list. ---
@@ -581,10 +578,6 @@ const ServiceDetailView = lazyComponent(
 	() => import('./views/bookings/ServiceDetail.vue'),
 	'ServiceDetailView',
 )
-const BulkChangesView = lazyComponent(
-	() => import('./views/bulk/BulkChanges.vue'),
-	'BulkChangesView',
-)
 const KccAgentPanelView = lazyComponent(
 	() => import('./views/kcc/KccAgentPanel.vue'),
 	'KccAgentPanelView',
@@ -609,9 +602,9 @@ const XWikiDashboardWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/XWikiDashboardWidget.vue'),
 	'XWikiDashboardWidget',
 )
-const ExportDestinationFormView = lazyComponent(
-	() => import('./views/export/ExportDestinationForm.vue'),
-	'ExportDestinationFormView',
+const ExportDestinationTestAction = lazyComponent(
+	() => import('./components/export/ExportDestinationTestAction.vue'),
+	'ExportDestinationTestAction',
 )
 const ExportDestinationsView = lazyComponent(
 	() => import('./views/export/ExportDestinations.vue'),
@@ -629,10 +622,6 @@ const ExportRunDetailView = lazyComponent(
 	() => import('./views/export/ExportRunDetail.vue'),
 	'ExportRunDetailView',
 )
-const ExportRunsView = lazyComponent(
-	() => import('./views/export/ExportRuns.vue'),
-	'ExportRunsView',
-)
 const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
@@ -649,10 +638,6 @@ const LeadForecastTab = lazyComponent(
 	() => import('./views/leads/LeadForecastTab.vue'),
 	'LeadForecastTab',
 )
-const LeadListView = lazyComponent(
-	() => import('./views/leads/LeadList.vue'),
-	'LeadListView',
-)
 const CampaignReportView = lazyComponent(
 	() => import('./views/marketing/CampaignReport.vue'),
 	'CampaignReportView',
@@ -660,10 +645,6 @@ const CampaignReportView = lazyComponent(
 const CompetitorWatchesView = lazyComponent(
 	() => import('./views/marketing/CompetitorWatches.vue'),
 	'CompetitorWatchesView',
-)
-const KeywordIntelligenceView = lazyComponent(
-	() => import('./views/marketing/KeywordIntelligence.vue'),
-	'KeywordIntelligenceView',
 )
 const SearchQueriesView = lazyComponent(
 	() => import('./views/marketing/SearchQueries.vue'),
@@ -713,17 +694,9 @@ const RequestConversionSection = lazyComponent(
 	() => import('./views/requests/RequestConversionSection.vue'),
 	'RequestConversionSection',
 )
-const RetentionReviewView = lazyComponent(
-	() => import('./views/settings/RetentionReview.vue'),
-	'RetentionReviewView',
-)
 const SocialAccountsView = lazyComponent(
 	() => import('./views/social/SocialAccountsView.vue'),
 	'SocialAccountsView',
-)
-const SocialPerformanceView = lazyComponent(
-	() => import('./views/social/SocialPerformanceView.vue'),
-	'SocialPerformanceView',
 )
 const SocialPostFormView = lazyComponent(
 	() => import('./views/social/SocialPostFormView.vue'),
@@ -868,18 +841,11 @@ const registry = {
 		_note: 'The forecast category card in the lead page side column (REQ-FRC-001-02..04): selector with closed-deal lock, large-commit justification modal, and the category history read from the lead audit trail. It saves the change itself; DealUpdatedListener re-decides it after the write.',
 	},
 
-	// --- Leads list with lead-management enhancements. ---
-	LeadListView: {
-		kind: 'page',
-		component: LeadListView,
-		_note: 'Wraps CnIndexPage with the lead-management stale filter, overdue row highlighting and platform mass import/export dialogs (REQ-LM-002/004/005).',
-	},
-
 	// --- Lead-management analytics. ---
 	LeadAnalyticsSection: {
 		kind: 'section',
 		component: LeadAnalyticsSection,
-		_note: "In-body lead-analytics surface (pipeline funnel + source table + aging donut + win/loss) for the declarative LeadAnalytics dashboard. Self-fetches /api/rapportage/pipeline-stats ONCE and distributes the four slices to the presentational child widgets, preserving the legacy view's in-widget filtering (funnel pipeline selector, win/loss date-range re-fetch). KEPT-IN-SECTION because the filters live INSIDE the widgets and the win/loss date-range derives dateFrom/dateTo no page-level period pageFilter can emit.",
+		_note: "In-body lead-analytics surface (pipeline funnel + source table + aging donut + win/loss) for the declarative LeadAnalytics dashboard. Renders the report engine's lead-pipeline template ONCE and distributes the four slices to the presentational child widgets, preserving the legacy view's in-widget filtering (funnel pipeline selector, win/loss date-range re-fetch). KEPT-IN-SECTION because the filters live INSIDE the widgets and the win/loss date-range derives dateFrom/dateTo no page-level period pageFilter can emit.",
 	},
 	PipelineFunnelWidget: {
 		kind: 'widget',
@@ -1535,12 +1501,6 @@ const registry = {
 		component: ExportJobsView,
 		_note: 'Export-job list with per-row Test-run + Enable/Disable actions calling the export controller; declarative index cannot trigger the test/enable endpoints.',
 	},
-	// --- Client retention review (platform-client-retention). ---
-	RetentionReviewView: {
-		kind: 'page',
-		component: RetentionReviewView,
-		_note: "Destruction lists holding clients or contact persons, read from OpenRegister's archival API, with Approve and Reject on each list; the lists live in OpenRegister, not in a pipelinq schema, so no index page can render them.",
-	},
 	ExportJobFormView: {
 		kind: 'page',
 		component: ExportJobFormView,
@@ -1551,25 +1511,15 @@ const registry = {
 		component: ExportDestinationsView,
 		_note: 'Export-destination list with a per-row Test-connection action calling the export controller.',
 	},
-	ExportDestinationFormView: {
-		kind: 'page',
-		component: ExportDestinationFormView,
-		_note: 'Export-destination create/edit form (type, OpenConnector source, path template, compression, encryption) with an inline Test-connection action.',
+	ExportDestinationTestAction: {
+		kind: 'actions',
+		component: ExportDestinationTestAction,
+		_note: 'The Test connection button of the ExportDestinationDetail form page: calls the export controller for the destination in the route, which a manifest form page cannot declare.',
 	},
 	KccAgentPanelView: {
 		kind: 'page',
 		component: KccAgentPanelView,
 		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
-	},
-	BulkChangesView: {
-		kind: 'page',
-		component: BulkChangesView,
-		_note: 'The bulk changes this person made to clients and contacts, with Undo through the OpenRegister reversal while its window is open (clients-bulk-edit-and-undo D4).',
-	},
-	ExportRunsView: {
-		kind: 'page',
-		component: ExportRunsView,
-		_note: 'Export-run history list with a per-row Retry action for failed/partial runs.',
 	},
 	ExportRunDetailView: {
 		kind: 'page',
@@ -1607,15 +1557,10 @@ const registry = {
 		component: SocialPostFormView,
 		_note: 'New-post route wrapper (social-publishing). Mounts SocialPostComposeModal in create mode. The per-network variants, the live character count against each network\'s own limit and the submit-for-approval step have no declarative equivalent, so there is no generic type:"form" page here. On save, navigates to the new post\'s SocialPostDetail.',
 	},
-	SocialPerformanceView: {
-		kind: 'page',
-		component: SocialPerformanceView,
-		_note: 'Engagement ranking per network (social-publishing). Custom because the ranking divides engagement by the follower count the daily pull recorded onto the account, which no single-schema declarative view expresses. Renders its table shell BEFORE the one request that fills it, which is the pipelinq#1781 rule: never await a per-object fan-out before painting.',
-	},
 	WeeklyReviewView: {
-		kind: 'page',
+		kind: 'section',
 		component: WeeklyReviewView,
-		_note: 'The weekly marketing review (marketing-integrated-campaigns, ADR-112): what moved, what to try and three topic ideas, from ONE GET /api/weekly-review. Reached as a card on the Reports page and never as a menu entry of its own. Custom because the response aggregates four collections into one narrative record and names the sources it could not read, which no declarative index or dashboard primitive expresses. It also renders the ADR-088 mark when an agent wrote the summary.',
+		_note: 'Body section of the declarative type:"dashboard" WeeklyReviewPage (marketing-integrated-campaigns, ADR-112): what moved, what to try and three topic ideas, from ONE GET /api/weekly-review, re-read on the page refresh signal (the page\'s Compose again action posts to the generate endpoint first). A section and not a stat, chart or table widget because the response aggregates four collections into one narrative record and names the sources it could not read. It also renders the ADR-088 mark when an agent wrote the summary.',
 	},
 	CampaignLandingPageWidget: {
 		kind: 'widget',
@@ -1654,25 +1599,15 @@ const registry = {
 		component: CampaignReportView,
 		_note: 'The campaign report as a section of the declarative CampaignDetail page (PqCampaign): the same component with a campaignId (@objectId), which drops the campaign picker and draws the tiles and the per-channel table under the attribution model picker. One GET /api/campaigns/{id}/report, as on the report page.',
 	},
-	CampaignReportView: {
-		kind: 'page',
-		component: CampaignReportView,
-		_note: 'The campaign report (marketing-campaigns, ADR-112): reach and clicks per channel, submissions, leads with the basis each one closed on, attributed value under first touch, last touch and linear, and the recorded cost, all from ONE GET /api/campaigns/{id}/report. Custom because the response joins four schemas plus shillinq AR invoices and carries three precomputed models, which no declarative index or dashboard primitive expresses; switching the model re-reads nothing.',
-	},
-	KeywordIntelligenceView: {
-		kind: 'page',
-		component: KeywordIntelligenceView,
-		_note: 'Keyword proposals (marketing-search-intelligence): position buckets, striking-distance queries, cannibalisation findings and content gaps, all derived at read time from the searchQueryDaily rows and served by ONE GET /api/marketing/keyword-proposals. Custom because none of the four is a collection: they are computations over rows, and the keywordTarget objects the page can create are the output rather than the input. Confirming a proposal opens KeywordTargetConfirmModal, which is the only path in the product that writes a keywordTarget.',
-	},
 	CompetitorWatchesView: {
 		kind: 'page',
 		component: CompetitorWatchesView,
 		_note: 'Competitor watches and their events (marketing-search-intelligence). Custom rather than a declarative index over watchEvent because the page joins three schemas in one read and shows each watch\'s LAST OUTCOME next to it, which is what tells "they published nothing" apart from "we could not read it"; a plain event list renders both as an empty table. It also carries a per-watch run action, and renders an unscored event as "not scored" rather than as a zero.',
 	},
 	SearchQueriesView: {
-		kind: 'page',
+		kind: 'section',
 		component: SearchQueriesView,
-		_note: 'Search Console top queries (marketing-campaign-attribution): one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries; empty state points at the Marketing traffic settings. Custom because the page is an aggregation, which no declarative index primitive expresses.',
+		_note: 'Body section of the declarative type:"dashboard" SearchQueries page (marketing-campaign-attribution): the Search Console top queries, one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries, with the keyword proposals, the competitor watches and the connection audit below. A section rather than an index widget because the table shows an aggregation and the empty state points at the Marketing traffic settings. The page owns the header.',
 	},
 
 	// --- Mobile timer (time-entry-mobile-offline 2.1, board PqMobile). ---

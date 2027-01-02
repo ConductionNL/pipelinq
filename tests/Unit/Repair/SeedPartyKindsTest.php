@@ -55,7 +55,7 @@ class SeedPartyKindsTest extends TestCase {
 	 * @return SeedPartyKinds The step under test.
 	 */
 	private function step(bool $withAcceptances = false): SeedPartyKinds {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($withAcceptances): string {
 				$values = ['register' => 'reg-1', 'partyKind_schema' => 'sch-kind'];
@@ -67,7 +67,7 @@ class SeedPartyKindsTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (): array {
 				return $this->declared;
@@ -78,7 +78,7 @@ class SeedPartyKindsTest extends TestCase {
 				$this->written[] = $object;
 				$this->declared[] = $object;
 
-				$entity = $this->createMock(ObjectEntityInterface::class);
+				$entity = $this->createStub(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($object);
 
 				return $entity;
@@ -88,14 +88,14 @@ class SeedPartyKindsTest extends TestCase {
 		$registry = new PartyKindRegistryService(
 			$appConfig,
 			$objectService,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		return new SeedPartyKinds(
 			$appConfig,
 			$objectService,
 			$registry,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}//end step()
 
@@ -106,7 +106,7 @@ class SeedPartyKindsTest extends TestCase {
 	 */
 	public function testRunningTwiceSeedsOnce(): void {
 		$step = $this->step();
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 
 		$step->run($output);
 		$first = count($this->written);
@@ -123,7 +123,7 @@ class SeedPartyKindsTest extends TestCase {
 	 */
 	public function testTheOutputCountsWhatWasSeeded(): void {
 		$messages = [];
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			static function (string $message) use (&$messages): void {
 				$messages[] = $message;
@@ -193,7 +193,7 @@ class SeedPartyKindsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClientIsOfferedCitizenAndBusinessOnce(): void {
-		$output = $this->createMock(type: IOutput::class);
+		$output = $this->createStub(type: IOutput::class);
 		$this->step(withAcceptances: true)->run($output);
 		$this->step(withAcceptances: true)->run($output);
 
@@ -214,7 +214,7 @@ class SeedPartyKindsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAcceptanceIsWrittenWithoutItsSchema(): void {
-		$this->step()->run($this->createMock(type: IOutput::class));
+		$this->step()->run($this->createStub(type: IOutput::class));
 
 		$this->assertSame(expected: [], actual: array_filter($this->written, static fn (array $row): bool => isset($row['recordType'])));
 	}//end testNoAcceptanceIsWrittenWithoutItsSchema()

@@ -107,8 +107,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	private function service(bool $withObjects = true): WebhookProcessorService {
 		if ($withObjects === true) {
 			$this->container->method('get')
-				->with('OCA\\OpenRegister\\Service\\ObjectService')
-				->willReturn($this->objects);
+				->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $this->objects]]);
 		}
 
 		return new WebhookProcessorService(

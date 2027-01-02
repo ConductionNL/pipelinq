@@ -50,7 +50,7 @@ class EnquiryDrainCommandTest extends TestCase {
 	 * @return CommandTester The tester.
 	 */
 	private function tester(array $config = ['register' => '20', 'enquiry_schema' => '26']): CommandTester {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);

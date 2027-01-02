@@ -58,7 +58,7 @@ class ConnectionAuditCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAuditFails(): void {
-		$audit = $this->createMock(ConnectionAuditService::class);
+		$audit = $this->createStub(ConnectionAuditService::class);
 		$audit->method('run')->willThrowException(new RuntimeException('rate limited'));
 		$tester = new CommandTester(new ConnectionAuditCommand($audit));
 

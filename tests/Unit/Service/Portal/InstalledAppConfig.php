@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use ArrayObject;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use ReflectionClass;
 
 /**
@@ -63,13 +63,13 @@ final class InstalledAppConfig {
 	}//end schemaId()
 
 	/**
-	 * Wire a mocked IAppConfig as a store and fill it through the real writer.
+	 * Wire a stubbed or mocked IAppConfig as a store and fill it through the real writer.
 	 *
-	 * @param IAppConfig&MockObject $config The IAppConfig mock to wire.
+	 * @param IAppConfig&Stub $config The IAppConfig stub or mock to wire.
 	 *
 	 * @return IAppConfig The same config, now holding the installed keys.
 	 */
-	public static function wire(IAppConfig&MockObject $config): IAppConfig {
+	public static function wire(IAppConfig&Stub $config): IAppConfig {
 		$store = new ArrayObject();
 		$config->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use ($store): bool {

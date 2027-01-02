@@ -38,7 +38,6 @@ use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Override;
-use Psr\Log\LoggerInterface;
 
 /**
  * Read-only reporting service.
@@ -66,10 +65,8 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @param LoyaltyAccountService $accountService The account service.
 	 * @param PointsLedgerService $ledgerService The ledger service.
 	 * @param LoyaltyProgrammeService $programmeService The programme service.
-	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-084).
 	 * @param TierService $tierService Reads the programme's tier rules, which name the tiers.
-	 * @param ReportingService $reportingService Writes the CSV downloads.
 	 * @param LoyaltyKpiReader $kpiReader The programme figures from the loyalty template.
 	 */
 	public function __construct(
@@ -77,10 +74,8 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		private LoyaltyAccountService $accountService,
 		private PointsLedgerService $ledgerService,
 		private LoyaltyProgrammeService $programmeService,
-		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly TierService $tierService,
-		private readonly ReportingService $reportingService,
 		private readonly LoyaltyKpiReader $kpiReader,
 	) {
 	}//end __construct()
@@ -106,48 +101,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	}//end lastDaysWindow()
 
 	/**
-	 * The KPIs as CSV: one metric and value line per scalar KPI.
-	 *
-	 * @param array<string, mixed> $kpis The KPIs from {@see getKpis()}.
-	 *
-	 * @return string The CSV text.
-	 *
-	 * @spec exclude This app has no canonical loyalty spec; see
-	 *  LoyaltyReportingController::tierDistribution().
-	 */
-	#[Override]
-	public function kpisToCsv(array $kpis): string {
-		$rows = [];
-		foreach ($kpis as $metric => $value) {
-			if (is_scalar($value) === true) {
-				$rows[] = [(string)$metric, (string)$value];
-			}
-		}
-
-		return $this->reportingService->generateCsv(headers: ['metric', 'value'], rows: $rows);
-	}//end kpisToCsv()
-
-	/**
-	 * The tier report as CSV: one tier and account count line per tier.
-	 *
-	 * @param array<int, array<string, mixed>> $tiers The rows from {@see getTierReport()}.
-	 *
-	 * @return string The CSV text.
-	 *
-	 * @spec exclude This app has no canonical loyalty spec; see
-	 *  LoyaltyReportingController::tierDistribution().
-	 */
-	#[Override]
-	public function tiersToCsv(array $tiers): string {
-		$rows = [];
-		foreach ($tiers as $tier) {
-			$rows[] = [(string)($tier['name'] ?? $tier['tierId'] ?? ''), (string)($tier['accountCount'] ?? 0)];
-		}
-
-		return $this->reportingService->generateCsv(headers: ['tier', 'accounts'], rows: $rows);
-	}//end tiersToCsv()
-
-	/**
 	 * The programme's loyalty report as a file from the report engine's own writer.
 	 *
 	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme UUID and the ISO date window
@@ -160,8 +113,21 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[Override]
 	public function export(array $query, string $format): array {
-		return $this->kpiReader->export(query: $query, format: $format);
+		return $this->kpiReader->export(query: $query + ['pointValue' => $this->pointValue(programmeId: $query['programmeId'])], format: $format);
 	}//end export()
+
+	/**
+	 * The euro value of one point of a programme, 0.01 when it names none.
+	 *
+	 * @param string $programmeId The programme UUID.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-009-01
+	 */
+	private function pointValue(string $programmeId): float {
+		return (float)($this->programmeService->getProgramme(programmeId: $programmeId)['pointValue'] ?? 0.01);
+	}//end pointValue()
 
 	/**
 	 * Compute the headline KPIs for a programme over a date window.
@@ -177,14 +143,12 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	#[Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
 		$query = ['programmeId' => $programmeId, 'from' => $from, 'to' => $to];
-		$figures = $this->kpiReader->figures(query: $query);
+		$pointValue = $this->pointValue(programmeId: $programmeId);
+		$figures = $this->kpiReader->figures(query: $query + ['pointValue' => $pointValue]);
 		$debits = $this->ledgerEntries(query: $query, type: 'debit');
 
-		$totals = [
-			'tierDistribution' => $figures['tierDistribution'],
-			'outstandingPoints' => $figures['outstandingPoints'],
-			'pointValue' => (float)($this->programmeService->getProgramme(programmeId: $programmeId)['pointValue'] ?? 0.01),
-		];
+		$totals = array_intersect_key($figures, array_flip(['tierDistribution', 'outstandingPoints', 'estimatedLiability']))
+			+ ['pointValue' => $pointValue];
 
 		return ['activeAccounts' => $figures['activeAccounts']]
 			+ array_intersect_key($figures, array_flip(LoyaltyKpiReader::POINT_FIGURES))
@@ -214,8 +178,8 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	/**
 	 * The cost, tier and liability KPIs.
 	 *
-	 * @param array<string, mixed> $totals The account totals (activeAccounts, tierDistribution,
-	 *                                     outstandingPoints) and pointValue, the euro value of one point.
+	 * @param array<string, mixed> $totals The account totals (tierDistribution, outstandingPoints), the
+	 *                                     engine's estimatedLiability and pointValue, the euro value of one point.
 	 * @param array<int, array<string, mixed>> $debits The debit ledger entries.
 	 *
 	 * @return array<string, mixed>
@@ -223,16 +187,14 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
 	private function valueKpis(array $totals, array $debits): array {
-		$pointValue = $totals['pointValue'];
-		$estimatedLiability = round($totals['outstandingPoints'] * $pointValue, 2);
 		$programmeCostPercent = $this->estimateProgrammeCostPercent(debits: $debits);
 
 		return [
 			'programmeCostPercent' => $programmeCostPercent,
 			'tierDistribution' => $totals['tierDistribution'],
 			'outstandingPoints' => $totals['outstandingPoints'],
-			'estimatedLiability' => $estimatedLiability,
-			'pointValue' => $pointValue,
+			'estimatedLiability' => $totals['estimatedLiability'],
+			'pointValue' => $totals['pointValue'],
 		];
 	}//end valueKpis()
 
@@ -247,14 +209,12 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
-		$outstanding = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['outstandingPoints'];
-
-		$programme = $this->programmeService->getProgramme(programmeId: $programmeId);
-		$pointValue = (float)($programme['pointValue'] ?? 0.01);
+		$pointValue = $this->pointValue(programmeId: $programmeId);
+		$figures = $this->kpiReader->figures(query: ['programmeId' => $programmeId, 'pointValue' => $pointValue]);
 
 		return [
-			'outstandingPoints' => $outstanding,
-			'estimatedLiability' => round((float)$outstanding * $pointValue, 2),
+			'outstandingPoints' => $figures['outstandingPoints'],
+			'estimatedLiability' => $figures['estimatedLiability'],
 			'pointValue' => $pointValue,
 			'calculationDate' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d'),
 		];
@@ -271,14 +231,9 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[Override]
 	public function getTierReport(string $programmeId): array {
-		// The accounts per tier come from the loyalty template's render; when the
-		// engine cannot answer, the PHP path still renders the report.
-		try {
-			$byTier = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['tierDistribution'];
-		} catch (\Throwable $e) {
-			$this->logger->debug('Pipelinq: tier report from the loyalty template failed; using PHP fallback', ['exception' => $e->getMessage()]);
-			return $this->getTierReportPhp(programmeId: $programmeId);
-		}
+		// The accounts per tier come from the loyalty template's render; a render the
+		// engine cannot run is refused, not replaced by a count of our own.
+		$byTier = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['tierDistribution'];
 
 		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
 	}//end getTierReport()
@@ -315,27 +270,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return $report;
 	}//end nameTiers()
-
-	/**
-	 * PHP fallback for {@see getTierReport()} — the original hydrate-and-bucket
-	 * implementation, retained as the degradation path when the OpenRegister
-	 * aggregation runner is unavailable.
-	 *
-	 * @param string $programmeId The programme UUID.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function getTierReportPhp(string $programmeId): array {
-		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
-
-		$byTier = [];
-		foreach ($accounts as $a) {
-			$tierId = (string)($a['currentTierId'] ?? 'unassigned');
-			$byTier[$tierId] = ($byTier[$tierId] ?? 0) + 1;
-		}
-
-		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
-	}//end getTierReportPhp()
 
 	/**
 	 * Expiry forecast: how many points are scheduled to expire in the next $days days.

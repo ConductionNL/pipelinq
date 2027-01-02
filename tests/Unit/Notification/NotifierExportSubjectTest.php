@@ -53,7 +53,7 @@ class NotifierExportSubjectTest extends TestCase {
 	 */
 	private function prepare(string $subject, array $params): array {
 		$this->set    = [];
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createStub(INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);
@@ -68,13 +68,13 @@ class NotifierExportSubjectTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img/app-dark.svg');
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud' . $url);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(

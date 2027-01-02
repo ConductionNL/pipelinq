@@ -50,7 +50,7 @@ class ZuiddrechtEscalationQueuesTest extends TestCase {
 			}
 		}
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturn($value);
 		$queues = (new EscalationQueues(appConfig: $config))->all();
 

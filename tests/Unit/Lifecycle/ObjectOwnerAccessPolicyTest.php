@@ -37,12 +37,12 @@ class ObjectOwnerAccessPolicyTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy The policy.
 	 */
 	private function policy(array $groups, string $configured = ''): ObjectOwnerAccessPolicy {
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => in_array($group, ($groups[$uid] ?? []), true)
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (
 				$app === 'pipelinq' && $key === ObjectOwnerAccessPolicy::CRM_GROUP_KEY ? $configured : $default

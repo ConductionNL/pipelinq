@@ -104,10 +104,10 @@ class ZgwNotificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingBearerReturns422(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturn('');
-		$registers = $this->createMock(ZgwRegisterAccess::class);
-		$api = $this->createMock(ZgwApiClient::class);
+		$registers = $this->createStub(ZgwRegisterAccess::class);
+		$api = $this->createStub(ZgwApiClient::class);
 		$listener = $this->createMock(NrcNotificationListener::class);
 		$listener->expects(self::never())->method('dispatch');
 
@@ -129,15 +129,15 @@ class ZgwNotificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownBearerReturns422(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnMap([
 			['Authorization', 'Bearer wrong-bearer'],
 		]);
-		$registers = $this->createMock(ZgwRegisterAccess::class);
+		$registers = $this->createStub(ZgwRegisterAccess::class);
 		$registers->method('findAll')->willReturn([
 			['callbackAuth' => 'right-bearer', 'active' => true, 'endpointId' => 'ep-1'],
 		]);
-		$api = $this->createMock(ZgwApiClient::class);
+		$api = $this->createStub(ZgwApiClient::class);
 		$api->method('resolveClientSecret')->willReturnArgument(0);
 
 		$listener = $this->createMock(NrcNotificationListener::class);
@@ -162,13 +162,13 @@ class ZgwNotificationControllerTest extends TestCase {
 	 */
 	public function testMatchingBearerDispatchesAndReturns202(): void {
 		$abonnement = ['callbackAuth' => 'right-bearer', 'active' => true, 'endpointId' => 'ep-1'];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnMap([
 			['Authorization', 'Bearer right-bearer'],
 		]);
-		$registers = $this->createMock(ZgwRegisterAccess::class);
+		$registers = $this->createStub(ZgwRegisterAccess::class);
 		$registers->method('findAll')->willReturn([$abonnement]);
-		$api = $this->createMock(ZgwApiClient::class);
+		$api = $this->createStub(ZgwApiClient::class);
 		$api->method('resolveClientSecret')->willReturnArgument(0);
 
 		$listener = $this->createMock(NrcNotificationListener::class);
@@ -197,15 +197,15 @@ class ZgwNotificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidJsonBodyReturns400(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnMap([
 			['Authorization', 'Bearer right-bearer'],
 		]);
-		$registers = $this->createMock(ZgwRegisterAccess::class);
+		$registers = $this->createStub(ZgwRegisterAccess::class);
 		$registers->method('findAll')->willReturn([
 			['callbackAuth' => 'right-bearer', 'active' => true, 'endpointId' => 'ep-1'],
 		]);
-		$api = $this->createMock(ZgwApiClient::class);
+		$api = $this->createStub(ZgwApiClient::class);
 		$api->method('resolveClientSecret')->willReturnArgument(0);
 		$listener = $this->createMock(NrcNotificationListener::class);
 		$listener->expects(self::never())->method('dispatch');

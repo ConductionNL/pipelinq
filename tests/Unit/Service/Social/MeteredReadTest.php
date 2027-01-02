@@ -39,7 +39,7 @@ class MeteredReadTest extends TestCase {
 	 */
 	public function testKeepsTheCallAndTheAdapterItWasBuiltWith(): void {
 		$call    = new SocialAdapterCall(method: 'GET', path: '/tweets/42');
-		$adapter = $this->createMock(SocialNetworkAdapter::class);
+		$adapter = $this->createStub(SocialNetworkAdapter::class);
 
 		$read = new MeteredRead(call: $call, adapter: $adapter);
 
@@ -53,7 +53,7 @@ class MeteredReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadCostComesFromTheAdapter(): void {
-		$adapter = $this->createMock(SocialNetworkAdapter::class);
+		$adapter = $this->createStub(SocialNetworkAdapter::class);
 		$adapter->method('costPerRead')->willReturn(0.005);
 		$adapter->method('network')->willReturn('x');
 

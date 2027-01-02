@@ -37,7 +37,6 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -173,10 +172,8 @@ class QueryPushdownBatch2Test extends TestCase {
 			accountService: $this->createMock(LoyaltyAccountService::class),
 			ledgerService: $this->createMock(PointsLedgerService::class),
 			programmeService: $this->createMock(LoyaltyProgrammeService::class),
-			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			tierService: $this->createMock(TierService::class),
-			reportingService: $this->createMock(ReportingService::class),
 			kpiReader: new LoyaltyKpiReader(
 				objectService: $templates,
 				generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'p1', accounts: $accounts, entriesByType: []),

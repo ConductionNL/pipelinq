@@ -197,7 +197,7 @@ class BlastSendJobCycleTest extends TestCase {
 		};
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objectService);
+		$container->expects($this->atLeastOnce())->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objectService);
 		return $container;
 	}//end containerWith()
 
@@ -220,7 +220,7 @@ class BlastSendJobCycleTest extends TestCase {
 	public function testARunLogsTheStartAndTheCountsOfACompletedCycle(): void {
 		$this->store[BlastSendJob::WEBHOOK_QUEUE_KEY] = json_encode([['provider' => 'mailgun', 'event' => ['id' => 'e1']]]);
 		$blasts = $this->createMock(BlastServiceInterface::class);
-		$blasts->method('dispatchBlastDeliveries')->with('b-1')->willReturn(3);
+		$blasts->expects($this->atLeastOnce())->method('dispatchBlastDeliveries')->with('b-1')->willReturn(3);
 		$job = $this->job(container: $this->containerWith([['uuid' => 'b-1']]), blasts: $blasts);
 
 		$method = new \ReflectionMethod($job, 'run');

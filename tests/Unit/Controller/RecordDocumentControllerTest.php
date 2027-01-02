@@ -156,12 +156,12 @@ class RecordDocumentControllerTest extends TestCase
      */
     private function controller(bool $signedIn=true): RecordDocumentController
     {
-        $user = $this->createMock(type: IUser::class);
+        $user = $this->createStub(type: IUser::class);
         $user->method('getUID')->willReturn('pieter');
-        $session = $this->createMock(type: IUserSession::class);
+        $session = $this->createStub(type: IUserSession::class);
         $session->method('getUser')->willReturn(null);
         if ($signedIn === true) {
-            $session = $this->createMock(type: IUserSession::class);
+            $session = $this->createStub(type: IUserSession::class);
             $session->method('getUser')->willReturn($user);
         }
 
@@ -186,8 +186,8 @@ class RecordDocumentControllerTest extends TestCase
     {
         $this->reader->method('register')->willReturn('pipelinq');
         $quote = ['number' => 'OFF-2026-0042', 'title' => 'Website en hosting', 'assignee' => 'pieter'];
-        $this->reader->method('readFromSchema')->with(self::QUOTE, 'salesQuote')->willReturn($quote);
-        $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'assignee')->willReturn(true);
+        $this->reader->expects($this->once())->method('readFromSchema')->with(self::QUOTE, 'salesQuote')->willReturn($quote);
+        $this->policy->expects($this->once())->method('mayAccess')->with('pieter', $this->anything(), 'assignee')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
             'tpl-quote',
             [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]],
@@ -350,7 +350,7 @@ class RecordDocumentControllerTest extends TestCase
         $this->map = (string) json_encode(value: ['salesQuote' => ['template' => 'tpl-quote', 'lists' => $lists]]);
         $this->reader->method('register')->willReturn('pipelinq');
         $this->reader->method('readFromSchema')->willReturn(['number' => 'OFF-1', 'ownerId' => 'pieter']);
-        $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
+        $this->policy->expects($this->once())->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
             'tpl-quote',
             $this->anything(),

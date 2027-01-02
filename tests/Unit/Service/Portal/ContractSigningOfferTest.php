@@ -121,7 +121,7 @@ class ContractSigningOfferTest extends TestCase {
 	}
 
 	public function testAnUnknownContractIsNotFound(): void {
-		$this->handover->method('loadContract')->with('k1')->willReturn(null);
+		$this->handover->method('loadContract')->willReturnMap([['k1', null]]);
 		$this->contracts->expects($this->never())->method('save');
 
 		$this->assertSame(['status' => 'not-found'], $this->offer()->offerAs(uid: 'anna', id: 'k1'));
@@ -129,7 +129,7 @@ class ContractSigningOfferTest extends TestCase {
 
 	public function testAStrangerIsForbiddenBeforeAnyStateIsRevealed(): void {
 		$this->handover->method('loadContract')->willReturn(['clientRef' => 'c1', 'signatureStatus' => 'signed']);
-		$this->handover->method('mayActOnContract')->with('mallory', $this->anything())->willReturn(false);
+		$this->handover->method('mayActOnContract')->willReturnMap([['mallory', $this->anything(), false]]);
 		$this->contracts->expects($this->never())->method('save');
 
 		$this->assertSame(['status' => 'forbidden'], $this->offer()->offerAs(uid: 'mallory', id: 'k1'));
@@ -137,7 +137,7 @@ class ContractSigningOfferTest extends TestCase {
 
 	public function testAnEmployeeWhoMayActOffersTheContract(): void {
 		$this->handover->method('loadContract')->willReturn(['clientRef' => 'c1']);
-		$this->handover->method('mayActOnContract')->with('anna', $this->anything())->willReturn(true);
+		$this->handover->method('mayActOnContract')->willReturnMap([['anna', $this->anything(), true]]);
 		$this->contracts->expects($this->once())->method('save')->willReturnArgument(1);
 
 		$this->assertSame(['status' => 'offered', 'id' => 'k1', 'bound' => 0], $this->offer()->offerAs(uid: 'anna', id: 'k1'));

@@ -95,7 +95,7 @@ class SoftOptInCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testImportRefusalNeedsTheObjectionEvidence(): void {
-		$this->mailer->method('validateMailAddress')->with('a@b.nl')->willReturn(value: true);
+		$this->mailer->expects($this->exactly(count: 3))->method('validateMailAddress')->with('a@b.nl')->willReturn(value: true);
 
 		$expected = 'A soft opt-in needs a record that the customer was offered the chance to object';
 		self::assertSame(expected: $expected, actual: $this->check->importRefusal(email: 'a@b.nl', evidence: []));

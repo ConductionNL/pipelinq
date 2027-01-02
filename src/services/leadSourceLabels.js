@@ -8,7 +8,7 @@
  * writes are: the default lead source tags (lib/Repair/InitializeSettings.php
  * DEFAULT_LEAD_SOURCES), the options of the create-lead widget, the
  * `landing-page` value of the example data, and the `unknown` bucket the
- * analytics service (RapportageService::getSourcePerformance) puts a lead
+ * lead-pipeline report template (the report engine) puts a lead
  * without a source in. Those get a translated label here. Anything else is a
  * name an admin typed as a lead source tag and is shown as typed.
  *

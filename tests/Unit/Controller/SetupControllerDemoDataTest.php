@@ -41,7 +41,7 @@ class SetupControllerDemoDataTest extends TestCase {
 	}
 
 	private function controller(array $params = []): SetupController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);
@@ -53,7 +53,7 @@ class SetupControllerDemoDataTest extends TestCase {
 				return true;
 			});
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		// 🔴 BOTH READERS, OR THE VALIDATION IS INVISIBLE TO THE TEST.
 		// saveConfig() reads the dataset with getParam() and the rest of the

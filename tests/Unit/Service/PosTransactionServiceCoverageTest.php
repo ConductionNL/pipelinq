@@ -408,7 +408,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTaxReportForManagerFiltersByStatus(): void {
-		$this->groupManager->method('isAdmin')->with('baas')->willReturn(true);
+		$this->groupManager->expects($this->once())->method('isAdmin')->with('baas')->willReturn(true);
 		$this->objects->findAllResult = [
 			['status' => 'settled', 'invoiceBreakdown' => [['rate' => 21, 'base' => 100, 'tax' => 21]]],
 			['status' => 'refunded', 'invoiceBreakdown' => [['rate' => 21, 'base' => 40, 'tax' => 8.4]]],

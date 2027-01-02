@@ -126,7 +126,7 @@ class SurveyDispatchListenerTest extends TestCase {
 	 */
 	public function testApplicationRegistersTheSurveyListener(): void {
 		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener, int $priority = 0) use (&$registered): void {
 				$registered[] = [$event, $listener];
@@ -421,7 +421,7 @@ class SurveyDispatchListenerTest extends TestCase {
 	 * @return SurveyDispatchListener The listener under test.
 	 */
 	private function listener(): SurveyDispatchListener {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -435,7 +435,7 @@ class SurveyDispatchListenerTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				$_extend = $options?->extend ?? [];
@@ -484,12 +484,12 @@ class SurveyDispatchListenerTest extends TestCase {
 			}
 		);
 
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturn('token-1');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
-		$schemaMap = $this->createMock(SchemaMapService::class);
+		$schemaMap = $this->createStub(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $schemaId): ?string => ($schemaId === self::TICKET_SCHEMA ? 'ticket' : null)
 		);

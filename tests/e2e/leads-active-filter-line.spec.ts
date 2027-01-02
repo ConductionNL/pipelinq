@@ -7,7 +7,7 @@
  * screens-active-filter-line-parity task 4.
  *
  * Pipelinq draws the board's chip from its default pipeline filter
- * (`defaultFilters: { pipeline: '@config.defaultPipeline?' }` in LeadList.vue),
+ * (`defaultFilters: { pipeline: '@config.defaultPipeline?' }` in the manifest's Leads page config),
  * a removable filter whose value the Active line names by the pipeline's title.
  * The Open quick filter is the board's selected tab and carries no
  * `activeLabel`, so it adds no chip of its own.

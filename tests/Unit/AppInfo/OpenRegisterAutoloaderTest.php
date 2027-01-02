@@ -70,8 +70,8 @@ class OpenRegisterAutoloaderTest extends TestCase {
 
 	public function testRegistersPsr4PrefixWhenEnabled(): void {
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
-		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/');
+		$appManager->expects($this->atLeastOnce())->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->atLeastOnce())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/');
 
 		$this->assertTrue(OpenRegisterAutoloader::register(appManager: $appManager));
 		$this->assertTrue(OpenRegisterAutoloader::register(appManager: $appManager));
@@ -96,7 +96,7 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	public function testReturnsFalseWhenTheAppHasNoLibDirectory(): void {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willReturn(true);
-		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Nc35Fake');
+		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Nc35Fake');
 
 		$this->assertFalse(OpenRegisterAutoloader::register(appManager: $appManager));
 

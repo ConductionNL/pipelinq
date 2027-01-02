@@ -111,7 +111,7 @@ class ExportJobSwitchOffTest extends TestCase {
 	 * @return ExportJobService
 	 */
 	private function service(): ExportJobService {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			fn (int|string $id): ?ObjectEntity => (isset($this->jobs[$id]) === true ? self::entity((string)$id, $this->jobs[$id]) : null)
 		);
@@ -127,25 +127,25 @@ class ExportJobSwitchOffTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		$summary = $this->createMock(ExportRunSummary::class);
+		$summary = $this->createStub(ExportRunSummary::class);
 		$summary->method('lastRunSummary')->willReturnCallback(
 			static fn (array $run): array => ['lastRunStatus' => (string)($run['status'] ?? ''), 'lastRunError' => (string)($run['errorMessage'] ?? '')]
 		);
 		$summary->method('nextRunAt')->willReturn('2026-11-14T01:00:00+00:00');
 
 		return new ExportJobService(
-			$this->createMock(ContainerInterface::class),
+			$this->createStub(ContainerInterface::class),
 			$appConfig,
 			$objects,
 			new RegisterResolverService(appConfig: $appConfig),
 			$this->destinations,
-			$this->createMock(ExportDataService::class),
-			$this->createMock(CronExpressionHelper::class),
+			$this->createStub(ExportDataService::class),
+			$this->createStub(CronExpressionHelper::class),
 			$summary,
 			$this->notifier,
 		);
@@ -392,7 +392,7 @@ class ExportJobSwitchOffTest extends TestCase {
 			'pausedReason' => 'Switched off after 3 failed runs in a row',
 			'pausedAt' => '2026-10-06T01:00:00+00:00',
 		];
-		$this->destinations->method('isValid')->with('d-1')->willReturn(true);
+		$this->destinations->expects($this->once())->method('isValid')->with('d-1')->willReturn(true);
 
 		$job = $this->service()->enableJob(id: 'j-1');
 

@@ -38,7 +38,7 @@ class CreateBackgroundServiceGroupTest extends TestCase {
 	 */
 	private function runStep(FakeBackgroundAccount $world): array {
 		$said = ['info' => [], 'warning' => []];
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(
 			function (string $message) use (&$said): void {
 				$said['info'][] = $message;

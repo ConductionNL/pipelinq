@@ -48,10 +48,10 @@ class CorrespondenceLanguageServiceCoverageTest extends TestCase {
 		$this->logger  = $this->createMock(LoggerInterface::class);
 	}
 
-	private function service(): CorrespondenceLanguageService {
+	private function service(array $values = []): CorrespondenceLanguageService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $default
+			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
@@ -103,6 +103,18 @@ class CorrespondenceLanguageServiceCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')->with(
 			'CorrespondenceLanguageService: the preference could not be saved',
 			['party' => 'p1', 'exception' => 'disk full']
+		);
+		$answer = $this->service(['client_schema' => 'sch-client'])->setPreference('p1', 'en');
+		$this->assertSame(['status' => 500, 'error' => 'The correspondence language could not be saved.'], $answer);
+	}
+
+	public function testSetPreferenceWithoutClientSchemaIsNotSavedAndIsLogged(): void {
+		$this->factory->method('findAvailableLanguages')->willReturn(['nl', 'en']);
+		$this->objects->method('find')->willReturn($this->party(['id' => 'p1']));
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->logger->expects($this->once())->method('error')->with(
+			'CorrespondenceLanguageService: the preference could not be saved',
+			['party' => 'p1', 'exception' => 'The client schema is not configured.']
 		);
 		$answer = $this->service()->setPreference('p1', 'en');
 		$this->assertSame(['status' => 500, 'error' => 'The correspondence language could not be saved.'], $answer);

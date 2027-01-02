@@ -59,7 +59,7 @@ class ActivitySettingsGoldenTest extends TestCase {
 	 */
 	#[DataProvider('settingProvider')]
 	public function testEveryValue(string $class, array $expected): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 		$setting = new $class($l10n);
 

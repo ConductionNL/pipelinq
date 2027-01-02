@@ -20,12 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ContractFiguresService;
-use OCA\Pipelinq\Service\RecurringRevenueService;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * A contract's figures, as board PqContract's tiles read them.
@@ -44,14 +39,7 @@ class ContractFiguresServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->figures = new ContractFiguresService(
-			revenueService: new RecurringRevenueService(
-				appConfig: $this->createMock(IAppConfig::class),
-				container: $this->createMock(ContainerInterface::class),
-				logger: $this->createMock(LoggerInterface::class),
-				registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
-			),
-		);
+		$this->figures = new ContractFiguresService();
 	}//end setUp()
 
 	/**

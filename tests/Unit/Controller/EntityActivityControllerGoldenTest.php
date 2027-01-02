@@ -110,13 +110,13 @@ class EntityActivityControllerGoldenTest extends TestCase {
 	#[DataProvider('cases')]
 	public function testOutcome(array $given, array $expected): void {
 		$calls   = [];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => $given['query'][$key] ?? $default
 		);
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($given['user'] === true ? $this->createMock(IUser::class) : null);
-		$service = $this->createMock(EntityActivityService::class);
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn($given['user'] === true ? $this->createStub(IUser::class) : null);
+		$service = $this->createStub(EntityActivityService::class);
 		$service->method('isAllowedEntityType')->willReturnCallback(
 			function (string $entityType) use (&$calls): bool {
 				$calls[] = ['allowed', $entityType];
@@ -133,7 +133,7 @@ class EntityActivityControllerGoldenTest extends TestCase {
 				return $given['service'];
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'error', 'warning', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use (&$calls, $level): void {

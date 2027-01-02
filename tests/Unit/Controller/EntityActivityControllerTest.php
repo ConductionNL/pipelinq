@@ -75,7 +75,7 @@ class EntityActivityControllerTest extends TestCase
      */
     private function controller(array $params=[]): EntityActivityController
     {
-        $request = $this->createMock(IRequest::class);
+        $request = $this->createStub(IRequest::class);
         $request->method('getParam')->willReturnCallback(
             static fn (string $name, mixed $default=null): mixed => ($params[$name] ?? $default)
         );
@@ -118,7 +118,7 @@ class EntityActivityControllerTest extends TestCase
     public function testUnknownEntityTypeIsAStatic400(): void
     {
         $this->signIn();
-        $this->service->method('isAllowedEntityType')->with('invoice')->willReturn(false);
+        $this->service->expects($this->atLeastOnce())->method('isAllowedEntityType')->with('invoice')->willReturn(false);
         $this->service->expects($this->never())->method('getActivity');
 
         $response = $this->controller()->index('invoice', 'x');

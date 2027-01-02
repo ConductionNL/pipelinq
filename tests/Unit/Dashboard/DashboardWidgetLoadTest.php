@@ -101,11 +101,11 @@ class DashboardWidgetLoadTest extends TestCase {
 		\OC_Util::$styles  = [];
 
 		if ($this->savedServer === null) {
-			$factory = $this->createMock(IFactory::class);
-			$factory->method('findLanguage')->with('pipelinq')->willReturn('nl');
+			$factory = $this->createStub(IFactory::class);
+			$factory->method('findLanguage')->willReturnCallback(static fn (string $app = ''): string => $app === 'pipelinq' ? 'nl' : 'en');
 
-			$container = $this->createMock(ContainerInterface::class);
-			$container->method('get')->with(IFactory::class)->willReturn($factory);
+			$container = $this->createStub(ContainerInterface::class);
+			$container->method('get')->willReturnCallback(static fn (string $id) => $id === IFactory::class ? $factory : null);
 
 			\OC::$server = $container;
 		}
@@ -172,7 +172,7 @@ class DashboardWidgetLoadTest extends TestCase {
 	 */
 	#[DataProvider('widgets')]
 	public function testLoadQueuesOnlyTheWidgetEntry(string $class, string $entry): void {
-		$widget = new $class($this->createMock(IL10N::class));
+		$widget = new $class($this->createStub(IL10N::class));
 
 		$widget->load();
 
@@ -197,8 +197,8 @@ class DashboardWidgetLoadTest extends TestCase {
 	 * @return void
 	 */
 	public function testTwoWidgetsQueueBothEntries(): void {
-		(new MyLeadsWidget($this->createMock(IL10N::class)))->load();
-		(new DealsOverviewWidget($this->createMock(IL10N::class)))->load();
+		(new MyLeadsWidget($this->createStub(IL10N::class)))->load();
+		(new DealsOverviewWidget($this->createStub(IL10N::class)))->load();
 
 		$this->assertSame(
 			[

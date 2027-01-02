@@ -22,13 +22,33 @@ const keywords = read('src/views/marketing/KeywordIntelligence.vue')
 const competitors = read('src/views/marketing/CompetitorWatches.vue')
 const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
+const manifest = JSON.parse(
+	read('src/manifest.d/77-marketing-search-console.json'),
+)
+
 describe('the search insight page header', () => {
-	it('is a CnPageHeader titled Search insight with Download and buildiq', () => {
-		expect(hub).toMatch(/<CnPageHeader[\s\S]*?'Search insight'/)
-		expect(hub).toMatch(
-			/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/,
-		)
+	it('is a declared dashboard titled Search insight that mounts the view as its body section', () => {
+		const page = manifest.pages.find((entry) => entry.id === 'SearchQueries')
+		expect(page.type).toBe('dashboard')
+		expect(page.component).toBeUndefined()
+		expect(page.title).toBe('Search insight')
+		expect(page.config.description).toMatch(/^Where residents find us/)
+		expect(page.config.bodyWidgets).toEqual([
+			{
+				id: 'search-queries',
+				component: 'SearchQueriesView',
+				placement: 'after-grid',
+			},
+		])
 		expect(nl['Search insight']).toBe('Zoekinzicht')
+	})
+
+	it('leaves the header to the page and keeps Download in the search queries card', () => {
+		expect(hub).not.toMatch(/<CnPageHeader/)
+		expect(hub).not.toMatch(/<CnBuildiqEditButton/)
+		expect(hub).toMatch(
+			/search-queries__card-head[\s\S]*?'Download'[\s\S]*?search-queries__period/,
+		)
 	})
 
 	it('picks the period in a segmented control', () => {

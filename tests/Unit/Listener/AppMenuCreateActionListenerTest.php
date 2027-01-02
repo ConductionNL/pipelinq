@@ -89,7 +89,7 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 */
 	public function testASignedInUserGetsBothActions(): void {
 		$listener = $this->listener();
-		$this->apps->method('isEnabledForUser')->with('pipelinq')->willReturn(true);
+		$this->apps->expects($this->atLeastOnce())->method('isEnabledForUser')->with('pipelinq')->willReturn(true);
 
 		$added = [];
 		$this->navigation->expects($this->exactly(count: 2))->method('add')->willReturnCallback(
