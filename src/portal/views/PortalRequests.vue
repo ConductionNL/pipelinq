@@ -119,13 +119,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					}}
 				</p>
 			</div>
-			<p
-				v-if="submitMessage"
-				role="status"
-				aria-live="polite"
-				class="portal-success">
-				{{ submitMessage }}
-			</p>
+			<PortalStatusMessage :message="submitMessage" />
 			<button
 				type="submit"
 				:disabled="submitting"
@@ -137,10 +131,12 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
+import PortalStatusMessage from '../components/PortalStatusMessage.vue'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalRequests',
+	components: { PortalStatusMessage },
 	data() {
 		return {
 			rows: [],

@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\CallTranscriptionServiceInterface;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -65,13 +65,13 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService      $ticketService  The ticket schema and OpenRegister.
+	 * @param TicketServiceInterface      $ticketService  The ticket schema and OpenRegister.
 	 * @param CallAudioTranscriber $audio        Fetches the recording and runs the speech-to-text task.
 	 * @param CallSummaryWriter  $summaryWriter  Summarises the transcript through hermiq.
 	 * @param LoggerInterface    $logger         PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly CallAudioTranscriber $audio,
 		private readonly CallSummaryWriter $summaryWriter,
 		private readonly LoggerInterface $logger,
@@ -200,7 +200,7 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 			return null;
 		}
 
-		$ticket = $this->findTicket(ticketId: $ticketId);
+		$ticket = $this->toArray(value: $this->findTicket(ticketId: $ticketId));
 		if ($ticket === []) {
 			return null;
 		}
@@ -210,15 +210,15 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 	}//end ticket()
 
 	/**
-	 * Read the contact moment from the object service; empty when it is absent or unreadable.
+	 * Read the contact moment as the system; an empty result when it cannot be read.
 	 *
-	 * @param string $ticketId The contact moment's id.
+	 * @param string $ticketId The ticket's id.
 	 *
-	 * @return array<string,mixed> The contact moment, or [].
+	 * @return mixed What the object service answers, or null after a logged failure.
 	 */
-	private function findTicket(string $ticketId): array {
+	private function findTicket(string $ticketId): mixed {
 		try {
-			$found = $this->ticketService->getObjectService()->find(
+			return $this->ticketService->getObjectService()->find(
 				id: $ticketId,
 				options: new ObjectFindOptions(
 					register: $this->ticketService->getRegisterId(),
@@ -229,10 +229,8 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('CallTranscriptionService: the contact moment could not be read', ['ticket' => $ticketId, 'exception' => $e->getMessage()]);
-			return [];
+			return null;
 		}
-
-		return $this->toArray(value: $found);
 	}//end findTicket()
 
 	/**

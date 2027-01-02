@@ -49,6 +49,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
 use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
@@ -125,9 +126,9 @@ class WorklistService implements WorklistServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const WORK_TICKET_TYPES = [
-		TicketService::TYPE_REQUEST,
-		TicketService::TYPE_COMPLAINT,
-		TicketService::TYPE_CONTACTMOMENT,
+		TicketServiceInterface::TYPE_REQUEST,
+		TicketServiceInterface::TYPE_COMPLAINT,
+		TicketServiceInterface::TYPE_CONTACTMOMENT,
 	];
 
 	/**
@@ -183,7 +184,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param IAppConfig $appConfig App configuration (register/schema IDs).
 	 * @param IL10N $l10n Localisation (request status labels).
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
 	 * @param WorkScope $workScope Whose work a scope lists.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
@@ -191,7 +192,7 @@ class WorklistService implements WorklistServiceInterface {
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly WorkScope $workScope,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
@@ -398,7 +399,7 @@ class WorklistService implements WorklistServiceInterface {
 
 		return [
 			'entityType' => 'request',
-			'ticketType' => (string)($request['ticketType'] ?? TicketService::TYPE_REQUEST),
+			'ticketType' => (string)($request['ticketType'] ?? TicketServiceInterface::TYPE_REQUEST),
 			'id' => (string)($request['id'] ?? ''),
 			'title' => (string)($request['title'] ?? ''),
 			'stageOrStatus' => $this->statusLabel(status: (string)($request['status'] ?? '')),
@@ -548,7 +549,7 @@ class WorklistService implements WorklistServiceInterface {
 		$buckets = new WorkBuckets();
 		$reading['read'] = [
 			'leads'   => $buckets->inLens(kind: 'lead', lens: $reading['lens']),
-			'tickets' => $buckets->inLens(kind: TicketService::TYPE_REQUEST, lens: $reading['lens']),
+			'tickets' => $buckets->inLens(kind: TicketServiceInterface::TYPE_REQUEST, lens: $reading['lens']),
 			'tasks'   => $buckets->inLens(kind: 'task', lens: $reading['lens']),
 		];
 
@@ -629,7 +630,8 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	private function workTickets(array $filters, bool $done): array {
 		$found = [];
-		foreach ($this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filters) as $ticketType => $tickets) {
+		$types = [...self::WORK_TICKET_TYPES, TicketServiceInterface::TYPE_MELDING];
+		foreach ($this->findTickets(ticketTypes: $types, filters: $filters) as $ticketType => $tickets) {
 			foreach ($tickets as $ticket) {
 				if ($done === true || in_array((string)($ticket['status'] ?? ''), self::TERMINAL_TICKET_STATUSES, true) === false) {
 					$found[] = ['kind' => (string)($ticket['ticketType'] ?? $ticketType), 'record' => $ticket];
@@ -695,7 +697,7 @@ class WorklistService implements WorklistServiceInterface {
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
-			$grouped = $this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filter);
+			$grouped = $this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketServiceInterface::TYPE_MELDING], filters: $filter);
 			$tickets = array_merge($tickets, ...array_values($grouped));
 		}
 
@@ -972,7 +974,7 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * Every subtype is read in one query ({@see WorkTicketReads}).
 	 *
-	 * @param array<int, string>   $ticketTypes TicketService::TYPE_* constants.
+	 * @param array<int, string>   $ticketTypes TicketServiceInterface::TYPE_* constants.
 	 * @param array<string, mixed> $filters     Additional equality filters.
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Per subtype, in the given order, at most REQUEST_FETCH_LIMIT tickets each.

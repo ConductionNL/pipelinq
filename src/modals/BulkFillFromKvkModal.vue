@@ -13,14 +13,7 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Fill in from KvK')"
-		:eyebrow="
-			n(
-				'pipelinq',
-				'%n record selected',
-				'%n records selected',
-				selectedIds.length,
-			)
-		"
+		:eyebrow="selectionEyebrow"
 		size="normal"
 		:noClose="committing"
 		data-testid="bulk-fill-kvk-dialog"

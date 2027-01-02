@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FirstTicketServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
@@ -49,9 +50,9 @@ class FirstTicketService implements FirstTicketServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const TICKET_TYPES = [
-		TicketService::TYPE_REQUEST,
-		TicketService::TYPE_COMPLAINT,
-		TicketService::TYPE_CONTACTMOMENT,
+		TicketServiceInterface::TYPE_REQUEST,
+		TicketServiceInterface::TYPE_COMPLAINT,
+		TicketServiceInterface::TYPE_CONTACTMOMENT,
 	];
 
 	/**
@@ -64,13 +65,13 @@ class FirstTicketService implements FirstTicketServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService $ticketService Reads tickets by type.
+	 * @param TicketServiceInterface $ticketService Reads tickets by type.
 	 * @param ObjectServiceInterface $objectService Reads the ticket's client.
 	 * @param IAppConfig $appConfig Holds the register and client schema.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,

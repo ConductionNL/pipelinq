@@ -31,8 +31,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\LetterRenderIntoInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\QuoteService;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -81,7 +81,7 @@ class QuoteSender {
 	 * @param QuoteService                 $quotes        Totals per VAT rate, the number and the recipient.
 	 * @param LetterRenderIntoInterface $letters       filinq's side: renders the PDF and files a copy.
 	 * @param QuoteMailer                  $mailer        Mails the PDF.
-	 * @param TicketService                $tickets       Stores the contact moment.
+	 * @param TicketServiceInterface                $tickets       Stores the contact moment.
 	 * @param CallerObjectReaderInterface  $reader        Reads the client, contact and products as the caller.
 	 * @param ObjectServiceInterface       $objectService OpenRegister's object service, for the lead's lines.
 	 * @param IAppConfig                   $appConfig     The register and schema ids.
@@ -93,7 +93,7 @@ class QuoteSender {
 		private readonly QuoteService $quotes,
 		private readonly LetterRenderIntoInterface $letters,
 		private readonly QuoteMailer $mailer,
-		private readonly TicketService $tickets,
+		private readonly TicketServiceInterface $tickets,
 		private readonly CallerObjectReaderInterface $reader,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
@@ -720,7 +720,7 @@ class QuoteSender {
 	 */
 	private function log(array $payload, string $number): ?string {
 		try {
-			$saved = $this->tickets->save(ticketType: TicketService::TYPE_CONTACTMOMENT, payload: $payload);
+			$saved = $this->tickets->save(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT, payload: $payload);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Pipelinq: the quote was sent but its contact moment was not saved',

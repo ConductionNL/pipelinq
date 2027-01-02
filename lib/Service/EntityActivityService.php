@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EntityActivityServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\IAppConfig;
 use Override;
@@ -102,7 +103,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService Resolver for the unified `ticket`
+	 * @param TicketServiceInterface $ticketService Resolver for the unified `ticket`
 	 *                                     supertype — both the contactmoment
 	 *                                     source and the `request` entity are
 	 *                                     tickets after unify-ticket-supertype.
@@ -111,7 +112,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
@@ -311,7 +312,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 			return [];
 		}
 
-		$filters = ['ticketType' => TicketService::TYPE_CONTACTMOMENT, $linkField => $query->entityId];
+		$filters = ['ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT, $linkField => $query->entityId];
 		return $this->queryObjects(filters: $query->schemaFilters(schemaId: $schemaId, filters: $filters));
 	}//end contactmomentObjects()
 

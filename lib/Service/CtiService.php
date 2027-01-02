@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\CallTranscriptionJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CtiServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\CallReview\CallTranscriptionService;
 use OCA\Pipelinq\Service\Cti\AdapterRegistry;
 use OCA\Pipelinq\Service\Cti\CallAgent;
@@ -93,7 +94,7 @@ class CtiService implements CtiServiceInterface {
 	 * @param PhoneNormaliser $phoneNormaliser Phone normaliser.
 	 * @param CtiContactMatcher $contactMatcher Contact matcher.
 	 * @param CtiDispositionService $dispositionService Disposition service.
-	 * @param TicketService $ticketService Unified ticket resolver.
+	 * @param TicketServiceInterface $ticketService Unified ticket resolver.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
@@ -103,7 +104,7 @@ class CtiService implements CtiServiceInterface {
 		private PhoneNormaliser $phoneNormaliser,
 		private CtiContactMatcher $contactMatcher,
 		private CtiDispositionService $dispositionService,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -413,7 +414,7 @@ class CtiService implements CtiServiceInterface {
 	private function savePendingContactmoment(array $payload): ?string {
 		try {
 			$saved = $this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
+				ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 				payload: $payload,
 			);
 			return $this->extractId(object: $saved);
@@ -462,7 +463,7 @@ class CtiService implements CtiServiceInterface {
 	 */
 	private function writeCompletion(string $interactionId, CallCompletion $completion): void {
 		$this->ticketService->save(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
+			ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 			payload: [
 				'duration_seconds' => $completion->durationSeconds,
 				'ended_at' => gmdate('Y-m-d\TH:i:s\Z'),
@@ -580,7 +581,7 @@ class CtiService implements CtiServiceInterface {
 	 */
 	private function writeRecording(string $interactionId, CallRecording $recording): void {
 		$this->ticketService->save(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
+			ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 			payload: [
 				'recording_url' => $recording->recordingUrl,
 				'recording_retention_expires_at' => $recording->expiresAt,
@@ -1350,7 +1351,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		$found = $this->ticketService->findByType(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
+			ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 			extraFilters: ['external_call_id' => $externalCallId],
 			limit: 1,
 		);
@@ -1379,7 +1380,7 @@ class CtiService implements CtiServiceInterface {
 
 		try {
 			$this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
+				ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 				payload: array_merge($this->storedContactmoment(id: $id), $fields),
 				uuid: $id,
 			);

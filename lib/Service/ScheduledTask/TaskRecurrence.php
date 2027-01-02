@@ -209,7 +209,8 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 			$newId = $this->madeBefore(sourceId: $sourceId, target: $target);
 			$made  = ($newId === '');
 			if ($made === true) {
-				$newId = $this->saveOccurrence(occurrence: $occurrence, target: $target);
+				$saved = $this->serializeResult(result: $this->store->objects()->saveObject($occurrence, new ObjectSaveOptions(target: $target)));
+				$newId = (string) ($saved['id'] ?? $saved['@self']['id'] ?? '');
 			}
 
 			$this->store->objects()->saveObject(['nextOccurrence' => $newId] + $task, new ObjectSaveOptions(target: $target, uuid: $sourceId));
@@ -222,13 +223,13 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	}//end spawn()
 
 	/**
-	 * The next occurrence of a repeating task: its copyable fields, open, with the new deadline.
+	 * The task's next occurrence: its copyable fields, open, with the new deadline and a link back.
 	 *
 	 * @param array<string, mixed> $task     The repeating task.
-	 * @param DateTimeImmutable    $deadline The occurrence's deadline.
+	 * @param DateTimeImmutable    $deadline The occurrence's due date.
 	 * @param string               $sourceId The repeating task's id.
 	 *
-	 * @return array<string, mixed> The occurrence, ready to save.
+	 * @return array<string, mixed> The occurrence to save.
 	 */
 	private function occurrenceOf(array $task, DateTimeImmutable $deadline, string $sourceId): array {
 		$occurrence = array_filter(
@@ -243,20 +244,6 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 
 		return $occurrence;
 	}//end occurrenceOf()
-
-	/**
-	 * Save a new occurrence and return its id.
-	 *
-	 * @param array<string, mixed> $occurrence The occurrence to save.
-	 * @param ObjectFindTarget     $target     The task register and schema.
-	 *
-	 * @return string The saved occurrence's id.
-	 */
-	private function saveOccurrence(array $occurrence, ObjectFindTarget $target): string {
-		$saved = $this->serializeResult(result: $this->store->objects()->saveObject($occurrence, new ObjectSaveOptions(target: $target)));
-
-		return (string) ($saved['id'] ?? $saved['@self']['id'] ?? '');
-	}//end saveOccurrence()
 
 	/**
 	 * The id of an occurrence already made from this task, or ''.

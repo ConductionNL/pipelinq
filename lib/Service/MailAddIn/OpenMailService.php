@@ -31,10 +31,10 @@ use DateTimeInterface;
 use Exception;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\Contracts\OpenMailServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
-use OCA\Pipelinq\Service\TicketService;
 use OutOfBoundsException;
 use Override;
 
@@ -71,13 +71,13 @@ class OpenMailService implements OpenMailServiceInterface {
 	 *
 	 * @param EmailMatchService $matcher Finds the records an address belongs to.
 	 * @param CallerObjectReader $reader Reads a record as the signed-in user.
-	 * @param TicketService $tickets Writes the contact moment.
+	 * @param TicketServiceInterface $tickets Writes the contact moment.
 	 * @param ContactSyncService $contactSync The contact-first create.
 	 */
 	public function __construct(
 		private readonly EmailMatchService $matcher,
 		private readonly CallerObjectReader $reader,
-		private readonly TicketService $tickets,
+		private readonly TicketServiceInterface $tickets,
 		private readonly ContactSyncService $contactSync,
 	) {
 	}//end __construct()
@@ -250,7 +250,7 @@ class OpenMailService implements OpenMailServiceInterface {
 		$payload['occurredAt'] = $mail['occurredAt'];
 		$payload = self::withPreview(payload: $payload, preview: $mail['preview']);
 
-		$saved = $this->tickets->save(ticketType: TicketService::TYPE_CONTACTMOMENT, payload: $payload);
+		$saved = $this->tickets->save(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT, payload: $payload);
 		return (['id' => $this->uuidOf(saved: $saved)] + $payload);
 	}//end savedMail()
 

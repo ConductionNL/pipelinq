@@ -31,6 +31,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SlaAttainmentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\IAppConfig;
 use Override;
@@ -75,13 +76,13 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 *
 	 * @param ContainerInterface $container DI container.
 	 * @param IAppConfig $appConfig App config.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -438,7 +439,7 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 		// The ticket lookup is fail-soft: it yields [] when the ticket surface
 		// is unprovisioned or OpenRegister is unavailable.
 		$raw = [];
-		foreach ([TicketService::TYPE_REQUEST, TicketService::TYPE_COMPLAINT] as $ticketType) {
+		foreach ([TicketServiceInterface::TYPE_REQUEST, TicketServiceInterface::TYPE_COMPLAINT] as $ticketType) {
 			$raw = array_merge($raw, (array)$this->ticketService->findByType($ticketType, [], 5000));
 		}
 

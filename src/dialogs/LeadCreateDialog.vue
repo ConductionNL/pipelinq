@@ -27,7 +27,6 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { showError } from '@nextcloud/dialogs'
 import { NcButton } from '@nextcloud/vue'
 import LeadForm from '../views/leads/LeadForm.vue'
 import createDialogMixin from '../mixins/createDialogMixin.js'
@@ -56,31 +55,17 @@ export default {
 
 	methods: {
 		/**
-		 * Trigger the form's own validate-then-emit flow; `@save` fires onSave.
-		 */
-		submit() {
-			this.$refs.form.onSave()
-		},
-
-		/**
 		 * @param {object} formData The raw create-form fields.
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-leads-ui/tasks.md#task-24
 		 */
 		async onSave(formData) {
-			this.saving = true
-			try {
-				const result = await this.objectStore.saveObject('lead', formData)
-				if (result) {
-					this.$emit('created', result.id)
-					this.goToDetail('LeadDetail', result.id)
-				} else {
-					const error = this.objectStore.getError('lead')
-					showError(
-						error?.message || t('pipelinq', 'Failed to create lead.'),
-					)
-				}
-			} finally {
-				this.saving = false
+			const result = await this.saveCreated(
+				'lead',
+				formData,
+				t('pipelinq', 'Failed to create lead.'),
+			)
+			if (result) {
+				this.goToDetail('LeadDetail', result.id)
 			}
 		},
 	},

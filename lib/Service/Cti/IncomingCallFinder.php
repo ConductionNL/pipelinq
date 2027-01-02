@@ -26,9 +26,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Cti;
 
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
-use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use Override;
 
@@ -59,12 +59,12 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 * Constructor.
 	 *
 	 * @param CtiService $ctiService Reads the telephony configuration.
-	 * @param TicketService $ticketService Reads the contactmoments the webhook wrote.
+	 * @param TicketServiceInterface $ticketService Reads the contactmoments the webhook wrote.
 	 * @param MirroredCallReader $mirror Reads the agent's open call from the call mirror.
 	 */
 	public function __construct(
 		private CtiService $ctiService,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private MirroredCallReader $mirror,
 	) {
 	}//end __construct()
@@ -114,7 +114,7 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 		}
 
 		$rows = $this->ticketService->findByType(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
+			ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 			extraFilters: ['assignee' => $scope->userId, 'channel' => 'telephony', 'direction' => 'inbound'],
 			limit: self::LOOKBACK,
 			sort: ['started_at' => 'desc'],
