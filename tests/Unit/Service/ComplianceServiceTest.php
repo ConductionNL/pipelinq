@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
@@ -663,7 +664,7 @@ class ComplianceServiceTest extends TestCase {
 			['uuid' => 'd-other',  'contactId' => 'other', 'blastId' => 'b-1', 'status' => 'queued'],
 		];
 
-		$this->service->recordConsentWithdrawal('c-x', 'email', 'user-unsubscribed', 'b-1');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-x', channel: 'email', reason: 'user-unsubscribed', sourceBlastId: 'b-1'));
 
 		// ConsentRecord update was issued with a withdrawnAt + reason.
 		$consentUpdates = array_filter($this->objectService->updates,
@@ -702,7 +703,7 @@ class ComplianceServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordConsentWithdrawalCreatesAuditLedgerWhenNoRecordExists(): void {
-		$this->service->recordConsentWithdrawal('c-fresh', 'email', 'bounce-hard', 'b-2');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-fresh', channel: 'email', reason: 'bounce-hard', sourceBlastId: 'b-2'));
 
 		$this->assertNotEmpty($this->objectService->saved, 'audit-ledger ConsentRecord must be created');
 		$created = end($this->objectService->saved);
@@ -726,7 +727,7 @@ class ComplianceServiceTest extends TestCase {
 			['withdrawnAt' => '2026-01-15T10:00:00Z', 'withdrawnReason' => 'user-unsubscribed'],
 		);
 
-		$this->service->recordConsentWithdrawal('c-y', 'email', 'complaint', 'b-3');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-y', channel: 'email', reason: 'complaint', sourceBlastId: 'b-3'));
 
 		$consentUpdates = array_filter($this->objectService->updates,
 			fn (array $row) => ($row['schema'] ?? null) === 'consentRecord',
@@ -857,7 +858,7 @@ class ComplianceServiceTest extends TestCase {
 			'listId' => 'list-news',
 		]);
 
-		$this->service->recordConsentWithdrawal('c-both', 'email', 'user-unsubscribed', null, 'list-news');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-both', channel: 'email', reason: 'user-unsubscribed', sourceBlastId: null, listId: 'list-news'));
 
 		$this->assertFalse($this->service->hasConsentForList('c-both', 'list-news', 'email'));
 		$this->assertTrue($this->service->hasConsentForChannel('c-both', 'email'));
@@ -873,9 +874,9 @@ class ComplianceServiceTest extends TestCase {
 	public function testTheWithdrawalLedgerRowAndItsLogLine(): void {
 		$logs = $this->captureInfoLogs();
 
-		$this->service->recordConsentWithdrawal('c-led', ' EMAIL ', 'bounce-hard', 'b-9');
-		$this->service->recordConsentWithdrawal('c-led', 'sms', 'user-unsubscribed', null, 'list-1');
-		$this->service->recordConsentWithdrawal('c-led', 'sms', 'user-unsubscribed', null, '');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-led', channel: ' EMAIL ', reason: 'bounce-hard', sourceBlastId: 'b-9'));
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-led', channel: 'sms', reason: 'user-unsubscribed', sourceBlastId: null, listId: 'list-1'));
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-led', channel: 'sms', reason: 'user-unsubscribed', sourceBlastId: null, listId: ''));
 
 		$this->assertCount(3, $this->objectService->saved);
 		foreach ($this->objectService->saved as $row) {
@@ -918,7 +919,7 @@ class ComplianceServiceTest extends TestCase {
 		$logs = $this->captureInfoLogs();
 		$this->seedConsent('c-y', 'email', 'consent', ['withdrawnAt' => '2026-01-15T10:00:00Z']);
 
-		$this->service->recordConsentWithdrawal('c-y', 'Email', 'complaint', 'b-3');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-y', channel: 'Email', reason: 'complaint', sourceBlastId: 'b-3'));
 
 		$this->assertSame([], $this->objectService->saved);
 		$this->assertSame(
@@ -939,9 +940,9 @@ class ComplianceServiceTest extends TestCase {
 		$logs = $this->captureInfoLogs();
 		$this->seedConsent('c-z', 'email', 'consent');
 
-		$this->service->recordConsentWithdrawal('', 'email', 'complaint');
-		$this->service->recordConsentWithdrawal('c-z', '  ', 'complaint');
-		$this->service->recordConsentWithdrawal('c-z', 'email', '');
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: '', channel: 'email', reason: 'complaint'));
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-z', channel: '  ', reason: 'complaint'));
+		$this->service->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c-z', channel: 'email', reason: ''));
 
 		$this->assertSame([], $this->objectService->saved);
 		$this->assertSame([], $this->objectService->updates);

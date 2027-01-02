@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\Support\BlastDeliveryLookup;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
@@ -399,10 +400,12 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 */
 	private function withdrawBouncedConsent(string $contactId, string $channel, string $reason, string $blastId): void {
 		$this->complianceService->recordConsentWithdrawal(
-			contactId: $contactId,
-			channel: $channel,
-			reason: $reason,
-			sourceBlastId: $this->blastIdOrNull(blastId: $blastId),
+			request: new ConsentWithdrawalRequest(
+				contactId: $contactId,
+				channel: $channel,
+				reason: $reason,
+				sourceBlastId: $this->blastIdOrNull(blastId: $blastId),
+			),
 		);
 		$this->clearSoftBounceCounter(contactId: $contactId, channel: $channel);
 	}//end withdrawBouncedConsent()
@@ -498,10 +501,12 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 		}
 
 		$this->complianceService->recordConsentWithdrawal(
-			contactId: $contactId,
-			channel: $channel,
-			reason: 'user-unsubscribed',
-			sourceBlastId: $this->blastIdOrNull(blastId: $blastId),
+			request: new ConsentWithdrawalRequest(
+				contactId: $contactId,
+				channel: $channel,
+				reason: 'user-unsubscribed',
+				sourceBlastId: $this->blastIdOrNull(blastId: $blastId),
+			),
 		);
 	}//end processUnsubscribe()
 
@@ -536,10 +541,12 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 		}
 
 		$this->complianceService->recordConsentWithdrawal(
-			contactId: $contactId,
-			channel: $channel,
-			reason: 'spam-complaint',
-			sourceBlastId: $this->blastIdOrNull(blastId: $blastId),
+			request: new ConsentWithdrawalRequest(
+				contactId: $contactId,
+				channel: $channel,
+				reason: 'spam-complaint',
+				sourceBlastId: $this->blastIdOrNull(blastId: $blastId),
+			),
 		);
 	}//end processComplaint()
 

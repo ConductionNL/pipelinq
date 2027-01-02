@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\IAppConfig;
@@ -443,7 +444,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 		$saved = $this->captureSaves();
 		$this->blasts->expects($this->never())->method('updateBlastTotals');
 		$this->compliance->expects($this->once())->method('recordConsentWithdrawal')
-			->with('c-1', 'sms', 'spam-complaint', null);
+			->with($this->equalTo(new ConsentWithdrawalRequest(contactId: 'c-1', channel: 'sms', reason: 'spam-complaint')));
 
 		$this->assertTrue(
 			$this->service()->processEvent(['eventType' => 'complained', 'blastDeliveryId' => 'd-1', 'timestamp' => 0], 'x')
@@ -506,7 +507,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 				['contactId' => 'c-1', 'channel' => 'email', 'exception' => 'ro']
 			);
 		$this->compliance->expects($this->once())->method('recordConsentWithdrawal')
-			->with('c-1', 'email', 'bounce-soft-x5', 'b-1');
+			->with($this->equalTo(new ConsentWithdrawalRequest(contactId: 'c-1', channel: 'email', reason: 'bounce-soft-x5', sourceBlastId: 'b-1')));
 
 		$service = $this->service();
 		$service->processBounce(['blastDeliveryId' => 'd-1', 'bounceType' => 'soft']);

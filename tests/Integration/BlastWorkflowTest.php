@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Integration;
 
 use OCA\Pipelinq\Service\ArticleService;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
@@ -490,7 +491,7 @@ class BlastWorkflowTest extends TestCase {
 			['uuid' => 'd2', 'blastId' => 'blast-1', 'contactId' => 'c1', 'status' => 'sent'],
 		];
 
-		$this->complianceService->recordConsentWithdrawal('c1', 'email', 'user-unsubscribed', 'blast-1');
+		$this->complianceService->recordConsentWithdrawal(request: new ConsentWithdrawalRequest(contactId: 'c1', channel: 'email', reason: 'user-unsubscribed', sourceBlastId: 'blast-1'));
 
 		$queuedRow = $this->objectService->find('d1', new ObjectFindOptions(schema: 'blastDelivery'));
 		$sentRow = $this->objectService->find('d2', new ObjectFindOptions(schema: 'blastDelivery'));

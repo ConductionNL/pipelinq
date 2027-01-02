@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Support\SubscriptionContactKey;
 use OCP\IL10N;
@@ -695,11 +696,13 @@ class SubscriptionService implements SubscriptionServiceInterface {
 		}
 
 		$this->compliance->recordConsentWithdrawal(
-			contactId: $this->contactKeyFor(subscription: $subscription),
-			channel: self::CHANNEL,
-			reason: 'user-unsubscribed',
-			sourceBlastId: null,
-			listId: (string)($subscription['listId'] ?? ''),
+			request: new ConsentWithdrawalRequest(
+				contactId: $this->contactKeyFor(subscription: $subscription),
+				channel: self::CHANNEL,
+				reason: 'user-unsubscribed',
+				sourceBlastId: null,
+				listId: (string)($subscription['listId'] ?? ''),
+			),
 		);
 
 		return true;

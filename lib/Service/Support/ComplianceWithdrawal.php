@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\BlastDeliveryCollection;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Consent\ConsentWithdrawal;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Util\ObjectServiceTarget;
 use Throwable;
 
@@ -78,17 +79,7 @@ trait ComplianceWithdrawal {
 	 * reflects the withdrawal event — this matches GDPR Art. 7(3) which
 	 * grants a withdrawal even when consent was never formally captured.
 	 *
-	 * @param string $contactId Contact UUID / slug.
-	 * @param string $channel "email" or "sms".
-	 * @param string $reason Withdrawal reason
-	 *                       ("user-unsubscribed", "bounce-hard",
-	 *                       "bounce-soft-x5", "admin-removed",
-	 *                       "complaint").
-	 * @param string|null $sourceBlastId Blast UUID that triggered the
-	 *                                   withdrawal (for audit context).
-	 * @param string|null $listId MailingList id when the withdrawal ends one
-	 *                            list membership; null withdraws the
-	 *                            channel-wide record.
+	 * @param ConsentWithdrawalRequest $request The contact, channel, reason and the optional blast and list.
 	 *
 	 * @return void
 	 *
@@ -98,23 +89,17 @@ trait ComplianceWithdrawal {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One branch over: the integriq write-through
 	 *   (opt-out-before-send) returns early before the unchanged local ledger path.
 	 */
-	public function recordConsentWithdrawal(
-		string $contactId,
-		string $channel,
-		string $reason,
-		?string $sourceBlastId = null,
-		?string $listId = null,
-	): void {
-		$channel = strtolower(trim($channel));
-		if ($contactId === '' || $channel === '' || $reason === '') {
+	public function recordConsentWithdrawal(ConsentWithdrawalRequest $request): void {
+		$channel = strtolower(trim($request->channel));
+		if ($request->contactId === '' || $channel === '' || $request->reason === '') {
 			return;
 		}
 
 		$this->withdrawConsent(
 			withdrawal: new ConsentWithdrawal(
-				key: new ConsentRecordKey(contactId: $contactId, channel: $channel, listId: $listId),
-				reason: $reason,
-				sourceBlastId: $sourceBlastId,
+				key: new ConsentRecordKey(contactId: $request->contactId, channel: $channel, listId: $request->listId),
+				reason: $request->reason,
+				sourceBlastId: $request->sourceBlastId,
 				withdrawnAt: gmdate('Y-m-d\TH:i:s\Z'),
 			)
 		);

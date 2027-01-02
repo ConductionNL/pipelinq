@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
 use OCA\Pipelinq\Service\ListTokenService;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
@@ -882,19 +883,13 @@ class SubscriptionServiceTest extends TestCase {
 			}
 		);
 		$compliance->method('recordConsentWithdrawal')->willReturnCallback(
-			function (
-				string $contactId,
-				string $channel,
-				string $reason,
-				?string $sourceBlastId = null,
-				?string $listId = null,
-			): void {
+			function (ConsentWithdrawalRequest $request): void {
 				$this->withdrawals[] = [
-					'contactId' => $contactId,
-					'reason' => $reason,
-					'listId' => $listId,
+					'contactId' => $request->contactId,
+					'reason' => $request->reason,
+					'listId' => $request->listId,
 				];
-				$this->listConsent[$contactId . '|' . (string)$listId] = false;
+				$this->listConsent[$request->contactId . '|' . (string)$request->listId] = false;
 			}
 		);
 		$compliance->method('hasConsentForList')->willReturnCallback(
