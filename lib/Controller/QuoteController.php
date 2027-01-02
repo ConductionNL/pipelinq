@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
-use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
+use OCA\Pipelinq\Kernel\Contracts\LetterTemplateLookupInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
@@ -65,7 +65,7 @@ class QuoteController extends Controller {
 	 *
 	 * @param IRequest                     $request      The request.
 	 * @param QuoteSender                  $sender       Renders, mails and logs the quote.
-	 * @param FilinqLetterAdapterInterface $letters      Whether filinq is there, and the template.
+	 * @param LetterTemplateLookupInterface $letters      Whether filinq is there, and the template.
 	 * @param IUserSession                 $userSession  The acting user.
 	 * @param CallerObjectReaderInterface  $reader       Reads the lead as the caller.
 	 * @param ObjectOwnerAccessPolicy      $accessPolicy Who may act on a lead.
@@ -74,7 +74,7 @@ class QuoteController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly QuoteSender $sender,
-		private readonly FilinqLetterAdapterInterface $letters,
+		private readonly LetterTemplateLookupInterface $letters,
 		private readonly IUserSession $userSession,
 		private readonly CallerObjectReaderInterface $reader,
 		private readonly ObjectOwnerAccessPolicy $accessPolicy,
