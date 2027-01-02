@@ -79,11 +79,11 @@
 
 <script>
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import handoffSectionMixin from '../../mixins/handoffSectionMixin.js'
 import {
 	getBillingHandoffAvailability,
 	sendToBilling,
 } from '../../services/billingHandoffApi.js'
-import { sectionObjectId } from '../../utils/sectionContext.js'
 
 /**
  * @param {object} result A synced result.
@@ -177,9 +177,7 @@ export default {
 		NcNoteCard,
 	},
 
-	inject: {
-		cnSectionContext: { default: null },
-	},
+	mixins: [handoffSectionMixin],
 
 	props: {
 		/** The client id (token-resolved from `@objectId` by CnBodySections). */
@@ -192,9 +190,6 @@ export default {
 	data() {
 		const period = currentMonthPeriod()
 		return {
-			loading: false,
-			busy: false,
-			availability: { ...DEFAULT_AVAILABILITY },
 			periodStart: period.start,
 			periodEnd: period.end,
 			lastResult: null,
@@ -202,12 +197,9 @@ export default {
 	},
 
 	computed: {
-		/** The resolved client id — prop wins, else the injected section context. */
-		/**
-		 * @spec openspec/specs/time-approval-workflow/spec.md
-		 */
-		resolvedId() {
-			return this.clientId || sectionObjectId(this.cnSectionContext)
+		/** The client id from the section's own prop. */
+		ownId() {
+			return this.clientId
 		},
 
 		/**
@@ -262,40 +254,26 @@ export default {
 		},
 	},
 
-	watch: {
-		resolvedId: {
-			immediate: true,
-			/**
-			 * @spec openspec/specs/time-approval-workflow/spec.md
-			 */
-			handler() {
-				this.lastResult = null
-				this.loadAvailability()
-			},
-		},
-	},
-
 	methods: {
+		/** Nothing on offer: what the section shows before and without an answer. */
+		emptyAvailability() {
+			return { ...DEFAULT_AVAILABILITY }
+		},
+
+		/** Drop the outcome of an earlier send when the client changes. */
+		resetResult() {
+			this.lastResult = null
+		},
+
 		/**
-		 * Fetch the current "Send to billing" availability for this client.
+		 * What the send-to-billing handoff offers for this client.
 		 *
+		 * @param {string} id The client id.
+		 * @return {Promise<object>} The availability.
 		 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
 		 */
-		async loadAvailability() {
-			if (!this.resolvedId) {
-				this.availability = { ...DEFAULT_AVAILABILITY }
-				return
-			}
-			this.loading = true
-			try {
-				this.availability = await getBillingHandoffAvailability(
-					this.resolvedId,
-				)
-			} catch {
-				this.availability = { ...DEFAULT_AVAILABILITY }
-			} finally {
-				this.loading = false
-			}
+		fetchAvailability(id) {
+			return getBillingHandoffAvailability(id)
 		},
 
 		/**
