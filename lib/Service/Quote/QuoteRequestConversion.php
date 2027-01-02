@@ -127,9 +127,16 @@ class QuoteRequestConversion {
 	 * @return string The heading.
 	 */
 	private static function heading(string $title, string $number): string {
-		$heading = ($title === '') ? 'Quote' : $title;
+		$heading = $title;
+		if ($heading === '') {
+			$heading = 'Quote';
+		}
 
-		return ($number === '') ? $heading : ($heading.' ('.$number.')');
+		if ($number !== '') {
+			$heading .= ' ('.$number.')';
+		}
+
+		return $heading;
 	}//end heading()
 
 	/**
