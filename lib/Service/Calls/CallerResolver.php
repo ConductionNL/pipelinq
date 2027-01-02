@@ -161,7 +161,10 @@ class CallerResolver {
 	 */
 	private function matchesOfType(string $e164, array $read, array $access): array {
 		$matches = [];
-		foreach ($this->read(register: $read['register'], schema: $read['schema'], filters: [], limit: self::SCAN_LIMIT, access: $access) as $row) {
+		foreach ($this->read(
+			query: ['register' => $read['register'], 'schema' => $read['schema'], 'filters' => [], 'limit' => self::SCAN_LIMIT],
+			access: $access
+		) as $row) {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
 			if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
 				continue;
@@ -234,7 +237,10 @@ class CallerResolver {
 		}
 
 		$open = [];
-		foreach ($this->read(register: $register, schema: $schema, filters: [$type => $id], limit: 100, access: $access) as $ticket) {
+		foreach ($this->read(
+			query: ['register' => $register, 'schema' => $schema, 'filters' => [$type => $id], 'limit' => 100],
+			access: $access
+		) as $ticket) {
 			$status = (string)($ticket['status'] ?? 'new');
 			// Checked again here: a store that ignored the filter must not put
 			// somebody else's ticket beside this caller.
@@ -258,15 +264,13 @@ class CallerResolver {
 	/**
 	 * Read rows of one schema, in system context or as the signed-in user, as plain arrays.
 	 *
-	 * @param string $register The register.
-	 * @param string $schema The schema.
-	 * @param array<string, mixed> $filters Extra filters.
-	 * @param int $limit Max rows.
+	 * @param array{register: string, schema: string, filters: array<string, mixed>, limit: int} $query The register, schema, filters, limit.
 	 * @param array{rbac: bool, multitenancy: bool} $access OpenRegister's access flags.
 	 *
 	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
 	 */
-	private function read(string $register, string $schema, array $filters, int $limit, array $access): array {
+	private function read(array $query, array $access): array {
+		['register' => $register, 'schema' => $schema, 'filters' => $filters, 'limit' => $limit] = $query;
 		try {
 			$rows = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
 				config: [
