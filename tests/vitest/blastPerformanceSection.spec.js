@@ -64,6 +64,21 @@ describe('the shared read', () => {
 		expect(axios.get.mock.calls[1][1]).toEqual({ params: { days: 0 } })
 	})
 
+	it('asks again once the shared answer is older than half a minute', async () => {
+		axios.get.mockResolvedValue({ data: {} })
+		const now = vi.spyOn(Date, 'now')
+
+		now.mockReturnValue(1000)
+		await readBlastPerformance(5)
+		now.mockReturnValue(1000 + 29000)
+		await readBlastPerformance(5)
+		now.mockReturnValue(1000 + 31000)
+		await readBlastPerformance(5)
+		now.mockRestore()
+
+		expect(axios.get).toHaveBeenCalledTimes(2)
+	})
+
 	it('fills the parts the answer lacks, and forgets a failed read', async () => {
 		axios.get.mockRejectedValueOnce(new Error('down'))
 		await expect(readBlastPerformance(7)).rejects.toThrow('down')

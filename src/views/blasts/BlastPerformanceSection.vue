@@ -541,6 +541,11 @@ export default {
 			all: unset;
 			cursor: pointer;
 			font-weight: 600;
+
+			&:focus-visible {
+				outline: 2px solid var(--color-primary-element);
+				outline-offset: 2px;
+			}
 		}
 	}
 

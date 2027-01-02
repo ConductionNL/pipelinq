@@ -10,6 +10,9 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
+/** How long an answer is shared, in ms: long enough for the tabs of one visit, short enough that a return shows fresh numbers. */
+const SHARE_MS = 30 * 1000
+
 /** The read in flight or answered, by period, so the tabs of one page share it. */
 const reads = new Map()
 
@@ -32,7 +35,8 @@ export function forgetBlastPerformance() {
  */
 export function readBlastPerformance(days) {
 	const key = String(Number(days) || 0)
-	if (!reads.has(key)) {
+	const held = reads.get(key)
+	if (held === undefined || Date.now() - held.at > SHARE_MS) {
 		const url = generateUrl('/apps/pipelinq/api/blasts/performance')
 		const read = axios
 			.get(url, { params: { days: Number(days) || 0 } })
@@ -42,7 +46,7 @@ export function readBlastPerformance(days) {
 				attribution: data?.attribution || { blasts: [], dealCount: 0, attributedValue: 0, currency: 'EUR' },
 			}))
 		read.catch(() => reads.delete(key))
-		reads.set(key, read)
+		reads.set(key, { read, at: Date.now() })
 	}
-	return reads.get(key)
+	return reads.get(key).read
 }
