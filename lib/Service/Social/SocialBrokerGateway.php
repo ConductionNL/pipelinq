@@ -48,6 +48,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Social;
 
+use OCA\Pipelinq\Service\BrokerCallSender;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -294,15 +295,9 @@ class SocialBrokerGateway {
 	 */
 	private function callBroker(BrokeredCall $call, array $request): SocialGatewayResult {
 		try {
-			$broker = $this->container->get(self::BROKER_CLASS);
-			$response = $broker->request(
-				$request['credentialRef'],
-				self::APP_ID,
-				strtoupper($call->method),
-				$call->path,
-				$this->withoutBrokerOwnedHeaders(headers: $request['headers']),
-				$request['body'],
-				$request['actingUserId']
+			$response = (new BrokerCallSender())->send(
+				broker: $this->container->get(self::BROKER_CLASS),
+				call: $this->brokerCall(call: $call, request: $request)
 			);
 		} catch (Throwable $failure) {
 			return $this->classify(failure: $failure, call: $call);
@@ -310,6 +305,28 @@ class SocialBrokerGateway {
 
 		return $this->interpret(response: $response, call: $call);
 	}//end callBroker()
+
+	/**
+	 * The broker call for one request: the credential, the method and path, and the headers the broker does not own.
+	 *
+	 * @param BrokeredCall                                                                                    $call    The method and path.
+	 * @param array{credentialRef: string, headers: array<string, string>, body: string|null, actingUserId: string|null} $request The rest of the call.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
+	 */
+	private function brokerCall(BrokeredCall $call, array $request): array {
+		return [
+			'credentialId' => $request['credentialRef'],
+			'appId'        => self::APP_ID,
+			'actingUserId' => $request['actingUserId'],
+			'method'       => strtoupper($call->method),
+			'path'         => $call->path,
+			'headers'      => $this->withoutBrokerOwnedHeaders(headers: $request['headers']),
+			'body'         => $request['body'],
+		];
+	}//end brokerCall()
 
 	/**
 	 * Why a call cannot be made at all: no broker, or no credential. Null when it can.

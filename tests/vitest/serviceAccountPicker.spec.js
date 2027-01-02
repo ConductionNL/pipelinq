@@ -229,20 +229,14 @@ describe('ServiceAccountPicker', () => {
 		expect(warning({ userId: 'form-bot' })).toBe('')
 	})
 
-	it('is mounted by the messaging settings and the portal settings', () => {
+	it('is mounted by the messaging settings', () => {
 		const messaging = readFileSync(
 			resolve(__dirname, '../../src/views/settings/MessagingSettings.vue'),
-			'utf8',
-		)
-		const portal = readFileSync(
-			resolve(__dirname, '../../src/components/admin/PortalSettings.vue'),
 			'utf8',
 		)
 
 		expect(messaging).toContain('<ServiceAccountPicker')
 		expect(messaging).toContain("'/apps/pipelinq/api/messaging/service-account'")
-		expect(portal).toContain('<ServiceAccountPicker')
-		expect(portal).toContain("adminUrl('service-account')")
 
 		// The background service account (the call log) is the third caller,
 		// and the settings page mounts it for an admin.

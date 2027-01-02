@@ -60,6 +60,6 @@ admin/DPO you can read a tenant's full trail at **Admin → Audit events** (or
   my data**; a 30-day signed download link is emailed.
 - **Account closure (Art. 17)**: the customer self-serves from **Privacy →
   Close my account** (email-confirmed). The linked contact is retained for legal
-  (7-year) retention and pseudonymised later by the nightly cleanup once no
-  retention obligation remains. Run it on demand with
-  `occ pipelinq:portal:cleanup`.
+  (7-year) retention. The nightly job that pseudonymised it and the
+  `occ pipelinq:portal:cleanup` command are removed with the in-app portal;
+  retention of the contact now follows the main register's own rules.

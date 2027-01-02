@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Payment;
 
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\Pipelinq\Tests\Support\BrokerDouble;
 use OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter;
 use OCA\Pipelinq\Service\Payment\BrokerHttpTransport;
 use OCA\Pipelinq\Service\Payment\CurlHttpTransport;
@@ -157,18 +158,14 @@ class BrokerHttpTransportTest extends TestCase {
 	 */
 	public function testTheBrokerIsResolvedFromTheInjectedContainer(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->expects($this->once())
-			->method('request')
-			->with(
-				'cred-1',
-				'pipelinq',
-				'POST',
-				'/v2/payments',
-				['Content-Type' => 'application/json'],
-				'{"amount":1}',
-				'alice'
-			)
-			->willReturn(['status' => 201, 'headers' => [], 'body' => '{"id":"tr_123"}']);
+		$calls = [];
+		BrokerDouble::answer(
+			broker: $broker,
+			answer: function (...$arguments) use (&$calls): array {
+				$calls[] = $arguments;
+				return ['status' => 201, 'headers' => [], 'body' => '{"id":"tr_123"}'];
+			}
+		);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
@@ -193,6 +190,10 @@ class BrokerHttpTransportTest extends TestCase {
 			body: '{"amount":1}'
 		);
 
+		$this->assertSame(
+			[['cred-1', 'pipelinq', 'POST', '/v2/payments', ['Content-Type' => 'application/json'], '{"amount":1}', 'alice']],
+			$calls
+		);
 		$this->assertSame(201, $result['status']);
 		$this->assertSame(['id' => 'tr_123'], $result['body']);
 		$this->assertSame('{"id":"tr_123"}', $result['raw']);

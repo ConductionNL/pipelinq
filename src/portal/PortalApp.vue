@@ -8,7 +8,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 			{{ t('pipelinq', 'Skip to main content') }}
 		</a>
 		<header v-if="!embedded && authenticated" class="portal-header">
-			<span class="portal-brand">{{ branding.displayName }}</span>
+			<span class="portal-brand">{{ brandName }}</span>
 		</header>
 		<main id="portal-main-content" class="portal-main" tabindex="-1">
 			<router-view />
@@ -17,18 +17,13 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
-import { portalApi } from './portalApi.js'
 import { isAuthenticated } from './portalRoutes.js'
 
 export default {
 	name: 'PortalApp',
 	data() {
 		return {
-			branding: {
-				displayName: t('pipelinq', 'Customer portal'),
-				brandPrimaryColor: '#21468B',
-			},
-
+			brandName: t('pipelinq', 'Customer portal'),
 			embedded: window.self !== window.top,
 		}
 	},
@@ -36,37 +31,6 @@ export default {
 	computed: {
 		authenticated() {
 			return isAuthenticated()
-		},
-	},
-
-	/**
-	 * @spec exclude loads best-effort tenant branding; no requirement governs portal
-	 *   branding, and the portal renders with defaults when it fails
-	 */
-	async mounted() {
-		try {
-			this.branding = await portalApi.tenantConfig()
-			this.applyBranding()
-		} catch {
-			// Branding is best-effort; the portal still works with defaults.
-		}
-	},
-
-	methods: {
-		applyBranding() {
-			const root = document.documentElement
-			if (this.branding.brandPrimaryColor) {
-				root.style.setProperty(
-					'--portal-brand-primary',
-					this.branding.brandPrimaryColor,
-				)
-			}
-			if (this.branding.brandSecondaryColor) {
-				root.style.setProperty(
-					'--portal-brand-secondary',
-					this.branding.brandSecondaryColor,
-				)
-			}
 		},
 	},
 }

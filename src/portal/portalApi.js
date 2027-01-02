@@ -134,30 +134,4 @@ export async function portalFetch(request) {
 	return payload
 }
 
-/**
- * @param {string} path The API path.
- * @return {Promise<object>} The answer to a GET.
- */
-function get(path) {
-	return portalFetch({ method: 'GET', path })
-}
-
-/**
- * @param {string} path The API path.
- * @param {(object|undefined)} body The JSON body, if any.
- * @return {Promise<object>} The answer to a POST.
- */
-function post(path, body) {
-	return portalFetch({ method: 'POST', path, body })
-}
-
-export const portalApi = {
-	tenantConfig: () => get('/tenant-config'),
-	delegations: () => get('/delegations'),
-	grantDelegation: (payload) => post('/delegations', payload),
-	revokeDelegation: (id) =>
-		portalFetch({
-			method: 'DELETE',
-			path: `/delegations/${encodeURIComponent(id)}`,
-		}),
-}
+export const portalApi = {}
