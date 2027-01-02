@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
 use Override;
@@ -84,4 +85,21 @@ trait HandoverNodeShell {
 	#[Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
+
+	/**
+	 * Run a conversion on each item of the call and collect the results in order.
+	 *
+	 * @param FlowNodeCall $call    The items.
+	 * @param callable     $convert Takes one item and returns the item it leaves with.
+	 *
+	 * @return array The converted items.
+	 */
+	private function convertEach(FlowNodeCall $call, callable $convert): array {
+		$out = [];
+		foreach ($call->items as $item) {
+			$out[] = $convert($item);
+		}
+
+		return $out;
+	}//end convertEach()
 }//end trait

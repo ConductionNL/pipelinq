@@ -112,12 +112,10 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 			throw new RuntimeException('unauthorized');
 		}
 
-		$out = [];
-		foreach ($call->items as $item) {
-			$out[] = $this->sendItem(item: $item, uid: $uid);
-		}
-
-		return $out;
+		return $this->convertEach(
+			call: $call,
+			convert: fn (mixed $item): array => $this->sendItem(item: $item, uid: $uid)
+		);
 	}//end execute()
 
 	/**
