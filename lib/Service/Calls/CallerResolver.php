@@ -270,23 +270,44 @@ class CallerResolver {
 	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
 	 */
 	private function read(array $query, array $access): array {
-		['register' => $register, 'schema' => $schema, 'filters' => $filters, 'limit' => $limit] = $query;
 		try {
-			$rows = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
-				config: [
-					'filters' => array_merge(['register' => $register, 'schema' => $schema], $filters),
-					'limit' => $limit,
-				],
-				_rbac: $access['rbac'],
-				_multitenancy: $access['multitenancy'],
-			);
+			$rows = $this->findRows(query: $query, access: $access);
 		} catch (Throwable $e) {
-			$this->logger->warning('CallerResolver: a read failed', ['schema' => $schema, 'exception' => $e->getMessage()]);
+			$this->logger->warning('CallerResolver: a read failed', ['schema' => $query['schema'], 'exception' => $e->getMessage()]);
 			return [];
 		}
 
+		return $this->asArrays(rows: $rows);
+	}//end read()
+
+	/**
+	 * Ask OpenRegister's object service for the rows of one schema.
+	 *
+	 * @param array{register: string, schema: string, filters: array<string, mixed>, limit: int} $query The register, schema, filters, limit.
+	 * @param array{rbac: bool, multitenancy: bool} $access OpenRegister's access flags.
+	 *
+	 * @return iterable<mixed> The rows as the object service answers them.
+	 */
+	private function findRows(array $query, array $access): iterable {
+		$filters = array_merge(['register' => $query['register'], 'schema' => $query['schema']], $query['filters']);
+
+		return (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+			config: ['filters' => $filters, 'limit' => $query['limit']],
+			_rbac: $access['rbac'],
+			_multitenancy: $access['multitenancy'],
+		);
+	}//end findRows()
+
+	/**
+	 * The rows that are arrays or serialise to one, as plain arrays.
+	 *
+	 * @param iterable<mixed> $rows The rows as the object service answers them.
+	 *
+	 * @return array<int, array<string, mixed>> The rows as plain arrays.
+	 */
+	private function asArrays(iterable $rows): array {
 		$out = [];
-		foreach ((array)$rows as $row) {
+		foreach ($rows as $row) {
 			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 				$row = $row->jsonSerialize();
 			}
@@ -297,5 +318,5 @@ class CallerResolver {
 		}
 
 		return $out;
-	}//end read()
+	}//end asArrays()
 }//end class
