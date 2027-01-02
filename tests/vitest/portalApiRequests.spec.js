@@ -121,30 +121,6 @@ describe('portalApi', () => {
 		const fetchMock = answer(200, {})
 		const calls = [
 			[() => portalApi.tenantConfig(), 'GET', '/tenant-config', undefined],
-			[() => portalApi.invoices(), 'GET', '/invoices?page=1', undefined],
-			[() => portalApi.contracts(2), 'GET', '/contracts?page=2', undefined],
-			[() => portalApi.orders(3), 'GET', '/orders?page=3', undefined],
-			[
-				() => portalApi.requestCategories(),
-				'GET',
-				'/request-categories',
-				undefined,
-			],
-			[() => portalApi.requests(), 'GET', '/requests?page=1', undefined],
-			[() => portalApi.request('a/b'), 'GET', '/requests/a%2Fb', undefined],
-			[() => portalApi.submitRequest({ t: 1 }), 'POST', '/requests', { t: 1 }],
-			[
-				() => portalApi.replyRequest('r 1', 'hi'),
-				'POST',
-				'/requests/r%201/reply',
-				{ message: 'hi' },
-			],
-			[
-				() => portalApi.signDocument('o1', 'contract'),
-				'POST',
-				'/documents/sign',
-				{ objectId: 'o1', objectType: 'contract' },
-			],
 			[() => portalApi.delegations(), 'GET', '/delegations', undefined],
 			[
 				() => portalApi.grantDelegation({ g: 1 }),

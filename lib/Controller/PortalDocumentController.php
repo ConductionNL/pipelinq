@@ -44,7 +44,8 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Portal document download proxy.
+ * Portal document download proxy: serves a signed link, such as the one in the
+ * data export mail. Issuing links for the in-app portal's screens is gone.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Wires the signing service, the
  *  access re-check facade, the account store and the audit log a secure proxy needs.
@@ -87,44 +88,6 @@ class PortalDocumentController extends PortalApiController {
 	) {
 		parent::__construct(request: $request, guard: $guard, logger: $logger);
 	}//end __construct()
-
-	/**
-	 * Issue a signed download link for an object the customer can access.
-	 *
-	 * The AnonRateLimit below is deliberately tight: signing is a legally
-	 * meaningful act, and the token that authorises it is the only barrier.
-	 *
-	 * @return JSONResponse The signed link descriptor.
-	 *
-	 * The rate limit is deliberately tight: signing is a legally meaningful act,
-	 * and the token that authorises it is the only barrier.
-	 *
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 * @PublicPage
-	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
-	 *   ONLY the widget-mode origin allow-list (REQ-PORTAL-ORIGIN); auth, MFA,
-	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
-	 *   audit are all unspecified
-	 */
-	#[AnonRateLimit(limit: 20, period: 60)]
-	public function sign(): JSONResponse {
-		return $this->guarded(
-			handler: function (): array {
-				$ctx = $this->requireSession();
-				$objectId = $this->strParam(name: 'objectId');
-				$objectType = $this->strParam(name: 'objectType', default: 'invoice');
-
-				// Only sign links for objects this account can actually see.
-				if ($this->ensureAccess(account: $ctx['account'], objectType: $objectType, objectId: $objectId) === false) {
-					return [['errorCode' => 'notFound', 'message' => 'Niet gevonden.'], Http::STATUS_NOT_FOUND];
-				}
-
-				$signed = $this->signing->generateUrl(objectId: $objectId, objectType: $objectType, accountId: $ctx['accountId']);
-				return [['downloadUrl' => $signed['path'], 'expiresAt' => $signed['expiresAt']], Http::STATUS_OK];
-			}
-		);
-	}//end sign()
 
 	/**
 	 * Download a document via a signed token.

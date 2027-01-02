@@ -169,7 +169,6 @@ class QueryPushdownBatch2Test extends TestCase {
 		$runner = new FakeAggregationRunner($accounts);
 		$service = new LoyaltyReportingService(
 			appConfig: $this->appConfig(),
-			accountService: $this->createMock(LoyaltyAccountService::class),
 			ledgerService: $this->createMock(PointsLedgerService::class),
 			programmeService: $this->createMock(LoyaltyProgrammeService::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),

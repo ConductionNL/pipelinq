@@ -16,10 +16,7 @@ for (const view of [
 	'../../src/views/portal/BookingConfirmationPage.vue',
 	'../../src/views/portal/BookingPortal.vue',
 	'../../src/views/surveys/PublicSurveyForm.vue',
-	'../../src/portal/views/PortalDashboard.vue',
 	'../../src/portal/views/PortalDelegations.vue',
-	'../../src/portal/views/PortalRequests.vue',
-	'../../src/portal/views/PortalWidget.vue',
 ]) {
 	vi.doMock(view, () => ({ default: { name: view } }))
 }
@@ -78,6 +75,6 @@ describe('portal route guard', () => {
 		sessionFor(600)
 		guard({}, {}, next)
 
-		expect(next.mock.calls).toEqual([[], ['/widget'], []])
+		expect(next.mock.calls).toEqual([[], [false], []])
 	})
 })

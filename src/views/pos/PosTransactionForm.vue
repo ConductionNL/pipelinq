@@ -956,6 +956,7 @@ export default {
 		 * Add a line: from the scanned or typed barcode when there is one,
 		 * else an empty line to fill in.
 		 *
+		 * @spec openspec/specs/pos-barcode-scan/spec.md
 		 * @return {Promise<void>}
 		 */
 		async addFromBarcode() {
@@ -976,8 +977,17 @@ export default {
 					{ name: data?.product?.name || code },
 				)
 				this.barcode = ''
-			} catch {
+			} catch (error) {
 				this.scanMessage = ''
+				const ambiguous = error?.response?.data?.status === 'ambiguous'
+				if (ambiguous) {
+					showError(
+						t('pipelinq', 'Multiple products found for barcode {barcode}', {
+							barcode: code,
+						}),
+					)
+					return
+				}
 				showError(
 					t('pipelinq', 'No product found for barcode {barcode}', {
 						barcode: code,
