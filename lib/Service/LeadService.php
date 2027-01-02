@@ -298,9 +298,7 @@ class LeadService {
 		);
 
 		$refusal = $this->records()->refusal(
-			id: $id,
-			changes: $changes,
-			status: $status,
+			call: ['id' => $id, 'changes' => $changes, 'status' => $status],
 			statusRefusal: 'The status of a lead cannot be set by updateLead: use winLead or loseLead.'
 		);
 		if ($refusal !== null) {
