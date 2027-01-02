@@ -91,16 +91,42 @@ trait IndexesDemoLookups {
 			return null;
 		}
 
-		if ($lookup['ticketType'] !== null && ($data['ticketType'] ?? null) !== $lookup['ticketType']) {
+		if ($this->isOtherTicketType(data: $data, lookup: $lookup) === true) {
 			return null;
 		}
 
-		$value = (string)($data[$lookup['field']] ?? '');
-		$uuid = (string)($data['id'] ?? ($data['uuid'] ?? ''));
+		[$value, $uuid] = $this->valueAndUuid(data: $data, field: $lookup['field']);
 		if ($value === '' || $uuid === '') {
 			return null;
 		}
 
 		return ['value' => $value, 'uuid' => $uuid, 'data' => $data];
 	}//end lookupEntry()
+
+	/**
+	 * Whether the lookup is limited to one ticket type and the row has another.
+	 *
+	 * @param array<string, mixed> $data   The row.
+	 * @param array<string, mixed> $lookup The lookup definition.
+	 *
+	 * @return bool True when the row is of another ticket type.
+	 */
+	private function isOtherTicketType(array $data, array $lookup): bool {
+		return $lookup['ticketType'] !== null && ($data['ticketType'] ?? null) !== $lookup['ticketType'];
+	}//end isOtherTicketType()
+
+	/**
+	 * The looked-up field's value and the row's uuid.
+	 *
+	 * @param array<string, mixed> $data  The row.
+	 * @param string               $field The field to look up.
+	 *
+	 * @return array{0: string, 1: string} The value and the uuid, '' for one the row lacks.
+	 */
+	private function valueAndUuid(array $data, string $field): array {
+		return [
+			(string)($data[$field] ?? ''),
+			(string)($data['id'] ?? ($data['uuid'] ?? '')),
+		];
+	}//end valueAndUuid()
 }//end trait
