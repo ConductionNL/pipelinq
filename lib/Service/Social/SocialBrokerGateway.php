@@ -48,6 +48,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Social;
 
+use OCA\Pipelinq\Service\BrokerCallSender;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -295,14 +296,17 @@ class SocialBrokerGateway {
 	private function callBroker(BrokeredCall $call, array $request): SocialGatewayResult {
 		try {
 			$broker = $this->container->get(self::BROKER_CLASS);
-			$response = $broker->request(
-				$request['credentialRef'],
-				self::APP_ID,
-				strtoupper($call->method),
-				$call->path,
-				$this->withoutBrokerOwnedHeaders(headers: $request['headers']),
-				$request['body'],
-				$request['actingUserId']
+			$response = (new BrokerCallSender())->send(
+				broker: $broker,
+				call: [
+					'credentialId' => $request['credentialRef'],
+					'appId' => self::APP_ID,
+					'actingUserId' => $request['actingUserId'],
+					'method' => strtoupper($call->method),
+					'path' => $call->path,
+					'headers' => $this->withoutBrokerOwnedHeaders(headers: $request['headers']),
+					'body' => $request['body'],
+				]
 			);
 		} catch (Throwable $failure) {
 			return $this->classify(failure: $failure, call: $call);

@@ -53,6 +53,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Payment;
 
+use OCA\Pipelinq\Service\BrokerCallSender;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -161,14 +162,17 @@ class BrokerHttpTransport implements HttpTransport {
 	private function sent(array $call): array {
 		try {
 			$broker = $this->container->get(self::BROKER_CLASS);
-			$response = $broker->request(
-				$this->credentialId,
-				self::APP_ID,
-				$call['method'],
-				$this->toPath(url: $call['url']),
-				$this->stripBrokerOwnedHeaders(headers: $call['headers']),
-				$call['body'],
-				$this->actingUserId
+			$response = (new BrokerCallSender())->send(
+				broker: $broker,
+				call: [
+					'credentialId' => $this->credentialId,
+					'appId' => self::APP_ID,
+					'actingUserId' => $this->actingUserId,
+					'method' => $call['method'],
+					'path' => $this->toPath(url: $call['url']),
+					'headers' => $this->stripBrokerOwnedHeaders(headers: $call['headers']),
+					'body' => $call['body'],
+				]
 			);
 		} catch (Throwable $e) {
 			$this->logFailedCall(method: $call['method'], url: $call['url']);
