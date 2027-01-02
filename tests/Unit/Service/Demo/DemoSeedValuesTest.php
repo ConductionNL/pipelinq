@@ -153,4 +153,29 @@ class DemoSeedValuesTest extends TestCase {
 			actual: $values->linkListReferences(data: [], listField: 'resourceAssignments', uuids: [], link: $link)
 		);
 	}//end testListEntriesLinkToSeededUuids()
+
+	/**
+	 * A top-level field is set from the uuid map only when the definition names a key
+	 * and that key has been seeded; otherwise the data is returned as it came.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceFieldIsSetOnlyWhenItsKeyWasSeeded(): void {
+		$values = new DemoSeedValues();
+		$link   = ['clientKey', 'clients', 'clientId'];
+		$uuids  = ['clients:acme' => 'uuid-acme'];
+
+		self::assertSame(
+			expected: ['title' => 'T', 'clientId' => 'uuid-acme'],
+			actual: $values->linkReference(data: ['title' => 'T'], definition: ['clientKey' => 'acme'], uuids: $uuids, link: $link)
+		);
+		self::assertSame(
+			expected: ['title' => 'T'],
+			actual: $values->linkReference(data: ['title' => 'T'], definition: ['clientKey' => 'unseeded'], uuids: $uuids, link: $link)
+		);
+		self::assertSame(
+			expected: ['title' => 'T'],
+			actual: $values->linkReference(data: ['title' => 'T'], definition: [], uuids: $uuids, link: $link)
+		);
+	}//end testAReferenceFieldIsSetOnlyWhenItsKeyWasSeeded()
 }//end class

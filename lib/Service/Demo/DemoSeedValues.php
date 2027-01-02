@@ -141,15 +141,15 @@ class DemoSeedValues {
 	 * @param array<string, mixed> $data Definition data.
 	 * @param array<string, mixed> $definition Full definition.
 	 * @param array<string, string> $uuids Already-seeded uuid map (section:key => uuid).
-	 * @param string $keyName Definition key naming the target (e.g. 'clientKey').
-	 * @param string $section Uuid-map section the key lives in (e.g. 'clients').
-	 * @param string $field Field on $data to set.
+	 * @param array{0: string, 1: string, 2: string} $link The definition key naming the target (e.g. 'clientKey'), the uuid-map
+	 *                                                     section the key lives in (e.g. 'clients') and the field on $data to set.
 	 *
 	 * @return array<string, mixed> Data with the relation field set when resolvable.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
-	public function linkReference(array $data, array $definition, array $uuids, string $keyName, string $section, string $field): array {
+	public function linkReference(array $data, array $definition, array $uuids, array $link): array {
+		[$keyName, $section, $field] = $link;
 		if (isset($definition[$keyName]) === true && isset($uuids[$section . ':' . $definition[$keyName]]) === true) {
 			$data[$field] = $uuids[$section . ':' . $definition[$keyName]];
 		}
