@@ -94,20 +94,32 @@ class CompetitorWatchRunCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$limit = max(1, (int)$input->getOption('limit'));
 		$user = trim((string)$input->getOption('user'));
-		$actingUser = null;
-		if ($user !== '') {
-			$actingUser = $user;
-		}
 
 		try {
-			$summary = $this->watches->runDue(limit: $limit, actingUserId: $actingUser);
+			$summary = $this->watches->runDue(
+				limit: max(1, (int)$input->getOption('limit')),
+				actingUserId: ($user !== '') ? $user : null
+			);
 		} catch (Throwable $e) {
 			$output->writeln('<error>The watch pass failed: ' . $e->getMessage() . '</error>');
 			return Command::FAILURE;
 		}
 
+		$this->reportSummary(summary: $summary, output: $output);
+
+		return Command::SUCCESS;
+	}//end execute()
+
+	/**
+	 * Print each failed watch and the totals of the pass.
+	 *
+	 * @param array<string, mixed> $summary The pass summary (`failures`, `watches`, `events`).
+	 * @param OutputInterface      $output  The console output.
+	 *
+	 * @return void
+	 */
+	private function reportSummary(array $summary, OutputInterface $output): void {
 		foreach ($summary['failures'] as $watchId => $reason) {
 			$output->writeln(sprintf('<comment>%s: %s</comment>', $watchId, $reason));
 		}
@@ -115,7 +127,5 @@ class CompetitorWatchRunCommand extends Command {
 		$output->writeln(
 			sprintf('<info>Ran %d watch(es) and recorded %d new event(s).</info>', $summary['watches'], $summary['events'])
 		);
-
-		return Command::SUCCESS;
-	}//end execute()
+	}//end reportSummary()
 }//end class
