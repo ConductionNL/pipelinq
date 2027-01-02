@@ -75,14 +75,10 @@ class AdminSettings implements IDelegatedSettings {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 
 		$this->initialState->provideInitialState('version', $version);
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::KEY,
-			$this->menuStructure->normalise(stored: (string)($config[MenuStructureInterface::KEY] ?? ''))
-		);
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::MODULES_KEY,
-			$this->menuStructure->normaliseModules(stored: (string)($config[MenuStructureInterface::MODULES_KEY] ?? ''))
-		);
+		$states = $this->menuStructure->statesFrom(read: static fn (string $key): string => (string)($config[$key] ?? ''));
+		foreach ($states as $key => $value) {
+			$this->initialState->provideInitialState($key, $value);
+		}
 
 		// Detected, never typed: the admin page shows what this instance has.
 		$this->initialState->provideInitialState('detected_integrations', $this->integrations->all());

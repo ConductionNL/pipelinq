@@ -152,18 +152,12 @@ class DashboardController extends Controller {
 	 * @spec openspec/changes/simple-structure-profile/specs/navigation-ia/spec.md#REQ-NIA-101
 	 */
 	private function provideMenuStates(): void {
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::KEY,
-			$this->menuStructure->normalise(
-				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::KEY, '')
-			)
+		$states = $this->menuStructure->statesFrom(
+			read: fn (string $key): string => $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '')
 		);
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::MODULES_KEY,
-			$this->menuStructure->normaliseModules(
-				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::MODULES_KEY, '')
-			)
-		);
+		foreach ($states as $key => $value) {
+			$this->initialState->provideInitialState($key, $value);
+		}
 	}//end provideMenuStates()
 
 	/**
