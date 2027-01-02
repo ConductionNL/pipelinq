@@ -30,4 +30,4 @@
 
 ## 6. Demo
 
-- [ ] 6.1 The Zuiddrecht example set: three services, two locations, desks, staff and bookings (REQ-APT-DESK-006).
+- [x] 6.1 The Zuiddrecht example set: three services, two locations, desks, staff and bookings (REQ-APT-DESK-006).
