@@ -132,7 +132,10 @@ class BrpDeceasedRecordsEraser {
 
 		$summary = ['erased' => count((array)($result['erased'] ?? [])), 'kept' => $kept];
 		if ($summary['kept'] > 0) {
-			$this->logger->warning('BRP retention: some records of a deceased contact were kept back', ['contactId' => $contactId, 'kept' => $summary['kept']]);
+			$this->logger->warning(
+				'BRP retention: some records of a deceased contact were kept back',
+				['contactId' => $contactId, 'kept' => $summary['kept']]
+			);
 		}
 
 		return $summary;
