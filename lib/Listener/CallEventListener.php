@@ -95,26 +95,36 @@ class CallEventListener implements IEventListener {
 		}
 
 		try {
-			$fields = get_object_vars($event);
-			$caller = ($fields['caller'] ?? null);
-			$this->mirror->mirror(
-				call: [
-					'callId' => ($fields['callId'] ?? ''),
-					'kind' => ($fields['kind'] ?? ''),
-					'sourceId' => ($fields['sourceId'] ?? ''),
-					'callerNumber' => ($fields['callerNumber'] ?? ''),
-					'callerName' => $this->nameOf(caller: $caller),
-					'callerIdentifiers' => $this->identifiersOf(caller: $caller),
-					'openCases' => ($fields['openCases'] ?? []),
-					'agentId' => ($fields['agentId'] ?? ''),
-					'at' => ($fields['at'] ?? ''),
-					'durationSeconds' => ($fields['durationSeconds'] ?? 0),
-				]
-			);
+			$this->mirror->mirror(call: $this->callOf(event: $event));
 		} catch (Throwable $e) {
 			$this->logger->error('CallEventListener: a call event is not mirrored', ['exception' => $e->getMessage()]);
 		}
 	}//end handle()
+
+	/**
+	 * The call record the mirror takes, read from the event's public fields.
+	 *
+	 * @param Event $event Integriq's call event.
+	 *
+	 * @return array<string, mixed> The call.
+	 */
+	private function callOf(Event $event): array {
+		$fields = get_object_vars($event);
+		$caller = ($fields['caller'] ?? null);
+
+		return [
+			'callId' => ($fields['callId'] ?? ''),
+			'kind' => ($fields['kind'] ?? ''),
+			'sourceId' => ($fields['sourceId'] ?? ''),
+			'callerNumber' => ($fields['callerNumber'] ?? ''),
+			'callerName' => $this->nameOf(caller: $caller),
+			'callerIdentifiers' => $this->identifiersOf(caller: $caller),
+			'openCases' => ($fields['openCases'] ?? []),
+			'agentId' => ($fields['agentId'] ?? ''),
+			'at' => ($fields['at'] ?? ''),
+			'durationSeconds' => ($fields['durationSeconds'] ?? 0),
+		];
+	}//end callOf()
 
 	/**
 	 * The name to show for the party integriq resolved, or '' for an unknown caller.

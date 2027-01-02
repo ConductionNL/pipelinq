@@ -249,6 +249,16 @@ final class PortalQuotes {
 			'label' => 'Wat je krijgt',
 			'listable' => true,
 			'fields' => ['quote', 'name', 'description', 'quantity', 'unitPrice', 'discount', 'total', 'sortOrder'],
+		] + self::linesDisplay();
+	}//end linesCollection()
+
+	/**
+	 * How the quote lines are listed, summed and sorted.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function linesDisplay(): array {
+		return [
 			'columns' => [
 				['field' => 'name', 'label' => 'Omschrijving', 'render' => 'text'],
 				['field' => 'quantity', 'label' => 'Aantal', 'render' => 'text'],
@@ -260,7 +270,7 @@ final class PortalQuotes {
 			],
 			'defaultSort' => ['field' => 'sortOrder', 'direction' => 'asc'],
 		];
-	}//end linesCollection()
+	}//end linesDisplay()
 
 	/**
 	 * The page one quote opens on (board zuidwaard/PtQuoteAccept): the
@@ -314,18 +324,6 @@ final class PortalQuotes {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
 	 */
 	public static function acceptAction(): array {
-		$fieldConfigs = ['quote' => ['visible' => false, 'required' => true]];
-		foreach (self::STATEMENTS as $field => $words) {
-			$fieldConfigs[$field] = ['label' => $words, 'widget' => 'tick', 'required' => true];
-		}
-
-		$fieldConfigs['acceptedName'] = [
-			'label' => 'Je naam, als handtekening',
-			'required' => true,
-			'size' => 'medium',
-			'help' => 'Wij slaan je akkoord op met datum en tijd.',
-		];
-
 		return [
 			'id' => 'acceptQuote',
 			'label' => 'Akkoord geven',
@@ -338,11 +336,32 @@ final class PortalQuotes {
 			'scopeClaim' => 'clientId',
 			'fields' => ['quote', ...array_keys(self::STATEMENTS), 'acceptedName'],
 			'requiredFields' => [...array_keys(self::STATEMENTS), 'acceptedName'],
-			'fieldConfigs' => $fieldConfigs,
+			'fieldConfigs' => self::acceptFieldConfigs(),
 			'submitLabel' => 'Akkoord geven op deze offerte',
 			'successMessage' => 'Bedankt voor je akkoord. We bellen je voor een montagedatum.',
 		];
 	}//end acceptAction()
+
+	/**
+	 * The field settings of the accept form: the hidden quote, one tick per statement and the signature.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function acceptFieldConfigs(): array {
+		$fieldConfigs = ['quote' => ['visible' => false, 'required' => true]];
+		foreach (self::STATEMENTS as $field => $words) {
+			$fieldConfigs[$field] = ['label' => $words, 'widget' => 'tick', 'required' => true];
+		}
+
+		$fieldConfigs['acceptedName'] = [
+			'label' => 'Je naam, als handtekening',
+			'required' => true,
+			'size' => 'medium',
+			'help' => 'Wij slaan je akkoord op met datum en tijd.',
+		];
+
+		return $fieldConfigs;
+	}//end acceptFieldConfigs()
 	/**
 	 * The portal's signing contract on a quote: `sign`, `decline` and
 	 * `viewDocument` (portaliq docs/operations/signing-a-document.md). The
