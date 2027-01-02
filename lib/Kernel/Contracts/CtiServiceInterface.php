@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
 use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
 
@@ -134,16 +135,12 @@ interface CtiServiceInterface {
 	 *
 	 * Delegates to {@see CtiDispositionService}.
 	 *
-	 * @param string $interactionId Contactmoment UUID.
-	 * @param string $subject Disposition subject.
-	 * @param string $outcome Outcome enum.
-	 * @param string $notes Notes.
-	 * @param string $queue The escalation queue id, or ''.
+	 * @param DispositionRequest $request The contactmoment, subject, outcome, notes and queue id ('' for the first).
 	 *
 	 * @return array{outcome: string, interactionId: string, taskId: string|null}
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	public function processDisposition(string $interactionId, string $subject, string $outcome, string $notes, string $queue=''): array;
+	public function processDisposition(DispositionRequest $request): array;
 
 	/**
 	 * Purge event-log entries older than 30 days.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 
 use InvalidArgumentException;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\TicketService;
@@ -138,13 +139,13 @@ class EscalationQueuesTest extends TestCase {
 		}
 
 		$saved = [];
-		$this->disposition($saved)->processDisposition(
+		$this->disposition($saved)->processDisposition(new DispositionRequest(
 			interactionId: 'cm-1',
 			subject: 'Podium vergunning',
 			outcome: 'escalated',
 			notes: '',
 			queue: 'vergunningen',
-		);
+		));
 
 		self::assertSame('followUpTask', $saved[0]['type']);
 		self::assertSame('zuiddrecht-tweede-lijn-vergunningen', $saved[0]['assigneeGroupId']);
@@ -160,13 +161,13 @@ class EscalationQueuesTest extends TestCase {
 		$saved = [];
 		$this->expectException(InvalidArgumentException::class);
 		try {
-			$this->disposition($saved)->processDisposition(
+			$this->disposition($saved)->processDisposition(new DispositionRequest(
 				interactionId: 'cm-1',
 				subject: 'Podium vergunning',
 				outcome: 'escalated',
 				notes: '',
 				queue: 'nope',
-			);
+			));
 		} finally {
 			self::assertSame([], $saved);
 		}

@@ -41,6 +41,7 @@ use OCA\Pipelinq\Service\Cti\Adapter\CallVoipAdapter;
 use OCA\Pipelinq\Service\Cti\Adapter\RingCentralAdapter;
 use OCA\Pipelinq\Service\Cti\AdapterRegistry;
 use OCA\Pipelinq\Service\Cti\CtiAdapterInterface;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
@@ -840,7 +841,7 @@ class CtiControllerTest extends TestCase {
 		$service = $this->createMock(CtiService::class);
 		$service->expects($this->once())
 			->method('processDisposition')
-			->with('cm-1', 'Address change', 'resolved', 'Handled on the call')
+			->with($this->equalTo(new DispositionRequest('cm-1', 'Address change', 'resolved', 'Handled on the call')))
 			->willReturn(['interactionId' => 'cm-1', 'outcome' => 'resolved', 'taskId' => null]);
 
 		$response = $this->controller($service)->disposition('cm-1');

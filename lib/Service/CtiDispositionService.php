@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -89,26 +90,22 @@ class CtiDispositionService {
 	/**
 	 * Process the disposition for a completed contactmoment.
 	 *
-	 * @param string $interactionId The contactmoment UUID.
-	 * @param string $subject Disposition subject (free text).
-	 * @param string $outcome One of self::OUTCOMES.
-	 * @param string $notes Free-text notes from the agent.
-	 * @param string $queue The escalation queue id the agent chose; '' for the first queue.
+	 * @param DispositionRequest $request The contactmoment, subject, outcome (one of self::OUTCOMES),
+	 *                                    notes and chosen queue ('' for the first).
 	 *
 	 * @return array{outcome: string, interactionId: string, taskId: string|null}
 	 *
-	 * @throws \InvalidArgumentException When $outcome is not in self::OUTCOMES, or $queue is unknown.
+	 * @throws \InvalidArgumentException When the outcome is not in self::OUTCOMES, or the queue is unknown.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.4
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 	 */
-	public function processDisposition(
-		string $interactionId,
-		string $subject,
-		string $outcome,
-		string $notes,
-		string $queue='',
-	): array {
+	public function processDisposition(DispositionRequest $request): array {
+		$interactionId = $request->interactionId;
+		$subject       = $request->subject;
+		$outcome       = $request->outcome;
+		$notes         = $request->notes;
+		$queue         = $request->queue;
 		if (in_array($outcome, self::OUTCOMES, true) === false) {
 			throw new InvalidArgumentException('Unknown disposition outcome: ' . $outcome);
 		}

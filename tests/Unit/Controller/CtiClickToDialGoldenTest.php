@@ -25,6 +25,7 @@ use OCA\Pipelinq\Controller\CtiController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ConnectionReportService;
+use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
 use OCA\Pipelinq\Service\CtiService;
 use OCP\IGroupManager;
@@ -214,7 +215,8 @@ class CtiClickToDialGoldenTest extends TestCase {
 		);
 		$service = $this->createMock(CtiService::class);
 		$service->method('processDisposition')->willReturnCallback(
-			function (string $interactionId, string $subject, string $outcome, string $notes = '', string $queue = '') use (&$calls): array {
+			function (DispositionRequest $request) use (&$calls): array {
+				[$interactionId, $subject, $outcome, $notes, $queue] = [$request->interactionId, $request->subject, $request->outcome, $request->notes, $request->queue];
 				$calls[] = ['process', $interactionId, $subject, $outcome, $notes, $queue];
 				if ($outcome === 'bad') {
 					throw new \InvalidArgumentException('Unknown outcome');
