@@ -97,17 +97,31 @@ class CampaignEventController extends Controller
             return new JSONResponse(['message' => 'Campaign not found'], Http::STATUS_NOT_FOUND);
         }
 
+        return $this->createEvent(campaignId: $id);
+
+    }//end create()
+
+    /**
+     * Create the event from the submitted fields and answer it: 201 with the event, 400 for invalid
+     * input, or the logged creation failure.
+     *
+     * @param string $campaignId The campaign the event belongs to.
+     *
+     * @return JSONResponse The created event or the failure.
+     */
+    private function createEvent(string $campaignId): JSONResponse
+    {
         try {
-            $event = $this->creator->create(campaignId: $id, input: $this->submittedFields());
+            $event = $this->creator->create(campaignId: $campaignId, input: $this->submittedFields());
         } catch (InvalidArgumentException $e) {
             return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
         } catch (Throwable $e) {
-            return $this->creationFailed(campaignId: $id, failure: $e);
+            return $this->creationFailed(campaignId: $campaignId, failure: $e);
         }
 
         return new JSONResponse($event, Http::STATUS_CREATED);
 
-    }//end create()
+    }//end createEvent()
 
     /**
      * The event fields the request carries, without the ones it left out.
