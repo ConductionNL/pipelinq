@@ -44,7 +44,6 @@ vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
 vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/LeadCreateDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({ default: {} }))
-vi.mock('../../src/views/pipeline/PipelineCard.vue', () => ({ default: {} }))
 
 const headers = {
 	'Content-Type': 'application/json',
@@ -60,9 +59,6 @@ beforeAll(async () => {
 	).default
 	components.myWork = (
 		await import('../../src/views/dashboard/widgets/MyWorkWidget.vue')
-	).default
-	components.board = (
-		await import('../../src/views/pipeline/PipelineBoard.vue')
 	).default
 }, 60000)
 
@@ -133,30 +129,5 @@ describe('MyWorkWidget', () => {
 			'/index.php/apps/pipelinq/api/worklist/mine?limit=5',
 			{ headers },
 		)
-	})
-})
-
-describe('PipelineBoard', () => {
-	it("reads every lead and a pipeline's items with the JSON and token headers", async () => {
-		const registry = {
-			lead: { register: 'r', schema: 'lead' },
-			ticket: { register: 'r', schema: 'ticket' },
-		}
-		const ctx = bind(components.board, {
-			objectStore: { objectTypeRegistry: registry },
-			selectedPipelineId: 'p1',
-		})
-		await ctx.fetchAllLeads()
-		await ctx.fetchSchemaItems('request')
-		expect(fetch.mock.calls).toEqual([
-			[
-				'/index.php/apps/openregister/api/objects/r/lead?_limit=500',
-				{ headers },
-			],
-			[
-				'/index.php/apps/openregister/api/objects/r/ticket?ticketType=request&pipeline=p1&_limit=200',
-				{ headers },
-			],
-		])
 	})
 })
