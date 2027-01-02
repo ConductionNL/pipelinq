@@ -86,19 +86,31 @@ class BrpDeceasedRecordsEraser {
 		}
 
 		try {
-			$result = $this->container->get(self::REQUEST_SERVICE)->erase(
-				request: new ErasureRequest(subjectId: $contactId, type: null, eraseMode: $this->eraseMode(appConfig: $appConfig), dryRun: false)
-			);
+			$request = new ErasureRequest(subjectId: $contactId, type: null, eraseMode: $this->eraseMode(appConfig: $appConfig), dryRun: false);
+			$result  = $this->container->get(self::REQUEST_SERVICE)->erase(request: $request);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'BRP retention: the records of a deceased contact could not be erased',
-				['contactId' => $contactId, 'error' => $e->getMessage()]
-			);
-			return ['erased' => 0, 'kept' => 1];
+			return $this->failed(contactId: $contactId, error: $e);
 		}
 
 		return $this->summary(contactId: $contactId, result: (array)$result);
 	}//end erase()
+
+	/**
+	 * The summary of an erasure OpenRegister could not carry out, with a warning.
+	 *
+	 * @param string    $contactId The contact's UUID.
+	 * @param Throwable $error     What went wrong.
+	 *
+	 * @return array{erased: int, kept: int} Nothing erased, one failure kept.
+	 */
+	private function failed(string $contactId, Throwable $error): array {
+		$this->logger->warning(
+			'BRP retention: the records of a deceased contact could not be erased',
+			['contactId' => $contactId, 'error' => $error->getMessage()]
+		);
+
+		return ['erased' => 0, 'kept' => 1];
+	}//end failed()
 
 	/**
 	 * The erase mode the municipality chose; anything but `delete` pseudonymises.
