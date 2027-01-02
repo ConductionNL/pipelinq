@@ -1,11 +1,9 @@
 <?php
 
 /**
- * Parity of the appointment-figures template with the old service figures code.
- *
- * BookingFiguresService::serviceFigures() and the shipped `appointment-figures`
- * template, rendered once for this week and once for this month, run over one
- * fixture of bookings. The engine is the same fake the contract figures use.
+ * The shipped `appointment-figures` template, rendered once for this week and
+ * once for this month over one fixture of bookings, pinned to the figures the
+ * removed service code gave. The engine is the same fake the contract figures use.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service
@@ -23,18 +21,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
-use DateTimeImmutable;
-use DateTimeZone;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Pipelinq\Service\BookingFiguresService;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
- * The template gives the old service figures (contract-figures-report-template).
+ * The template gives the service figures (contract-figures-report-template).
  */
 final class AppointmentFiguresParityTest extends TestCase {
 
@@ -70,19 +60,18 @@ final class AppointmentFiguresParityTest extends TestCase {
 	];
 
 	/**
-	 * Bookings this week and no-shows this month equal the old figures.
+	 * Bookings this week and no-shows this month equal the figures pinned from the removed service code.
 	 *
 	 * @return void
 	 */
-	public function testTheTemplateGivesTheOldServiceFigures(): void {
+	public function testTheTemplateGivesTheServiceFigures(): void {
 		$new = [
 			'bookingsThisWeek' => $this->templateFigures(period: self::PERIODS['week'])['bookings'],
 			'noShowsThisMonth' => $this->templateFigures(period: self::PERIODS['month'])['noShows'],
 		];
 
-		self::assertSame($this->oldFigures(), $new);
 		self::assertSame(['bookingsThisWeek' => 4, 'noShowsThisMonth' => 2], $new);
-	}//end testTheTemplateGivesTheOldServiceFigures()
+	}//end testTheTemplateGivesTheServiceFigures()
 
 	/**
 	 * The template is pipelinq's, over its bookings, bound to one service.
@@ -97,29 +86,6 @@ final class AppointmentFiguresParityTest extends TestCase {
 		self::assertSame(['serviceId' => ['$param' => 'serviceId']], $template['dataSource']['filters']);
 		self::assertSame([['name' => 'serviceId', 'type' => 'string', 'required' => true]], $template['parameters']);
 	}//end testTheTemplateIsBoundToOneService()
-
-	/**
-	 * The figures as the old code computes them at Wednesday 11 November 2026, 10:00.
-	 *
-	 * @return array<string, int>
-	 */
-	private function oldFigures(): array {
-		$config    = ['register' => 'pipelinq', 'booking_schema' => 'appointmentBooking', 'resource_schema' => 'appointmentResource'];
-		$appConfig = $this->createStub(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default=''): string => ($config[$key] ?? $default)
-		);
-		$time = $this->createStub(ITimeFactory::class);
-		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-11T10:00:00', new DateTimeZone('Europe/Amsterdam')));
-		$objects = $this->createStub(ObjectServiceInterface::class);
-		$objects->method('findAll')->willReturn(
-			array_values(array_filter(self::BOOKINGS, static fn (array $booking): bool => $booking['serviceId'] === 'svc-1'))
-		);
-
-		$service = new BookingFiguresService($appConfig, $time, $this->createStub(LoggerInterface::class), $objects, new RegisterResolverService($appConfig));
-
-		return $service->serviceFigures(serviceId: 'svc-1');
-	}//end oldFigures()
 
 	/**
 	 * The shipped template's figures for svc-1 over one period.

@@ -431,6 +431,38 @@ class SocialMetricsServiceTest extends TestCase {
 	}
 
 	/**
+	 * A ranking row carries the network's name and the rate as a percentage,
+	 * so the manifest table shows both without arithmetic in the browser.
+	 *
+	 * @return void
+	 */
+	public function testRankRowCarriesTheNetworkLabelAndTheRateAsAPercentage(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'network' => 'linkedin', 'metrics' => ['likes' => 1, 'comments' => 2, 'shares' => 4]],
+			followers: ['acc-1' => 3],
+		);
+
+		$this->assertSame('LinkedIn', $row['networkLabel']);
+		$this->assertSame(233.33, $row['engagementPercent']);
+	}
+
+	/**
+	 * With no followers recorded there is no percentage either, and an
+	 * unknown network is shown by its key with a capital.
+	 *
+	 * @return void
+	 */
+	public function testRankRowWithoutFollowersHasNoPercentageAndAnUnknownNetworkKeepsItsKey(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'network' => 'pixelfed', 'metrics' => ['likes' => 5]],
+			followers: [],
+		);
+
+		$this->assertSame('Pixelfed', $row['networkLabel']);
+		$this->assertNull($row['engagementPercent']);
+	}
+
+	/**
 	 * A publication with no numbers yet sorts LAST rather than disappearing:
 	 * it was published, it just has nothing to say.
 	 *
