@@ -57,10 +57,9 @@ interface AppointmentDepositServiceInterface {
 	 * releases the slot if payment never completes.
 	 *
 	 * @param string $bookingId Booking UUID.
-	 * @param int $amountCents Deposit amount in integer cents.
-	 * @param string $currency ISO-4217 currency code (default EUR).
-	 * @param string $description Short description for the payment session.
-	 * @param string $returnUrl The portal URL the customer returns to.
+	 * @param array{amountCents: int, currency?: string, description?: string, returnUrl?: string} $deposit The deposit amount in
+	 *        integer cents, the ISO-4217 currency code (default EUR), a short description for the payment session and the
+	 *        portal URL the customer returns to.
 	 *
 	 * @return array{sessionUrl: string, status: string, providerReference: string}
 	 *
@@ -68,13 +67,7 @@ interface AppointmentDepositServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public function createDepositSession(
-		string $bookingId,
-		int $amountCents,
-		string $currency = 'EUR',
-		string $description = '',
-		string $returnUrl = '',
-	): array;
+	public function createDepositSession(string $bookingId, array $deposit): array;
 
 	/**
 	 * Process an inbound payment callback from openconnector.

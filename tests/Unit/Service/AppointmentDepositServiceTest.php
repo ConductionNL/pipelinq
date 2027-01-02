@@ -161,10 +161,12 @@ class AppointmentDepositServiceTest extends TestCase {
 
 		$result = $service->createDepositSession(
 			bookingId: 'b-1',
-			amountCents: 2000,
-			currency: 'eur',
-			description: 'Booking deposit',
-			returnUrl: 'https://nc/portal/b-1'
+			deposit: [
+				'amountCents' => 2000,
+				'currency' => 'eur',
+				'description' => 'Booking deposit',
+				'returnUrl' => 'https://nc/portal/b-1',
+			]
 		);
 
 		$this->assertSame(expected: 'https://pay.example/abc', actual: $result['sessionUrl']);
@@ -193,7 +195,7 @@ class AppointmentDepositServiceTest extends TestCase {
 		// No setPaymentService → container.get('OCA\OpenConnector\Service\PaymentService') will throw.
 		$result = $service->createDepositSession(
 			bookingId: 'b-2',
-			amountCents: 5000
+			deposit: ['amountCents' => 5000]
 		);
 
 		$this->assertSame(expected: '', actual: $result['sessionUrl']);
@@ -216,7 +218,7 @@ class AppointmentDepositServiceTest extends TestCase {
 
 		$result = $service->createDepositSession(
 			bookingId: 'b-3',
-			amountCents: 1000
+			deposit: ['amountCents' => 1000]
 		);
 
 		$this->assertSame(expected: 'unavailable', actual: $result['status']);
@@ -231,7 +233,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	public function testCreateDepositSessionRejectsEmptyBookingId(): void {
 		[$service] = $this->buildService();
 		$this->expectException(exception: InvalidArgumentException::class);
-		$service->createDepositSession(bookingId: '', amountCents: 1000);
+		$service->createDepositSession(bookingId: '', deposit: ['amountCents' => 1000]);
 
 	}//end testCreateDepositSessionRejectsEmptyBookingId()
 
@@ -243,7 +245,7 @@ class AppointmentDepositServiceTest extends TestCase {
 	public function testCreateDepositSessionRejectsNonPositiveAmount(): void {
 		[$service] = $this->buildService();
 		$this->expectException(exception: InvalidArgumentException::class);
-		$service->createDepositSession(bookingId: 'b-1', amountCents: 0);
+		$service->createDepositSession(bookingId: 'b-1', deposit: ['amountCents' => 0]);
 
 	}//end testCreateDepositSessionRejectsNonPositiveAmount()
 

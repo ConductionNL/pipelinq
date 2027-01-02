@@ -375,10 +375,12 @@ class PortalControllerTest extends TestCase {
 			->method('createDepositSession')
 			->with(
 				'bk-dep',
-				2000,
-				'EUR',
-				$this->stringContains('Massage'),
-				$this->stringContains('bk-dep')
+				$this->callback(
+					static fn (array $deposit): bool => $deposit['amountCents'] === 2000
+						&& $deposit['currency'] === 'EUR'
+						&& str_contains($deposit['description'], 'Massage')
+						&& str_contains($deposit['returnUrl'], 'bk-dep')
+				)
 			)
 			->willReturn(
 				[
