@@ -27,8 +27,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -51,12 +50,10 @@ class LoyaltyReportingController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param LoyaltyReportingServiceInterface $reportingService The reporting service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 */
 	public function __construct(
 		IRequest $request,
 		private LoyaltyReportingServiceInterface $reportingService,
-		private CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -75,6 +72,7 @@ class LoyaltyReportingController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function kpis(
 		string $programmeId,
 		?string $from = null,
@@ -82,9 +80,7 @@ class LoyaltyReportingController extends Controller {
 		?int $days = null,
 		string $format = 'json',
 	): JSONResponse|DataDownloadResponse {
-		// Loyalty reporting is a CRM capability, not an any-authenticated-user
-		// one. Admins bypass; see ObjectOwnerAccessPolicy.
-		return $this->privilege->refusal() ?? $this->kpisResponse(
+		return $this->kpisResponse(
 			query: ['programmeId' => $programmeId] + $this->reportingWindow(window: ['from' => $from, 'to' => $to], days: $days),
 			format: $format
 		);
@@ -170,14 +166,8 @@ class LoyaltyReportingController extends Controller {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-009-01
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function liability(string $programmeId): JSONResponse {
-		// Loyalty reporting is a CRM capability, not an any-authenticated-user
-		// one. Admins bypass; see ObjectOwnerAccessPolicy.
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		return new JSONResponse($this->reportingService->getLiabilitySnapshot(programmeId: $programmeId));
 	}//end liability()
 
@@ -197,14 +187,8 @@ class LoyaltyReportingController extends Controller {
 	 *  `ls openspec/specs/ | grep -i loyal` returns nothing.
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function tierDistribution(string $programmeId, string $format = 'json'): JSONResponse|DataDownloadResponse {
-		// Loyalty reporting is a CRM capability, not an any-authenticated-user
-		// one. Admins bypass; see ObjectOwnerAccessPolicy.
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		return $this->tiersResponse(programmeId: $programmeId, format: $format);
 	}//end tierDistribution()
 
@@ -252,14 +236,8 @@ class LoyaltyReportingController extends Controller {
 	 *  against. Testable: `ls openspec/specs/ | grep -i loyal` returns nothing.
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function expiryForecast(string $programmeId, int $days = 30): JSONResponse {
-		// Loyalty reporting is a CRM capability, not an any-authenticated-user
-		// one. Admins bypass; see ObjectOwnerAccessPolicy.
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		return new JSONResponse(
 			$this->reportingService->getExpiryForecast(programmeId: $programmeId, days: $days)
 		);
