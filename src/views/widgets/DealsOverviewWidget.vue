@@ -12,6 +12,7 @@ import LeadListTable from './LeadListTable.vue'
 import { formatMoney } from '../../services/localeUtils.js'
 import { fetchRegisteredObjects } from '../../services/objectFetch.js'
 import { toText } from '../../utils/widgetText.js'
+import { leadListRow } from './leadListRow.js'
 import listWidgetMixin from './listWidgetMixin.js'
 
 export default {
@@ -54,15 +55,7 @@ export default {
 				const value = lead.value
 					? formatMoney(lead.value, lead.currency || undefined)
 					: ''
-				const subParts = [clientName, value, toText(lead.stage)].filter(
-					Boolean,
-				)
-
-				return {
-					id: lead.id,
-					mainText: toText(lead.title) || t('pipelinq', 'Untitled lead'),
-					subText: subParts.join(' · '),
-				}
+				return leadListRow(lead, [clientName, value, toText(lead.stage)])
 			})
 		},
 	},
