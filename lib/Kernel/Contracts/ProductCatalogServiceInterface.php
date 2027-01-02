@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\QuoteLine;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -76,11 +77,8 @@ interface ProductCatalogServiceInterface {
 	 *
 	 * With a client, a matching price list's price wins over the product's own.
 	 *
-	 * @param array<string, mixed>      $product    The product object.
-	 * @param float                     $quantity   The ordered quantity (clamped to >= 0).
-	 * @param string|null               $variantSku Optional variant SKU.
-	 * @param array<string, mixed>|null $client     The client the line is for, read with the caller's rights.
-	 * @param string|null               $currency   The quote's currency; EUR when empty.
+	 * @param QuoteLine                 $line   The product, quantity (clamped to >= 0), optional variant SKU and currency (EUR when empty).
+	 * @param array<string, mixed>|null $client The client the line is for, read with the caller's rights.
 	 *
 	 * @return array<string, mixed> The resolution: unitPrice, source
 	 *                              (base|tier|variant|price-list), tierLabel,
@@ -90,11 +88,5 @@ interface ProductCatalogServiceInterface {
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
-	public function resolveEffectivePrice(
-		array $product,
-		float $quantity,
-		?string $variantSku = null,
-		?array $client = null,
-		?string $currency = null
-	): array;
+	public function resolveEffectivePrice(QuoteLine $line, ?array $client = null): array;
 }//end interface
