@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\Zgw\NrcSubscriptionFailedException;
 use OCA\Pipelinq\Service\Zgw\NrcSubscriptionService;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
@@ -194,8 +195,8 @@ class NrcSubscriptionServiceCharacterisationTest extends TestCase {
 		$this->seen = [];
 		$api = $this->createMock(ZgwApiClient::class);
 		$api->method('callComponent')->willReturnCallback(
-			function (string $componentUrl, string $method, string $path, array $client, ?array $body = null) use ($post): array {
-				$this->seen[] = ['post', $componentUrl, $method, $path, $client, $body];
+			function (ZgwRequest $request, array $client) use ($post): array {
+				$this->seen[] = ['post', $request->componentUrl, $request->method, $request->path, $client, $request->body];
 				if ($post instanceof RuntimeException) {
 					throw $post;
 				}

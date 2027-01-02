@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 use OCA\Pipelinq\Service\Zgw\AcClient;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,8 +45,8 @@ class AcClientRefreshTest extends TestCase {
 	private function client(mixed $answer, array &$calls, ?LoggerInterface $logger = null): AcClient {
 		$api = $this->createMock(ZgwApiClient::class);
 		$api->method('callComponent')->willReturnCallback(
-			static function (string $componentUrl, string $method, string $path, array $client) use ($answer, &$calls): array {
-				$calls[] = [$componentUrl, $method, $path, $client];
+			static function (ZgwRequest $request, array $client) use ($answer, &$calls): array {
+				$calls[] = [$request->componentUrl, $request->method, $request->path, $client];
 				if ($answer instanceof \Throwable) {
 					throw $answer;
 				}

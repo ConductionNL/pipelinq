@@ -260,7 +260,10 @@ class ZtcClient implements ZtcClientInterface {
 	 */
 	private function getBody(array $target, array $client): ?array {
 		try {
-			$response = $this->api->callComponent(componentUrl: $target['ztcUrl'], method: 'GET', path: $target['path'], client: $client);
+			$response = $this->api->callComponent(
+				request: new ZgwRequest(componentUrl: $target['ztcUrl'], method: 'GET', path: $target['path']),
+				client: $client
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning('ZGW ZTC: resolveOmschrijvingFromUrl failed', ['err' => $e->getMessage()]);
 			return null;
@@ -376,11 +379,13 @@ class ZtcClient implements ZtcClientInterface {
 	private function callZtc(ZtcLookup $lookup, array $component): array|null {
 		try {
 			return $this->api->callComponent(
-				componentUrl: $component['url'],
-				method: 'GET',
-				path: '/' . $lookup->resourceType,
-				client: $component['client'],
-				query: $lookup->query()
+				request: new ZgwRequest(
+					componentUrl: $component['url'],
+					method: 'GET',
+					path: '/' . $lookup->resourceType,
+					query: $lookup->query()
+				),
+				client: $component['client']
 			);
 		} catch (ZgwResourceNotFoundException) {
 			return null;

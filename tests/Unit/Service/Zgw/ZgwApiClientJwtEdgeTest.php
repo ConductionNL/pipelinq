@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwException;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -151,6 +152,6 @@ class ZgwApiClientJwtEdgeTest extends TestCase {
 		$this->expectException(ZgwException::class);
 		$this->expectExceptionMessage('unsupported HTTP method "TRACE"');
 
-		$this->api($http)->callComponent('https://zrc.example', 'TRACE', '/zaken', $this->zgwClient);
+		$this->api($http)->callComponent(new ZgwRequest(componentUrl: 'https://zrc.example', method: 'TRACE', path: '/zaken'), $this->zgwClient);
 	}//end testAnUnsupportedMethodIsRefusedWithoutARequest()
 }//end class
