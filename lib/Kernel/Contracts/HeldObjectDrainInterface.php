@@ -38,16 +38,15 @@ interface HeldObjectDrainInterface {
 	/**
 	 * Drain the open objects of one held schema.
 	 *
-	 * @param string               $register    The register id or slug.
-	 * @param string               $schema      The held schema id or slug.
-	 * @param string               $keyProperty The property naming the form a held object came from.
-	 * @param array<string, mixed> $openFilter  Property filters that select the still-open objects.
-	 * @param bool                 $apply       True to submit and delete; false to report only.
+	 * @param array<string, mixed> $held  Where the held objects are: `register` and `schema` (ids or slugs),
+	 *                                    `keyProperty` (the property naming the form a held object came from)
+	 *                                    and `openFilter` (the property filters that select the still-open objects).
+	 * @param bool                 $apply True to submit and delete; false to report only.
 	 *
 	 * @return array<string, mixed> The report: `delivered`, `refused` and `unmapped` lists, and
 	 *   `pending`, what is still held after this run.
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
-	public function drain(string $register, string $schema, string $keyProperty, array $openFilter, bool $apply): array;
+	public function drain(array $held, bool $apply): array;
 }//end interface
