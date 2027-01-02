@@ -26,11 +26,12 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DialLineReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * The signed-in agent's own line: the inbound call on it, and whether a call
@@ -46,13 +47,13 @@ class IncomingCallController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 * @param IncomingCallFinderInterface $incomingCalls Finds the open inbound call on an agent's line.
 	 * @param DialLineReaderInterface $dialLines Says whether a call can be placed from an agent's line.
 	 */
 	public function __construct(
 		IRequest $request,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private IncomingCallFinderInterface $incomingCalls,
 		private DialLineReaderInterface $dialLines,
 	) {
@@ -70,14 +71,9 @@ class IncomingCallController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function show(): JSONResponse {
-		// Same posture as the screen pop itself: a caller's number is CRM data.
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$uid = $this->privilege->actingUserId();
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
 
 		return new JSONResponse($this->incomingCalls->forAgent(userId: $uid));
 	}//end show()
@@ -94,12 +90,8 @@ class IncomingCallController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function dialLine(): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal === null) {
-			$refusal = new JSONResponse($this->dialLines->forAgent(userId: $this->privilege->actingUserId()));
-		}
-
-		return $refusal;
+		return new JSONResponse($this->dialLines->forAgent(userId: ($this->userSession->getUser()?->getUID() ?? '')));
 	}//end dialLine()
 }//end class

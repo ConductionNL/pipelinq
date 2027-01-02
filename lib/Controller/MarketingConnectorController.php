@@ -35,7 +35,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\SearchConsole\SearchReportWindow;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -79,7 +79,6 @@ class MarketingConnectorController extends Controller {
 	 * @param MatomoReportServiceInterface $matomo The Matomo reader.
 	 * @param ConnectionAuditServiceInterface $audit The connection audit.
 	 * @param ITimeFactory $time Time factory for the default window.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
@@ -89,7 +88,6 @@ class MarketingConnectorController extends Controller {
 		private readonly MatomoReportServiceInterface $matomo,
 		private readonly ConnectionAuditServiceInterface $audit,
 		private readonly ITimeFactory $time,
-		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -105,12 +103,8 @@ class MarketingConnectorController extends Controller {
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function matomo(?string $from = null, ?string $to = null): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		// Valid explicit dates win, else the last DEFAULT_WINDOW_DAYS days.
 		[$start, $end] = (new SearchReportWindow())->between(
 			requested: ['from' => $from, 'to' => $to],
@@ -133,12 +127,8 @@ class MarketingConnectorController extends Controller {
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function siteVisits(string $period = 'month'): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$days = (self::PERIOD_DAYS[$period] ?? null);
 		if ($days === null) {
 			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
@@ -169,12 +159,8 @@ class MarketingConnectorController extends Controller {
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function connectionAudit(string $refresh = 'false'): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$summary = null;
 		if ($refresh === 'true') {
 			$summary = $this->audit->run();

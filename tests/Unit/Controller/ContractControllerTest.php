@@ -35,6 +35,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\ContractController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\ContractFiguresService;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\RecurringRevenueService;
@@ -42,6 +44,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -404,10 +407,7 @@ class ContractControllerTest extends TestCase {
 				logger: $logger,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
-			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
-				groupManager: $this->groupManager,
-				appConfig: $this->createMock(IAppConfig::class)
-			)),
+			userSession: $this->userSession,
 			accessPolicy: new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
 				appConfig: $this->createMock(IAppConfig::class)
@@ -502,7 +502,20 @@ class ContractControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->withBody([]);
 
-		$response = $this->buildController($this->objects)->renewalMetrics();
+		$controller = $this->buildController($this->objects);
+		$middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
+				groupManager: $this->groupManager,
+				appConfig: $this->createMock(IAppConfig::class)
+			)),
+			l10n: $this->createStub(IL10N::class)
+		);
+		try {
+			$middleware->beforeController($controller, 'renewalMetrics');
+			$response = $controller->renewalMetrics();
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($controller, 'renewalMetrics', $refused);
+		}
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['message' => 'Authentication required'], $response->getData());

@@ -9,6 +9,8 @@
  * The host defines `prepareOnOpen()`: read the record, or reset the form.
  */
 
+import { emit } from '@nextcloud/event-bus'
+
 export default {
 	inheritAttrs: false,
 
@@ -35,6 +37,44 @@ export default {
 		refresh: {
 			type: Function,
 			default: null,
+		},
+	},
+
+	computed: {
+		/**
+		 * @return {string} The id of the record being edited, empty when creating one.
+		 */
+		hostedRecordId() {
+			const item = this.item || {}
+			return String(item.id || item['@self']?.id || item.uuid || '')
+		},
+
+		/** @return {boolean} Whether an existing record is being edited. */
+		isEditing() {
+			return this.hostedRecordId !== ''
+		},
+	},
+
+	methods: {
+		/**
+		 * Re-read the page the dialog was opened from: the index page's list
+		 * when the host passed `refresh`, else the whole page.
+		 */
+		refreshHost() {
+			if (this.refresh) {
+				this.refresh()
+			} else {
+				emit('cn:page:refresh', {})
+			}
+		},
+
+		/**
+		 * @param {object} error A failed request.
+		 * @param {string} fallback The sentence to show when the answer names no error.
+		 * @return {string} The error the server answered, or the fallback.
+		 */
+		requestError(error, fallback) {
+			return error?.response?.data?.error || fallback
 		},
 	},
 

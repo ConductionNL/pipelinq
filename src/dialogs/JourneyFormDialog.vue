@@ -199,7 +199,6 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { showWarning } from '@nextcloud/dialogs'
-import { emit } from '@nextcloud/event-bus'
 import { NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import DialogSaveActions from '../components/DialogSaveActions.vue'
 import { flowStatusMessage } from '../services/journeyLabels.js'
@@ -266,13 +265,7 @@ export default {
 		 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 		 */
 		journeyId() {
-			const item = this.item || {}
-			return String(item.id || item['@self']?.id || item.uuid || '')
-		},
-
-		/** @return {boolean} Whether an existing journey is being edited. */
-		isEditing() {
-			return this.journeyId !== ''
+			return this.hostedRecordId
 		},
 
 		/**
@@ -420,9 +413,10 @@ export default {
 				this.status = this.pick(this.statusOptions, journey.status)
 				this.flowMessage = flowStatusMessage(journey, this.t)
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					|| this.t('pipelinq', 'Could not load this journey.')
+				this.error = this.requestError(
+					e,
+					this.t('pipelinq', 'Could not load this journey.'),
+				)
 			}
 		},
 
@@ -461,16 +455,13 @@ export default {
 				if (flowMessage) {
 					showWarning(flowMessage)
 				}
-				if (this.refresh) {
-					this.refresh()
-				} else {
-					emit('cn:page:refresh', {})
-				}
+				this.refreshHost()
 				this.close()
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					|| this.t('pipelinq', 'Could not save this journey.')
+				this.error = this.requestError(
+					e,
+					this.t('pipelinq', 'Could not save this journey.'),
+				)
 			} finally {
 				this.saving = false
 			}

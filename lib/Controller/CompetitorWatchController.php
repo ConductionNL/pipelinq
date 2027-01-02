@@ -34,13 +34,14 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\Support\CompetitorWatchSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * Watch events, and a manual run.
@@ -64,7 +65,7 @@ class CompetitorWatchController extends Controller {
 	 * @param CompetitorWatchServiceInterface $watches The watch service.
 	 * @param WatchEventStoreInterface $events The event store.
 	 * @param ConnectorEgressInterface $egress Whether an egress source is configured at all.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
@@ -74,7 +75,7 @@ class CompetitorWatchController extends Controller {
 		private readonly CompetitorWatchServiceInterface $watches,
 		private readonly WatchEventStoreInterface $events,
 		private readonly ConnectorEgressInterface $egress,
-		private readonly CrmPrivilegeCheck $privilege,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -88,12 +89,8 @@ class CompetitorWatchController extends Controller {
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function index(): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$configured = $this->egress->isConfigured(configKey: CompetitorWatchSettings::SOURCE_KEY);
 		$reason = '';
 		if ($configured === false) {
@@ -121,18 +118,14 @@ class CompetitorWatchController extends Controller {
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-event-is-written-once-per-watch-and-url
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function run(string $id): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$watch = $this->watches->watch(id: $id);
 		if ($watch === null) {
 			return new JSONResponse(['error' => 'No such watch'], Http::STATUS_NOT_FOUND);
 		}
 
-		$uid = $this->privilege->actingUserId();
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
 
 		return new JSONResponse($this->watches->runOne(watch: $watch, actingUserId: $uid));
 	}//end run()

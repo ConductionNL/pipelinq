@@ -33,12 +33,13 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\Contracts\CampaignReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\CampaignServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LandingPageProvisioningServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * CampaignController: the campaign report and the landing page action.
@@ -91,7 +92,7 @@ class CampaignController extends Controller {
 	 * @param CampaignReportServiceInterface $report The aggregate report.
 	 * @param CampaignServiceInterface $campaigns Mints the campaign value and checks the vocabulary.
 	 * @param LandingPageProvisioningServiceInterface $landingPages The Portaliq hand-off.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 	 */
@@ -101,7 +102,7 @@ class CampaignController extends Controller {
 		private readonly CampaignReportServiceInterface $report,
 		private readonly CampaignServiceInterface $campaigns,
 		private readonly LandingPageProvisioningServiceInterface $landingPages,
-		private readonly CrmPrivilegeCheck $privilege,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -118,12 +119,8 @@ class CampaignController extends Controller {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function vocabularies(): JSONResponse {
-		$denied = $this->privilege->refusal();
-		if ($denied !== null) {
-			return $denied;
-		}
-
 		return new JSONResponse($this->campaigns->vocabularies());
 	}//end vocabularies()
 
@@ -142,6 +139,7 @@ class CampaignController extends Controller {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function create(): JSONResponse {
 		return $this->write(id: null);
 	}//end create()
@@ -156,6 +154,7 @@ class CampaignController extends Controller {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function update(string $id): JSONResponse {
 		return $this->write(id: $id);
 	}//end update()
@@ -172,8 +171,9 @@ class CampaignController extends Controller {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function report(string $id, ?string $from = null, ?string $to = null): JSONResponse {
-		return ($this->privilege->refusal() ?? self::reportResponse(record: $this->report->forCampaign(campaignId: $id, from: $from, to: $to)));
+		return self::reportResponse(record: $this->report->forCampaign(campaignId: $id, from: $from, to: $to));
 	}//end report()
 
 	/**
@@ -207,9 +207,9 @@ class CampaignController extends Controller {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-creates-its-landing-page-in-portaliq
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function createLandingPage(string $id, string $portal = '', string $route = ''): JSONResponse {
-		return ($this->privilege->refusal()
-			?? self::landingPageResponse(result: $this->landingPages->createFor(campaignId: $id, portal: $portal, route: $route)));
+		return self::landingPageResponse(result: $this->landingPages->createFor(campaignId: $id, portal: $portal, route: $route));
 	}//end createLandingPage()
 
 	/**
@@ -239,15 +239,10 @@ class CampaignController extends Controller {
 	 * @return JSONResponse The saved campaign, or the refusal.
 	 */
 	private function write(?string $id): JSONResponse {
-		$denied = $this->privilege->refusal();
-		if ($denied !== null) {
-			return $denied;
-		}
-
 		$body = $this->request->getParams();
 		unset($body['id'], $body['_route'], $body['createdBy'], $body['utmCampaign']);
 
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 
 		$result = $this->campaigns->save(payload: $body, id: $id, uid: $uid);
 

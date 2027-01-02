@@ -27,9 +27,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\AnalyticsController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\AnalyticsService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -128,9 +131,17 @@ class CrmAccessGroupsScenarioTest extends TestCase {
 		$controller = new AnalyticsController(
 			request: $request,
 			analyticsService: $analytics,
-			privilege: new CrmPrivilegeCheck(userSession: $session, policy: new ObjectOwnerAccessPolicy(groupManager: $groupManager, appConfig: $appConfig)),
 			logger: $this->createMock(type: LoggerInterface::class),
 		);
+
+		// As a request runs it: the CRM privilege middleware first, with the real check and policy.
+		$check = new CrmPrivilegeCheck(userSession: $session, policy: new ObjectOwnerAccessPolicy(groupManager: $groupManager, appConfig: $appConfig));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $this->createStub(type: IL10N::class));
+		try {
+			$middleware->beforeController($controller, 'overview');
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, 'overview', $refused);
+		}
 
 		return $controller->overview();
 	}//end overviewFor()

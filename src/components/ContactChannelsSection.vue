@@ -80,7 +80,7 @@
 					<NcButton
 						variant="tertiary"
 						:data-testid="'add-' + group.type + '-button'"
-						@click="openEmailPhoneModal(group.type, null)">
+						@click="openEditor(group.type, null)">
 						<template #icon>
 							<Plus :size="18" />
 						</template>
@@ -97,40 +97,74 @@
 						v-for="(entry, index) in group.entries"
 						:key="group.type + '-' + index"
 						class="contact-channels-section__row">
-						<span class="contact-channels-section__kind">{{
-							kindLabel(entry.kind)
-						}}</span>
-						<a
-							:href="group.scheme + entry.value"
-							class="contact-channels-section__value"
-							>{{ entry.value }}</a
-						>
-						<CtiClickToDialButton
-							v-if="group.type === 'phone' && dialNumber(entry.value)"
-							:targetNumber="dialNumber(entry.value)"
-							:showNumber="false" />
-						<Star
-							v-if="entry.primary"
-							:size="16"
-							:title="t('pipelinq', 'Primary')" />
-						<CheckCircle
-							v-if="entry.verified"
-							:size="16"
-							:title="t('pipelinq', 'Verified')" />
-						<NcButton
-							v-if="group.type === 'email'"
-							variant="tertiary"
-							data-testid="write-email-button"
-							@click="writeEmailTo = entry.value">
-							<template #icon>
-								<EmailEditOutline :size="16" />
-							</template>
-							{{ t('pipelinq', 'Write email') }}
-						</NcButton>
+						<template v-if="group.type === 'social'">
+							<span class="contact-channels-section__kind">{{
+								networkLabel(entry.network)
+							}}</span>
+							<a
+								v-if="entry.url"
+								:href="entry.url"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="contact-channels-section__value"
+								>{{ entry.handle || entry.url }}</a
+							>
+							<span v-else class="contact-channels-section__value">{{
+								entry.handle
+							}}</span>
+							<CheckCircle
+								v-if="entry.verified"
+								:size="16"
+								:title="t('pipelinq', 'Verified')" />
+							<span
+								v-if="entry.followedByUs"
+								class="contact-channels-section__badge"
+								>{{ t('pipelinq', 'Followed by us') }}</span
+							>
+							<span
+								v-if="entry.followsUs"
+								class="contact-channels-section__badge"
+								>{{ t('pipelinq', 'Follows us') }}</span
+							>
+						</template>
+						<template v-else>
+							<span class="contact-channels-section__kind">{{
+								kindLabel(entry.kind)
+							}}</span>
+							<a
+								:href="group.scheme + entry.value"
+								class="contact-channels-section__value"
+								>{{ entry.value }}</a
+							>
+							<CtiClickToDialButton
+								v-if="
+									group.type === 'phone' && dialNumber(entry.value)
+								"
+								:targetNumber="dialNumber(entry.value)"
+								:showNumber="false" />
+							<Star
+								v-if="entry.primary"
+								:size="16"
+								:title="t('pipelinq', 'Primary')" />
+							<CheckCircle
+								v-if="entry.verified"
+								:size="16"
+								:title="t('pipelinq', 'Verified')" />
+							<NcButton
+								v-if="group.type === 'email'"
+								variant="tertiary"
+								data-testid="write-email-button"
+								@click="writeEmailTo = entry.value">
+								<template #icon>
+									<EmailEditOutline :size="16" />
+								</template>
+								{{ t('pipelinq', 'Write email') }}
+							</NcButton>
+						</template>
 						<NcButton
 							variant="tertiary"
 							:aria-label="t('pipelinq', 'Edit')"
-							@click="openEmailPhoneModal(group.type, index)">
+							@click="openEditor(group.type, index)">
 							<template #icon>
 								<Pencil :size="16" />
 							</template>
@@ -139,77 +173,6 @@
 							variant="tertiary"
 							:aria-label="t('pipelinq', 'Remove')"
 							@click="removeEntry(group.list, index)">
-							<template #icon>
-								<Delete :size="16" />
-							</template>
-						</NcButton>
-					</li>
-				</ul>
-			</section>
-
-			<section class="contact-channels-section__group">
-				<div class="contact-channels-section__group-header">
-					<h4>{{ t('pipelinq', 'Social profiles') }}</h4>
-					<NcButton
-						variant="tertiary"
-						data-testid="add-social-button"
-						@click="openSocialModal(null)">
-						<template #icon>
-							<Plus :size="18" />
-						</template>
-						{{ t('pipelinq', 'Add') }}
-					</NcButton>
-				</div>
-				<p
-					v-if="socialProfiles.length === 0"
-					class="contact-channels-section__empty">
-					{{ t('pipelinq', 'No social profiles yet.') }}
-				</p>
-				<ul v-else class="contact-channels-section__list">
-					<li
-						v-for="(profile, index) in socialProfiles"
-						:key="'social-' + index"
-						class="contact-channels-section__row">
-						<span class="contact-channels-section__kind">{{
-							networkLabel(profile.network)
-						}}</span>
-						<a
-							v-if="profile.url"
-							:href="profile.url"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="contact-channels-section__value"
-							>{{ profile.handle || profile.url }}</a
-						>
-						<span v-else class="contact-channels-section__value">{{
-							profile.handle
-						}}</span>
-						<CheckCircle
-							v-if="profile.verified"
-							:size="16"
-							:title="t('pipelinq', 'Verified')" />
-						<span
-							v-if="profile.followedByUs"
-							class="contact-channels-section__badge"
-							>{{ t('pipelinq', 'Followed by us') }}</span
-						>
-						<span
-							v-if="profile.followsUs"
-							class="contact-channels-section__badge"
-							>{{ t('pipelinq', 'Follows us') }}</span
-						>
-						<NcButton
-							variant="tertiary"
-							:aria-label="t('pipelinq', 'Edit')"
-							@click="openSocialModal(index)">
-							<template #icon>
-								<Pencil :size="16" />
-							</template>
-						</NcButton>
-						<NcButton
-							variant="tertiary"
-							:aria-label="t('pipelinq', 'Remove')"
-							@click="removeEntry('socialProfiles', index)">
 							<template #icon>
 								<Delete :size="16" />
 							</template>
@@ -451,10 +414,11 @@ export default {
 		},
 
 		/**
-		 * The e-mail and phone groups of the full look, each with its entries,
-		 * its words, the list it removes from and the link scheme of a row.
+		 * The e-mail, phone and social profile groups of the full look, each
+		 * with its entries, its words, the list it removes from and the link
+		 * scheme of a row (a social profile links to its own url).
 		 *
-		 * @return {Array<object>} The two groups, e-mail first.
+		 * @return {Array<object>} The three groups, e-mail first.
 		 * @spec openspec/specs/contact-channel-details/spec.md#requirement-detail-pages-display-channels-as-a-linked-list-with-kind-chips
 		 */
 		channelGroups() {
@@ -474,6 +438,14 @@ export default {
 					entries: this.phones,
 					heading: t('pipelinq', 'Phones'),
 					empty: t('pipelinq', 'No phone numbers yet.'),
+				},
+				{
+					type: 'social',
+					list: 'socialProfiles',
+					scheme: '',
+					entries: this.socialProfiles,
+					heading: t('pipelinq', 'Social profiles'),
+					empty: t('pipelinq', 'No social profiles yet.'),
 				},
 			]
 		},
@@ -653,6 +625,22 @@ export default {
 				channelType,
 				index,
 				entry: index === null ? null : list[index],
+			}
+		},
+
+		/**
+		 * Open the modal that edits an entry of a group, or adds one.
+		 *
+		 * @param {string} channelType 'email', 'phone' or 'social'.
+		 * @param {number|null} index The entry index to edit, or null to add.
+		 * @return {void}
+		 * @spec openspec/specs/contact-channel-details/spec.md#requirement-channels-are-added-edited-and-removed-through-dedicated-modals
+		 */
+		openEditor(channelType, index) {
+			if (channelType === 'social') {
+				this.openSocialModal(index)
+			} else {
+				this.openEmailPhoneModal(channelType, index)
 			}
 		},
 

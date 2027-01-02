@@ -25,12 +25,10 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\SearchConsoleController;
 use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
  * The search queries endpoint reads its window, limit and property from the query.
@@ -42,11 +40,10 @@ final class SearchConsoleControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $query     The request query.
 	 * @param array<int, mixed>    $asked     Receives the arguments the report got.
-	 * @param bool                 $privileged Whether the session user holds the CRM privilege.
 	 *
 	 * @return SearchConsoleController
 	 */
-	private function controller(array $query, array &$asked, bool $privileged = true): SearchConsoleController {
+	private function controller(array $query, array &$asked): SearchConsoleController {
 		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default)
@@ -64,21 +61,11 @@ final class SearchConsoleControllerTest extends TestCase {
 		$importer->method('hasKey')->willReturn(true);
 		$importer->method('properties')->willReturn(['sc-domain:example.org']);
 
-		$user = $this->createMock(type: IUser::class);
-		$user->method('getUID')->willReturn('manager');
-		$session = $this->createMock(type: IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-		$policy = $this->createConfiguredMock(
-			type: ObjectOwnerAccessPolicy::class,
-			configuration: ['isPrivileged' => $privileged, 'mayAccess' => $privileged]
-		);
-
 		return new SearchConsoleController(
 			appName: 'pipelinq',
 			request: $request,
 			report: $report,
 			importer: $importer,
-			privilege: new CrmPrivilegeCheck(userSession: $session, policy: $policy)
 		);
 	}//end controller()
 
@@ -112,15 +99,13 @@ final class SearchConsoleControllerTest extends TestCase {
 	}//end testAnEmptyQueryAsksForTheDefaults()
 
 	/**
-	 * A user without the CRM privilege is refused and the report is not asked.
+	 * The action is marked for the CRM privilege, which CrmPrivilegeMiddleware enforces before it runs.
 	 *
 	 * @return void
 	 */
-	public function testAUserWithoutThePrivilegeIsRefused(): void {
-		$asked    = ['untouched'];
-		$response = $this->controller(query: [], asked: $asked, privileged: false)->index();
+	public function testTheActionIsMarkedForTheCrmPrivilege(): void {
+		$marker = (new ReflectionMethod(objectOrMethod: SearchConsoleController::class, method: 'index'))->getAttributes(name: CrmPrivileged::class);
 
-		$this->assertSame(expected: ['untouched'], actual: $asked);
-		$this->assertGreaterThanOrEqual(minimum: 400, actual: $response->getStatus());
-	}//end testAUserWithoutThePrivilegeIsRefused()
+		$this->assertCount(expectedCount: 1, haystack: $marker);
+	}//end testTheActionIsMarkedForTheCrmPrivilege()
 }//end class

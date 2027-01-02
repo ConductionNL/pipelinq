@@ -25,7 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ProspectDiscoveryServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -43,33 +43,27 @@ class ProspectController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param ProspectDiscoveryServiceInterface $discoveryService The discovery service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param IL10N $l10n The localization service.
 	 */
 	public function __construct(
 		IRequest $request,
 		private ProspectDiscoveryServiceInterface $discoveryService,
-		private CrmPrivilegeCheck $privilege,
 		private IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
-	 * Get prospect results based on configured ICP.
+	 * Get prospect results based on configured ICP. Prospects and leads are
+	 * customer data, so only CRM staff ask; admins bypass.
 	 *
 	 * @return JSONResponse The prospect results.
 	 *
 	 * @NoAdminRequired
 	 * @spec            openspec/changes/reverse-2026-05-26-be-prospect/tasks.md#task-1
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function index(): JSONResponse {
-		// Prospects and leads are customer data. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$refresh = $this->request->getParam(key: 'refresh', default: 'false') === 'true';
 		// The top 10 by default (the dashboard widget); 0 returns every prospect.
 		$limit = (string)$this->request->getParam(key: 'limit', default: '10');

@@ -129,7 +129,6 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcDateTimePickerNative,
@@ -194,13 +193,7 @@ export default {
 		 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 		 */
 		campaignId() {
-			const item = this.item || {}
-			return String(item.id || item['@self']?.id || item.uuid || '')
-		},
-
-		/** @return {boolean} Whether an existing campaign is being edited. */
-		isEditing() {
-			return this.campaignId !== ''
+			return this.hostedRecordId
 		},
 
 		/**
@@ -242,9 +235,10 @@ export default {
 				this.sources = vocabularies.sources
 				this.mediums = vocabularies.mediums
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					|| this.t('pipelinq', 'Could not load the campaign vocabulary.')
+				this.error = this.requestError(
+					e,
+					this.t('pipelinq', 'Could not load the campaign vocabulary.'),
+				)
 			}
 
 			if (this.isEditing) {
@@ -280,9 +274,10 @@ export default {
 				this.budget =
 					row.budgetEur === undefined ? '' : String(row.budgetEur)
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					|| this.t('pipelinq', 'Could not load this campaign.')
+				this.error = this.requestError(
+					e,
+					this.t('pipelinq', 'Could not load this campaign.'),
+				)
 			}
 		},
 
@@ -318,11 +313,7 @@ export default {
 					return
 				}
 				if (this.isEditing) {
-					if (this.refresh) {
-						this.refresh()
-					} else {
-						emit('cn:page:refresh', {})
-					}
+					this.refreshHost()
 					this.close()
 					return
 				}
@@ -333,9 +324,10 @@ export default {
 				this.close()
 				this.$router.push({ name: 'CampaignDetail', params: { id } })
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					|| this.t('pipelinq', 'Could not save the campaign.')
+				this.error = this.requestError(
+					e,
+					this.t('pipelinq', 'Could not save the campaign.'),
+				)
 			} finally {
 				this.saving = false
 			}

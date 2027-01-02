@@ -27,16 +27,21 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactSyncServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ContactSyncSettingsServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
  * Controller for contact synchronization.
+ *
+ * Every action is marked #[CrmPrivileged]: contact sync reaches address books
+ * and external directories, a CRM capability, not an any-authenticated-user
+ * one. Admins bypass.
  *
  * @spec openspec/specs/contacts-sync/spec.md#requirement-write-back-sync-mvp
  */
@@ -47,7 +52,7 @@ class ContactSyncController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param ContactSyncServiceInterface $contactSyncService The contact sync service.
 	 * @param ContactSyncSettingsServiceInterface $syncSettings The user's write-back switch.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 * @param IL10N $l10n The localization service.
 	 * @param LoggerInterface $logger The logger.
 	 */
@@ -55,7 +60,7 @@ class ContactSyncController extends Controller {
 		IRequest $request,
 		private ContactSyncServiceInterface $contactSyncService,
 		private ContactSyncSettingsServiceInterface $syncSettings,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
 	) {
@@ -72,12 +77,8 @@ class ContactSyncController extends Controller {
 	 *
 	 * @spec openspec/specs/contact-person-page-as-board/spec.md#requirement-the-contact-page-shows-its-address-book-card
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function status(): JSONResponse {
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$uid = trim((string)$this->request->getParam('uid', ''));
 		try {
 			return new JSONResponse($this->contactSyncService->cardStatus(uid: $uid));
@@ -95,14 +96,8 @@ class ContactSyncController extends Controller {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function search(): JSONResponse {
-		// Contact sync reaches address books and external directories — a CRM
-		// capability, not an any-authenticated-user one. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$query = $this->request->getParam('q', '');
 		if (trim($query) === '') {
 			return new JSONResponse(['results' => []]);
@@ -125,14 +120,8 @@ class ContactSyncController extends Controller {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function import(): JSONResponse {
-		// Contact sync reaches address books and external directories — a CRM
-		// capability, not an any-authenticated-user one. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$uid = $this->request->getParam('uid', '');
 		if ($uid === '') {
 			return new JSONResponse(['error' => $this->l10n->t('Missing uid parameter')], 400);
@@ -177,14 +166,8 @@ class ContactSyncController extends Controller {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function create(): JSONResponse {
-		// Contact sync reaches address books and external directories — a CRM
-		// capability, not an any-authenticated-user one. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$objectType = $this->request->getParam('objectType', 'client');
 		$object = $this->request->getParam('object', []);
 
@@ -224,15 +207,9 @@ class ContactSyncController extends Controller {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function writeBack(): JSONResponse {
-		// Contact sync reaches address books and external directories — a CRM
-		// capability, not an any-authenticated-user one. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 
 		// A user who turned write-back off keeps the addressbook as it is.
 		if ($this->syncSettings->writesBack(userId: $uid) === false) {

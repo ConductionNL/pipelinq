@@ -430,6 +430,7 @@ final class ContractBindings {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerNumberedAliases(context: $context);
+		$this->registerLaterNumberedAliases(context: $context);
 		$this->registerNamedContracts(context: $context);
 	}//end register()
 
@@ -450,6 +451,16 @@ final class ContractBindings {
 		$this->registerAliasesPart7(context: $context);
 		$this->registerAliasesPart8(context: $context);
 		$this->registerAliasesPart9(context: $context);
+	}//end registerNumberedAliases()
+
+	/**
+	 * Alias the contracts registered in the second run of numbered parts.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerLaterNumberedAliases(IRegistrationContext $context): void {
 		$this->registerAliasesPart10(context: $context);
 		$this->registerAliasesPart11(context: $context);
 		$this->registerAliasesPart12(context: $context);
@@ -459,7 +470,7 @@ final class ContractBindings {
 		$this->registerAliasesPart16(context: $context);
 		$this->registerAliasesPart17(context: $context);
 		$this->registerAliasesPart18(context: $context);
-	}//end registerNumberedAliases()
+	}//end registerLaterNumberedAliases()
 
 	/**
 	 * Alias the contracts registered in named groups.

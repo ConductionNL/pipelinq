@@ -30,8 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AnalyticsServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -52,13 +51,11 @@ class AnalyticsController extends Controller {
 	 *
 	 * @param IRequest $request The HTTP request.
 	 * @param AnalyticsServiceInterface $analyticsService Analytics summary service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private AnalyticsServiceInterface $analyticsService,
-		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -76,11 +73,9 @@ class AnalyticsController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['message' => 'Unauthorized'], forbidden: ['message' => 'Forbidden'])]
 	public function overview(): JSONResponse {
-		$period = $this->privilegedPeriod();
-		if ($period instanceof JSONResponse) {
-			return $period;
-		}
+		$period = $this->period();
 
 		try {
 			return new JSONResponse($this->analyticsService->getOverview(period: $period));
@@ -104,11 +99,9 @@ class AnalyticsController extends Controller {
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['message' => 'Unauthorized'], forbidden: ['message' => 'Forbidden'])]
 	public function commercial(): JSONResponse {
-		$period = $this->privilegedPeriod();
-		if ($period instanceof JSONResponse) {
-			return $period;
-		}
+		$period = $this->period();
 
 		try {
 			$filter = $this->request->getParam('filter', []);
@@ -136,12 +129,8 @@ class AnalyticsController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['message' => 'Unauthorized'], forbidden: ['message' => 'Forbidden'])]
 	public function trends(): JSONResponse {
-		$refusal = $this->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$metric = (string)$this->request->getParam('metric', '');
 		$period = (string)$this->request->getParam('period', AnalyticsServiceInterface::DEFAULT_PERIOD);
 
@@ -173,12 +162,8 @@ class AnalyticsController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['message' => 'Unauthorized'], forbidden: ['message' => 'Forbidden'])]
 	public function funnels(): JSONResponse {
-		$refusal = $this->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			return new JSONResponse($this->analyticsService->getFunnels());
 		} catch (\Throwable $e) {
@@ -187,34 +172,18 @@ class AnalyticsController extends Controller {
 	}//end funnels()
 
 	/**
-	 * The 401/403 for a caller who may not see analytics, or null.
+	 * The requested period, "month" when none is given.
 	 *
-	 * These endpoints take NO object selector — they aggregate across the
-	 * whole instance and never pass a user to the service, so there is no
-	 * object to own and nothing to scope. The question is therefore not
-	 * "may this caller see THIS record" but "may this caller see
-	 * company-wide CRM analytics at all", which is exactly what
-	 * ObjectOwnerAccessPolicy::isPrivileged answers. Admins bypass.
+	 * The privilege check runs before every endpoint, through #[CrmPrivileged]:
+	 * these endpoints aggregate across the whole instance and never pass a user
+	 * to the service, so the question is whether the caller may see company-wide
+	 * CRM analytics at all. Admins bypass.
 	 *
-	 * @return JSONResponse|null
+	 * @return string
 	 */
-	private function refusal(): ?JSONResponse {
-		return $this->privilege->refusalWith(['message' => 'Unauthorized'], ['message' => 'Forbidden']);
-	}//end refusal()
-
-	/**
-	 * The requested period for a caller who may see analytics, or the refusal.
-	 *
-	 * @return string|JSONResponse
-	 */
-	private function privilegedPeriod(): string|JSONResponse {
-		$refusal = $this->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+	private function period(): string {
 		return (string)$this->request->getParam('period', AnalyticsServiceInterface::DEFAULT_PERIOD);
-	}//end privilegedPeriod()
+	}//end period()
 
 	/**
 	 * Log a failed read and answer with the static 500.

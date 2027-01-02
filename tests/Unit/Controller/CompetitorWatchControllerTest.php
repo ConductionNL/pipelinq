@@ -27,8 +27,13 @@ use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -59,6 +64,11 @@ class CompetitorWatchControllerTest extends TestCase
     private CrmPrivilegeCheck $privilege;
 
     /**
+     * @var IUserSession&MockObject
+     */
+    private IUserSession $session;
+
+    /**
      * Build mocks.
      *
      * @return void
@@ -69,6 +79,7 @@ class CompetitorWatchControllerTest extends TestCase
         $this->events    = $this->createMock(WatchEventStoreInterface::class);
         $this->egress    = $this->createMock(ConnectorEgressInterface::class);
         $this->privilege = $this->createMock(CrmPrivilegeCheck::class);
+        $this->session   = $this->createMock(IUserSession::class);
     }//end setUp()
 
     /**
@@ -84,9 +95,29 @@ class CompetitorWatchControllerTest extends TestCase
             $this->watches,
             $this->events,
             $this->egress,
-            $this->privilege
+            $this->session
         );
     }//end controller()
+
+    /**
+     * What the CRM privilege middleware answers before an action runs, with the mocked check.
+     *
+     * @param string $method The action's method name.
+     *
+     * @return JSONResponse The refusal.
+     */
+    private function refusal(string $method): JSONResponse
+    {
+        $controller = $this->controller();
+        $middleware = new CrmPrivilegeMiddleware(check: $this->privilege, l10n: $this->createStub(IL10N::class));
+        try {
+            $middleware->beforeController($controller, $method);
+        } catch (CrmPrivilegeRefused $refused) {
+            return $middleware->afterException($controller, $method, $refused);
+        }
+
+        $this->fail(message: $method . '() must be refused before it runs.');
+    }//end refusal()
 
     /**
      * A refused caller gets the refusal and nothing is read or run.
@@ -101,8 +132,8 @@ class CompetitorWatchControllerTest extends TestCase
         $this->watches->expects($this->never())->method('watch');
         $this->watches->expects($this->never())->method('runOne');
 
-        $this->assertSame($refusal, $this->controller()->index());
-        $this->assertSame($refusal, $this->controller()->run('w1'));
+        $this->assertSame($refusal, $this->refusal('index'));
+        $this->assertSame($refusal, $this->refusal('run'));
     }//end testRefusedCallerReadsAndRunsNothing()
 
     /**
@@ -202,7 +233,7 @@ class CompetitorWatchControllerTest extends TestCase
     {
         $watch = ['id' => 'w1', 'url' => 'https://competitor.example'];
         $this->privilege->method('refusal')->willReturn(null);
-        $this->privilege->method('actingUserId')->willReturn('alice');
+        $this->session->method('getUser')->willReturn($this->createConfiguredMock(IUser::class, ['getUID' => 'alice']));
         $this->watches->method('watch')->with('w1')->willReturn($watch);
         $this->watches->expects($this->once())->method('runOne')->with($watch, 'alice')
             ->willReturn(['written' => 1]);

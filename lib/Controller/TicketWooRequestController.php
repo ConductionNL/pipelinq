@@ -32,7 +32,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -59,7 +59,6 @@ class TicketWooRequestController extends Controller {
 	 * @param IRequest                    $request      The request.
 	 * @param WooRequestConversionServiceInterface $conversion   Calls dossiq's intake.
 	 * @param MainRegisterReaderInterface          $tickets      Reads the ticket under the user's RBAC.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
@@ -67,7 +66,6 @@ class TicketWooRequestController extends Controller {
 		IRequest $request,
 		private readonly WooRequestConversionServiceInterface $conversion,
 		private readonly MainRegisterReaderInterface $tickets,
-		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -82,6 +80,7 @@ class TicketWooRequestController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['status' => 'unauthorized'], forbidden: ['status' => 'forbidden'])]
 	public function availability(string $id = ''): JSONResponse {
 		$ticket = $this->callerTicket(id: $id);
 		if ($ticket instanceof JSONResponse) {
@@ -105,6 +104,7 @@ class TicketWooRequestController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['status' => 'unauthorized'], forbidden: ['status' => 'forbidden'])]
 	public function convert(string $id = ''): JSONResponse {
 		// The same privileged-group check the case handoff uses; the ticket
 		// itself is read under the employee's OpenRegister RBAC, so a ticket
@@ -137,18 +137,13 @@ class TicketWooRequestController extends Controller {
 	}//end convert()
 
 	/**
-	 * The ticket as the caller may read it, or the 401/403, 404 or 503 that refuses it.
+	 * The ticket as the caller may read it, or the 404 or 503 that refuses it. The 401/403 comes from #[CrmPrivileged] before the endpoint runs.
 	 *
 	 * @param string $id The ticket id.
 	 *
 	 * @return array<string, mixed>|JSONResponse
 	 */
 	private function callerTicket(string $id): array|JSONResponse {
-		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			$ticket = $this->tickets->findAsCaller(schemaKey: self::TICKET, id: $id);
 		} catch (RuntimeException $e) {
