@@ -28,7 +28,7 @@ use InvalidArgumentException;
 /**
  * Grows a service's duration with the number of persons and refuses a party that is too large.
  *
- * The duration is `durationMinutes + (persons - 1) * minutesPerExtraPerson`; the service's
+ * The duration is `durationMinutes + (persons - 1) * extraMinutes`; the service's
  * buffers are added by the availability engine, not here.
  *
  * @spec openspec/specs/appointment-booking/spec.md
@@ -40,7 +40,7 @@ final class PartySlotDuration {
 	 *
 	 * @param int $durationMinutes     The service's duration for one person.
 	 * @param int $persons             How many persons come (at least one).
-	 * @param int $minutesPerExtraPerson Minutes added for every person after the first.
+	 * @param int $extraMinutes Minutes added for every person after the first.
 	 * @param int $maxPersons          The most persons one slot may hold; 0 or less means no limit.
 	 *
 	 * @return int The slot length in minutes.
@@ -49,7 +49,7 @@ final class PartySlotDuration {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public static function minutes(int $durationMinutes, int $persons, int $minutesPerExtraPerson, int $maxPersons): int {
+	public function minutes(int $durationMinutes, int $persons, int $extraMinutes, int $maxPersons): int {
 		if ($persons < 1) {
 			throw new InvalidArgumentException(message: 'At least one person is needed for an appointment.');
 		}
@@ -58,6 +58,6 @@ final class PartySlotDuration {
 			throw new InvalidArgumentException(message: 'An appointment holds at most '.$maxPersons.' persons.');
 		}
 
-		return ($durationMinutes + (($persons - 1) * max(0, $minutesPerExtraPerson)));
+		return ($durationMinutes + (($persons - 1) * max(0, $extraMinutes)));
 	}//end minutes()
 }//end class

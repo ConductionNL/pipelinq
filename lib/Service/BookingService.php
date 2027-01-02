@@ -485,10 +485,10 @@ class BookingService implements BookingServiceInterface {
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
 	 */
 	private function slotsForResources(array $service, string $date, int $persons = 1): array {
-		$duration = PartySlotDuration::minutes(
+		$duration = (new PartySlotDuration())->minutes(
 			durationMinutes: (int)($service['durationMinutes'] ?? 0),
 			persons: $persons,
-			minutesPerExtraPerson: (int)($service['minutesPerExtraPerson'] ?? 0),
+			extraMinutes: (int)($service['minutesPerExtraPerson'] ?? 0),
 			maxPersons: (int)($service['maxPersons'] ?? 0)
 		);
 		$merged = [];
