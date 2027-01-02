@@ -190,9 +190,11 @@ class WebhookProcessorJob extends TimedJob {
 		try {
 			return $this->dispatchChannel(
 				channel: (string)($row['channel'] ?? ''),
-				body: (string)($row['rawBody'] ?? ''),
-				signature: (string)($row['signature'] ?? ''),
-				providerId: (string)($row['providerId'] ?? '')
+				inbound: [
+					'rawBody' => (string)($row['rawBody'] ?? ''),
+					'signature' => (string)($row['signature'] ?? ''),
+					'providerId' => (string)($row['providerId'] ?? ''),
+				]
 			);
 		} catch (Throwable $e) {
 			return $this->dispatchFailed(row: $row, error: $e);
@@ -258,26 +260,24 @@ class WebhookProcessorJob extends TimedJob {
 	 * Dispatch a webhook to the adapter matching its channel.
 	 *
 	 * @param string $channel Channel identifier.
-	 * @param string $body Raw request body.
-	 * @param string $signature Provider signature header.
-	 * @param string $providerId Provider message identifier.
+	 * @param array{rawBody: string, signature: string, providerId: string} $inbound The raw body, the provider signature header and the message id.
 	 *
 	 * @return array<string, mixed> Adapter result (unknownChannel when unmatched).
 	 */
-	private function dispatchChannel(string $channel, string $body, string $signature, string $providerId): array {
+	private function dispatchChannel(string $channel, array $inbound): array {
 		if ($channel === 'whatsapp') {
 			return $this->whatsAppAdapter->handleInboundWebhook(
-				rawBody: $body,
-				signature: $signature,
-				providerId: $providerId,
+				rawBody: $inbound['rawBody'],
+				signature: $inbound['signature'],
+				providerId: $inbound['providerId'],
 			);
 		}
 
 		if ($channel === 'sms') {
 			return $this->smsAdapter->handleInboundWebhook(
-				rawBody: $body,
-				signature: $signature,
-				providerId: $providerId,
+				rawBody: $inbound['rawBody'],
+				signature: $inbound['signature'],
+				providerId: $inbound['providerId'],
 			);
 		}
 
