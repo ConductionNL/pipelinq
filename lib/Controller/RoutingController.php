@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RoutingServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -58,13 +58,11 @@ class RoutingController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param RoutingServiceInterface $routingService The routing service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private RoutingServiceInterface $routingService,
-		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
 	) {
 		// @PublicPage — DI constructor (not HTTP-routable). The class-level
@@ -87,14 +85,10 @@ class RoutingController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-11-skill-routing/tasks.md#task-2.2
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function getSuggestions(): JSONResponse {
-		// Routing suggestions read the assignment graph across the team — a
-		// CRM capability, not an any-authenticated-user one.
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+		// Routing suggestions read the assignment graph across the team: a CRM
+		// capability, refused to everyone else by #[CrmPrivileged] before this runs.
 		$entityType = (string)$this->request->getParam('entityType', '');
 		$entityId = (string)$this->request->getParam('entityId', '');
 		$refusal = $this->entityRefusal(entityType: $entityType, entityId: $entityId);
