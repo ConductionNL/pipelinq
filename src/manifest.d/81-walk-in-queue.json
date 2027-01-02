@@ -10,6 +10,7 @@
 				"register": "pipelinq",
 				"schema": "walkInTicket",
 				"documentationUrl": "https://pipelinq.conduction.nl",
+				"filters": ["locationId"],
 				"showAdd": false,
 				"showFormDialog": false,
 				"showViewAction": false,
