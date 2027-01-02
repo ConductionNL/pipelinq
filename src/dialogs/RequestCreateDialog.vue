@@ -58,7 +58,7 @@ pipeline and stage stay one click away under More details.
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
@@ -117,13 +117,6 @@ export default {
 
 	methods: {
 		/**
-		 * Trigger the form's own validate-then-emit flow; `@save` fires onSave.
-		 */
-		submit() {
-			this.$refs.form.onSave()
-		},
-
-		/**
 		 * Save the ticket; then open it, or stay and ask the page's lists to
 		 * read again (`cn:page:refresh`) so the new ticket shows without a
 		 * page reload.
@@ -133,31 +126,22 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-quick-actions-on-my-work-req-mw-100
 		 */
 		async onSave(formData) {
-			this.saving = true
-			try {
-				// A request, complaint or contact moment is a `ticket` with that
-				// ticketType (unify-ticket-supertype); a request when none is picked.
-				const result = await this.objectStore.saveObject('ticket', {
-					...formData,
-					ticketType: formData.ticketType || 'request',
-				})
-				if (result) {
-					this.$emit('created', result.id)
-					if (this.openAfter) {
-						this.goToDetail('TicketDetail', result.id)
-					} else {
-						showSuccess(t('pipelinq', 'The ticket is created.'))
-						emit('cn:page:refresh', {})
-						this.$emit('close')
-					}
-				} else {
-					const error = this.objectStore.getError('ticket')
-					showError(
-						error?.message || t('pipelinq', 'Failed to create request.'),
-					)
-				}
-			} finally {
-				this.saving = false
+			// A request, complaint or contact moment is a `ticket` with that
+			// ticketType (unify-ticket-supertype); a request when none is picked.
+			const result = await this.saveCreated(
+				'ticket',
+				{ ...formData, ticketType: formData.ticketType || 'request' },
+				t('pipelinq', 'Failed to create request.'),
+			)
+			if (!result) {
+				return
+			}
+			if (this.openAfter) {
+				this.goToDetail('TicketDetail', result.id)
+			} else {
+				showSuccess(t('pipelinq', 'The ticket is created.'))
+				emit('cn:page:refresh', {})
+				this.$emit('close')
 			}
 		},
 	},
