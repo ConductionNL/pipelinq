@@ -117,10 +117,8 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	#[Override]
 	public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
 		$result = $this->transfer(
-			credentials: $credentials,
-			destination: $destination,
-			remotePath: $remotePath,
-			contents: $contents
+			connection: ['credentials' => $credentials, 'destination' => $destination],
+			file: ['remotePath' => $remotePath, 'contents' => $contents]
 		);
 
 		return $this->acknowledge(result: $result);
@@ -155,17 +153,16 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	/**
 	 * Transfer the file bytes to the destination via OpenConnector.
 	 *
-	 * @param array<string, mixed> $credentials The resolved credentials.
-	 * @param array<string, mixed> $destination The destination configuration.
-	 * @param string $remotePath The remote object key/path.
-	 * @param string $contents The bytes to write.
+	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $connection The resolved credentials and destination.
+	 * @param array{remotePath: string, contents: string} $file The remote object key/path and the bytes to write.
 	 *
 	 * @return array<string, mixed> The transfer result metadata.
 	 *
 	 * @throws RuntimeException When OpenConnector is unavailable or the write fails.
 	 */
-	protected function transfer(array $credentials, array $destination, string $remotePath, string $contents): array {
-		return self::resultOrPath(result: $this->uploadService()->put($credentials, $destination, $remotePath, $contents), remotePath: $remotePath);
+	protected function transfer(array $connection, array $file): array {
+		$put = $this->uploadService()->put($connection['credentials'], $connection['destination'], $file['remotePath'], $file['contents']);
+		return self::resultOrPath(result: $put, remotePath: $file['remotePath']);
 	}//end transfer()
 
 	/**
