@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\ReplayConsentToIntegriqJob;
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
@@ -56,7 +57,7 @@ class ReplayConsentToIntegriqJobTest extends TestCase {
 		$consent = new ConsentService($container, $appConfig, $logger, FakeIntegriq::client($appConfig, $integriq), new ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 
 		$integriq->changeMode = FakeIntegriq::MODE_THROW;
-		$consent->recordOptOut('c-1', 'sms', 'keyword-stop', 'STOP');
+		$consent->recordOptOut(subject: new ConsentSubject(contactId: 'c-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'STOP']);
 		self::assertCount(1, $store->ofSchema('messagingConsentRecord'));
 		self::assertSame([], $integriq->rows);
 

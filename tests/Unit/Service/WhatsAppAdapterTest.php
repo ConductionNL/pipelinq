@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\DeliveryCostRecorder;
 use OCA\Pipelinq\Service\DeliveryWebhook;
@@ -696,14 +697,7 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with(
-				$this->equalTo('c-gert'),
-				$this->equalTo('whatsapp'),
-				$this->equalTo('keyword-stop'),
-				$this->stringContains('STOP'),
-				$this->anything(),
-				$this->equalTo('+31611119999'),
-			)
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo('c-gert'))->evaluate($subject->contactId, '', true) && ($this->equalTo('whatsapp'))->evaluate($subject->channel, '', true) && ($this->equalTo('+31611119999'))->evaluate($subject->address, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('keyword-stop'))->evaluate(($grounds['source']), '', true) && ($this->stringContains('STOP'))->evaluate(($grounds['evidence']), '', true) && ($this->anything())->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)))
 			->willReturn(['store' => 'integriq']);
 		$this->contactmoments->expects($this->never())->method('recordInboundFromUnknownNumber');
 
@@ -759,14 +753,7 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with(
-				$this->equalTo(''),
-				$this->equalTo('whatsapp'),
-				$this->equalTo('keyword-stop'),
-				$this->anything(),
-				$this->anything(),
-				$this->equalTo('+31699990000'),
-			)
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo(''))->evaluate($subject->contactId, '', true) && ($this->equalTo('whatsapp'))->evaluate($subject->channel, '', true) && ($this->equalTo('+31699990000'))->evaluate($subject->address, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('keyword-stop'))->evaluate(($grounds['source']), '', true) && ($this->anything())->evaluate(($grounds['evidence']), '', true) && ($this->anything())->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)))
 			->willReturn(['store' => 'integriq']);
 		$this->contactmoments->expects($this->never())->method('recordInboundFromUnknownNumber');
 
@@ -843,14 +830,7 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->consentService->expects($this->never())->method('recordOptOut');
 		$this->consentService->expects($this->once())
 			->method('recordOptIn')
-			->with(
-				'c-gert',
-				'whatsapp',
-				'chat-reply',
-				'Inbound WhatsApp body "START" matched opt-in keyword',
-				'consent',
-				'+31611119999'
-			);
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo('c-gert'))->evaluate($subject->contactId, '', true) && ($this->equalTo('whatsapp'))->evaluate($subject->channel, '', true) && ($this->equalTo('+31611119999'))->evaluate($subject->address, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('chat-reply'))->evaluate(($grounds['source']), '', true) && ($this->equalTo('Inbound WhatsApp body "START" matched opt-in keyword'))->evaluate(($grounds['evidence']), '', true) && ($this->equalTo('consent'))->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)));
 
 		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'START'), 'sha256=ok', 'prov-1');
 

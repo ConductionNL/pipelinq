@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Tests\Integration;
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
@@ -191,7 +192,10 @@ class WhatsAppSendFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testSendBlockedByConsent(): void {
-		$this->consentService->recordOptOut('contact-1', 'whatsapp', 'admin-override', 'admin');
+		$this->consentService->recordOptOut(
+			subject: new ConsentSubject(contactId: 'contact-1', channel: 'whatsapp', address: ''),
+			grounds: ['source' => 'admin-override', 'evidence' => 'admin']
+		);
 
 		$result = $this->adapter->send(
 			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],

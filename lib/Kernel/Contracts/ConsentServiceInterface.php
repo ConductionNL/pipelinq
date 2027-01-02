@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
+
 /**
  * Contract of ConsentService.
  *
@@ -62,50 +64,28 @@ interface ConsentServiceInterface {
 	/**
 	 * Append an `opted-in` consent record.
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $channel `whatsapp` or `sms`.
-	 * @param string $source Enum value (webform / chat-reply / ...).
-	 * @param string $evidence Free-text audit-trail evidence.
-	 * @param string $legalBasis GDPR legal basis (consent / legitimate-interest / ...).
-	 * @param string $address The number the wish is for; looked up when empty.
+	 * @param ConsentSubject $subject The contact, the channel and the number (looked up when empty).
+	 * @param array{source: string, evidence: string, legalBasis?: string} $grounds Source, evidence and legal basis.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	public function recordOptIn(
-		string $contactId,
-		string $channel,
-		string $source,
-		string $evidence,
-		string $legalBasis = 'consent',
-		string $address = '',
-	): ?array;
+	public function recordOptIn(ConsentSubject $subject, array $grounds): ?array;
 
 	/**
 	 * Append an `opted-out` consent record.
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $channel `whatsapp` or `sms`.
-	 * @param string $source Enum value (keyword-stop / admin-override / ...).
-	 * @param string $evidence Free-text audit-trail evidence.
-	 * @param string $legalBasis GDPR legal basis (consent / legitimate-interest / ...).
-	 * @param string $address The number the wish is for; looked up when empty.
+	 * @param ConsentSubject $subject The contact, the channel and the number (looked up when empty).
+	 * @param array{source: string, evidence: string, legalBasis?: string} $grounds Source, evidence and legal basis.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	public function recordOptOut(
-		string $contactId,
-		string $channel,
-		string $source,
-		string $evidence,
-		string $legalBasis = 'consent',
-		string $address = '',
-	): ?array;
+	public function recordOptOut(ConsentSubject $subject, array $grounds): ?array;
 
 	/**
 	 * Replay to integriq the fallback records written after the cutover.
