@@ -12,9 +12,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\ContractSigningController;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Portal\ContractSigningOffer;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -28,24 +29,24 @@ class ContractSigningControllerTest extends TestCase {
 	/** @var ContractSigningOffer&MockObject */
 	private ContractSigningOffer $offer;
 
-	/** @var CrmPrivilegeCheck&MockObject */
-	private CrmPrivilegeCheck $privilege;
+	/** @var IUserSession&MockObject */
+	private IUserSession $session;
 
 	protected function setUp(): void {
 		$this->offer     = $this->createMock(ContractSigningOffer::class);
-		$this->privilege = $this->createMock(CrmPrivilegeCheck::class);
+		$this->session   = $this->createMock(IUserSession::class);
 	}
 
 	private function controller(): ContractSigningController {
 		return new ContractSigningController(
 			request: $this->createMock(IRequest::class),
 			offer: $this->offer,
-			privilege: $this->privilege,
+			userSession: $this->session,
 		);
 	}
 
 	public function testNoSessionUserIsRefused(): void {
-		$this->privilege->method('actingUserId')->willReturn('');
+		$this->session->method('getUser')->willReturn(null);
 		$this->offer->expects($this->never())->method('offerAs');
 
 		$this->assertSame(401, $this->controller()->offerSignature(id: 'k1')->getStatus());
@@ -66,7 +67,7 @@ class ContractSigningControllerTest extends TestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('outcomes')]
 	public function testTheOfferOutcomeIsTheStatus(string $outcome, int $status): void {
-		$this->privilege->method('actingUserId')->willReturn('anna');
+		$this->session->method('getUser')->willReturn($this->createConfiguredMock(IUser::class, ['getUID' => 'anna']));
 		$this->offer->expects($this->once())->method('offerAs')->with('anna', 'k1')->willReturn(['status' => $outcome]);
 
 		$response = $this->controller()->offerSignature(id: 'k1');
