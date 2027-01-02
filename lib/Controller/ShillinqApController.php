@@ -118,7 +118,7 @@ class ShillinqApController extends Controller {
 			return new JSONResponse(['error' => 'Expense not found.'], 404);
 		}
 
-		return $this->redispatch(register: $register, schema: $schema, id: $id, expense: $expense);
+		return $this->redispatch(target: ['register' => $register, 'schema' => $schema, 'id' => $id], expense: $expense);
 	}//end retry()
 
 	/**
@@ -141,14 +141,12 @@ class ShillinqApController extends Controller {
 	/**
 	 * Re-dispatch a failed expense and record the outcome.
 	 *
-	 * @param string               $register The register id.
-	 * @param string               $schema   The schema id.
-	 * @param string               $id       The expense UUID.
-	 * @param array<string, mixed> $expense  The expense data.
+	 * @param array{register: string, schema: string, id: string} $target  The register id, schema id and expense UUID.
+	 * @param array<string, mixed>                                $expense The expense data.
 	 *
 	 * @return JSONResponse
 	 */
-	private function redispatch(string $register, string $schema, string $id, array $expense): JSONResponse {
+	private function redispatch(array $target, array $expense): JSONResponse {
 		// Only failed entries may be retried (REQ-AP-003 Scenario 11).
 		if (($expense['apSyncStatus'] ?? null) !== 'failed') {
 			return new JSONResponse(
@@ -159,11 +157,11 @@ class ShillinqApController extends Controller {
 
 		// Reset to pending before re-dispatch (REQ-AP-003 Scenario 11).
 		$expense['apSyncStatus'] = 'pending';
-		$this->saveObjectData(register: $register, schema: $schema, uuid: $id, data: $expense);
+		$this->saveObjectData(register: $target['register'], schema: $target['schema'], uuid: $target['id'], data: $expense);
 
-		$outcome = $this->dispatchExpense(expense: $expense, id: $id);
+		$outcome = $this->dispatchExpense(expense: $expense, id: $target['id']);
 		$expense = $this->withRetryOutcome(expense: $expense, outcome: $outcome);
-		$this->saveObjectData(register: $register, schema: $schema, uuid: $id, data: $expense);
+		$this->saveObjectData(register: $target['register'], schema: $target['schema'], uuid: $target['id'], data: $expense);
 
 		return $this->retryResponse(expense: $expense);
 	}//end redispatch()
