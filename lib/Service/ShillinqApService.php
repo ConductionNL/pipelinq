@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-003
  */
 class ShillinqApService implements ShillinqApServiceInterface {
+	use DispatchesShillinqApproval;
+
 	/**
 	 * CloudEvents type for an approved expense.
 	 *
@@ -70,23 +72,6 @@ class ShillinqApService implements ShillinqApServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Whether AP dispatch is enabled.
-	 *
-	 * True when the Shillinq app is installed on this server. Nobody types a
-	 * webhook URL: the event travels internally through OpenRegister's
-	 * WebhookService, so detecting Shillinq is all the configuration there is.
-	 * Without Shillinq the listeners no-op silently.
-	 *
-	 * @return bool True when Shillinq is installed.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
-	 */
-	#[Override]
-	public function shouldDispatch(): bool {
-		return $this->integrations->shillinq()['installed'] === true;
-	}//end shouldDispatch()
-
-	/**
 	 * Dispatch an expense approval event to the Shillinq AP webhook.
 	 *
 	 * @param array<string, mixed> $expense The expense object data (must contain uuid + amount).
@@ -99,12 +84,12 @@ class ShillinqApService implements ShillinqApServiceInterface {
 	 */
 	#[Override]
 	public function dispatchApEvent(array $expense, string $approvedBy, string $approvedAt): bool {
-		if ($this->shouldDispatch() === false) {
-			return false;
-		}
-
-		$payload = $this->buildApPayload(expense: $expense, approval: new ShillinqApproval(approvedBy: $approvedBy, approvedAt: $approvedAt));
-		return $this->cloudEvents()->dispatch(cloudEvent: $payload, handOff: 'AP');
+		return $this->dispatchApproval(
+			payload: fn (ShillinqApproval $approval): array => $this->buildApPayload(expense: $expense, approval: $approval),
+			handOff: 'AP',
+			approvedBy: $approvedBy,
+			approvedAt: $approvedAt
+		);
 	}//end dispatchApEvent()
 
 	/**
@@ -119,21 +104,13 @@ class ShillinqApService implements ShillinqApServiceInterface {
 	 * @return array<string, mixed> The CloudEvent payload.
 	 */
 	private function buildApPayload(array $expense, ShillinqApproval $approval): array {
-		$expenseId = (string)($expense['uuid'] ?? $expense['id'] ?? '');
-		$time = $this->now();
-		if ($approval->approvedAt !== '') {
-			$time = $approval->approvedAt;
-		}
-
-		return [
-			'specversion' => '1.0',
-			'type' => self::EVENT_EXPENSE_APPROVED,
-			'source' => self::EVENT_SOURCE,
-			'id' => $expenseId,
-			'time' => $time,
-			'datacontenttype' => 'application/json',
-			'data' => $this->expenseData(expense: $expense, approval: $approval),
-		];
+		return $this->approvalEnvelope(
+			type: self::EVENT_EXPENSE_APPROVED,
+			source: self::EVENT_SOURCE,
+			id: (string)($expense['uuid'] ?? $expense['id'] ?? ''),
+			approval: $approval,
+			data: $this->expenseData(expense: $expense, approval: $approval)
+		);
 	}//end buildApPayload()
 
 	/**
@@ -163,26 +140,4 @@ class ShillinqApService implements ShillinqApServiceInterface {
 		];
 	}//end expenseData()
 
-	/**
-	 * Current UTC timestamp in ISO 8601 format.
-	 *
-	 * Public so listeners and the retry controller can stamp apSyncedAt
-	 * consistently without each coupling directly to the date-time classes.
-	 *
-	 * @return string The ISO 8601 timestamp.
-	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
-	 */
-	#[Override]
-	public function now(): string {
-		return $this->cloudEvents()->now();
-	}//end now()
-
-	/**
-	 * The shared Shillinq CloudEvent delivery on this service's container and logger.
-	 *
-	 * @return ShillinqCloudEvents The delivery.
-	 */
-	private function cloudEvents(): ShillinqCloudEvents {
-		return new ShillinqCloudEvents(container: $this->container, logger: $this->logger);
-	}//end cloudEvents()
 }//end class

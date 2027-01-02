@@ -61,18 +61,6 @@ class TouchpointService implements TouchpointServiceInterface {
 	public const SCHEMA_CONFIG_KEY = 'touchpoint_schema';
 
 	/**
-	 * The interaction kinds a touchpoint may carry.
-	 *
-	 * @var array<int, string>
-	 */
-	public const KINDS = ['click', 'visit', 'submit', 'reply', 'attend'];
-
-	/**
-	 * The contact schema a submission's touches are written on.
-	 */
-	public const CONTACT_SLUG = 'contact';
-
-	/**
 	 * The client schema a submission's touches are written on.
 	 */
 	public const CLIENT_SLUG = 'client';

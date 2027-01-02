@@ -48,6 +48,7 @@ use OCA\Pipelinq\Kernel\Contracts\NrcNotificationListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZgwRegisterAccessInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZrcClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZtcClientInterface;
+use OCA\Pipelinq\Service\Zgw\ZgwSchema;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,6 +59,13 @@ use Throwable;
  * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
  */
 class NrcNotificationListener implements NrcNotificationListenerInterface {
+	/**
+	 * The resource mapping schema this listener reads.
+	 *
+	 * @var string
+	 */
+	private const SCHEMA_MAPPING = ZgwSchema::MAPPING;
+
 	/**
 	 * Notifications MUST complete within this many milliseconds (REQ-ZGW-007).
 	 */
@@ -114,7 +122,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 		$endpointId = (string)($abonnement['endpointId'] ?? '');
 		$endpoint = null;
 		if ($endpointId !== '') {
-			$endpoint = $this->registers->find(ZgwRegisterAccessInterface::SCHEMA_ENDPOINT, $endpointId);
+			$endpoint = $this->registers->find(ZgwSchema::ENDPOINT, $endpointId);
 		}
 
 		if ($endpoint === null) {
@@ -223,7 +231,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 		}
 
 		$this->registers->save(
-			ZgwRegisterAccessInterface::SCHEMA_ABONN,
+			ZgwSchema::SUBSCRIPTION,
 			$abonnement,
 			$saveUuid
 		);
@@ -247,7 +255,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 		}
 
 		$existing = $this->registers->findAll(
-			ZgwRegisterAccessInterface::SCHEMA_MAPPING,
+			self::SCHEMA_MAPPING,
 			['zgwUrl' => $caseUrl]
 		);
 		if ($existing !== []) {
@@ -273,7 +281,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 		}
 
 		$mappings = $this->registers->findAll(
-			ZgwRegisterAccessInterface::SCHEMA_MAPPING,
+			self::SCHEMA_MAPPING,
 			['zgwUrl' => $caseUrl]
 		);
 		if ($mappings === []) {
@@ -351,7 +359,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 		}
 
 		$existing = $this->registers->findAll(
-			ZgwRegisterAccessInterface::SCHEMA_MAPPING,
+			self::SCHEMA_MAPPING,
 			['zgwUrl' => $url]
 		);
 		if ($existing !== []) {

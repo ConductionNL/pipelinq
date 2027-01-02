@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\Contracts\MailingListServiceInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\ListPage;
+use OCA\Pipelinq\Service\Support\OptInModes;
 use Override;
 
 /**
@@ -48,7 +49,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const OPT_IN_DOUBLE = 'double';
+	public const OPT_IN_DOUBLE = OptInModes::DOUBLE;
 
 	/**
 	 * Opt-in mode additionally permitting an existing customer to be
@@ -56,7 +57,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const OPT_IN_SOFT = 'soft';
+	public const OPT_IN_SOFT = OptInModes::SOFT;
 
 	/**
 	 * Default MailingList schema slug, matching the register fragment.

@@ -50,6 +50,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormIntakeServiceInterface;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -110,7 +111,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param WebFormFinder                $finder    Finds the published form for a key.
+	 * @param WebFormFinderInterface                $finder    Finds the published form for a key.
 	 * @param ContainerInterface           $container Reaches OpenRegister's FormSubmitService.
 	 * @param SystemAccountRunnerInterface         $account   The account every submit is written as.
 	 * @param LoggerInterface              $logger    Logger. Submitted personal data MUST NOT be written here.
@@ -120,7 +121,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly WebFormFinder $finder,
+		private readonly WebFormFinderInterface $finder,
 		private readonly ContainerInterface $container,
 		private readonly SystemAccountRunnerInterface $account,
 		private readonly LoggerInterface $logger,

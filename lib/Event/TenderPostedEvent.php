@@ -46,6 +46,8 @@ use OCP\EventDispatcher\Event;
  * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-006
  */
 class TenderPostedEvent extends Event {
+	use PosCloudEventEnvelope;
+
 	/**
 	 * Constructor.
 	 *
@@ -72,18 +74,6 @@ class TenderPostedEvent extends Event {
 	}//end __construct()
 
 	/**
-	 * The CloudEvents id (stable per emission; persisted on the tender for idempotency).
-	 *
-	 * @return string The event id.
-	 * @spec exclude split tender has no owning spec: the class already cites
-	 *   openspec/changes/pos-split-tender, which is ARCHIVED, so that reference
-	 *   resolves to nothing
-	 */
-	public function getEventId(): string {
-		return $this->eventId;
-	}//end getEventId()
-
-	/**
 	 * The tender object UUID.
 	 *
 	 * @return string The tender UUID.
@@ -94,30 +84,6 @@ class TenderPostedEvent extends Event {
 	public function getTenderUuid(): string {
 		return $this->tenderUuid;
 	}//end getTenderUuid()
-
-	/**
-	 * The parent transaction UUID.
-	 *
-	 * @return string The transaction UUID.
-	 * @spec exclude split tender has no owning spec: the class already cites
-	 *   openspec/changes/pos-split-tender, which is ARCHIVED, so that reference
-	 *   resolves to nothing
-	 */
-	public function getTransactionUuid(): string {
-		return $this->transactionUuid;
-	}//end getTransactionUuid()
-
-	/**
-	 * The human-readable transaction reference (e.g. TXN-2026-0001).
-	 *
-	 * @return string The reference.
-	 * @spec exclude split tender has no owning spec: the class already cites
-	 *   openspec/changes/pos-split-tender, which is ARCHIVED, so that reference
-	 *   resolves to nothing
-	 */
-	public function getTransactionReference(): string {
-		return $this->transactionReference;
-	}//end getTransactionReference()
 
 	/**
 	 * The tender type code (CASH / CARD / VOUCHER / ...).
@@ -156,18 +122,6 @@ class TenderPostedEvent extends Event {
 	}//end getGlAccount()
 
 	/**
-	 * The ISO 8601 UTC emission timestamp.
-	 *
-	 * @return string The timestamp.
-	 * @spec exclude split tender has no owning spec: the class already cites
-	 *   openspec/changes/pos-split-tender, which is ARCHIVED, so that reference
-	 *   resolves to nothing
-	 */
-	public function getEmittedAt(): string {
-		return $this->emittedAt;
-	}//end getEmittedAt()
-
-	/**
 	 * CloudEvents-shaped payload for the `nl.pipelinq.pos.tender.posted` event.
 	 *
 	 * @return array<string, mixed> The CloudEvents envelope.
@@ -176,21 +130,17 @@ class TenderPostedEvent extends Event {
 	 *   resolves to nothing
 	 */
 	public function toCloudEvent(): array {
-		return [
-			'specversion' => '1.0',
-			'type' => 'nl.pipelinq.pos.tender.posted',
-			'source' => '/apps/pipelinq/pos/tender',
-			'id' => $this->eventId,
-			'time' => $this->emittedAt,
-			'datacontenttype' => 'application/json',
-			'data' => [
+		return $this->cloudEnvelope(
+			type: 'nl.pipelinq.pos.tender.posted',
+			source: '/apps/pipelinq/pos/tender',
+			data: [
 				'tenderUuid' => $this->tenderUuid,
 				'transactionUuid' => $this->transactionUuid,
 				'transactionReference' => $this->transactionReference,
 				'tenderType' => $this->tenderTypeCode,
 				'amount' => $this->amount,
 				'glAccount' => $this->glAccount,
-			],
-		];
+			]
+		);
 	}//end toCloudEvent()
 }//end class
