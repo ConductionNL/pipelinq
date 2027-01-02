@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Kernel\Contracts\LetterLogInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Letter\LoggedLetter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -348,11 +349,13 @@ class LetterController extends Controller
     private function logLetter(LetterRun $run, ?string $path): ?string
     {
         return $this->log->log(
-            clientId: $run->clientId,
-            contactId: $run->records['contactId'],
-            ticketId: $run->records['ticketId'],
-            templateName: $run->template['name'],
-            path: $path
+            letter: new LoggedLetter(
+                clientId: $run->clientId,
+                contactId: $run->records['contactId'],
+                ticketId: $run->records['ticketId'],
+                templateName: $run->template['name'],
+                path: $path
+            )
         );
 
     }//end logLetter()

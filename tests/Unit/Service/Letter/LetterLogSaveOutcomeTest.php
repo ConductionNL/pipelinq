@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Letter;
 
 use JsonSerializable;
 use OCA\Pipelinq\Service\Letter\LetterLog;
+use OCA\Pipelinq\Service\Letter\LoggedLetter;
 use OCA\Pipelinq\Service\TicketService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -84,7 +85,7 @@ class LetterLogSaveOutcomeTest extends TestCase
         );
 
         $log = new LetterLog($tickets, $logger);
-        $this->assertNull($log->log('client-9', null, null, 'T', null));
+        $this->assertNull($log->log(new LoggedLetter('client-9', null, null, 'T', null)));
 
     }//end testAFailedSaveIsLoggedAndAnswersNull()
 
@@ -120,7 +121,7 @@ class LetterLogSaveOutcomeTest extends TestCase
 
         };
 
-        $this->assertSame('serialised-id', $this->logReturning($saved)->log('c', null, null, 'T', null));
+        $this->assertSame('serialised-id', $this->logReturning($saved)->log(new LoggedLetter('c', null, null, 'T', null)));
 
     }//end testASerialisableResultIsReadThroughJsonSerialize()
 
@@ -134,7 +135,7 @@ class LetterLogSaveOutcomeTest extends TestCase
     {
         $saved = (object) ['@self' => ['id' => 'self-id'], 'uuid' => 'uuid-id'];
 
-        $this->assertSame('self-id', $this->logReturning($saved)->log('c', null, null, 'T', null));
+        $this->assertSame('self-id', $this->logReturning($saved)->log(new LoggedLetter('c', null, null, 'T', null)));
 
     }//end testTheSelfIdIsUsedWithoutATopLevelId()
 
@@ -148,7 +149,7 @@ class LetterLogSaveOutcomeTest extends TestCase
     {
         $saved = (object) ['uuid' => 'uuid-id'];
 
-        $this->assertSame('uuid-id', $this->logReturning($saved)->log('c', null, null, 'T', null));
+        $this->assertSame('uuid-id', $this->logReturning($saved)->log(new LoggedLetter('c', null, null, 'T', null)));
 
     }//end testTheUuidIsTheLastFallback()
 
@@ -162,7 +163,7 @@ class LetterLogSaveOutcomeTest extends TestCase
     {
         $saved = (object) ['title' => 'Letter: T'];
 
-        $this->assertNull($this->logReturning($saved)->log('c', null, null, 'T', null));
+        $this->assertNull($this->logReturning($saved)->log(new LoggedLetter('c', null, null, 'T', null)));
 
     }//end testNoIdAnswersNull()
 

@@ -130,7 +130,7 @@ class LetterLogTest extends TestCase
         )->willReturn((object) ['id' => 'cm-1']);
 
         $log = new LetterLog($tickets, $this->createMock(LoggerInterface::class));
-        $this->assertSame('cm-1', $log->log('client-3', 'contact-3', null, 'T', '/p'));
+        $this->assertSame('cm-1', $log->log(new LoggedLetter('client-3', 'contact-3', null, 'T', '/p')));
 
     }//end testLogSavesThePayload()
 
