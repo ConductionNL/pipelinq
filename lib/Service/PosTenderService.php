@@ -1198,25 +1198,13 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @return array<string, mixed> The saved tender type.
 	 */
 	private function saveTenderType(string $id, array $payload): array {
-		[$register, $schema] = $this->config(schemaKey: 'posTenderType_schema');
-
-		try {
-			$saved = $this->getObjectService()->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS tender: failed to save tender type',
-				['id' => $id, 'exception' => $e->getMessage()]
-			);
-			throw new OCSBadRequestException('Failed to save tender type');
-		}
-
-		return $this->toArray(object: $saved);
+		return $this->persist(
+			schemaKey: 'posTenderType_schema',
+			id: $id,
+			payload: $payload,
+			label: 'tender type',
+			failure: static fn (): Throwable => new OCSBadRequestException('Failed to save tender type')
+		);
 	}//end saveTenderType()
 
 	/**
@@ -1230,7 +1218,28 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @psalm-suppress UnusedReturnValue One caller keeps the saved tender, the patch caller does not.
 	 */
 	private function saveTender(string $id, array $payload): array {
-		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
+		return $this->persist(
+			schemaKey: 'posTender_schema',
+			id: $id,
+			payload: $payload,
+			label: 'tender',
+			failure: static fn (): Throwable => new InvalidTenderException('Failed to save tender', statusCode: 400)
+		);
+	}//end saveTender()
+
+	/**
+	 * Save one object of a schema through OR ObjectService, logging and translating a failure.
+	 *
+	 * @param string $schemaKey The app-config key of the schema.
+	 * @param string $id The UUID (empty for create).
+	 * @param array<string, mixed> $payload The payload.
+	 * @param string $label What is saved, for the log line.
+	 * @param callable(): Throwable $failure Builds the exception thrown when the save fails.
+	 *
+	 * @return array<string, mixed> The saved object.
+	 */
+	private function persist(string $schemaKey, string $id, array $payload, string $label, callable $failure): array {
+		[$register, $schema] = $this->config(schemaKey: $schemaKey);
 
 		try {
 			$saved = $this->getObjectService()->saveObject(
@@ -1242,14 +1251,14 @@ class PosTenderService implements PosTenderServiceInterface {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'Pipelinq POS tender: failed to save tender',
+				'Pipelinq POS tender: failed to save '.$label,
 				['id' => $id, 'exception' => $e->getMessage()]
 			);
-			throw new InvalidTenderException('Failed to save tender', statusCode: 400);
+			throw $failure();
 		}
 
 		return $this->toArray(object: $saved);
-	}//end saveTender()
+	}//end persist()
 
 	/**
 	 * Fetch one tender by UUID.
