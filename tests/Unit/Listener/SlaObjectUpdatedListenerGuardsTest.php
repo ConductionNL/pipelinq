@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
@@ -394,7 +395,7 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 			->with($this->anything(), 'resolution', $this->isInstanceOf(className: \DateTimeImmutable::class))
 			->willReturnCallback(static fn (array $status): array => $status + ['resolvedMarked' => true]);
 		$this->engine->expects($this->once())->method('executeEscalations')
-			->with(['id' => 'p1', 'pauseConditions' => ['awaiting_customer']], 'request', 'ticket-1', $this->anything(), $this->anything(), 1)
+			->with(['id' => 'p1', 'pauseConditions' => ['awaiting_customer']], $this->callback(static fn (SlaEscalationRun $run): bool => $run->object->type === 'request' && $run->object->id === 'ticket-1' && $run->alreadyFired === 1))
 			->willReturn(['level' => 2, 'eventIds' => ['e2']]);
 		$this->engine->expects($this->never())->method('pauseTimer');
 

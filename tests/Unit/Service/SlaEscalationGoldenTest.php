@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
+use OCA\Pipelinq\Service\Sla\SlaTrackedObject;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Service\HolidayCalendarService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
@@ -142,11 +144,7 @@ class SlaEscalationGoldenTest extends TestCase {
 		$policy = ['id' => 'pol-1', 'name' => 'Gold', 'escalationChain' => $scenario['chain']];
 		$result = $engine->executeEscalations(
 			$policy,
-			'request',
-			'req-1',
-			$scenario['targets'],
-			[['kind' => 'prior']],
-			($scenario['fired'] ?? 0),
+			new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'req-1'), targets: $scenario['targets'], alreadyFired: ($scenario['fired'] ?? 0))
 		);
 
 		$text = json_encode(['result' => $result, 'calls' => $this->calls]);

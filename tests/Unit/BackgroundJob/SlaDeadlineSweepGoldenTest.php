@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use ArrayIterator;
 use DateTimeInterface;
 use OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Service\ComplaintSlaService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Sla\SlaEntitySweeper;
@@ -444,7 +445,12 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 		$engine->method('executeEscalations')->willReturnCallback(
-			function (array $policy, string $objectType, string $objectId, array $newTargets, array $priorTargets, int $alreadyFired) use ($scenario): array {
+			function (array $policy, SlaEscalationRun $run) use ($scenario): array {
+				$objectType = $run->object->type;
+				$objectId = $run->object->id;
+				$newTargets = $run->targets;
+				$priorTargets = $run->targets;
+				$alreadyFired = $run->alreadyFired;
 				$this->record(
 					call: 'executeEscalations',
 					args: [

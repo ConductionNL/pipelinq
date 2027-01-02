@@ -34,6 +34,8 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
+use OCA\Pipelinq\Service\Sla\SlaTrackedObject;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
@@ -362,7 +364,10 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$alreadyFired = (int)($slaStatus['currentEscalationLevel'] ?? 0);
 		$targets = $slaStatus['targets'];
-		$result = $this->engine()->executeEscalations($policy, $type, $uuid, $targets, $targets, $alreadyFired);
+		$result = $this->engine()->executeEscalations(
+			$policy,
+			new SlaEscalationRun(object: new SlaTrackedObject(type: $type, id: $uuid), targets: $targets, alreadyFired: $alreadyFired)
+		);
 		if ($result['eventIds'] !== []) {
 			$slaStatus['targets'] = $this->withBreachEvents(targets: $slaStatus['targets'], eventIds: $result['eventIds']);
 		}

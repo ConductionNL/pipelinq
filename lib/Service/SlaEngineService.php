@@ -44,6 +44,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\SlaBreachEvent;
 use OCA\Pipelinq\Service\Sla\SlaEscalation;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Service\Sla\SlaHeat;
 use OCA\Pipelinq\Service\Sla\SlaInstant;
 use OCA\Pipelinq\Service\Sla\SlaPause;
@@ -418,28 +419,18 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * configured channel (email / nextcloud-notification / webhook).
 	 *
 	 * @param array<string, mixed> $policy Policy.
-	 * @param string $objectType Tracked object type.
-	 * @param string $objectId Tracked object UUID.
-	 * @param array<int, array<string, mixed>> $newTargets Targets after re-evaluation.
-	 * @param array<int, array<string, mixed>> $priorTargets Targets before evaluation.
-	 * @param int $alreadyFired The current escalation level.
+	 * @param SlaEscalationRun $run The tracked object, its targets after re-evaluation and the level already fired.
 	 *
 	 * @return array{level:int, eventIds:array<int,string>} The new escalation level + event UUIDs.
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $priorTargets is part of the public signature (positional callers exist outside this class)
 	 */
 	#[Override]
-	public function executeEscalations(
-		array $policy,
-		string $objectType,
-		string $objectId,
-		array $newTargets,
-		array $priorTargets,
-		int $alreadyFired,
-	): array {
-		unset($priorTargets);
+	public function executeEscalations(array $policy, SlaEscalationRun $run): array {
+		$objectType = $run->object->type;
+		$objectId = $run->object->id;
+		$newTargets = $run->targets;
+		$alreadyFired = $run->alreadyFired;
 		$chain = $policy['escalationChain'] ?? [];
 		if ($chain === []) {
 			return ['level' => $alreadyFired, 'eventIds' => []];

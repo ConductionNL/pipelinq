@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Sla;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\ComplaintSlaService;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Service\Sla\SlaEntitySweeper;
 use OCA\Pipelinq\Service\Sla\SlaSweepRun;
 use OCA\Pipelinq\Service\Sla\SlaSweepSurface;
@@ -109,7 +110,8 @@ class SlaEntitySweeperFrozenTest extends TestCase {
 		$engine = $this->createMock(SlaEngineService::class);
 		$engine->method('evaluateTargets')->willReturnArgument(0);
 		$engine->method('executeEscalations')->willReturnCallback(
-			function (array $policy, string $type, string $uuid) use (&$escalatedIds): array {
+			function (array $policy, SlaEscalationRun $run) use (&$escalatedIds): array {
+				$uuid = $run->object->id;
 				$escalatedIds[] = $uuid;
 				return ['level' => 1, 'eventIds' => ['e-' . $uuid]];
 			}

@@ -330,7 +330,10 @@ class SlaEntitySweeper implements SlaEntitySweeperInterface {
 		$policy        = (array) $surface->run->policyFor(slaStatus: $slaStatus);
 		$previousLevel = (int) ($slaStatus['currentEscalationLevel'] ?? 0);
 		$targets       = $slaStatus['targets'];
-		$result        = $this->engine->executeEscalations($policy, $surface->type, $object->uuid, $targets, $targets, $previousLevel);
+		$result        = $this->engine->executeEscalations(
+			$policy,
+			new SlaEscalationRun(object: new SlaTrackedObject(type: $surface->type, id: $object->uuid), targets: $targets, alreadyFired: $previousLevel)
+		);
 		$escalated     = ($result['level'] > $previousLevel);
 		if ($escalated === true) {
 			$slaStatus = $this->mergeEscalation(slaStatus: $slaStatus, result: $result);
