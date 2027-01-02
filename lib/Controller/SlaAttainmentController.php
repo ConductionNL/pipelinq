@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SlaAttainmentServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,13 +54,11 @@ class SlaAttainmentController extends Controller {
 	 *
 	 * @param IRequest $request HTTP request.
 	 * @param SlaAttainmentServiceInterface $attainment Attainment service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private SlaAttainmentServiceInterface $attainment,
-		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -74,14 +72,10 @@ class SlaAttainmentController extends Controller {
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['error' => 'notAuthenticated'], forbidden: ['error' => 'forbidden'])]
 	public function attainment(): JSONResponse {
-		// SLA attainment reports across the whole service desk — a CRM
-		// capability, not an any-authenticated-user one.
-		$refusal = $this->privilege->refusalWith(['error' => 'notAuthenticated'], ['error' => 'forbidden']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+		// SLA attainment reports across the whole service desk: a CRM capability,
+		// refused to everyone else by #[CrmPrivileged] before this runs.
 		try {
 			$payload = $this->attainment->compute($this->attainmentParams());
 			return new JSONResponse($payload);
