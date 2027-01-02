@@ -77,6 +77,13 @@ class BrpDeathRecorderTest extends TestCase {
 	private ?int $retentionDays = null;
 
 	/**
+	 * The logger the recorder gets, or null for a silent mock.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
+
+	/**
 	 * Saved objects, as [schema, uuid, object].
 	 *
 	 * @var array<int, array{0:string, 1:string, 2:array<string,mixed>}>
@@ -115,7 +122,7 @@ class BrpDeathRecorderTest extends TestCase {
 			$this->appConfig,
 			$this->objectService,
 			new RegisterResolverService($this->appConfig),
-			$this->createMock(LoggerInterface::class)
+			$this->logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end recorder()
 
@@ -252,11 +259,88 @@ class BrpDeathRecorderTest extends TestCase {
 		);
 		$this->objectService = $objects;
 
-		self::assertSame(0, $this->recorder()->record(self::BSN, self::deathDate()));
+		self::assertSame(1, $this->recorder()->record(self::BSN, self::deathDate()));
 		self::assertSame(['contact'], array_column($this->saved, 0));
 		self::assertTrue($this->saved[0][2]['doNotContact']);
 		self::assertSame('2026-12-01', $this->saved[0][2]['deceasedOn']);
 	}//end testTheContactIsMarkedEvenWhenThePersonSaveFails()
+
+	/**
+	 * A failing person save is logged for its row and the contact still counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	public function testAFailingPersonSaveIsLoggedForItsRow(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn([['id' => 'p-1', 'gekoppeldContact' => 'c-1']]);
+		$contact = $this->createMock(ObjectEntityInterface::class);
+		$contact->method('jsonSerialize')->willReturn(['id' => 'c-1']);
+		$objects->method('find')->willReturn($contact);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options): ObjectEntityInterface {
+				if ($options->target->schema === 'brpPersoon') {
+					throw new RuntimeException('person store down');
+				}
+
+				return $this->createMock(ObjectEntityInterface::class);
+			}
+		);
+		$this->objectService = $objects;
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->expects(self::once())->method('error')->with(
+			'BRP death: the deletion date of a person row could not be saved',
+			['error' => 'person store down']
+		);
+
+		self::assertSame(1, $this->recorder()->record(self::BSN, self::deathDate()));
+	}//end testAFailingPersonSaveIsLoggedForItsRow()
+
+	/**
+	 * Two rows of one BSN: the first contact cannot be read, the second is still marked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	public function testAFailingRowDoesNotStopTheOtherRows(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn(
+			[
+				['id' => 'p-1', 'gekoppeldContact' => 'c-1'],
+				['id' => 'p-2', 'gekoppeldContact' => 'c-2'],
+			]
+		);
+		$second = $this->createMock(ObjectEntityInterface::class);
+		$second->method('jsonSerialize')->willReturn(['id' => 'c-2']);
+		$objects->method('find')->willReturnCallback(
+			function (string $id) use ($second): ObjectEntityInterface {
+				if ($id === 'c-1') {
+					throw new RuntimeException('contact store down');
+				}
+
+				return $second;
+			}
+		);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options): ObjectEntityInterface {
+				$this->saved[] = [$options->target->schema, $options->uuid, $object];
+				return $this->createMock(ObjectEntityInterface::class);
+			}
+		);
+		$this->objectService = $objects;
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->expects(self::once())->method('error')->with(
+			'BRP death: the contact of a person row could not be marked',
+			['error' => 'contact store down']
+		);
+
+		self::assertSame(1, $this->recorder()->record(self::BSN, self::deathDate()));
+		$contacts = array_values(array_filter($this->saved, static fn (array $row): bool => $row[0] === 'contact'));
+		self::assertSame(['c-2'], array_column($contacts, 1));
+		self::assertTrue($contacts[0][2]['doNotContact']);
+	}//end testAFailingRowDoesNotStopTheOtherRows()
 
 	/**
 	 * A failing store is logged and reported as nothing marked, never thrown.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
+use Closure;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
@@ -116,19 +117,33 @@ class CallMirror implements CallMirrorInterface {
 			return null;
 		}
 
+		$now = ($now ?? time());
+		return $this->writeAsServiceAccount(
+			operation: fn (): string => $this->writeOnce(call: $call, key: $key, location: [$register, $schema], now: $now),
+			kind: $key['kind']
+		);
+	}//end mirror()
+
+	/**
+	 * Write the call event's row as the background service account, or null when that fails.
+	 *
+	 * @param Closure(): string $operation The write of the event's row, answering its id.
+	 * @param string            $kind      The event's kind, for the log.
+	 *
+	 * @return string|null The row's id, or null when nothing was written.
+	 */
+	private function writeAsServiceAccount(Closure $operation, string $kind): ?string {
 		try {
 			// The account is asked for first: without one nothing is read either.
-			return $this->account->runAs(
-				operation: fn (): string => $this->writeOnce(call: $call, key: $key, location: [$register, $schema], now: ($now ?? time()))
-			);
+			return $this->account->runAs(operation: $operation);
 		} catch (ServiceAccountUnavailableException $e) {
 			// BackgroundServiceAccount::refuse() has logged why. Nothing was read or written.
 			return null;
 		} catch (Throwable $e) {
-			$this->logger->error('CallMirror: a call event is not mirrored', ['kind' => $key['kind'], 'exception' => $e->getMessage()]);
+			$this->logger->error('CallMirror: a call event is not mirrored', ['kind' => $kind, 'exception' => $e->getMessage()]);
 			return null;
 		}//end try
-	}//end mirror()
+	}//end writeAsServiceAccount()
 
 	/**
 	 * Write the call event's row, or answer the id of the row already written for it.

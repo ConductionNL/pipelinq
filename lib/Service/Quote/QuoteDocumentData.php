@@ -158,15 +158,28 @@ final class QuoteDocumentData {
 			return '';
 		}
 
+		return self::clientSalutation(client: $client);
+	}//end salutationName()
+
+	/**
+	 * A client's salutation name: a person's first name, else the client's name.
+	 *
+	 * @param array<string, mixed> $client The lead's client.
+	 *
+	 * @return string The salutation name, '' when the client has none.
+	 */
+	private static function clientSalutation(array $client): string {
+		$personal = '';
 		if (($client['type'] ?? '') === 'person') {
 			$personal = self::firstName(party: $client);
-			if ($personal !== '') {
-				return $personal;
-			}
+		}
+
+		if ($personal !== '') {
+			return $personal;
 		}
 
 		return self::text(value: ($client['name'] ?? ''));
-	}//end salutationName()
+	}//end clientSalutation()
 
 	/**
 	 * The recipient's postal address as lines: the client's, else the contact's.

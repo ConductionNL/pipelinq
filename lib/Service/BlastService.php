@@ -631,15 +631,7 @@ class BlastService implements BlastServiceInterface {
 		}
 
 		$deliveries = $this->loadAllDeliveriesForBlast(blastId: $blastId);
-		$totals = $this->emptyTotals();
-		foreach ($deliveries as $delivery) {
-			$status = (string)($delivery['status'] ?? '');
-			if ($status === '' || isset($totals[$status]) === false) {
-				continue;
-			}
-
-			$totals[$status]++;
-		}
+		$totals = $this->countByStatus(deliveries: $deliveries);
 
 		$payload = $blast;
 		$payload['totals'] = $totals;
@@ -653,6 +645,27 @@ class BlastService implements BlastServiceInterface {
 			id: $this->extractId(payload: $blast),
 		);
 	}//end updateBlastTotals()
+
+	/**
+	 * Count a blast's deliveries per known status.
+	 *
+	 * @param array<int, array<string, mixed>> $deliveries The blast's deliveries.
+	 *
+	 * @return array<string, int> The count of each status; a status outside the map is not counted.
+	 */
+	private function countByStatus(array $deliveries): array {
+		$totals = $this->emptyTotals();
+		foreach ($deliveries as $delivery) {
+			$status = (string)($delivery['status'] ?? '');
+			if ($status === '' || isset($totals[$status]) === false) {
+				continue;
+			}
+
+			$totals[$status]++;
+		}
+
+		return $totals;
+	}//end countByStatus()
 
 	/**
 	 * Where a sending blast stands once its deliveries are counted.

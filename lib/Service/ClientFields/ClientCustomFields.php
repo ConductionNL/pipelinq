@@ -313,20 +313,36 @@ class ClientCustomFields {
 
 		$seen = [];
 		foreach ($options as $option) {
-			if (mb_strlen($option) > self::MAX_OPTION) {
-				return 'An option has at most 80 characters.';
+			$refusal = $this->optionRefusal(option: $option, seen: $seen);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
-			$lower = mb_strtolower($option);
-			if (isset($seen[$lower]) === true) {
-				return 'Each option may appear only once.';
-			}
-
-			$seen[$lower] = true;
+			$seen[mb_strtolower($option)] = true;
 		}
 
 		return null;
 	}//end optionsRefusal()
+
+	/**
+	 * Why one option of a choice is refused: too long, or already given (case ignored); or null.
+	 *
+	 * @param string              $option The option.
+	 * @param array<string, true> $seen   The options before it, lower-cased.
+	 *
+	 * @return string|null
+	 */
+	private function optionRefusal(string $option, array $seen): ?string {
+		if (mb_strlen($option) > self::MAX_OPTION) {
+			return 'An option has at most 80 characters.';
+		}
+
+		if (isset($seen[mb_strtolower($option)]) === true) {
+			return 'Each option may appear only once.';
+		}
+
+		return null;
+	}//end optionRefusal()
 
 	/**
 	 * Whether a value is absent or empty text.

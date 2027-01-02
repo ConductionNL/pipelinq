@@ -430,19 +430,47 @@ class BookingLinkService {
 	 */
 	private function bookableDay(string $owner, string $date): ?DateTimeImmutable {
 		$zone = $this->owners->zone(owner: $owner);
-		$day = date_create_immutable_from_format('!Y-m-d', $date, $zone);
-		$lastWeekday = $this->owners->choices(owner: $owner)['lastWeekday'];
-		if ($day === false || $day->format('Y-m-d') !== $date || (int)$day->format('N') > $lastWeekday) {
-			return null;
-		}
-
-		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone)->setTime(0, 0);
-		if ($day < $today || $day > $today->modify('+' . self::DAYS_AHEAD . ' days')) {
+		$day = $this->calendarDay(date: $date, zone: $zone);
+		if ($day === null
+			|| (int)$day->format('N') > $this->owners->choices(owner: $owner)['lastWeekday']
+			|| $this->withinHorizon(day: $day, zone: $zone) === false
+		) {
 			return null;
 		}
 
 		return $day;
 	}//end bookableDay()
+
+	/**
+	 * Midnight of a date that is a real calendar day, in the owner's zone.
+	 *
+	 * @param string       $date The day, `YYYY-MM-DD`.
+	 * @param DateTimeZone $zone The owner's zone.
+	 *
+	 * @return DateTimeImmutable|null Midnight, or null for no date.
+	 */
+	private function calendarDay(string $date, DateTimeZone $zone): ?DateTimeImmutable {
+		$day = date_create_immutable_from_format('!Y-m-d', $date, $zone);
+		if ($day === false || $day->format('Y-m-d') !== $date) {
+			return null;
+		}
+
+		return $day;
+	}//end calendarDay()
+
+	/**
+	 * Whether a day lies between today and the booking horizon, in the owner's zone.
+	 *
+	 * @param DateTimeImmutable $day  Midnight of the day.
+	 * @param DateTimeZone      $zone The owner's zone.
+	 *
+	 * @return bool True when the day can be booked by date.
+	 */
+	private function withinHorizon(DateTimeImmutable $day, DateTimeZone $zone): bool {
+		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone)->setTime(0, 0);
+
+		return $day >= $today && $day <= $today->modify('+' . self::DAYS_AHEAD . ' days');
+	}//end withinHorizon()
 
 	/**
 	 * The start a booker sent, in the owner's zone, or null when it is no moment.

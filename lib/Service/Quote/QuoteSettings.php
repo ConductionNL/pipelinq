@@ -315,19 +315,30 @@ class QuoteSettings {
 			return 'Enter a number format';
 		}
 
-		$years   = preg_match_all('/\{(?:jaar|year)\}/u', $format);
-		$numbers = preg_match_all('/\{(?:volgnummer|number)(?::[1-9])?\}/u', $format);
-		if ($years !== 1 || $numbers !== 1) {
-			return 'The number format holds {jaar} and {volgnummer} once each';
-		}
-
-		$rest = (string) preg_replace('/\{(?:jaar|year)\}|\{(?:volgnummer|number)(?::[1-9])?\}/u', '', $format);
-		if (preg_match('/[{}\/\\\\]/u', $rest) === 1) {
+		if (self::holdsYearAndNumberOnce(format: $format) === false) {
 			return 'The number format holds {jaar} and {volgnummer} once each';
 		}
 
 		return null;
 	}//end formatRefusal()
+
+	/**
+	 * Whether a number format holds the year and the running number once each, and nothing else in braces or slashes.
+	 *
+	 * @param string $format The format.
+	 *
+	 * @return bool True when the format is usable.
+	 */
+	private static function holdsYearAndNumberOnce(string $format): bool {
+		$years   = preg_match_all('/\{(?:jaar|year)\}/u', $format);
+		$numbers = preg_match_all('/\{(?:volgnummer|number)(?::[1-9])?\}/u', $format);
+		if ($years !== 1 || $numbers !== 1) {
+			return false;
+		}
+
+		$rest = (string) preg_replace('/\{(?:jaar|year)\}|\{(?:volgnummer|number)(?::[1-9])?\}/u', '', $format);
+		return preg_match('/[{}\/\\\\]/u', $rest) !== 1;
+	}//end holdsYearAndNumberOnce()
 
 	/**
 	 * Why a number of days cannot be used, or null.
