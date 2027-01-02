@@ -535,25 +535,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalDelegation#create',  'url' => '/portal/api/delegations',      'verb' => 'POST'],
         ['name' => 'portalDelegation#destroy', 'url' => '/portal/api/delegations/{id}', 'verb' => 'DELETE'],
 
-        // Documents (signed-URL proxy). Static sign route before the token route.
-        ['name' => 'portalDocument#sign',     'url' => '/portal/api/documents/sign',              'verb' => 'POST'],
+        // The signed download link, as in the data export mail.
         ['name' => 'portalDocument#download', 'url' => '/portal/api/documents/{token}/download',  'verb' => 'GET'],
-
-        // Requests. Static create/list before {id} detail/reply.
-        ['name' => 'portalRequest#categories', 'url' => '/portal/api/request-categories', 'verb' => 'GET'],
-        ['name' => 'portalRequest#index',  'url' => '/portal/api/requests',           'verb' => 'GET'],
-        ['name' => 'portalRequest#create', 'url' => '/portal/api/requests',           'verb' => 'POST'],
-        ['name' => 'portalRequest#show',   'url' => '/portal/api/requests/{id}',       'verb' => 'GET'],
-        ['name' => 'portalRequest#reply',  'url' => '/portal/api/requests/{id}/reply', 'verb' => 'POST'],
-        ['name' => 'portalRequestAttachment#attach', 'url' => '/portal/api/requests/{id}/attachments', 'verb' => 'POST'],
-
-        // Invoices / contracts / orders. Static list before {id} detail.
-        ['name' => 'portalData#invoices',  'url' => '/portal/api/invoices',       'verb' => 'GET'],
-        ['name' => 'portalData#invoice',   'url' => '/portal/api/invoices/{id}',  'verb' => 'GET'],
-        ['name' => 'portalData#contracts', 'url' => '/portal/api/contracts',      'verb' => 'GET'],
-        ['name' => 'portalData#contract',  'url' => '/portal/api/contracts/{id}', 'verb' => 'GET'],
-        ['name' => 'portalData#orders',    'url' => '/portal/api/orders',         'verb' => 'GET'],
-        ['name' => 'portalData#order',     'url' => '/portal/api/orders/{id}',    'verb' => 'GET'],
 
         // Forecast roll-up API (snapshot export + manager overrides). Static
         // paths precede the {id} wildcard (ADR-016); all are #[NoAdminRequired]
@@ -750,19 +733,19 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // portal endpoint actions portaliq forwards with a signed
         // X-Portal-Subject assertion (the only credential), and the employee's
         // conversion of a question into a dossiq Woo request.
-        ['name' => 'portalQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
-        ['name' => 'portalQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
-        ['name' => 'portalQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'endpointQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
+        ['name' => 'endpointQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
+        ['name' => 'endpointQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
         ['name' => 'portalContract#sign',             'url' => '/api/portal/contracts/sign',                'verb' => 'POST'],
         ['name' => 'portalContract#refuse',           'url' => '/api/portal/contracts/refuse',              'verb' => 'POST'],
-        ['name' => 'portalQuoteSigning#sign',         'url' => '/api/portal/quotes/sign',                   'verb' => 'POST'],
-        ['name' => 'portalQuoteSigning#decline',      'url' => '/api/portal/quotes/decline',                'verb' => 'POST'],
-        ['name' => 'portalQuoteSigning#document',     'url' => '/api/portal/quotes/document',               'verb' => 'POST'],
-        ['name' => 'portalOwnTicket#resolve',         'url' => '/api/portal/requests/resolve',              'verb' => 'POST'],
-        ['name' => 'portalOwnTicket#approve',         'url' => '/api/portal/requests/approve',              'verb' => 'POST'],
-        ['name' => 'portalMessage#replyToRequest',    'url' => '/api/portal/requests/reply',                'verb' => 'POST'],
-        ['name' => 'portalMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
-        ['name' => 'portalMessage#send',              'url' => '/api/portal/messages',                      'verb' => 'POST'],
+        ['name' => 'endpointQuoteSigning#sign',         'url' => '/api/portal/quotes/sign',                   'verb' => 'POST'],
+        ['name' => 'endpointQuoteSigning#decline',      'url' => '/api/portal/quotes/decline',                'verb' => 'POST'],
+        ['name' => 'endpointQuoteSigning#document',     'url' => '/api/portal/quotes/document',               'verb' => 'POST'],
+        ['name' => 'endpointOwnTicket#resolve',         'url' => '/api/portal/requests/resolve',              'verb' => 'POST'],
+        ['name' => 'endpointOwnTicket#approve',         'url' => '/api/portal/requests/approve',              'verb' => 'POST'],
+        ['name' => 'endpointMessage#replyToRequest',    'url' => '/api/portal/requests/reply',                'verb' => 'POST'],
+        ['name' => 'endpointMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
+        ['name' => 'endpointMessage#send',              'url' => '/api/portal/messages',                      'verb' => 'POST'],
         ['name' => 'ticketWooRequest#availability',   'url' => '/api/tickets/{id}/woo-request/availability', 'verb' => 'GET'],
         ['name' => 'ticketWooRequest#convert',        'url' => '/api/tickets/{id}/woo-request',              'verb' => 'POST'],
         // "Assign to me" on TicketDetail and the Queue (detail-pages-read-at-a-glance).

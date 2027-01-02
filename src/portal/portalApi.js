@@ -153,32 +153,6 @@ function post(path, body) {
 
 export const portalApi = {
 	tenantConfig: () => get('/tenant-config'),
-	invoices: (page = 1) => get(`/invoices?page=${page}`),
-	contracts: (page = 1) => get(`/contracts?page=${page}`),
-	orders: (page = 1) => get(`/orders?page=${page}`),
-	requests: (page = 1) => get(`/requests?page=${page}`),
-	requestCategories: () => get('/request-categories'),
-	request: (id) => get(`/requests/${encodeURIComponent(id)}`),
-	submitRequest: (payload) => post('/requests', payload),
-	replyRequest: (id, message) =>
-		post(`/requests/${encodeURIComponent(id)}/reply`, {
-			message,
-		}),
-	/**
-	 * Attach one file to a request of the client's own.
-	 *
-	 * @param {string} id The request id.
-	 * @param {File} file The file the client picked.
-	 * @return {Promise<object>} `{id, name, size, attachmentCount}`.
-	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
-	 */
-	attachToRequest: (id, file) => {
-		const form = new FormData()
-		form.append('file', file, file.name)
-		return post(`/requests/${encodeURIComponent(id)}/attachments`, form)
-	},
-	signDocument: (objectId, objectType) =>
-		post('/documents/sign', { objectId, objectType }),
 	delegations: () => get('/delegations'),
 	grantDelegation: (payload) => post('/delegations', payload),
 	revokeDelegation: (id) =>

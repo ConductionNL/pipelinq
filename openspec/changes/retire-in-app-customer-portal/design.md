@@ -7,7 +7,7 @@ Every PHP class under `lib/` was put in a graph with an edge for each `use` impo
 A file is needed after the retirement when it is reachable from an entry point that survives: a controller, listener, job, command, repair step or setup check that no other class references, plus `lib/Portal/` itself. The in-app portal's controllers, its cleanup job and commands and its setup check were taken out as entry points. Three facts that static references do not show were added by reading the code:
 
 1. **Five `Portal*` controllers are the contribution's endpoint-action receivers.** Portaliq forwards declared endpoint actions server to server to `/api/portal/*` (the `endpoint` values in `lib/Portal/PortalMessages.php`, `PortalQuestionActions.php`, `PortalQuotes.php`, `PortalTicketAnswer.php`, `PortalTicketApprove.php` and `PortalTicketResolve.php`), verified by `PortalAssertionVerifier`. Those controllers and what they use stay.
-2. **`PortalRequestAttachments` is a hinge.** The receivers, `ConnectedMailFiler` and `QuoteSigningDocument` use only its file checks and storage (`checkedFile`, `storeOn`, `safeName`, `freeName`). Only `attach()` and `visibleTicket()` need `PortalRequestServiceInterface`, and through it the whole in-app request service, guard, scope resolver, delegation, audit and object repository. Split there, all of those fall away.
+2. **`TicketUploads` is a hinge.** The receivers, `ConnectedMailFiler` and `QuoteSigningDocument` use only its file checks and storage (`checkedFile`, `storeOn`, `safeName`, `freeName`). Only `attach()` and `visibleTicket()` need `PortalRequestServiceInterface`, and through it the whole in-app request service, guard, scope resolver, delegation, audit and object repository. Split there, all of those fall away.
 3. **`ResidentViewController` is half in-app.** Its staff preview shows a `bespoke` panel through `PortalRequestServiceInterface::previewDetail()` and `PortalTenantServiceInterface::getConfig()`, and a `portaliq` panel through the contribution. The bespoke half goes; the controller stays.
 
 With those three, the needed set is exactly: `lib/Portal/*`, the contracts it reads, `ClientServiceLevels`, `ContractDocuments`, `MainRegisterReader`, `QuestionDetailService`, `RequestConversation`, `TicketFileNames`, the receivers and the services they use, and the news and answer notices that write the messages the contribution's notification rules announce.
@@ -36,19 +36,19 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Controller/PortalDataController.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Controller/PortalDelegationController.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Controller/PortalDocumentController.php` | remove | #6322 | Reached only from the in-app portal. |
-| `lib/Controller/PortalMessageController.php` | move | #6322 | Endpoint-action receiver of the contribution (send, reply and answerRequest), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
-| `lib/Controller/PortalOwnTicketController.php` | move | #6322 | Endpoint-action receiver of the contribution (approve and resolve on own requests), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
+| `lib/Controller/EndpointMessageController.php` | move | #6322 | Endpoint-action receiver of the contribution (send, reply and answerRequest), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
+| `lib/Controller/EndpointOwnTicketController.php` | move | #6322 | Endpoint-action receiver of the contribution (approve and resolve on own requests), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
 | `lib/Controller/PortalPageController.php` | move | #6322 | Serves the public page shell that the booking portal, the public survey form and (today) the widget ride on; it stays for booking and surveys and loses the signed-in pages. |
-| `lib/Controller/PortalQuestionController.php` | move | #6322 | Endpoint-action receiver of the contribution (askAboutDossier / askQuestion and replyToQuestion), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
-| `lib/Controller/PortalQuoteController.php` | move | #6322 | Endpoint-action receiver of the contribution (acceptQuote), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
-| `lib/Controller/PortalQuoteSigningController.php` | move | #6322 | Endpoint-action receiver of the contribution (sign, decline and document on quotes), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
+| `lib/Controller/EndpointQuestionController.php` | move | #6322 | Endpoint-action receiver of the contribution (askAboutDossier / askQuestion and replyToQuestion), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
+| `lib/Controller/EndpointQuoteController.php` | move | #6322 | Endpoint-action receiver of the contribution (acceptQuote), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
+| `lib/Controller/EndpointQuoteSigningController.php` | move | #6322 | Endpoint-action receiver of the contribution (sign, decline and document on quotes), verified by `X-Portal-Subject`. Leaves the `Portal*` in-app naming, keeps its route. |
 | `lib/Controller/PortalRequestAttachmentController.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Controller/PortalRequestController.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Controller/PortalTenantController.php` | remove | #6321 | Reached only from the in-app portal. |
-| `lib/Controller/Support/PortalAssertionGate.php` | move | #6322 | Used by the endpoint-action receivers above. |
-| `lib/Controller/Support/PortalOwnTicketAction.php` | move | #6322 | Used by the endpoint-action receivers above. |
-| `lib/Controller/Support/PortalUploads.php` | move | #6322 | Used by the endpoint-action receivers above. |
-| `lib/Controller/Support/VerifiesPortalAssertion.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/EndpointAssertionGate.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/EndpointOwnTicketAction.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/EndpointUploads.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/VerifiesEndpointAssertion.php` | move | #6322 | Used by the endpoint-action receivers above. |
 | `lib/Event/PortalRequestSubmittedEvent.php` | remove | #6322 | Dispatched only by `PortalRequestService::create()`; no listener outside it. |
 | `lib/Kernel/Contracts/PortalAccountServiceInterface.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Kernel/Contracts/PortalAssertionVerifierInterface.php` | keep | - | Read by the contribution (`lib/Portal`). |
@@ -81,7 +81,7 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Service/Portal/PasswordResetService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalAccountService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalActor.php` | remove | #6321 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalAnswer.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointAnswer.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalAuditService.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalAuthService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalCleanupService.php` | remove | #6321 | Reached only from the in-app portal. |
@@ -95,28 +95,28 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Service/Portal/PortalLedgerInvoices.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalLoginRun.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalMailService.php` | remove | #6320 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalMessageReply.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalMessageStart.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointMessageReply.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointMessageStart.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalMfaService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalNewsNotice.php` | move | #6322 | Writes organisation news into the portal message register that portaliq reads for the contribution's `RULE_NEWS`. |
 | `lib/Service/Portal/PortalObjectRepository.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalOrderService.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalProfileService.php` | remove | #6320 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalQuoteAcceptance.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalQuoteSigning.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalRequestAttachments.php` | move | #6322 | Its file checks and storage (`checkedFile`, `storeOn`, `safeName`, `freeName`) serve the message receivers, `ConnectedMailFiler` and `QuoteSigningDocument`; they leave for a ticket-uploads class. Only `attach()` and `visibleTicket()` need `PortalRequestServiceInterface` and go with the in-app portal. |
+| `lib/Service/Portal/EndpointQuoteAcceptance.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointQuoteSigning.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/TicketUploads.php` | move | #6322 | Its file checks and storage (`checkedFile`, `storeOn`, `safeName`, `freeName`) serve the message receivers, `ConnectedMailFiler` and `QuoteSigningDocument`; they leave for a ticket-uploads class. Only `attach()` and `visibleTicket()` need `PortalRequestServiceInterface` and go with the in-app portal. |
 | `lib/Service/Portal/PortalRequestGuard.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalRequestService.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalScopeResolver.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalServiceAccount.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalSessionManager.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalTenantService.php` | remove | #6321 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalTicketApproval.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalTicketResolution.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointTicketApproval.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointTicketResolution.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalTokenService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/QuestionAnsweredNotice.php` | move | #6322 | Writes the answer message the contribution's question-answered rule announces; used by `QuestionAnsweredListener` and by `PortalNewsNotice`. |
 | `lib/Service/Portal/QuestionDetailService.php` | keep | - | Read by the contribution (`lib/Portal`). Also used by QuestionDetailServiceInterface. |
-| `lib/Service/Portal/QuoteSigningRequest.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointQuoteSigningRequest.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/RequestConversation.php` | keep | - | Read by the contribution (`lib/Portal`). Also used by PortalContributionProvider. |
 | `lib/Service/Portal/ScopedOwner.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/Support/NestedIdValue.php` | remove | #6322 | Reached only from the in-app portal. |
@@ -186,13 +186,13 @@ All 58 `portal*` routes in `appinfo/routes.php`. "contribution" means the behavi
 | `portalDelegation#index` | GET | `/portal/api/delegations` | dropped | Who may act for an organisation is resolved by portaliq before it forwards (the subject in `X-Portal-Subject`); the organisation pages (`organisationRequests`, `organisationComplaints`) cover the shared view. |
 | `portalDelegation#create` | POST | `/portal/api/delegations` | dropped | As delegation index. |
 | `portalDelegation#destroy` | DELETE | `/portal/api/delegations/{id}` | dropped | As delegation index. |
-| `portalDocument#sign` | POST | `/portal/api/documents/sign` | contribution | Quote signing: `sign` / `decline` / `document` row actions on `quotes` (`portalQuoteSigning#*`). Other document signing by link is dropped with the in-app link tokens. |
+| `portalDocument#sign` | POST | `/portal/api/documents/sign` | contribution | Quote signing: `sign` / `decline` / `document` row actions on `quotes` (`endpointQuoteSigning#*`). Other document signing by link is dropped with the in-app link tokens. |
 | `portalDocument#download` | GET | `/portal/api/documents/{token}/download` | contribution | Documents read through `ContractDocuments` on `clientContracts` and the request `attachments` collection. |
 | `portalRequest#categories` | GET | `/portal/api/request-categories` | contribution | Request types from `PortalRequestTypes` on the `createRequest` / `createOwnRequest` actions. |
 | `portalRequest#index` | GET | `/portal/api/requests` | contribution | Collections `requests`, `ownRequests`, `organisationRequests`, `clientRequests`. |
 | `portalRequest#create` | POST | `/portal/api/requests` | contribution | Actions `createRequest` / `createOwnRequest` with the steps of `PortalRequestSteps`. |
 | `portalRequest#show` | GET | `/portal/api/requests/{id}` | contribution | Detail of the same collections, with `RequestConversation`. |
-| `portalRequest#reply` | POST | `/portal/api/requests/{id}/reply` | contribution | `answerRequest` endpoint action (`portalMessage#replyToRequest`). |
+| `portalRequest#reply` | POST | `/portal/api/requests/{id}/reply` | contribution | `answerRequest` endpoint action (`endpointMessage#replyToRequest`). |
 | `portalRequestAttachment#attach` | POST | `/portal/api/requests/{id}/attachments` | contribution | Endpoint actions carry the files: `answerRequest`, `send`, `reply`. |
 | `portalData#invoices` | GET | `/portal/api/invoices` | dropped | No invoice collection in the contribution today; invoices belong to the bookkeeping app's own contribution, not to pipelinq's in-app screen. |
 | `portalData#invoice` | GET | `/portal/api/invoices/{id}` | dropped | As invoices. |
@@ -215,17 +215,17 @@ All 58 `portal*` routes in `appinfo/routes.php`. "contribution" means the behavi
 | `portal#getBooking` | GET | `/portal/api/booking/{bookingId}` | stays | Booking portal (anonymous, signed tokens). Stays. |
 | `portalPage#index` | GET | `/portal` | stays | Public page shell, narrowed to booking and the survey form. |
 | `portalPage#subpath` | GET | `/portal/{path}` | stays | As index. |
-| `portalQuestion#ask` | POST | `/api/portal/questions` | contribution | Is the receiver of `askAboutDossier` / `askQuestion`. Stays. |
-| `portalQuestion#reply` | POST | `/api/portal/questions/reply` | contribution | Is the receiver of `replyToQuestion`. Stays. |
-| `portalQuote#accept` | POST | `/api/portal/quotes/accept` | contribution | Is the receiver of `acceptQuote`. Stays. |
-| `portalQuoteSigning#sign` | POST | `/api/portal/quotes/sign` | contribution | Is the receiver of quote row action `sign`. Stays. |
-| `portalQuoteSigning#decline` | POST | `/api/portal/quotes/decline` | contribution | Is the receiver of quote row action `decline`. Stays. |
-| `portalQuoteSigning#document` | POST | `/api/portal/quotes/document` | contribution | Is the receiver of quote row action `document`. Stays. |
-| `portalOwnTicket#resolve` | POST | `/api/portal/requests/resolve` | contribution | Is the receiver of request action resolve (`PortalTicketResolve`). Stays. |
-| `portalOwnTicket#approve` | POST | `/api/portal/requests/approve` | contribution | Is the receiver of request action approve (`PortalTicketApprove`). Stays. |
-| `portalMessage#replyToRequest` | POST | `/api/portal/requests/reply` | contribution | Is the receiver of `answerRequest`. Stays. |
-| `portalMessage#reply` | POST | `/api/portal/messages/reply` | contribution | Is the receiver of message `reply`. Stays. |
-| `portalMessage#send` | POST | `/api/portal/messages` | contribution | Is the receiver of message `send`. Stays. |
+| `endpointQuestion#ask` | POST | `/api/portal/questions` | contribution | Is the receiver of `askAboutDossier` / `askQuestion`. Stays. |
+| `endpointQuestion#reply` | POST | `/api/portal/questions/reply` | contribution | Is the receiver of `replyToQuestion`. Stays. |
+| `endpointQuote#accept` | POST | `/api/portal/quotes/accept` | contribution | Is the receiver of `acceptQuote`. Stays. |
+| `endpointQuoteSigning#sign` | POST | `/api/portal/quotes/sign` | contribution | Is the receiver of quote row action `sign`. Stays. |
+| `endpointQuoteSigning#decline` | POST | `/api/portal/quotes/decline` | contribution | Is the receiver of quote row action `decline`. Stays. |
+| `endpointQuoteSigning#document` | POST | `/api/portal/quotes/document` | contribution | Is the receiver of quote row action `document`. Stays. |
+| `endpointOwnTicket#resolve` | POST | `/api/portal/requests/resolve` | contribution | Is the receiver of request action resolve (`PortalTicketResolve`). Stays. |
+| `endpointOwnTicket#approve` | POST | `/api/portal/requests/approve` | contribution | Is the receiver of request action approve (`PortalTicketApprove`). Stays. |
+| `endpointMessage#replyToRequest` | POST | `/api/portal/requests/reply` | contribution | Is the receiver of `answerRequest`. Stays. |
+| `endpointMessage#reply` | POST | `/api/portal/messages/reply` | contribution | Is the receiver of message `reply`. Stays. |
+| `endpointMessage#send` | POST | `/api/portal/messages` | contribution | Is the receiver of message `send`. Stays. |
 
 ## The booking portal stays
 

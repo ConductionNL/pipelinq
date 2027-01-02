@@ -565,6 +565,9 @@ OC.L10N.register(
         "No conditions yet. Add at least one condition": "Nog geen voorwaarden. Voeg minimaal één voorwaarde toe",
         "No data available": "Geen gegevens beschikbaar",
         "No details available": "Geen details beschikbaar",
+        "Up from {previous}": "Gestegen van {previous}",
+        "Down from {previous}": "Gedaald van {previous}",
+        "Same as before": "Gelijk aan vorige",
         "The file could not be added. Try again.": "Het bestand kon niet worden toegevoegd. Probeer het opnieuw.",
         "Add file": "Bestand toevoegen",
         "No files attached": "Geen bijlagen",
@@ -15699,7 +15702,12 @@ OC.L10N.register(
         "Time Zone": "Tijdzone",
         "Weekday this entry applies to.": "Weekdag waarvoor deze regel geldt.",
         "Weekly opening hours, one entry per open weekday. Days not listed are closed.": "Wekelijkse openingstijden, één regel per geopende weekdag. Dagen die niet genoemd zijn, is de locatie gesloten.",
-        "Why the location is closed that day.": "Waarom de locatie die dag gesloten is."
+        "Why the location is closed that day.": "Waarom de locatie die dag gesloten is.",
+        "On the line": "In gesprek",
+        "Who is on the line and what is open for them.": "Wie er aan de lijn is en wat er voor die persoon openstaat.",
+        "No open items for this caller": "Geen openstaande items voor deze beller",
+        "No active call. The panel fills when a call comes in.": "Geen actief gesprek. Het paneel vult zich zodra er een gesprek binnenkomt.",
+        "Calls are not mirrored on this instance, so the panel has nothing to show.": "Gesprekken worden op deze omgeving niet gespiegeld, dus het paneel heeft niets te tonen."
     },
     "nplurals=2; plural=(n != 1);"
 )

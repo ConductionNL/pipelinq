@@ -48,7 +48,7 @@ description = "Unit test fixtures: made-up passwords, a sequential example UUID,
 targetRules = ["generic-api-key"]
 paths = [
   '''(^|/)tests/Unit/Controller/PortalPasswordResetFlowTest\.php$''',
-  '''(^|/)tests/Unit/Controller/PortalQuestionControllerTest\.php$''',
+  '''(^|/)tests/Unit/Controller/EndpointQuestionControllerTest\.php$''',
   '''(^|/)tests/Unit/Portal/PortalAssertionVerifierBoundaryTest\.php$''',
   '''(^|/)tests/Unit/Portal/PortalAssertionVerifierTest\.php$''',
   '''(^|/)tests/Unit/Service/Payment/StripeAdapterTest\.php$''',
