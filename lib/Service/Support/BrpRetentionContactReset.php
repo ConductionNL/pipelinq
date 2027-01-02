@@ -81,6 +81,7 @@ trait BrpRetentionContactReset {
 	 * @return void
 	 */
 	private function deleteContact(BrpRetentionSweep $sweep, string $contactId): void {
+		$this->eraseRelatedRecords(contactId: $contactId);
 		$sweep->objects->setRegister($sweep->register)
 			->setSchema($sweep->contactSchema)
 			->deleteObject(new ObjectDeletion(uuid: $contactId));
@@ -126,4 +127,13 @@ trait BrpRetentionContactReset {
 
 		return $existingArr;
 	}//end contactPointingAt()
+
+	/**
+	 * Erase or pseudonymise the records that point at a deceased contact, before the contact goes.
+	 *
+	 * @param string $contactId The contact's UUID.
+	 *
+	 * @return void
+	 */
+	abstract private function eraseRelatedRecords(string $contactId): void;
 }//end trait

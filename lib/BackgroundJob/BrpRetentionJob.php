@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\BrpDeceasedRecordsEraser;
 use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -231,4 +232,15 @@ class BrpRetentionJob extends TimedJob {
 		return true;
 	}//end deletePerson()
 
+
+	/**
+	 * Erase or pseudonymise the records that point at a deceased contact, before the contact goes.
+	 *
+	 * @param string $contactId The contact's UUID.
+	 *
+	 * @return void
+	 */
+	private function eraseRelatedRecords(string $contactId): void {
+		(new BrpDeceasedRecordsEraser(container: $this->container, appConfig: $this->appConfig, logger: $this->logger))->erase(contactId: $contactId);
+	}//end eraseRelatedRecords()
 }//end class
