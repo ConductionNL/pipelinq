@@ -94,15 +94,8 @@ class CompetitorWatchRunCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$user = trim((string)$input->getOption('user'));
-
-		try {
-			$summary = $this->watches->runDue(
-				limit: max(1, (int)$input->getOption('limit')),
-				actingUserId: ($user !== '') ? $user : null
-			);
-		} catch (Throwable $e) {
-			$output->writeln('<error>The watch pass failed: ' . $e->getMessage() . '</error>');
+		$summary = $this->runPass(input: $input, output: $output);
+		if ($summary === null) {
 			return Command::FAILURE;
 		}
 
@@ -110,6 +103,28 @@ class CompetitorWatchRunCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Run the due watches, printing the failure when the pass throws.
+	 *
+	 * @param InputInterface  $input  The console input (`user`, `limit`).
+	 * @param OutputInterface $output The console output.
+	 *
+	 * @return array<string, mixed>|null The pass summary, null when the pass failed.
+	 */
+	private function runPass(InputInterface $input, OutputInterface $output): ?array {
+		$user = trim((string)$input->getOption('user'));
+
+		try {
+			return $this->watches->runDue(
+				limit: max(1, (int)$input->getOption('limit')),
+				actingUserId: ($user !== '') ? $user : null
+			);
+		} catch (Throwable $e) {
+			$output->writeln('<error>The watch pass failed: ' . $e->getMessage() . '</error>');
+			return null;
+		}
+	}//end runPass()
 
 	/**
 	 * Print each failed watch and the totals of the pass.
