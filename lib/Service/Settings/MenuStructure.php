@@ -130,4 +130,21 @@ class MenuStructure implements MenuStructureInterface {
 			static fn (string $module): bool => in_array(needle: $module, haystack: $wanted, strict: true)
 		)));
 	}//end normaliseModules()
+
+	/**
+	 * The initial states of the structure and its modules, each normalised, keyed by state name.
+	 *
+	 * @param callable $read Gives the stored value of a state key: `fn (string $key): string`.
+	 *
+	 * @return array<string, string> The structure under KEY and the modules under MODULES_KEY.
+	 *
+	 * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-101
+	 */
+	#[Override]
+	public function statesFrom(callable $read): array {
+		return [
+			self::KEY         => $this->normalise(stored: (string)$read(self::KEY)),
+			self::MODULES_KEY => $this->normaliseModules(stored: (string)$read(self::MODULES_KEY)),
+		];
+	}//end statesFrom()
 }//end class

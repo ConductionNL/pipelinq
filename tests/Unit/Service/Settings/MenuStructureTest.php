@@ -216,6 +216,46 @@ final class MenuStructureTest extends TestCase {
 	}//end testTheModuleListIsTheProfileFilesOwn()
 
 	/**
+	 * Each state is read by its own key and normalised the way its single-value method does.
+	 *
+	 * @return void
+	 */
+	public function testStatesFromReadsBothKeysAndNormalisesEach(): void {
+		$asked  = [];
+		$stored = [
+			MenuStructure::KEY         => ' FULL ',
+			MenuStructure::MODULES_KEY => 'marketing, nonsense,SALES',
+		];
+
+		$states = (new MenuStructure())->statesFrom(
+			read: static function (string $key) use (&$asked, $stored): string {
+				$asked[] = $key;
+				return $stored[$key];
+			}
+		);
+
+		$this->assertSame(
+			expected: [MenuStructure::KEY => 'full', MenuStructure::MODULES_KEY => 'sales,marketing'],
+			actual: $states
+		);
+		$this->assertSame(expected: [MenuStructure::KEY, MenuStructure::MODULES_KEY], actual: $asked);
+	}//end testStatesFromReadsBothKeysAndNormalisesEach()
+
+	/**
+	 * A key that is not stored reads as the simple structure with no modules.
+	 *
+	 * @return void
+	 */
+	public function testStatesFromAnEmptyStoreIsSimpleWithNoModules(): void {
+		$states = (new MenuStructure())->statesFrom(read: static fn (string $key): string => '');
+
+		$this->assertSame(
+			expected: [MenuStructure::KEY => MenuStructure::SIMPLE, MenuStructure::MODULES_KEY => ''],
+			actual: $states
+		);
+	}//end testStatesFromAnEmptyStoreIsSimpleWithNoModules()
+
+	/**
 	 * Render the page and return the initial state it provided.
 	 *
 	 * @param IAppConfig $appConfig The app config to read from.
