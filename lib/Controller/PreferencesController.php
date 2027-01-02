@@ -133,13 +133,24 @@ class PreferencesController extends Controller {
 		}
 
 		$this->storePreference(userId: $user->getUID(), key: 'pref_' . $safeKey, value: $value);
-		$stored = $value;
+
+		return new JSONResponse(data: ['value' => $this->valueOrNull(value: $value)]);
+	}//end setPreference()
+
+	/**
+	 * The value a preference answers with: null for the empty string, which means "not set".
+	 *
+	 * @param string $value The stored or submitted value.
+	 *
+	 * @return string|null The value, or null when it is empty.
+	 */
+	private function valueOrNull(string $value): ?string {
 		if ($value === '') {
-			$stored = null;
+			return null;
 		}
 
-		return new JSONResponse(data: ['value' => $stored]);
-	}//end setPreference()
+		return $value;
+	}//end valueOrNull()
 
 	/**
 	 * Save a user's preference, or delete it when the value is empty.
