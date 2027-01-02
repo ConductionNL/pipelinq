@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WhatsAppAdapterInterface;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
@@ -144,7 +145,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 *
 	 * @param ContainerInterface $container DI container.
 	 * @param IAppConfig $appConfig App config.
-	 * @param ChannelProviderRepository $providerRepo Provider read-side.
+	 * @param ChannelProviderRepositoryInterface $providerRepo Provider read-side.
 	 * @param WhatsAppProviderClient $providerClient Vendor transport.
 	 * @param ConsentService $consentService Opt-out gate.
 	 * @param BudgetService $budgetService Budget gate.
@@ -158,7 +159,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
-		private ChannelProviderRepository $providerRepo,
+		private ChannelProviderRepositoryInterface $providerRepo,
 		private WhatsAppProviderClient $providerClient,
 		private ConsentService $consentService,
 		private BudgetService $budgetService,

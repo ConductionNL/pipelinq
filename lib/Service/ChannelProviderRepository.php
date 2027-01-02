@@ -95,6 +95,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[Override]
 	public function listActive(string $kind): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -180,6 +181,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * @return array<string, mixed>|null Row or null.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[Override]
 	public function findByIdForWebhook(string $id): ?array {
 		return $this->lookup(id: $id, scope: ['_rbac' => false, '_multitenancy' => false]);
 	}//end findByIdForWebhook()
@@ -243,6 +245,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * @return array<string, mixed>|null Row or null.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[Override]
 	public function findByVendor(string $kind, string $vendor): ?array {
 		foreach ($this->listActive(kind: $kind) as $row) {
 			if ((string)($row['vendor'] ?? '') === $vendor) {
