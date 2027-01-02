@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Kernel\Contracts;
 
 use DateTimeInterface;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 
 /**
  * Contract of SlaEngineService.
@@ -63,26 +64,13 @@ interface SlaEngineServiceInterface {
 	 * configured channel (email / nextcloud-notification / webhook).
 	 *
 	 * @param array<string, mixed> $policy Policy.
-	 * @param string $objectType Tracked object type.
-	 * @param string $objectId Tracked object UUID.
-	 * @param array<int, array<string, mixed>> $newTargets Targets after re-evaluation.
-	 * @param array<int, array<string, mixed>> $priorTargets Targets before evaluation.
-	 * @param int $alreadyFired The current escalation level.
+	 * @param SlaEscalationRun $run The tracked object, its targets after re-evaluation and the level already fired.
 	 *
 	 * @return array{level:int, eventIds:array<int,string>} The new escalation level + event UUIDs.
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $priorTargets is part of the public signature (positional callers exist outside this class)
 	 */
-	public function executeEscalations(
-		array $policy,
-		string $objectType,
-		string $objectId,
-		array $newTargets,
-		array $priorTargets,
-		int $alreadyFired,
-	): array;
+	public function executeEscalations(array $policy, SlaEscalationRun $run): array;
 
 	/**
 	 * Initialise the slaStatus envelope when a policy resolves on object

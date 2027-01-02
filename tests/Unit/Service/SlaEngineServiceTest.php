@@ -26,6 +26,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
+use OCA\Pipelinq\Service\Sla\SlaTrackedObject;
+use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Service\HolidayCalendarService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
@@ -327,25 +329,13 @@ class SlaEngineServiceTest extends TestCase {
 			new DateTimeImmutable('2026-05-15T10:45:00Z')
 		);
 
-		$result = $this->engine->executeEscalations($policy,
-			'request',
-			'object-1',
-			$status['targets'],
-			$status['targets'],
-			0,
-		);
+		$result = $this->engine->executeEscalations($policy, new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'object-1'), targets: $status['targets'], alreadyFired: 0));
 		// Level advances from 0 to 1; whether the audit write returns a UUID
 		// depends on OR being available (not in unit tests). Level must change.
 		$this->assertSame(1, $result['level']);
 
 		// Re-fire with alreadyFired = 1 → no advance.
-		$second = $this->engine->executeEscalations($policy,
-			'request',
-			'object-1',
-			$status['targets'],
-			$status['targets'],
-			1,
-		);
+		$second = $this->engine->executeEscalations($policy, new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'object-1'), targets: $status['targets'], alreadyFired: 1));
 		$this->assertSame(1, $second['level']);
 		$this->assertSame([], $second['eventIds']);
 	}//end testEscalationIdempotent()
@@ -372,17 +362,17 @@ class SlaEngineServiceTest extends TestCase {
 
 		// 85% of ten hours: only step 1 is due.
 		$atEighty = $this->engine->evaluateTargets($status['targets'], $policy, new DateTimeImmutable('2026-05-15T08:30:00Z'));
-		$first = $this->engine->executeEscalations($policy, 'request', 'object-1', $atEighty, $atEighty, 0);
+		$first = $this->engine->executeEscalations($policy, new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'object-1'), targets: $atEighty, alreadyFired: 0));
 		$this->assertSame(1, $first['level']);
 
 		// Re-sweeping at the same point does not fire step 1 again.
-		$again = $this->engine->executeEscalations($policy, 'request', 'object-1', $atEighty, $atEighty, 1);
+		$again = $this->engine->executeEscalations($policy, new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'object-1'), targets: $atEighty, alreadyFired: 1));
 		$this->assertSame(1, $again['level']);
 		$this->assertSame([], $again['eventIds']);
 
 		// Past 100%: step 2 is due, and the level moves on to 2.
 		$atHundred = $this->engine->evaluateTargets($status['targets'], $policy, new DateTimeImmutable('2026-05-15T10:30:00Z'));
-		$second = $this->engine->executeEscalations($policy, 'request', 'object-1', $atHundred, $atHundred, 1);
+		$second = $this->engine->executeEscalations($policy, new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'object-1'), targets: $atHundred, alreadyFired: 1));
 		$this->assertSame(2, $second['level']);
 	}//end testTwoEscalationStepsFireInOrderAndOnlyOnce()
 
@@ -412,13 +402,7 @@ class SlaEngineServiceTest extends TestCase {
 			new DateTimeImmutable('2026-05-15T10:00:00Z')
 		);
 
-		$result = $this->engine->executeEscalations($policy,
-			'request',
-			'object-1',
-			$status['targets'],
-			$status['targets'],
-			0,
-		);
+		$result = $this->engine->executeEscalations($policy, new SlaEscalationRun(object: new SlaTrackedObject(type: 'request', id: 'object-1'), targets: $status['targets'], alreadyFired: 0));
 		$this->assertSame(0, $result['level']);
 		$this->assertSame([], $result['eventIds']);
 	}//end testNoEscalationBelowTrigger()
