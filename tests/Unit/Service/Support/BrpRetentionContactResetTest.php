@@ -50,6 +50,9 @@ class BrpRetentionContactResetTest extends TestCase {
 
 			public object $logger;
 
+			/** @var array<int, string> */
+			public array $erasedRelated = [];
+
 			public function __construct() {
 				$self = $this;
 				$this->logger = new class($self) {
@@ -60,6 +63,14 @@ class BrpRetentionContactResetTest extends TestCase {
 						$this->host->warnings[] = $message . ':' . ($context['error'] ?? '');
 					}
 				};
+			}
+
+			/**
+			 * @param string $contactId The contact whose records are erased.
+			 * @return void
+			 */
+			protected function eraseRelatedRecords(string $contactId): void {
+				$this->erasedRelated[] = $contactId;
 			}
 
 			/**
