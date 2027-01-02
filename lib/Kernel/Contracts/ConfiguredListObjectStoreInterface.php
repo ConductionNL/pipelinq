@@ -46,4 +46,28 @@ interface ConfiguredListObjectStoreInterface extends ListObjectStoreInterface {
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
 	public function schemaSlug(string $configKey, string $default): string;
+
+	/**
+	 * Fetch one object by UUID or slug.
+	 *
+	 * @param string $schemaSlug The schema to read from.
+	 * @param string $id         Object UUID or slug.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when it does not exist or OpenRegister is unreachable.
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
+	 */
+	public function find(string $schemaSlug, string $id): ?array;
+
+	/**
+	 * Delete one object.
+	 *
+	 * @param string $schemaSlug The schema the object belongs to.
+	 * @param string $id         Object UUID.
+	 *
+	 * @return boolean True when the object was deleted.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 */
+	public function delete(string $schemaSlug, string $id): bool;
 }//end interface

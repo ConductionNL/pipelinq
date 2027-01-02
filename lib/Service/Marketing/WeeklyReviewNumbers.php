@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
+
 /**
  * WeeklyReviewNumbers: one week of counting, in one read per collection.
  *
@@ -49,12 +51,12 @@ class WeeklyReviewNumbers {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object plumbing.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 	) {
 	}//end __construct()
 

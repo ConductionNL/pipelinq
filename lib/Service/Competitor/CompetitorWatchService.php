@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Competitor;
 
 use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -80,7 +80,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 * @param WatchReaders $readers The reader for each watch kind.
 	 * @param RelevanceScorer $scorer Relevance, or nothing.
 	 * @param WatchEventStore $events The idempotent event writer.
@@ -91,7 +91,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private WatchReaders $readers,
 		private RelevanceScorer $scorer,
 		private WatchEventStore $events,

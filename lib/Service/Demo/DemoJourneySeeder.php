@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Demo;
 
 use OCA\Pipelinq\Service\Marketing\JourneyService;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -52,14 +52,14 @@ class DemoJourneySeeder {
 	 * Constructor.
 	 *
 	 * @param JourneyService $journeyService Journey write path, which compiles each journey into a flow.
-	 * @param ListObjectStore $store Session-free object access for the journeys and their runs.
+	 * @param ConfiguredListObjectStoreInterface $store Session-free object access for the journeys and their runs.
 	 * @param ContainerInterface $container Container for the flow engine.
 	 * @param DemoSeedValues $values Placeholder and reference resolution.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private readonly JourneyService $journeyService,
-		private readonly ListObjectStore $store,
+		private readonly ConfiguredListObjectStoreInterface $store,
 		private readonly ContainerInterface $container,
 		private readonly DemoSeedValues $values,
 		private readonly LoggerInterface $logger,

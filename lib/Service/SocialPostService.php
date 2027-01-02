@@ -52,7 +52,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SocialPostServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
@@ -190,7 +190,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store The register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store The register-scoped object plumbing.
 	 * @param SocialAccountService $accounts The accounts and their ownership guard.
 	 * @param SocialAdapterRegistry $registry The network adapters.
 	 * @param SocialPublicationStore $publications The per-account result rows.
@@ -203,7 +203,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ListObjectStore $store,
+		private readonly ConfiguredListObjectStoreInterface $store,
 		private readonly SocialAccountService $accounts,
 		private readonly SocialAdapterRegistry $registry,
 		private readonly SocialPublicationStore $publications,

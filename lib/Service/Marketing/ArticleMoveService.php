@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\ArticleMoveServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use Override;
 use Psr\Log\LoggerInterface;
 
@@ -83,14 +84,14 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore      $store    pipelinq's register.
+	 * @param ConfiguredListObjectStoreInterface      $store    pipelinq's register.
 	 * @param PortaliqArticleStore $portaliq portaliq's articles.
 	 * @param LoggerInterface      $logger   The logger.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private PortaliqArticleStore $portaliq,
 		private LoggerInterface $logger,
 	) {

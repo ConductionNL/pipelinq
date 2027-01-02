@@ -38,7 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Social;
 
 use OCA\Pipelinq\Kernel\Contracts\SocialPublicationStoreInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use Override;
 
 /**
@@ -113,11 +113,11 @@ class SocialPublicationStore implements SocialPublicationStoreInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store The register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store The register-scoped object plumbing.
 	 *
 	 * @return void
 	 */
-	public function __construct(private readonly ListObjectStore $store) {
+	public function __construct(private readonly ConfiguredListObjectStoreInterface $store) {
 	}//end __construct()
 
 	/**
