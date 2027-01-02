@@ -462,7 +462,9 @@ class ConnectorRegisterResolutionTest extends TestCase {
 			 *
 			 * @return string The acknowledgement.
 			 */
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				return 'ack';
 			}//end upload()
 		};

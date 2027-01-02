@@ -125,7 +125,9 @@ class ExportUploadServiceTest extends TestCase {
 				return true;
 			}
 
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				return $this->ack;
 			}
 		};
@@ -230,7 +232,9 @@ class ExportUploadServiceTest extends TestCase {
 				return true;
 			}
 
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				$this->attempts++;
 				if ($this->attempts < 3) {
 					throw new RuntimeException('transient network error');
@@ -274,7 +278,9 @@ class ExportUploadServiceTest extends TestCase {
 				return false;
 			}
 
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				$this->attempts++;
 				throw new RuntimeException('permanent failure');
 			}
@@ -312,7 +318,9 @@ class ExportUploadServiceTest extends TestCase {
 				return true;
 			}
 
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				// Fail the "lead" schema, succeed the rest.
 				if (str_contains($remotePath, 'lead') === true) {
 					throw new RuntimeException('lead upload rejected');
@@ -390,7 +398,9 @@ class ExportUploadServiceTest extends TestCase {
 				return true;
 			}
 
-			public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
+			public function upload(array $target, array $file): string {
+				['credentials' => $credentials, 'destination' => $destination] = $target;
+				['remotePath' => $remotePath, 'contents' => $contents] = $file;
 				$this->uploads[] = $credentials;
 				return 'etag-recorded';
 			}

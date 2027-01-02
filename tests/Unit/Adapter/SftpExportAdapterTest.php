@@ -80,7 +80,7 @@ class SftpExportAdapterTest extends TestCase {
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	public function testTheFileIsDeliveredOntoTheSourcesServer(): void {
-		$ack = $this->adapter()->upload([], ['connectorSourceId' => 'src-1'], 'pipelinq/ticket/2026-11-29.csv', "id,title\n1,Lekkage\n");
+		$ack = $this->adapter()->upload(target: ['credentials' => [], 'destination' => ['connectorSourceId' => 'src-1']], file: ['remotePath' => 'pipelinq/ticket/2026-11-29.csv', 'contents' => "id,title\n1,Lekkage\n"]);
 
 		$this->assertSame(expected: 'pipelinq/ticket/2026-11-29.csv', actual: $ack);
 		$this->assertCount(expectedCount: 1, haystack: $this->calls);
@@ -108,7 +108,7 @@ class SftpExportAdapterTest extends TestCase {
 		];
 		foreach ($cases as $label => [$adapter, $destination]) {
 			try {
-				$adapter->upload([], $destination, 'a.csv', 'x');
+				$adapter->upload(target: ['credentials' => [], 'destination' => $destination], file: ['remotePath' => 'a.csv', 'contents' => 'x']);
 				$this->fail(message: $label . ' did not fail');
 			} catch (RuntimeException $e) {
 				$this->assertNotSame(expected: '', actual: $e->getMessage(), message: $label);

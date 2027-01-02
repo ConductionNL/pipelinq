@@ -144,7 +144,7 @@ class ExportAdaptersTest extends TestCase {
 	 */
 	#[DataProvider('acknowledgementProvider')]
 	public function testUploadAcknowledgement(string $class, mixed $result, string $expected): void {
-		$ack = $this->adapter($class, $result)->upload(['key' => 'k'], ['bucket' => 'b'], 'exports/out.csv', 'a,b');
+		$ack = $this->adapter($class, $result)->upload(target: ['credentials' => ['key' => 'k'], 'destination' => ['bucket' => 'b']], file: ['remotePath' => 'exports/out.csv', 'contents' => 'a,b']);
 
 		$this->assertSame($expected, $ack);
 	}//end testUploadAcknowledgement()

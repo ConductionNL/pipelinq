@@ -209,7 +209,10 @@ class ExportUploadService extends AbstractExportService {
 
 		for ($attempt = 0; $attempt < $attempts; $attempt++) {
 			try {
-				return $target->sink->upload($target->credentials, $target->destination, $remotePath, $contents);
+				return $target->sink->upload(
+					target: ['credentials' => $target->credentials, 'destination' => $target->destination],
+					file: ['remotePath' => $remotePath, 'contents' => $contents]
+				);
 			} catch (\Throwable $e) {
 				$lastError = $e->getMessage();
 				$this->logger->warning(
