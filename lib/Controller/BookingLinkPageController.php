@@ -101,11 +101,11 @@ class BookingLinkPageController extends Controller {
 			$chosen = $this->bookings->offered(token: $token, start: $slot);
 			if ($chosen !== null) {
 				$view = ['slot' => $this->text->slot(slot: $chosen, zone: $calendar['zone'])];
-				return $this->page(state: 'form', token: $token, calendar: $calendar, extra: $view);
+				return $this->page(view: ['state' => 'form', 'token' => $token, 'extra' => $view], calendar: $calendar);
 			}
 
 			$notice = $this->text->notice(key: BookingLinkText::TAKEN);
-			return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice]);
+			return $this->page(view: ['state' => 'week', 'token' => $token, 'extra' => ['notice' => $notice]], calendar: $calendar);
 		}
 
 		$extra = [];
@@ -113,7 +113,7 @@ class BookingLinkPageController extends Controller {
 			$extra['notice'] = $this->text->notice(key: BookingLinkText::MOVING);
 		}
 
-		return $this->page(state: 'week', token: $token, calendar: $calendar, extra: $extra);
+		return $this->page(view: ['state' => 'week', 'token' => $token, 'extra' => $extra], calendar: $calendar);
 	}//end show()
 
 	/**
@@ -148,8 +148,8 @@ class BookingLinkPageController extends Controller {
 			return $this->invalid();
 		}
 
-		[$state, $extra] = $this->outcomeView(outcome: $outcome, chosen: $chosen, zone: $calendar['zone'], booker: $booker);
-		return $this->page(state: $state, token: $token, calendar: $calendar, extra: $extra);
+		[$state, $extra] = $this->outcomeView(outcome: $outcome, context: ['chosen' => $chosen, 'zone' => $calendar['zone'], 'booker' => $booker]);
+		return $this->page(view: ['state' => $state, 'token' => $token, 'extra' => $extra], calendar: $calendar);
 	}//end book()
 
 	/**
@@ -171,16 +171,16 @@ class BookingLinkPageController extends Controller {
 	/**
 	 * The page state and extras a booking outcome shows: done, the form again, or the week with a notice.
 	 *
-	 * @param string                    $outcome The BookingLinkService outcome.
-	 * @param array<string, mixed>|null $chosen  The offered slot that was chosen, or null.
-	 * @param string                    $zone    The week's time zone.
-	 * @param array<string, string>     $booker  What the booker entered.
+	 * @param string $outcome The BookingLinkService outcome.
+	 * @param array{chosen: array<string, mixed>|null, zone: string, booker: array<string, string>} $context The `chosen`
+	 *        offered slot (or null), the week's time `zone` and what the `booker` entered.
 	 *
 	 * @return array{0: string, 1: array<string, mixed>} The state and the extras for page().
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
-	private function outcomeView(string $outcome, ?array $chosen, string $zone, array $booker): array {
+	private function outcomeView(string $outcome, array $context): array {
+		['chosen' => $chosen, 'zone' => $zone, 'booker' => $booker] = $context;
 		if ($outcome === BookingLinkService::BOOKED && $chosen !== null) {
 			return ['done', ['slot' => $this->text->slot(slot: $chosen, zone: $zone)]];
 		}
@@ -218,17 +218,18 @@ class BookingLinkPageController extends Controller {
 	/**
 	 * Render one state of the page over a week.
 	 *
-	 * @param string               $state    `week`, `form` or `done`.
-	 * @param string               $token    The token from the link.
+	 * @param array{state: string, token: string, extra?: array<string, mixed>} $view The `state` (`week`, `form` or `done`),
+	 *                                       the `token` from the link and the `extra`: the chosen `slot`, a `notice`, what
+	 *                                       the booker `entered` and the HTTP `status` (200 when absent).
 	 * @param array<string, mixed> $calendar The week, as `BookingLinkService::week()` gave it.
-	 * @param array<string, mixed> $extra    The chosen `slot`, a `notice`, what the booker `entered` and the HTTP
-	 *                                       `status` (200 when absent).
 	 *
 	 * @return TemplateResponse The page.
 	 */
-	private function page(string $state, string $token, array $calendar, array $extra = []): TemplateResponse {
+	private function page(array $view, array $calendar): TemplateResponse {
+		$token = $view['token'];
+		$extra = ($view['extra'] ?? []);
 		$pageUrl = $this->urls->linkToRoute('pipelinq.bookingLinkPage.show', ['token' => $token]);
-		$parameters = $this->pageParameters(state: $state, token: $token, calendar: $calendar, extra: $extra);
+		$parameters = $this->pageParameters(view: $view, calendar: $calendar);
 		$parameters += ['days' => $this->dayList(calendar: $calendar, pageUrl: $pageUrl)];
 		$parameters += $this->weekLinks(calendar: $calendar, pageUrl: $pageUrl);
 
@@ -238,14 +239,15 @@ class BookingLinkPageController extends Controller {
 	/**
 	 * The template parameters of the page apart from its days and week links.
 	 *
-	 * @param string               $state    The page state.
-	 * @param string               $token    The token from the link.
+	 * @param array{state: string, token: string, extra?: array<string, mixed>} $view The page state, the token from the link and the
+	 *                                       extras (slot, notice, entered fields and status of the state).
 	 * @param array<string, mixed> $calendar The week from BookingLinkService.
-	 * @param array<string, mixed> $extra    The slot, notice, entered fields and status of the state.
 	 *
 	 * @return array<string, mixed> The parameters.
 	 */
-	private function pageParameters(string $state, string $token, array $calendar, array $extra): array {
+	private function pageParameters(array $view, array $calendar): array {
+		['state' => $state, 'token' => $token] = $view;
+		$extra = ($view['extra'] ?? []);
 		$zone = (string)$calendar['zone'];
 		return [
 			'state' => $state,
