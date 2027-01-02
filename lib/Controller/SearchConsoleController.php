@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -49,7 +49,6 @@ class SearchConsoleController extends Controller {
 	 * @param IRequest $request Request.
 	 * @param SearchQueryReportServiceInterface $report The aggregation.
 	 * @param SearchConsoleImportServiceInterface $importer Connection status.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
 	 */
@@ -58,7 +57,6 @@ class SearchConsoleController extends Controller {
 		IRequest $request,
 		private readonly SearchQueryReportServiceInterface $report,
 		private readonly SearchConsoleImportServiceInterface $importer,
-		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -80,12 +78,8 @@ class SearchConsoleController extends Controller {
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function index(?string $from = null, ?string $to = null, int $limit = 50, ?string $property = null): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$result = $this->report->topQueries(from: $from, to: $to, limit: $limit, property: $property);
 
 		return new JSONResponse($this->withImportState(result: $result));
