@@ -54,24 +54,18 @@ final class PortalQuotes {
 	];
 
 	/**
-	 * The statements the client ticks, by field, in the words on the form;
-	 * stored in these words on the accepted quote.
+	 * The statements the client ticks, by field; kept here for existing callers.
 	 *
 	 * @var array<string, string>
 	 */
-	public const STATEMENTS = [
-		'statementRead' => 'Ik heb de offerte gelezen en de prijs is me duidelijk.',
-		'statementTerms' => 'Ik ga akkoord met de algemene voorwaarden.',
-		'statementPayment' => 'Ik ga akkoord met de betaaltermijnen in de offerte.',
-	];
+	public const STATEMENTS = PortalQuoteStatements::TICKED;
 
 	/**
-	 * The one statement the client ticks when signing in the portal, in the
-	 * words of portaliq's sign dialog (board conduction/PtContractSign).
+	 * The one statement the client ticks when signing in the portal; kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const SIGN_STATEMENT = 'Ik heb dit document gelezen en ik onderteken het.';
+	public const SIGN_STATEMENT = PortalQuoteStatements::SIGNED;
 
 	/**
 	 * The lines collection id.
