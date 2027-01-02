@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+ * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Override;
  * from the blast listing, which only returns what the caller may read, so a
  * blast the caller cannot read is never counted.
  *
- * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+ * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
 final class BlastPerformanceOverview implements BlastPerformanceOverviewInterface {
 	/**
@@ -86,7 +86,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	public function __construct(
 		private readonly BlastServiceInterface $blastService,
@@ -105,7 +105,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return array{overview: list<array<string, mixed>>, abTests: list<array<string, mixed>>, attribution: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	#[Override]
 	public function forPeriod(?string $from, ?string $to): array {
@@ -126,7 +126,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return list<array<string, mixed>> The blasts, newest first.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function blastsInPeriod(?int $from, ?int $to): array {
 		$found = [];
@@ -152,7 +152,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function inPeriod(?int $sent, array $period): bool {
 		if ($sent === null) {
@@ -169,7 +169,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function overview(array $blasts): array {
 		$rows = [];
@@ -192,7 +192,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return array{sent: int, delivered: int, opens: int, clicks: int, unsubscribed: int, openRate: float, clickRate: float}
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function counts(array $totals): array {
 		$delivered = (int)($totals['delivered'] ?? 0);
@@ -217,7 +217,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function segmentName(string $segmentId): string {
 		if ($segmentId === '') {
@@ -239,7 +239,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return list<array<string, mixed>> The pairs, in blast order.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function abTests(array $blasts): array {
 		$byId = [];
@@ -266,7 +266,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return array<string, mixed> The pair.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function abPair(array $parent, array $variant): array {
 		$a      = $this->statistics->variantStats(blast: $parent);
@@ -293,7 +293,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function isFinal(array $blasts, array $stats): bool {
 		foreach ($stats as $variant) {
@@ -318,7 +318,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return array{blasts: list<array<string, mixed>>, dealCount: int, attributedValue: float, currency: string}
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function attribution(array $blasts): array {
 		$result = ['blasts' => [], 'dealCount' => 0, 'attributedValue' => 0.0, 'currency' => 'EUR'];
@@ -343,7 +343,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return array{id: string, name: string, dealCount: int, attributedValue: float, currency: string}
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function attributionRow(array $blast): array {
 		$id      = $this->idOf(blast: $blast);
@@ -365,7 +365,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return array<string, mixed> The totals.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function totalsOf(array $blast): array {
 		$totals = ($blast['totals'] ?? []);
@@ -383,7 +383,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function outLongEnough(array $blast): bool {
 		$sent = $this->sentAt(blast: $blast);
@@ -401,7 +401,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return int|null The timestamp, or null when it has none.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function sentAt(array $blast): ?int {
 		foreach (['sentAt', 'completedAt', 'scheduledFor'] as $key) {
@@ -426,7 +426,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return int|null The timestamp.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function dayStart(?string $day): ?int {
 		$date = $this->day(day: $day);
@@ -440,7 +440,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return int|null The timestamp.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function dayEnd(?string $day): ?int {
 		$date = $this->day(day: $day);
@@ -454,7 +454,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return DateTimeImmutable|null The date.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function day(?string $day): ?DateTimeImmutable {
 		if ($day === null || preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1) {
@@ -476,7 +476,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @return string The identifier.
 	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 	 */
 	private function idOf(array $blast): string {
 		return (string)($blast['id'] ?? $blast['uuid'] ?? $blast['slug'] ?? '');
