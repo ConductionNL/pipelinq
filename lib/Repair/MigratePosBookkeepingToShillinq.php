@@ -173,28 +173,28 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 
 		$zReportsById = $this->indexZReports(objectService: $objectService, register: $register);
 
-		$counts = $this->migrateAll(objectService: $objectService, register: $register, outbounds: $outbounds, zReportsById: $zReportsById);
+		$counts = $this->migrateAll(
+			store: ['objectService' => $objectService, 'register' => $register],
+			records: ['outbounds' => $outbounds, 'zReportsById' => $zReportsById]
+		);
 		$this->reportMigration(output: $output, counts: $counts);
 	}//end runInner()
 
 	/**
 	 * Migrate every outbound record, counting the outcomes.
 	 *
-	 * @param object                           $objectService OpenRegister's ObjectService.
-	 * @param string                           $register      The register slug.
-	 * @param array<int, array<string, mixed>> $outbounds     The outbound journal records.
-	 * @param array<string, mixed>             $zReportsById  The Z-reports, keyed by id.
+	 * @param array{objectService: object, register: string} $store   OpenRegister's ObjectService and the register slug.
+	 * @param array{outbounds: array<int, array<string, mixed>>, zReportsById: array<string, mixed>} $records The outbound journal
+	 *        records and the Z-reports, keyed by id.
 	 *
 	 * @return array{raised: int, projected: int, pending: int}
 	 */
-	private function migrateAll(object $objectService, string $register, array $outbounds, array $zReportsById): array {
+	private function migrateAll(array $store, array $records): array {
 		$counts = ['raised' => 0, 'projected' => 0, 'pending' => 0];
-		foreach ($outbounds as $outbound) {
+		foreach ($records['outbounds'] as $outbound) {
 			$result = $this->migrateOne(
-				objectService: $objectService,
-				register: $register,
-				outbound: $outbound,
-				zReportsById: $zReportsById
+				store: $store,
+				records: ['outbound' => $outbound, 'zReportsById' => $records['zReportsById']]
 			);
 			if (array_key_exists($result, $counts) === true) {
 				$counts[$result]++;
@@ -232,14 +232,14 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	/**
 	 * Migrate a single outbound record onto the Z-report projection / registry.
 	 *
-	 * @param object $objectService The OR object service.
-	 * @param string $register The register id/slug.
-	 * @param array<string, mixed> $outbound The outbound record.
-	 * @param array<string, array> $zReportsById The Z-reports indexed by id + slug.
+	 * @param array{objectService: object, register: string} $store The OR object service and the register id/slug.
+	 * @param array{outbound: array<string, mixed>, zReportsById: array<string, array>} $records The outbound record and the
+	 *        Z-reports indexed by id + slug.
 	 *
 	 * @return string One of 'raised', 'projected', 'pending', 'skipped'.
 	 */
-	private function migrateOne(object $objectService, string $register, array $outbound, array $zReportsById): string {
+	private function migrateOne(array $store, array $records): string {
+		['outbound' => $outbound, 'zReportsById' => $zReportsById] = $records;
 		$zReport = $this->parentZReport(outbound: $outbound, zReportsById: $zReportsById);
 		if ($zReport === null) {
 			return 'skipped';
@@ -257,12 +257,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 			// Project the already-posted outcome onto the Z-report; leave the
 			// outbound record read-only (never dropped).
 			$journalId = (string)($outbound['shillinqJournalEntryId'] ?? $idempotencyKey);
-			$this->projectPosted(
-				objectService: $objectService,
-				register: $register,
-				zReport: $zReport,
-				journalEntryId: $journalId
-			);
+			$this->projectPosted(store: $store, posted: ['zReport' => $zReport, 'journalEntryId' => $journalId]);
 			return 'projected';
 		}
 
@@ -313,14 +308,14 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	/**
 	 * Project an already-posted outcome onto the parent Z-report.
 	 *
-	 * @param object $objectService The OR object service.
-	 * @param string $register The register id/slug.
-	 * @param array<string, mixed> $zReport The Z-report.
-	 * @param string $journalEntryId The shillinq journal id.
+	 * @param array{objectService: object, register: string} $store  The OR object service and the register id/slug.
+	 * @param array{zReport: array<string, mixed>, journalEntryId: string} $posted The Z-report and the shillinq journal id.
 	 *
 	 * @return void
 	 */
-	private function projectPosted(object $objectService, string $register, array $zReport, string $journalEntryId): void {
+	private function projectPosted(array $store, array $posted): void {
+		['objectService' => $objectService, 'register' => $register] = $store;
+		['zReport' => $zReport, 'journalEntryId' => $journalEntryId] = $posted;
 		$zReport['bookkeepingStatus'] = 'raised';
 		$zReport['shillinqJournalEntryId'] = $journalEntryId;
 		unset($zReport['@self']);

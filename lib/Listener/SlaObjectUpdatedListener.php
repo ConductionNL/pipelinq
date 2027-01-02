@@ -263,22 +263,21 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		$this->reevaluate(data: $data, uuid: $uuid, schemaId: $schemaId, type: $type);
+		$this->reevaluate(data: $data, object: ['uuid' => $uuid, 'schemaId' => $schemaId, 'type' => $type]);
 	}//end runDeferredWork()
 
 	/**
 	 * Re-evaluate and persist the SLA envelope of a fetched object that has a known policy.
 	 *
-	 * @param array<string, mixed> $data The object's current data.
-	 * @param string $uuid The object UUID.
-	 * @param string $schemaId The object's schema id.
-	 * @param string $type The resolved SLA type.
+	 * @param array<string, mixed> $data   The object's current data.
+	 * @param array{uuid: string, schemaId: string, type: string} $object The object UUID, its schema id and the resolved SLA type.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	private function reevaluate(array $data, string $uuid, string $schemaId, string $type): void {
+	private function reevaluate(array $data, array $object): void {
+		['uuid' => $uuid, 'schemaId' => $schemaId, 'type' => $type] = $object;
 		$slaStatus = ($data['slaStatus'] ?? null);
 		if ($this->lacksPolicy(slaStatus: $slaStatus) === true) {
 			return;
@@ -289,7 +288,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		$data['slaStatus'] = $this->evaluatedStatus(data: $data, policy: $policy, type: $type, uuid: $uuid);
+		$data['slaStatus'] = $this->evaluatedStatus(data: $data, tracked: ['policy' => $policy, 'type' => $type, 'uuid' => $uuid]);
 		$this->persist(uuid: $uuid, schemaId: $schemaId, data: $data);
 	}//end reevaluate()
 
@@ -318,27 +317,27 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * Apply pause/resume, resolution, target evaluation and escalations to an object's slaStatus.
 	 *
 	 * @param array<string, mixed> $data The object's current data, with its slaStatus.
-	 * @param array<string, mixed> $policy The policy.
-	 * @param string $type The resolved SLA type.
-	 * @param string $uuid The object UUID.
+	 * @param array{policy: array<string, mixed>, type: string, uuid: string} $tracked The policy, the resolved SLA type and the
+	 *        object UUID.
 	 *
 	 * @return array<string, mixed> The updated slaStatus.
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	private function evaluatedStatus(array $data, array $policy, string $type, string $uuid): array {
+	private function evaluatedStatus(array $data, array $tracked): array {
+		$policy = $tracked['policy'];
 		$slaStatus = $data['slaStatus'];
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$status = (string)($data['status'] ?? '');
 
-		$slaStatus = $this->applyPauseResume(slaStatus: $slaStatus, policy: $policy, status: $status, now: $now);
+		$slaStatus = $this->applyPauseResume(slaStatus: $slaStatus, change: ['policy' => $policy, 'status' => $status, 'now' => $now]);
 		$slaStatus = $this->applyResolution(slaStatus: $slaStatus, status: $status, now: $now);
 		$slaStatus = $this->applyFirstResponse(slaStatus: $slaStatus, answer: ['policy' => $policy, 'at' => ($data['firstResponseAt'] ?? null)]);
 
 		// Re-evaluate target statuses and fire escalations.
 		$slaStatus['targets'] = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
 
-		$slaStatus = $this->applyEscalations(slaStatus: $slaStatus, type: $type, uuid: $uuid, policy: $policy);
+		$slaStatus = $this->applyEscalations(slaStatus: $slaStatus, tracked: $tracked);
 
 		$slaStatus['lastEvaluatedAt'] = $now->format(DateTimeInterface::ATOM);
 		return $slaStatus;
@@ -350,13 +349,13 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * No-op when the timer is currently paused.
 	 *
 	 * @param array<string, mixed> $slaStatus Current slaStatus.
-	 * @param string $type Resolved entity type.
-	 * @param string $uuid UUID of the tracked object.
-	 * @param array<string, mixed> $policy Policy.
+	 * @param array{policy: array<string, mixed>, type: string, uuid: string} $tracked The policy, the resolved entity type and
+	 *        the UUID of the tracked object.
 	 *
 	 * @return array<string, mixed> Updated slaStatus.
 	 */
-	private function applyEscalations(array $slaStatus, string $type, string $uuid, array $policy): array {
+	private function applyEscalations(array $slaStatus, array $tracked): array {
+		['policy' => $policy, 'type' => $type, 'uuid' => $uuid] = $tracked;
 		if (($slaStatus['pausedAt'] ?? null) !== null) {
 			return $slaStatus;
 		}
@@ -377,18 +376,13 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * Apply pause / resume according to the policy's pause-conditions.
 	 *
 	 * @param array<string, mixed> $slaStatus Current slaStatus.
-	 * @param array<string, mixed> $policy Policy.
-	 * @param string $status New object status.
-	 * @param DateTimeInterface $now Now.
+	 * @param array{policy: array<string, mixed>, status: string, now: DateTimeInterface} $change The policy, the new object status
+	 *        and now.
 	 *
 	 * @return array<string, mixed> Updated slaStatus.
 	 */
-	private function applyPauseResume(
-		array $slaStatus,
-		array $policy,
-		string $status,
-		DateTimeInterface $now,
-	): array {
+	private function applyPauseResume(array $slaStatus, array $change): array {
+		['policy' => $policy, 'status' => $status, 'now' => $now] = $change;
 		$pauseConditions = (array)($policy['pauseConditions'] ?? []);
 		$isPauseStatus = in_array($status, $pauseConditions, true);
 		$currentlyPaused = (($slaStatus['pausedAt'] ?? null) !== null);

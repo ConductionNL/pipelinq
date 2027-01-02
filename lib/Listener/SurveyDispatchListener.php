@@ -218,7 +218,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 		$status = trim((string)($data['status'] ?? ''));
 		$entityType = (self::RULE_ENTITY_TYPES[(string)($data['ticketType'] ?? '')] ?? '');
 		$uuid = (string)$entity->getUuid();
-		if ($this->isNewRuleStatus(status: $status, previousStatus: $previousStatus, entityType: $entityType, uuid: $uuid) === false) {
+		if ($this->isNewRuleStatus(statuses: [$status, $previousStatus], target: [$entityType, $uuid]) === false) {
 			return null;
 		}
 
@@ -239,14 +239,15 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Whether the ticket has a new, non-empty status, a rule entity type and a uuid.
 	 *
-	 * @param string $status The current status.
-	 * @param string $previousStatus The previous status.
-	 * @param string $entityType The rule entity type.
-	 * @param string $uuid The ticket uuid.
+	 * @param array{0: string, 1: string} $statuses The current status and the previous status.
+	 * @param array{0: string, 1: string} $target   The rule entity type and the ticket uuid.
 	 *
 	 * @return bool True when the change can trigger survey rules.
 	 */
-	private function isNewRuleStatus(string $status, string $previousStatus, string $entityType, string $uuid): bool {
+	private function isNewRuleStatus(array $statuses, array $target): bool {
+		[$status, $previousStatus] = $statuses;
+		[$entityType, $uuid]       = $target;
+
 		return ($status === '' || $status === $previousStatus || $entityType === '' || $uuid === '') === false;
 	}//end isNewRuleStatus()
 }//end class

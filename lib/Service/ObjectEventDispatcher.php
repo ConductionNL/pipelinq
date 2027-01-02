@@ -69,12 +69,7 @@ class ObjectEventDispatcher {
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-4
 	 */
 	private function publishCreated(ObjectEventTarget $target): void {
-		$this->activityService->publishCreated(
-			entityType: $target->entityType,
-			title: $target->title,
-			objectId: $target->objectId,
-			affectedUser: $target->affectedUser()
-		);
+		$this->activityService->publishCreated(target: $target);
 
 		if ($target->assignee !== '') {
 			$author = $this->getCurrentUser();
@@ -117,12 +112,7 @@ class ObjectEventDispatcher {
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-3
 	 */
 	private function publishAssigned(ObjectEventTarget $target): void {
-		$this->activityService->publishAssigned(
-			entityType: $target->entityType,
-			title: $target->title,
-			newAssignee: $target->assignee,
-			objectId: $target->objectId
-		);
+		$this->activityService->publishAssigned(target: $target);
 		$this->notifyService->notifyAssignment(
 			entityType: $target->entityType,
 			title: $target->title,
@@ -157,12 +147,7 @@ class ObjectEventDispatcher {
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-7
 	 */
 	private function publishStageChange(ObjectEventTarget $target, string $newStage): void {
-		$this->activityService->publishStageChanged(
-			title: $target->title,
-			newStage: $newStage,
-			objectId: $target->objectId,
-			affectedUser: $target->affectedUser()
-		);
+		$this->activityService->publishStageChanged(target: $target, newStage: $newStage);
 
 		if ($target->assignee !== '') {
 			$this->notifyService->notifyStageChange(
@@ -200,12 +185,7 @@ class ObjectEventDispatcher {
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-8
 	 */
 	private function publishStatusChange(ObjectEventTarget $target, string $newStatus): void {
-		$this->activityService->publishStatusChanged(
-			title: $target->title,
-			newStatus: $newStatus,
-			objectId: $target->objectId,
-			affectedUser: $target->affectedUser()
-		);
+		$this->activityService->publishStatusChanged(target: $target, newStatus: $newStatus);
 
 		if ($target->assignee !== '') {
 			$this->notifyService->notifyStatusChange(
@@ -243,12 +223,7 @@ class ObjectEventDispatcher {
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-6
 	 */
 	private function publishDealWon(ObjectEventTarget $target, string $value): void {
-		$this->activityService->publishDealWon(
-			title: $target->title,
-			value: $value,
-			objectId: $target->objectId,
-			affectedUser: $target->affectedUser()
-		);
+		$this->activityService->publishDealWon(target: $target, value: $value);
 
 		if ($target->assignee !== '') {
 			$this->notifyService->sendNotification(

@@ -194,7 +194,10 @@ class NormalisePartyFormFields implements IRepairStep {
 		$actingAdmin = $this->actingAdmin();
 		$totals = ['fixed' => 0, 'skipped' => 0, 'stuck' => 0];
 		foreach (self::OBJECT_TYPES as $objectType) {
-			foreach ($this->repairType(objectService: $objectService, register: $register, objectType: $objectType, actingAdmin: $actingAdmin) as $outcome) {
+			foreach ($this->repairType(
+				pass: ['objectService' => $objectService, 'register' => $register, 'actingAdmin' => $actingAdmin],
+				objectType: $objectType
+			) as $outcome) {
 				$totals[$outcome]++;
 			}
 		}
@@ -205,16 +208,16 @@ class NormalisePartyFormFields implements IRepairStep {
 	/**
 	 * Repair every stored party of one type.
 	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $register The register id.
+	 * @param array{objectService: object, register: string, actingAdmin: IUser|null} $pass OpenRegister's ObjectService, the
+	 *        register id and the admin to save as.
 	 * @param string $objectType The party type.
-	 * @param IUser|null $actingAdmin The admin to save as.
 	 *
 	 * @return array<int, string> One outcome per row: `fixed`, `skipped` or `stuck`; empty when the type has no schema.
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	private function repairType(object $objectService, string $register, string $objectType, IUser|null $actingAdmin): array {
+	private function repairType(array $pass, string $objectType): array {
+		['objectService' => $objectService, 'register' => $register, 'actingAdmin' => $actingAdmin] = $pass;
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, "{$objectType}_schema", '');
 		if ($schema === '') {
 			return [];
