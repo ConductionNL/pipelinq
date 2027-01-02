@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The customer portal's shell: which routes are public, the guard that stops
- * a visitor without a live session at a private route, and the app frame that loads
- * the tenant's branding. The session is the real portalApi
- * token in sessionStorage; only the network calls are stubbed.
+ * The customer portal's shell: which routes are public and the guard that stops
+ * a visitor without a live session at a private route. The session is the real
+ * portalApi token in sessionStorage; only the network calls are stubbed.
  *
  * @spec exclude client-side portal session handling; no requirement governs it (customer-portal)
  */
@@ -19,9 +18,7 @@ vi.hoisted(() => {
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 
-const remote = vi.hoisted(() => ({
-	tenantConfig: vi.fn(),
-}))
+const remote = vi.hoisted(() => ({}))
 vi.mock('../../src/portal/portalApi.js', async (importOriginal) => {
 	const actual = await importOriginal()
 	return { ...actual, portalApi: remote }
@@ -35,14 +32,10 @@ vi.mock('../../src/views/portal/BookingPortal.vue', () => view('BookingPortal'))
 vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () =>
 	view('PublicSurveyForm'),
 )
-vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
-	view('PortalDelegations'),
-)
 
 const { installPortalGuard, isAuthenticated, portalRoutes } =
 	await import('../../src/portal/portalRoutes.js')
 const { setToken } = await import('../../src/portal/portalApi.js')
-const { default: PortalApp } = await import('../../src/portal/PortalApp.vue')
 
 const NOW = Date.parse('2026-06-01T12:00:00Z')
 
@@ -66,31 +59,10 @@ function guard(to) {
 	return decision
 }
 
-/**
- * The app frame's `this`.
- *
- * @return {object} the context
- */
-function app() {
-	const ctx = { $router: { push: vi.fn() } }
-	for (const [name, fn] of Object.entries(PortalApp.methods))
-		ctx[name] = fn.bind(ctx)
-	Object.assign(ctx, PortalApp.data.call(ctx))
-	for (const [name, def] of Object.entries(PortalApp.computed)) {
-		Object.defineProperty(ctx, name, {
-			get: () => def.call(ctx),
-			configurable: true,
-		})
-	}
-	return ctx
-}
-
 beforeEach(() => {
 	vi.useFakeTimers()
 	vi.setSystemTime(NOW)
 	window.sessionStorage.clear()
-	document.documentElement.removeAttribute('style')
-	for (const fn of Object.values(remote)) fn.mockReset()
 })
 
 afterEach(() => {
@@ -98,8 +70,7 @@ afterEach(() => {
 })
 
 describe('portal routes', () => {
-	it('opens on the delegations page and keeps booking and survey public', () => {
-		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/delegations' })
+	it('keeps booking and survey public', () => {
 		const isPublic = Object.fromEntries(
 			portalRoutes
 				.filter((r) => r.component)
@@ -109,7 +80,6 @@ describe('portal routes', () => {
 			'/book/:serviceSlug': true,
 			'/booking-confirmation/:bookingId': true,
 			'/survey/:token': true,
-			'/delegations': false,
 		})
 	})
 })
@@ -131,53 +101,14 @@ describe('portal session', () => {
 	})
 
 	it('stops a visitor without a live session at a private route', () => {
-		expect(guard({ path: '/delegations', meta: {} })).toBe(false)
-		expect(guard({ path: '/delegations' })).toBe(false)
+		expect(guard({ path: '/private', meta: {} })).toBe(false)
+		expect(guard({ path: '/private' })).toBe(false)
 		setToken('tok', '2026-06-01T11:59:59Z')
-		expect(guard({ path: '/delegations', meta: {} })).toBe(false)
+		expect(guard({ path: '/private', meta: {} })).toBe(false)
 	})
 
 	it('lets a signed-in visitor through to a private route', () => {
 		setToken('tok', '2026-06-02T00:00:00Z')
-		expect(guard({ path: '/delegations', meta: {} })).toBeUndefined()
-	})
-})
-
-describe('PortalApp', () => {
-	it('applies the tenant branding colours', async () => {
-		remote.tenantConfig.mockResolvedValue({
-			displayName: 'Gemeente',
-			brandPrimaryColor: '#123456',
-			brandSecondaryColor: '#abcdef',
-		})
-		const vm = app()
-		expect(vm.branding).toEqual({
-			displayName: 'Customer portal',
-			brandPrimaryColor: '#21468B',
-		})
-		await PortalApp.mounted.call(vm)
-		expect(vm.branding.displayName).toBe('Gemeente')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('#123456')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-secondary',
-			),
-		).toBe('#abcdef')
-	})
-
-	it('keeps the default branding when the tenant config cannot be read', async () => {
-		remote.tenantConfig.mockRejectedValue(new Error('offline'))
-		const vm = app()
-		await PortalApp.mounted.call(vm)
-		expect(vm.branding.brandPrimaryColor).toBe('#21468B')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('')
+		expect(guard({ path: '/private', meta: {} })).toBeUndefined()
 	})
 })

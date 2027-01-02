@@ -84,7 +84,6 @@ use Throwable;
 #[CoversClass(\OCA\Pipelinq\Service\PointsLedgerService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\PointsRuleEngine::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalCleanupService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Portal\PortalObjectRepository::class)]
 #[CoversClass(\OCA\Pipelinq\Service\PosBookkeepingService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\PosCustomerLinkService::class)]
@@ -186,7 +185,6 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Service\\PointsLedgerService', 'OCA\\Pipelinq\\Service\\PointsLedgerService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PointsRuleEngine', 'OCA\\Pipelinq\\Service\\PointsRuleEngine', 'toArray'],
 		['OCA\\Pipelinq\\Service\\Portal\\MainRegisterReader', 'OCA\\Pipelinq\\Service\\Portal\\MainRegisterReader', 'toArray'],
-		['OCA\\Pipelinq\\Service\\Portal\\PortalCleanupService', 'OCA\\Pipelinq\\Service\\Portal\\PortalCleanupService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PosBookkeepingService', 'OCA\\Pipelinq\\Service\\PosBookkeepingService', 'toArray'],

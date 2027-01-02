@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
 
-const { clearToken, portalApi, portalFetch, setToken } =
+const { clearToken, portalFetch, setToken } =
 	await import('../../src/portal/portalApi.js')
 
 /**
@@ -76,11 +76,9 @@ describe('portalFetch', () => {
 
 	it('sends no token, tenant or body when there are none', async () => {
 		const fetchMock = answer(200, [1])
-		expect(await portalFetch({ method: 'GET', path: '/delegations' })).toEqual([
-			1,
-		])
+		expect(await portalFetch({ method: 'GET', path: '/requests' })).toEqual([1])
 		expect(fetchMock).toHaveBeenCalledWith(
-			'/index.php/apps/pipelinq/portal/api/delegations',
+			'/index.php/apps/pipelinq/portal/api/requests',
 			{
 				method: 'GET',
 				headers: { Accept: 'application/json' },
@@ -113,37 +111,5 @@ describe('portalFetch', () => {
 		expect(await portalFetch({ method: 'POST', path: '/auth/logout' })).toEqual(
 			{},
 		)
-	})
-})
-
-describe('portalApi', () => {
-	it('asks each endpoint with its method, path and body', async () => {
-		const fetchMock = answer(200, {})
-		const calls = [
-			[() => portalApi.tenantConfig(), 'GET', '/tenant-config', undefined],
-			[() => portalApi.delegations(), 'GET', '/delegations', undefined],
-			[
-				() => portalApi.grantDelegation({ g: 1 }),
-				'POST',
-				'/delegations',
-				{ g: 1 },
-			],
-			[
-				() => portalApi.revokeDelegation('d/1'),
-				'DELETE',
-				'/delegations/d%2F1',
-				undefined,
-			],
-		]
-		for (const [call, method, path, body] of calls) {
-			await call()
-			const [url, init] = fetchMock.mock.calls.at(-1)
-			expect([
-				url,
-				init.method,
-				init.body === undefined ? undefined : JSON.parse(init.body),
-			]).toEqual(['/index.php/apps/pipelinq/portal/api' + path, method, body])
-		}
-		expect(fetchMock).toHaveBeenCalledTimes(calls.length)
 	})
 })

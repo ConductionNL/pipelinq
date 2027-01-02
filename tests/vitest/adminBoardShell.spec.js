@@ -74,7 +74,6 @@ describe('the admin page', () => {
 			'<MessagingSettings',
 			'<DeliverabilitySettings',
 			'<CtiSettings',
-			'<PortalSettings',
 			'<PaymentSettingsForm',
 			'<PosTenderTypeManager',
 			'<PosStaffManager',
