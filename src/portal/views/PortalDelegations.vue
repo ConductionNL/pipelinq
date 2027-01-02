@@ -101,17 +101,17 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 
 <script>
 import PortalStatusMessage from '../components/PortalStatusMessage.vue'
+import portalActionMixin from '../../mixins/portalActionMixin.js'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalDelegations',
 	components: { PortalStatusMessage },
+	mixins: [portalActionMixin],
 	data() {
 		return {
 			delegations: [],
 			form: { granteeEmail: '', scopes: [], validUntil: '' },
-			message: '',
-			error: '',
 		}
 	},
 
@@ -121,18 +121,14 @@ export default {
 
 	methods: {
 		async load() {
-			try {
+			await this.runPortalLoad(async () => {
 				const result = await portalApi.delegations()
 				this.delegations = result.delegations || []
-			} catch (e) {
-				this.error = e.message
-			}
+			})
 		},
 
 		async grant() {
-			this.message = ''
-			this.error = ''
-			try {
+			await this.runPortalAction(async () => {
 				await portalApi.grantDelegation({
 					granteeEmail: this.form.granteeEmail,
 					scopes: this.form.scopes,
@@ -141,20 +137,16 @@ export default {
 				this.message = t('pipelinq', 'Access has been granted.')
 				this.form = { granteeEmail: '', scopes: [], validUntil: '' }
 				await this.load()
-			} catch (e) {
-				this.error = e.message || t('pipelinq', 'Could not grant access.')
-			}
+			}, t('pipelinq', 'Could not grant access.'))
 		},
 
 		async revoke(delegation) {
-			try {
+			await this.runPortalLoad(async () => {
 				const id =
 					delegation.id || (delegation['@self'] && delegation['@self'].id)
 				await portalApi.revokeDelegation(id)
 				await this.load()
-			} catch (e) {
-				this.error = e.message
-			}
+			})
 		},
 	},
 }
