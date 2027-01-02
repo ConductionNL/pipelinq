@@ -296,16 +296,9 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
 	private function resolveForClient(QuoteLine $line, array $client): array {
-		$product = $line->product;
 		$match = (new PriceListResolver())->select(
 			source: ['lists' => $this->fetchPriceLists(), 'client' => $client],
-			line: new PriceListLine(
-				productId: (string)($product['id'] ?? ($product['@self']['id'] ?? ($product['uuid'] ?? ''))),
-				sku: trim((string)$line->variantSku),
-				quantity: $line->quantity,
-				currency: self::currencyCode(currency: $line->currency),
-				day: new DateTimeImmutable('today')
-			)
+			line: self::priceListLine(line: $line)
 		);
 
 		if ($match === null) {
@@ -318,6 +311,24 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 
 		return $this->priceListAnswer(line: $line, match: $match);
 	}//end resolveForClient()
+
+	/**
+	 * A quote line as the price list resolver matches it, on today's date.
+	 *
+	 * @param QuoteLine $line The product, the ordered quantity, the optional variant SKU and the quote's currency.
+	 *
+	 * @return PriceListLine The line to match.
+	 */
+	private static function priceListLine(QuoteLine $line): PriceListLine {
+		$product = $line->product;
+		return new PriceListLine(
+			productId: (string)($product['id'] ?? ($product['@self']['id'] ?? ($product['uuid'] ?? ''))),
+			sku: trim((string)$line->variantSku),
+			quantity: $line->quantity,
+			currency: self::currencyCode(currency: $line->currency),
+			day: new DateTimeImmutable('today')
+		);
+	}//end priceListLine()
 
 	/**
 	 * A quote's currency as compared: trimmed, upper case, EUR when empty.

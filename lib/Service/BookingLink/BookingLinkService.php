@@ -430,8 +430,11 @@ class BookingLinkService {
 	 */
 	private function bookableDay(string $owner, string $date): ?DateTimeImmutable {
 		$zone = $this->owners->zone(owner: $owner);
-		$day = $this->workingDay(owner: $owner, date: $date, zone: $zone);
-		if ($day === null || $this->withinHorizon(day: $day, zone: $zone) === false) {
+		$day = $this->calendarDay(date: $date, zone: $zone);
+		if ($day === null
+			|| (int)$day->format('N') > $this->owners->choices(owner: $owner)['lastWeekday']
+			|| $this->withinHorizon(day: $day, zone: $zone) === false
+		) {
 			return null;
 		}
 
@@ -439,27 +442,21 @@ class BookingLinkService {
 	}//end bookableDay()
 
 	/**
-	 * Midnight of a date that is a real calendar day and one of the owner's working weekdays.
+	 * Midnight of a date that is a real calendar day, in the owner's zone.
 	 *
-	 * @param string       $owner The owner's uid.
-	 * @param string       $date  The day, `YYYY-MM-DD`.
-	 * @param DateTimeZone $zone  The owner's zone.
+	 * @param string       $date The day, `YYYY-MM-DD`.
+	 * @param DateTimeZone $zone The owner's zone.
 	 *
-	 * @return DateTimeImmutable|null Midnight, or null for no date or a day off.
+	 * @return DateTimeImmutable|null Midnight, or null for no date.
 	 */
-	private function workingDay(string $owner, string $date, DateTimeZone $zone): ?DateTimeImmutable {
+	private function calendarDay(string $date, DateTimeZone $zone): ?DateTimeImmutable {
 		$day = date_create_immutable_from_format('!Y-m-d', $date, $zone);
 		if ($day === false || $day->format('Y-m-d') !== $date) {
 			return null;
 		}
 
-		$lastWeekday = $this->owners->choices(owner: $owner)['lastWeekday'];
-		if ((int)$day->format('N') > $lastWeekday) {
-			return null;
-		}
-
 		return $day;
-	}//end workingDay()
+	}//end calendarDay()
 
 	/**
 	 * Whether a day lies between today and the booking horizon, in the owner's zone.

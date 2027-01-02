@@ -479,12 +479,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 		$written = [];
 		foreach ($rules as $rule) {
 			$invitation = $this->buildInvitation(
-				occasion: new SurveyInvitationOccasion(
-					rule: $rule,
-					contact: $contact,
-					entity: $interaction['entity'],
-					now: new DateTimeImmutable()
-				),
+				occasion: new SurveyInvitationOccasion(rule: $rule, contact: $contact, entity: $interaction['entity'], now: new DateTimeImmutable()),
 				recentInvitations: $recent,
 			);
 
