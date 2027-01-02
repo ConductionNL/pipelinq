@@ -8,18 +8,13 @@
   -->
 <template>
 	<div class="pos-staff-form">
-		<div class="pos-staff-form__header">
-			<NcButton @click="goBack">
-				{{ t('pipelinq', 'Back to list') }}
-			</NcButton>
-			<h2>
-				{{
-					isNew
-						? t('pipelinq', 'New staff member')
-						: form.displayName || t('pipelinq', 'Staff member')
-				}}
-			</h2>
-		</div>
+		<BackToListHeader
+			:title="
+				isNew
+					? t('pipelinq', 'New staff member')
+					: form.displayName || t('pipelinq', 'Staff member')
+			"
+			@back="goBack" />
 
 		<NcLoadingIcon v-if="loading" :size="32" />
 
@@ -79,12 +74,12 @@
 
 <script>
 import {
-	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
+import BackToListHeader from '../../components/BackToListHeader.vue'
 import PosRecordFormActions from '../../components/pos/PosRecordFormActions.vue'
 import ConfirmDialog from '../../dialogs/ConfirmDialog.vue'
 import { fetchPosRoles } from '../../services/posRolesApi.js'
@@ -93,8 +88,8 @@ import posRecordFormMixin from './posRecordFormMixin.js'
 export default {
 	name: 'PosStaffForm',
 	components: {
+		BackToListHeader,
 		ConfirmDialog,
-		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
 		NcSelect,
@@ -217,12 +212,6 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 	padding: 16px;
-}
-
-.pos-staff-form__header {
-	display: flex;
-	gap: 12px;
-	align-items: center;
 }
 
 .pos-staff-form__fields {
