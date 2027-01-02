@@ -382,16 +382,32 @@ class PortaliqArticleStore {
 		}
 
 		foreach ([($payload ?? []), $self] as $source) {
-			foreach (['uuid', 'id'] as $key) {
-				$value = ($source[$key] ?? null);
-				if (is_scalar($value) === true && (string)$value !== '') {
-					return (string)$value;
-				}
+			$id = $this->firstId(source: $source);
+			if ($id !== '') {
+				return $id;
 			}
 		}
 
 		return '';
 	}//end idOf()
+
+	/**
+	 * The first non-empty scalar `uuid` or `id` of one payload level.
+	 *
+	 * @param array<string, mixed> $source The payload or its `@self` block.
+	 *
+	 * @return string The id, or '' when there is none.
+	 */
+	private function firstId(array $source): string {
+		foreach (['uuid', 'id'] as $key) {
+			$value = ($source[$key] ?? null);
+			if (is_scalar($value) === true && (string)$value !== '') {
+				return (string)$value;
+			}
+		}
+
+		return '';
+	}//end firstId()
 
 	/**
 	 * OpenRegister's ObjectService when portaliq is installed, else null.
