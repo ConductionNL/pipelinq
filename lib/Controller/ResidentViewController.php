@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
+use OCA\Pipelinq\Service\Support\PortalTenantDefaults;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -118,7 +119,7 @@ class ResidentViewController extends Controller {
 		}
 
 		$data   = $ticket->getObject();
-		$expose = ($this->tenants->getConfig(PortalTenantServiceInterface::DEFAULT_TENANT)['exposeAssigneeName'] ?? false) === true;
+		$expose = ($this->tenants->getConfig(PortalTenantDefaults::DEFAULT_TENANT)['exposeAssigneeName'] ?? false) === true;
 
 		$bespoke = $this->requests->previewDetail(ticket: $data, exposeAssigneeName: $expose);
 		$shown   = $this->bespokeShown(bespoke: $bespoke, expose: $expose);
