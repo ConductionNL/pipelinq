@@ -100,9 +100,12 @@ class PosRefundController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function reject(string $id): JSONResponse {
-		$reason = (string)$this->request->getParam('reason', '');
 		return $this->runAsUser(
-			action: fn (string $uid): array => $this->service->rejectRefund(id: $id, reason: $reason, userId: $uid),
+			action: fn (string $uid): array => $this->service->rejectRefund(
+				id: $id,
+				reason: (string)$this->request->getParam('reason', ''),
+				userId: $uid
+			),
 			label: 'reject'
 		);
 	}//end reject()
