@@ -129,7 +129,7 @@
 		</div>
 		<template #actions>
 			<NcButton @click="$emit('close')">
-				{{ result ? t('pipelinq', 'Close') : t('pipelinq', 'Cancel') }}
+				{{ closeLabel }}
 			</NcButton>
 			<NcButton
 				v-if="!result"
@@ -155,6 +155,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcDateTimePickerNative, NcSelect } from '@nextcloud/vue'
 import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
 import leadModalMixin from '../mixins/leadModalMixin.js'
+import letterTemplateChoiceMixin from '../mixins/letterTemplateChoiceMixin.js'
 import { fetchLetterTemplates } from '../services/letters.js'
 import {
 	defaultValidUntil,
@@ -202,16 +203,12 @@ export default {
 		NcSelect,
 	},
 
-	mixins: [leadModalMixin],
+	mixins: [leadModalMixin, letterTemplateChoiceMixin],
 
 	emits: ['close'],
 
 	data() {
 		return {
-			loading: true,
-			available: false,
-			templates: [],
-			templateId: null,
 			validUntil: defaultValidUntil(new Date(), configuredValidDays()),
 			recipient: null,
 			sending: false,
@@ -221,14 +218,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @return {Array<{value: string, label: string}>} The templates as select options.
-		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
-		 */
-		templateOptions() {
-			return this.templates.map((tpl) => ({ value: tpl.id, label: tpl.name }))
-		},
-
 		/**
 		 * @return {boolean} Whether a template, a date and a recipient are there.
 		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002

@@ -232,7 +232,7 @@
 				{{ t('pipelinq', 'Download PDF') }}
 			</NcButton>
 			<NcButton @click="$emit('close')">
-				{{ result ? t('pipelinq', 'Close') : t('pipelinq', 'Cancel') }}
+				{{ closeLabel }}
 			</NcButton>
 			<NcButton
 				v-if="!result"
@@ -256,6 +256,7 @@ import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
+import letterTemplateChoiceMixin from '../mixins/letterTemplateChoiceMixin.js'
 import { nextAppointment } from '../services/letterAppointment.js'
 import {
 	downloadLetter,
@@ -278,6 +279,8 @@ export default {
 		NcSelect,
 	},
 
+	mixins: [letterTemplateChoiceMixin],
+
 	props: {
 		/** The client; read from the route on a client page when not given. */
 		clientId: {
@@ -296,11 +299,7 @@ export default {
 
 	data() {
 		return {
-			loading: true,
-			available: false,
-			templates: [],
 			contacts: [],
-			templateId: null,
 			contactId: null,
 			clientName: '',
 			tickets: [],
@@ -322,13 +321,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @spec openspec/specs/client-letters/spec.md
-		 */
-		templateOptions() {
-			return this.templates.map((tpl) => ({ value: tpl.id, label: tpl.name }))
-		},
-
 		/**
 		 * @spec openspec/specs/client-letters/spec.md
 		 */
