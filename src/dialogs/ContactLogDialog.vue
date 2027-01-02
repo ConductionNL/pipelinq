@@ -287,6 +287,7 @@ import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
 import contactMomentDraftMixin from '../mixins/contactMomentDraftMixin.js'
+import ticketPageDialogMixin from '../mixins/ticketPageDialogMixin.js'
 import { draftChangedAt } from '../services/contactMomentDraft.js'
 import { initialsOf } from '../services/userDisplayName.js'
 import { useObjectStore } from '../store/modules/object.js'
@@ -316,7 +317,7 @@ export default {
 		NcSelect,
 	},
 
-	mixins: [contactMomentDraftMixin],
+	mixins: [contactMomentDraftMixin, ticketPageDialogMixin],
 	emits: ['close'],
 
 	data() {
@@ -324,7 +325,6 @@ export default {
 		const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 		const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`
 		return {
-			ticket: null,
 			// The customer the dialog opened on, filled in for the agent.
 			openedClientId: null,
 			client: null,
@@ -401,16 +401,6 @@ export default {
 			return changed.toDateString() === new Date().toDateString()
 				? clock
 				: `${changed.toLocaleDateString()} ${clock}`
-		},
-
-		/**
-		 * The ticket the page is on.
-		 *
-		 * @return {string}
-		 */
-		ticketId() {
-			const id = this.$route?.params?.id
-			return typeof id === 'string' ? id : ''
 		},
 
 		/**
@@ -659,18 +649,9 @@ export default {
 		 * @spec openspec/specs/contact-log-dialog/spec.md#requirement-the-customer-of-a-contact-moment-can-be-changed-in-the-dialog
 		 */
 		async loadTicket() {
-			if (!this.ticketId) {
-				return
-			}
-			const store = useObjectStore()
-			try {
-				this.ticket =
-					(await store.fetchObject('ticket', this.ticketId)) || null
-				await this.prefillTicketClient(store)
-			} catch {
-				this.ticket = null
-			}
+			await this.readPageTicket((store) => this.prefillTicketClient(store))
 		},
+
 
 		/**
 		 * Pick the ticket's customer, named, when none was picked yet.

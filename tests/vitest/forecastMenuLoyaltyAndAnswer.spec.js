@@ -93,15 +93,20 @@ const { saveMenuStructure } =
  */
 function context(comp, props = {}, extra = {}) {
 	const ctx = { $emit: vi.fn(), t: globalThis.t, ...props, ...extra }
-	for (const [name, fn] of Object.entries(comp.methods || {})) {
-		ctx[name] = fn.bind(ctx)
+	const parts = [...(comp.mixins || []), comp]
+	for (const part of parts) {
+		for (const [name, fn] of Object.entries(part.methods || {})) {
+			ctx[name] = fn.bind(ctx)
+		}
 	}
-	Object.assign(ctx, comp.data ? comp.data.call(ctx) : {})
-	for (const [name, def] of Object.entries(comp.computed || {})) {
-		Object.defineProperty(ctx, name, {
-			get: () => def.call(ctx),
-			configurable: true,
-		})
+	for (const part of parts) {
+		Object.assign(ctx, part.data ? part.data.call(ctx) : {})
+		for (const [name, def] of Object.entries(part.computed || {})) {
+			Object.defineProperty(ctx, name, {
+				get: () => def.call(ctx),
+				configurable: true,
+			})
+		}
 	}
 	return ctx
 }
