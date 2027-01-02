@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
@@ -142,11 +144,30 @@ class PointsLedgerGoldenTest extends TestCase {
 			aggregationRunner: $this->createMock(AggregationRunner::class),
 			locking: new \OCA\Pipelinq\Tests\Unit\Support\InMemoryLockingProvider(),
 		);
-		$service->creditPoints(accountId: 'acc-1', amount: 40, ruleId: 'rule-1', sourceDocument: [], processedBy: 'alice');
+		$service->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 40), origin: new LedgerOrigin(ruleId: 'rule-1', sourceDocument: [], processedBy: 'alice'));
 
 		$this->assertIsString($raw['timestamp'] ?? null);
 		$this->assertSame($raw['timestamp'], ($raw['lastActivityDate'] ?? null));
 	}//end testCreditStampsLastActivityWithTheEntryTimestamp()
+
+	/**
+	 * The scenario's arguments as the ledger's two value objects.
+	 *
+	 * @param string               $call The ledger method.
+	 * @param array<string, mixed> $args The scenario's flat arguments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function callArguments(string $call, array $args): array {
+		if (in_array($call, ['creditPoints', 'debitPoints'], true) === false) {
+			return $args;
+		}
+
+		$posting = new PointsPosting(accountId: $args['accountId'], amount: $args['amount'], redemptionId: ($args['redemptionId'] ?? null));
+		$origin  = new LedgerOrigin(ruleId: ($args['ruleId'] ?? null), sourceDocument: $args['sourceDocument'], processedBy: $args['processedBy']);
+
+		return ['posting' => $posting, 'origin' => $origin];
+	}//end callArguments()
 
 	/**
 	 * The scenarios: a public method, its arguments, and how the world answers.
@@ -260,7 +281,7 @@ class PointsLedgerGoldenTest extends TestCase {
 		);
 
 		try {
-			$result = ['returned' => $service->{$scenario['call']}(...$scenario['args'])];
+			$result = ['returned' => $service->{$scenario['call']}(...$this->callArguments(call: $scenario['call'], args: $scenario['args']))];
 		} catch (Throwable $e) {
 			$result = ['threw' => get_class($e), 'message' => $e->getMessage()];
 		}

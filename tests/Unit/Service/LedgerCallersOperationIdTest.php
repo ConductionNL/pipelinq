@@ -24,7 +24,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 use OCA\Pipelinq\BackgroundJob\PointsExpiryBatchJob;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PointsLedgerService;
@@ -36,7 +39,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
-use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 
 /**
  * The callers of the ledger pass an operation id.
@@ -92,7 +94,10 @@ class LedgerCallersOperationIdTest extends TestCase {
 		);
 		$ledger = $this->createMock(type: PointsLedgerService::class);
 		$ledger->expects($this->once())->method('forOperation')->with('redemption:R-77')->willReturnSelf();
-		$ledger->expects($this->once())->method('debitPoints')->with('anna', 250, 'R-77')->willReturn([]);
+		$ledger->expects($this->once())->method('debitPoints')->with(
+			$this->callback(static fn (PointsPosting $posting): bool => $posting->accountId === 'anna' && $posting->amount === 250 && $posting->redemptionId === 'R-77'),
+			$this->isInstanceOf(LedgerOrigin::class)
+		)->willReturn([]);
 
 		$service = new RedemptionService(
 			appConfig: $this->appConfig(),

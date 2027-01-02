@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyEngineService;
 use OCA\Pipelinq\Service\PointsLedgerService;
@@ -93,9 +95,9 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 		$ledger->method('forOperation')->willReturnSelf();
 		$ledger->method('getLedgerHistory')->willReturn([]);
 		$ledger->method('creditPoints')->willReturnCallback(
-			function (string $accountId, int $amount, ?string $ruleId): array {
-				$this->credits[] = [$accountId, $amount, $ruleId];
-				return ['type' => 'credit', 'count' => $amount, 'balanceAfter' => $amount];
+			function (PointsPosting $posting, LedgerOrigin $origin): array {
+				$this->credits[] = [$posting->accountId, $posting->amount, $origin->ruleId];
+				return ['type' => 'credit', 'count' => $posting->amount, 'balanceAfter' => $posting->amount];
 			}
 		);
 

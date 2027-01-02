@@ -29,6 +29,8 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
@@ -406,14 +408,12 @@ class RedemptionServiceCoverageTest extends TestCase {
 		);
 		$this->ledger->expects($this->once())->method('forOperation')->with('redemption:R-10')->willReturnSelf();
 		$this->ledger->expects($this->once())->method('debitPoints')->with(
-			'acc-1',
-			150,
-			'R-10',
+			$this->callback(static fn (PointsPosting $posting): bool => $posting->accountId === 'acc-1' && $posting->amount === 150 && $posting->redemptionId === 'R-10'),
 			$this->callback(
-				callback: static fn (array $doc): bool => $doc['optionId'] === 'opt-1'
-					&& preg_match('/^RDM-[0-9A-F]{8}$/', $doc['rewardCode']) === 1
-			),
-			'redemption-service'
+				callback: static fn (LedgerOrigin $origin): bool => $origin->sourceDocument['optionId'] === 'opt-1'
+					&& preg_match('/^RDM-[0-9A-F]{8}$/', $origin->sourceDocument['rewardCode']) === 1
+					&& $origin->processedBy === 'redemption-service'
+			)
 		)->willReturn([]);
 
 		$before = $this->stamp(modifier: 'now');
