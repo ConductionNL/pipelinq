@@ -79,21 +79,21 @@ final class AbTestStatistics {
 	/**
 	 * Abramowitz-Stegun 7.1.26 approximation of erfc(x), good to about 1.5e-7.
 	 *
-	 * @param float $x The input.
+	 * @param float $value The input.
 	 *
-	 * @return float erfc(x).
+	 * @return float erfc(value).
 	 *
 	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
 	 */
-	public function erfc(float $x): float {
-		if ($x < 0.0) {
-			return 2.0 - $this->erfc(x: -$x);
+	public function erfc(float $value): float {
+		if ($value < 0.0) {
+			return 2.0 - $this->erfc(value: -$value);
 		}
 
-		$t    = 1.0 / (1.0 + 0.3275911 * $x);
+		$t    = 1.0 / (1.0 + 0.3275911 * $value);
 		$poly = ((((1.061405429 * $t - 1.453152027) * $t + 1.421413741) * $t - 0.284496736) * $t + 0.254829592) * $t;
 
-		return $poly * exp(-$x * $x);
+		return $poly * exp(-$value * $value);
 	}//end erfc()
 
 	/**
@@ -116,7 +116,7 @@ final class AbTestStatistics {
 			return null;
 		}
 
-		return $this->erfc(x: sqrt($this->chiSquare(table: $table) / 2.0));
+		return $this->erfc(value: sqrt($this->chiSquare(table: $table) / 2.0));
 	}//end chiSquarePValue()
 
 	/**

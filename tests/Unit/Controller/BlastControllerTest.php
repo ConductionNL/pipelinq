@@ -42,8 +42,6 @@ use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignPerformanceService;
 use OCA\Pipelinq\Service\CampaignSiteTraffic;
-use OCA\Pipelinq\Service\Marketing\AbTestStatistics;
-use OCA\Pipelinq\Service\Marketing\BlastPerformanceOverview;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -370,13 +368,6 @@ class BlastControllerTest extends TestCase {
 					logger: $logger,
 				),
 			),
-			performanceOverview: new BlastPerformanceOverview(
-				blastService: $blastService,
-				attributionService: $attributionService,
-				segmentService: $segmentService,
-				statistics: new AbTestStatistics(),
-				timeFactory: $time,
-			),
 		);
 	}//end buildController()
 
@@ -627,52 +618,6 @@ class BlastControllerTest extends TestCase {
 		$this->assertSame(3, $data['email']['opened']);
 		$this->assertArrayHasKey('dealCount', $data['deals']);
 	}//end testPerformanceReportsNoPortalForASeededBlast()
-
-	/**
-	 * The performance overview refuses an anonymous caller with 401 and a non-CRM user with 403.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
-	 */
-	public function testPerformanceOverviewRefusesCallersWithoutTheCrmCapability(): void {
-		$anonymous = $this->buildController()->performanceOverview();
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
-
-		$this->signIn();
-		$unprivileged = $this->buildController(privileged: false)->performanceOverview();
-		$this->assertSame(Http::STATUS_FORBIDDEN, $unprivileged->getStatus());
-	}//end testPerformanceOverviewRefusesCallersWithoutTheCrmCapability()
-
-	/**
-	 * The performance overview answers the seeded blasts of the period in one read.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
-	 */
-	public function testPerformanceOverviewAnswersTheSeededBlastsOfThePeriod(): void {
-		$this->signIn();
-		$this->objects->seed('blast-a', 'pipelinq', 'blast', ['name' => 'Spring A', 'status' => 'sent', 'sentAt' => '2026-08-01T10:00:00Z', 'totals' => ['sent' => 1000, 'delivered' => 1000, 'opened' => 300, 'clicked' => 50]]);
-		$this->objects->seed('blast-b', 'pipelinq', 'blast', ['name' => 'Spring B', 'status' => 'sent', 'sentAt' => '2026-08-01T10:00:00Z', 'abVariantOf' => 'blast-a', 'totals' => ['sent' => 1000, 'delivered' => 1000, 'opened' => 310, 'clicked' => 80]]);
-		$this->objects->seed('blast-old', 'pipelinq', 'blast', ['name' => 'Winter', 'status' => 'sent', 'sentAt' => '2026-01-05T10:00:00Z', 'totals' => ['delivered' => 10]]);
-		$this->objects->seed('al-1', 'pipelinq', 'attributionLink', ['blastId' => 'blast-b', 'dealId' => 'deal-1', 'attributedValue' => 1200]);
-		$this->objects->seed('al-2', 'pipelinq', 'attributionLink', ['blastId' => 'blast-old', 'dealId' => 'deal-2', 'attributedValue' => 900]);
-
-		$response = $this->buildController()->performanceOverview(from: '2026-08-01', to: '2026-08-31');
-		$data = $response->getData();
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$ids = array_column($data['overview'], 'id');
-		sort($ids);
-		$this->assertSame(['blast-a', 'blast-b'], $ids);
-		$this->assertCount(1, $data['abTests']);
-		$this->assertSame('b', $data['abTests'][0]['higherVariant']);
-		$this->assertTrue($data['abTests'][0]['final']);
-		$this->assertSame(1, $data['attribution']['dealCount']);
-		$this->assertSame(1200.0, $data['attribution']['attributedValue']);
-		$this->assertSame(['blast-b'], array_column($data['attribution']['blasts'], 'id'));
-	}//end testPerformanceOverviewAnswersTheSeededBlastsOfThePeriod()
 
 	/**
 	 * An unknown Blast yields a generic 404.

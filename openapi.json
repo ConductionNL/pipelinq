@@ -1461,6 +1461,54 @@
                 }
             }
         },
+        "/blasts/performance": {
+            "get": {
+                "operationId": "blast-performanceOverview",
+                "summary": "GET /api/blasts/performance: the Blast performance page in one read.",
+                "description": "GET /api/blasts/performance: the Blast performance page in one read. `overview` has one row per blast sent in the period, `abTests` one row per A/B pair with its chi-square verdict, and `attribution` the deals attributed per blast and in total. Only blasts the caller may read count. Needs a signed-in Nextcloud user with the CRM capability.",
+                "tags": [
+                    "blast"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Period start `YYYY-MM-DD`; open when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Period end `YYYY-MM-DD`, inclusive; open when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/blasts/{id}": {
             "get": {
                 "operationId": "blast-show",

@@ -426,7 +426,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 			return null;
 		}
 
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $day, new DateTimeZone('UTC'));
+		$date = date_create_immutable_from_format('!Y-m-d', $day, new DateTimeZone('UTC'));
 		if ($date === false) {
 			return null;
 		}
