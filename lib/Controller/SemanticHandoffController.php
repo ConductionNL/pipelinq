@@ -31,14 +31,15 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Handover\SemanticHandover;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * Request→Case and Contract→Invoice emit endpoints.
@@ -77,14 +78,14 @@ class SemanticHandoffController extends Controller {
 	 * @param SemanticHandoffServiceInterface $handoffService Whether an implementer of a kind is installed.
 	 * @param SemanticHandover                $handover       Converts a request, sends a contract to invoicing.
 	 * @param IAppConfig                      $appConfig      App config (case type source, portal name).
-	 * @param CrmPrivilegeCheck               $privilege      The session user and the CRM privilege check.
+	 * @param IUserSession                    $userSession    The session, for the acting user.
 	 */
 	public function __construct(
 		IRequest $request,
 		private SemanticHandoffServiceInterface $handoffService,
 		private SemanticHandover $handover,
 		private IAppConfig $appConfig,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -99,16 +100,8 @@ class SemanticHandoffController extends Controller {
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['status' => 'unauthorized'], forbidden: ['status' => 'forbidden'])]
 	public function requestAvailability(string $id = ''): JSONResponse {
-		// This controller already authorises per object further down via
-		// accessPolicy->mayAccess(); these two entry points reach the handoff
-		// surface before any object is resolved, so the privileged-group half
-		// of the same policy is the check available here.
-		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$request = $this->handover->loadRequestTicket(id: $id);
 		if ($request === null) {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
@@ -168,16 +161,8 @@ class SemanticHandoffController extends Controller {
 	 * @spec openspec/specs/request-management/spec.md#requirement-converting-can-tell-the-customer-the-case-number
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['status' => 'unauthorized'], forbidden: ['status' => 'forbidden'])]
 	public function convertRequestToCase(string $id = ''): JSONResponse {
-		// This controller already authorises per object further down via
-		// accessPolicy->mayAccess(); these two entry points reach the handoff
-		// surface before any object is resolved, so the privileged-group half
-		// of the same policy is the check available here.
-		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$request = $this->handover->loadRequestTicket(id: $id);
 		if ($request === null) {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
@@ -210,7 +195,7 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function contractAvailability(string $id = ''): JSONResponse {
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 		if ($uid === '') {
 			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -247,7 +232,7 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function sendContractToInvoicing(string $id = ''): JSONResponse {
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 		if ($uid === '') {
 			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}

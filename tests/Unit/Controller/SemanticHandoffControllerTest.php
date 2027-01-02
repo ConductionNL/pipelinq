@@ -28,6 +28,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\SemanticHandoffController;
 use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\TicketService;
@@ -208,10 +210,7 @@ class SemanticHandoffControllerTest extends TestCase {
 				l10n: $this->l10n(),
 			),
 			appConfig: $this->appConfig,
-			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
-				groupManager: $groupManager,
-				appConfig: $this->createMock(type: IAppConfig::class)
-			)),
+			userSession: $this->userSession,
 		);
 	}//end rebuildControllerWithGroupManager()
 
@@ -233,8 +232,20 @@ class SemanticHandoffControllerTest extends TestCase {
 	 */
 	public function testConvertUnauthorized(): void {
 		$this->userSession->method('getUser')->willReturn(null);
-		$response = $this->controller->convertRequestToCase(id: 'req-1');
+		$check = new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
+			groupManager: $this->createMock(type: IGroupManager::class),
+			appConfig: $this->createMock(type: IAppConfig::class)
+		));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($this->controller, 'convertRequestToCase');
+			$response = $this->controller->convertRequestToCase(id: 'req-1');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($this->controller, 'convertRequestToCase', $refused);
+		}
+
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['status' => 'unauthorized'], $response->getData());
 	}//end testConvertUnauthorized()
 
 	/**
