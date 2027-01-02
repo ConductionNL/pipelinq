@@ -293,7 +293,20 @@ class ContractService implements ContractServiceInterface {
 	 */
 	#[Override]
 	public function buildSuccessorDraft(array $predecessor): array {
-		$successorStart = $this->dayAfter(date: (string)($predecessor['endDate'] ?? ''));
+		return array_merge(
+			$this->carriedTerms(predecessor: $predecessor),
+			$this->successorState(predecessor: $predecessor)
+		);
+	}//end buildSuccessorDraft()
+
+	/**
+	 * The commercial terms a successor copies from its predecessor.
+	 *
+	 * @param array<string, mixed> $predecessor The predecessor contract row.
+	 *
+	 * @return array<string, mixed> The copied terms.
+	 */
+	private function carriedTerms(array $predecessor): array {
 		$valuePerInterval = (float)($predecessor['valuePerInterval'] ?? 0);
 
 		return [
@@ -304,7 +317,19 @@ class ContractService implements ContractServiceInterface {
 			'valuePerInterval' => $valuePerInterval,
 			'value' => $valuePerInterval,
 			'currency' => (string)($predecessor['currency'] ?? 'EUR'),
-			'startDate' => $successorStart,
+		];
+	}//end carriedTerms()
+
+	/**
+	 * The dates, ownership and fresh lifecycle state of a successor draft.
+	 *
+	 * @param array<string, mixed> $predecessor The predecessor contract row.
+	 *
+	 * @return array<string, mixed> The successor's own state.
+	 */
+	private function successorState(array $predecessor): array {
+		return [
+			'startDate' => $this->dayAfter(date: (string)($predecessor['endDate'] ?? '')),
 			'autoRenew' => (bool)($predecessor['autoRenew'] ?? false),
 			'noticePeriodDays' => (int)($predecessor['noticePeriodDays'] ?? 0),
 			'status' => 'draft',
@@ -313,7 +338,7 @@ class ContractService implements ContractServiceInterface {
 			'renewalLeadOutcome' => '',
 			'noticeReminderSent' => false,
 		];
-	}//end buildSuccessorDraft()
+	}//end successorState()
 
 	/**
 	 * The day after a date.

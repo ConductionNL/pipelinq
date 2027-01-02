@@ -239,12 +239,27 @@ class ClientRiskService implements ClientRiskServiceInterface {
 			return $tally;
 		}
 
-		$now    = ($now ?? new DateTimeImmutable('now'));
+		return $this->recomputeBatches(
+			now: ($now ?? new DateTimeImmutable('now')),
+			target: ['register' => $register, 'schema' => $schema]
+		);
+	}//end recomputeAll()
+
+	/**
+	 * Assess every client, one batch at a time, and tally the outcomes.
+	 *
+	 * @param DateTimeImmutable    $now    The moment of the assessment.
+	 * @param array<string, mixed> $target The register and schema to store in.
+	 *
+	 * @return array<string, int> The `written` and `unchanged` counts.
+	 */
+	private function recomputeBatches(DateTimeImmutable $now, array $target): array {
+		$tally  = ['written' => 0, 'unchanged' => 0];
 		$offset = 0;
 		do {
 			$clients = $this->rows(schemaKey: 'client_schema', filters: [], offset: $offset);
 			foreach ($clients as $client) {
-				$tally[$this->recomputeOne(client: $client, now: $now, target: ['register' => $register, 'schema' => $schema])]++;
+				$tally[$this->recomputeOne(client: $client, now: $now, target: $target)]++;
 			}
 
 			$offset += self::BATCH_SIZE;
@@ -252,7 +267,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 		} while ($more === true);
 
 		return $tally;
-	}//end recomputeAll()
+	}//end recomputeBatches()
 
 	/**
 	 * Assess one client and store the result.
