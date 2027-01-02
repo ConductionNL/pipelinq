@@ -157,6 +157,19 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			);
 		}
 
+		return $this->exportFiles(pending: $pending, job: $job, destination: $destination);
+	}//end runLocked()
+
+	/**
+	 * Extract the job's sources as the job's owner, upload the files and complete the run.
+	 *
+	 * @param PendingExportRun     $pending     The run being made.
+	 * @param array<string, mixed> $job         The job config.
+	 * @param array<string, mixed> $destination The job's destination.
+	 *
+	 * @return array<string, mixed> The run outcome.
+	 */
+	private function exportFiles(PendingExportRun $pending, array $job, array $destination): array {
 		// Thread the destination compression onto the job for extraction.
 		$extraction = new ExportExtraction(
 			pending: $pending,
@@ -174,7 +187,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			pending: $pending,
 			outcome: $this->outcomeOf(extraction: $extraction, upload: $upload)
 		);
-	}//end runLocked()
+	}//end exportFiles()
 
 	/**
 	 * Complete the run with its outcome and record it on the job.

@@ -386,33 +386,43 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 */
 	#[Override]
 	public function testRun(array $job): array {
-		$errors = [];
-		$samples = [];
-		$sampleRows = 0;
-
 		$schemas = $job['sourceSchemas'] ?? [];
 		if (is_array($schemas) === false || $schemas === []) {
 			return ['success' => false, 'sample_rows' => 0, 'errors' => ['No source schemas selected.'], 'samples' => []];
 		}
 
+		$run = $this->sampleSchemas(job: $job, schemas: $schemas);
+
+		return [
+			'success' => ($run['errors'] === []),
+			'sample_rows' => $run['rows'],
+			'errors' => $run['errors'],
+			'samples' => $run['samples'],
+		];
+	}//end testRun()
+
+	/**
+	 * Take a test sample of each source schema, collecting the errors of the ones that fail.
+	 *
+	 * @param array<string, mixed> $job     The job config.
+	 * @param array<int, mixed>    $schemas The source schemas.
+	 *
+	 * @return array{errors: array<int, string>, samples: array<int, array<string, mixed>>, rows: int} The samples, their row count and the errors.
+	 */
+	private function sampleSchemas(array $job, array $schemas): array {
+		$run = ['errors' => [], 'samples' => [], 'rows' => 0];
 		foreach ($schemas as $schemaSlug) {
-			$slug = (string)$schemaSlug;
 			try {
-				$sample = $this->testSample(job: $job, slug: $slug);
-				$sampleRows += $sample['rows'];
-				$samples[] = $sample;
+				$sample = $this->testSample(job: $job, slug: (string)$schemaSlug);
+				$run['rows'] += $sample['rows'];
+				$run['samples'][] = $sample;
 			} catch (\Throwable $e) {
-				$errors[] = $e->getMessage();
+				$run['errors'][] = $e->getMessage();
 			}//end try
 		}//end foreach
 
-		return [
-			'success' => ($errors === []),
-			'sample_rows' => $sampleRows,
-			'errors' => $errors,
-			'samples' => $samples,
-		];
-	}//end testRun()
+		return $run;
+	}//end sampleSchemas()
 
 	/**
 	 * Extract and format the test sample of one schema.

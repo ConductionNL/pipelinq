@@ -123,24 +123,10 @@ class ReportMailDelivery {
 	 * @return string|null The reason it failed, or null.
 	 */
 	private function sendReport(IUser $user, array $report): ?string {
-		$l = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
-		$name = $report['name'];
-
 		try {
-			$mail = [
-				'subject' => $l->t('Report: %1$s', [$name]),
-				'body' => $l->t(
-					'Attached is the report %1$s, as scheduled. You receive it because you are a recipient of this report in Pipelinq.',
-					[$name]
-				),
-				'files' => $report['files'],
-			];
-			$refused = $this->mailer->send($this->composedMail(user: $user, mail: $mail));
+			$refused = $this->mailer->send($this->composedMail(user: $user, mail: $this->reportMail(user: $user, report: $report)));
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq: a report mail could not be sent',
-				['userId' => $report['userId'], 'job' => $name, 'exception' => $e->getMessage()]
-			);
+			$this->logSendFailure(report: $report, error: $e);
 			return $e->getMessage();
 		}//end try
 
@@ -151,6 +137,42 @@ class ReportMailDelivery {
 
 		return null;
 	}//end sendReport()
+
+	/**
+	 * The subject, body and attachments of a report mail, in the recipient's language.
+	 *
+	 * @param IUser                $user   The recipient.
+	 * @param array<string, mixed> $report The report run and its files.
+	 *
+	 * @return array<string, mixed> The mail parts.
+	 */
+	private function reportMail(IUser $user, array $report): array {
+		$l = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
+
+		return [
+			'subject' => $l->t('Report: %1$s', [$report['name']]),
+			'body' => $l->t(
+				'Attached is the report %1$s, as scheduled. You receive it because you are a recipient of this report in Pipelinq.',
+				[$report['name']]
+			),
+			'files' => $report['files'],
+		];
+	}//end reportMail()
+
+	/**
+	 * Log that a report mail could not be sent.
+	 *
+	 * @param array<string, mixed> $report The report run.
+	 * @param \Throwable           $error  Why the send failed.
+	 *
+	 * @return void
+	 */
+	private function logSendFailure(array $report, \Throwable $error): void {
+		$this->logger->warning(
+			'Pipelinq: a report mail could not be sent',
+			['userId' => $report['userId'], 'job' => $report['name'], 'exception' => $error->getMessage()]
+		);
+	}//end logSendFailure()
 
 	/**
 	 * Why a recipient cannot be mailed, or '' when it can.
