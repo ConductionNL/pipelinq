@@ -929,6 +929,18 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['unresolved:' . $notify];
 		}
 
+		return $this->notifyActor(escalation: $escalation, actor: $actor);
+	}//end dispatchNextcloudNotification()
+
+	/**
+	 * Send the breach notification to an actor; a send that throws is logged and marked failed.
+	 *
+	 * @param SlaEscalation $escalation The escalation.
+	 * @param string        $actor      The user to notify.
+	 *
+	 * @return array<int, string> The notified actor, or the failure marker.
+	 */
+	private function notifyActor(SlaEscalation $escalation, string $actor): array {
 		try {
 			$this->notifications->notify($this->breachNotification(escalation: $escalation, actor: $actor));
 		} catch (Throwable $e) {
@@ -940,7 +952,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		}
 
 		return [$actor];
-	}//end dispatchNextcloudNotification()
+	}//end notifyActor()
 
 	/**
 	 * The Nextcloud notification that tells an actor an SLA level was breached.
