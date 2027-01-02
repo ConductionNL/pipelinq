@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Mail;
 
-use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
+use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -184,18 +186,16 @@ class ConnectedMailFiler {
 	 * @return array<int, string> The names the files were stored under.
 	 *
 	 * @throws Throwable When OpenRegister fails.
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	private function store(array $record, array $items): array {
 		$files = $this->container->get(self::FILE_SERVICE);
 		$names = self::freeNames(items: $items, taken: self::names(files: $files->getFiles($record['id'])));
 		foreach ($items as $index => $item) {
 			$files->addFile(
-				objectEntity: $record['id'],
-				registerId: $record['register'],
-				fileName: $names[$index],
-				content: $item['content'],
-				share: false,
-				tags: []
+				target: new FileTarget(object: $record['id'], registerId: $record['register']),
+				upload: new FileUpload(fileName: $names[$index], content: $item['content'], share: false)
 			);
 		}
 
@@ -211,7 +211,9 @@ class ConnectedMailFiler {
 	 *
 	 * @return array<int|string, string> The names, keyed like the items.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestAttachments::freeName is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) TicketUploads::freeName is a pure stateless helper.
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	private static function freeNames(array $items, array $taken): array {
 		$names = [];
@@ -221,7 +223,7 @@ class ConnectedMailFiler {
 				$name = 'attachment-'.$index;
 			}
 
-			$name          = PortalRequestAttachments::freeName(name: $name, taken: $taken);
+			$name          = TicketUploads::freeName(name: $name, taken: $taken);
 			$taken[]       = $name;
 			$names[$index] = $name;
 		}

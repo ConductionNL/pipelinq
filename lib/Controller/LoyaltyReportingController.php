@@ -29,12 +29,15 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Loyalty\LoyaltyExpiryForecast;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Loyalty reporting REST controller.
@@ -52,11 +55,13 @@ class LoyaltyReportingController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param LoyaltyReportingServiceInterface $reportingService The reporting service.
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param LoyaltyExpiryForecast $forecastReader The expiry forecast, from the report engine.
 	 */
 	public function __construct(
 		IRequest $request,
 		private LoyaltyReportingServiceInterface $reportingService,
 		private CrmPrivilegeCheck $privilege,
+		private LoyaltyExpiryForecast $forecastReader,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -68,7 +73,7 @@ class LoyaltyReportingController extends Controller {
 	 * @param ?string $from ISO-8601 date lower bound.
 	 * @param ?string $to ISO-8601 date upper bound.
 	 * @param ?int $days Without `from`: the last this many days, ending today.
-	 * @param string $format `csv` downloads the KPIs as a CSV file; `xlsx`, `ods`, `html` or `pdf` download the report engine's file.
+	 * @param string $format `csv`, `xlsx`, `ods`, `html` or `pdf` download the report engine's file.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
 	 *
@@ -84,9 +89,11 @@ class LoyaltyReportingController extends Controller {
 	): JSONResponse|DataDownloadResponse {
 		// Loyalty reporting is a CRM capability, not an any-authenticated-user
 		// one. Admins bypass; see ObjectOwnerAccessPolicy.
-		return $this->privilege->refusal() ?? $this->kpisResponse(
-			query: ['programmeId' => $programmeId] + $this->reportingWindow(window: ['from' => $from, 'to' => $to], days: $days),
-			format: $format
+		return $this->privilege->refusal() ?? $this->answeredByEngine(
+			answer: fn (): JSONResponse|DataDownloadResponse => $this->kpisResponse(
+				query: ['programmeId' => $programmeId] + $this->reportingWindow(window: ['from' => $from, 'to' => $to], days: $days),
+				format: $format
+			)
 		);
 	}//end kpis()
 
@@ -108,10 +115,10 @@ class LoyaltyReportingController extends Controller {
 	}//end reportingWindow()
 
 	/**
-	 * The KPIs as JSON, or as a CSV download.
+	 * The KPIs as JSON, or as a file from the report engine.
 	 *
 	 * @param array{programmeId: string, from: string|null, to: string|null} $query The loyalty programme id and window.
-	 * @param string $format `json` or `csv`.
+	 * @param string $format `json` or one of the engine's file formats.
 	 *
 	 * @return JSONResponse|DataDownloadResponse The KPIs.
 	 */
@@ -120,30 +127,18 @@ class LoyaltyReportingController extends Controller {
 			return $this->engineFile(query: $query, format: $format);
 		}
 
-		$kpis = $this->reportingService->getKpis(programmeId: $query['programmeId'], from: $query['from'], to: $query['to']);
-		if (strtolower($format) === 'csv') {
-			return new DataDownloadResponse(
-				data: $this->reportingService->kpisToCsv(kpis: $kpis),
-				filename: 'loyalty-kpis.csv',
-				contentType: 'text/csv; charset=UTF-8'
-			);
-		}
-
-		return new JSONResponse($kpis);
+		return new JSONResponse($this->reportingService->getKpis(programmeId: $query['programmeId'], from: $query['from'], to: $query['to']));
 	}//end kpisResponse()
 
 	/**
-	 * Whether the format is a file the report engine writes. CSV stays on the route until
-	 * the engine can compute the liability lines (ConductionNL/openregister#22703).
+	 * Whether the format is a file the report engine writes (csv, xlsx, ods, html or pdf).
 	 *
 	 * @param string $format The requested format.
 	 *
 	 * @return bool
 	 */
 	private function isEngineFile(string $format): bool {
-		$format = strtolower($format);
-
-		return $format !== 'csv' && in_array($format, LoyaltyKpiReader::EXPORT_FORMATS, true) === true;
+		return in_array(strtolower($format), LoyaltyKpiReader::EXPORT_FORMATS, true) === true;
 	}//end isEngineFile()
 
 	/**
@@ -178,14 +173,16 @@ class LoyaltyReportingController extends Controller {
 			return $refusal;
 		}
 
-		return new JSONResponse($this->reportingService->getLiabilitySnapshot(programmeId: $programmeId));
+		return $this->answeredByEngine(
+			answer: fn (): JSONResponse => new JSONResponse($this->reportingService->getLiabilitySnapshot(programmeId: $programmeId))
+		);
 	}//end liability()
 
 	/**
 	 * GET tier distribution.
 	 *
 	 * @param string $programmeId The programme UUID.
-	 * @param string $format `csv` downloads the tiers as a CSV file; `xlsx`, `ods`, `html` or `pdf` download the report engine's file.
+	 * @param string $format `csv`, `xlsx`, `ods`, `html` or `pdf` download the report engine's file.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
 	 *
@@ -205,14 +202,31 @@ class LoyaltyReportingController extends Controller {
 			return $refusal;
 		}
 
-		return $this->tiersResponse(programmeId: $programmeId, format: $format);
+		return $this->answeredByEngine(
+			answer: fn (): JSONResponse|DataDownloadResponse => $this->tiersResponse(programmeId: $programmeId, format: $format)
+		);
 	}//end tierDistribution()
 
 	/**
-	 * The tier report as JSON, as a CSV download or as a file from the report engine.
+	 * Run a read of the report engine and answer 503 when the engine cannot render.
+	 *
+	 * @param callable $answer The read, returning the response.
+	 *
+	 * @return JSONResponse|DataDownloadResponse The read's response, or 503 with a message.
+	 */
+	private function answeredByEngine(callable $answer): JSONResponse|DataDownloadResponse {
+		try {
+			return $answer();
+		} catch (RuntimeException $exception) {
+			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+	}//end answeredByEngine()
+
+	/**
+	 * The tier report as JSON, or as a file from the report engine.
 	 *
 	 * @param string $programmeId The programme UUID.
-	 * @param string $format `json`, `csv` or one of the engine's file formats.
+	 * @param string $format `json` or one of the engine's file formats.
 	 *
 	 * @return JSONResponse|DataDownloadResponse The tier report.
 	 */
@@ -221,16 +235,7 @@ class LoyaltyReportingController extends Controller {
 			return $this->engineFile(query: ['programmeId' => $programmeId, 'from' => null, 'to' => null], format: $format);
 		}
 
-		$tiers = $this->reportingService->getTierReport(programmeId: $programmeId);
-		if (strtolower($format) === 'csv') {
-			return new DataDownloadResponse(
-				data: $this->reportingService->tiersToCsv(tiers: $tiers),
-				filename: 'loyalty-tiers.csv',
-				contentType: 'text/csv; charset=UTF-8'
-			);
-		}
-
-		return new JSONResponse(['tiers' => $tiers]);
+		return new JSONResponse(['tiers' => $this->reportingService->getTierReport(programmeId: $programmeId)]);
 	}//end tiersResponse()
 
 	/**
@@ -261,7 +266,7 @@ class LoyaltyReportingController extends Controller {
 		}
 
 		return new JSONResponse(
-			$this->reportingService->getExpiryForecast(programmeId: $programmeId, days: $days)
+			$this->forecastReader->forecast(programmeId: $programmeId, days: $days)
 		);
 	}//end expiryForecast()
 }//end class

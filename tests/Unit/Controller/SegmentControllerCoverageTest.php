@@ -57,7 +57,7 @@ class SegmentControllerCoverageTest extends TestCase {
 	 * @return SegmentController
 	 */
 	private function controller(array $params): SegmentController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -80,8 +80,8 @@ class SegmentControllerCoverageTest extends TestCase {
 	 */
 	public function testShowAddsEstimatedSize(): void {
 		$controller = $this->controller([]);
-		$this->segments->method('getSegmentById')->with('s1')->willReturn(['id' => 's1']);
-		$this->segments->method('estimateSize')->with('s1')->willReturn(12);
+		$this->segments->expects($this->once())->method('getSegmentById')->with('s1')->willReturn(['id' => 's1']);
+		$this->segments->expects($this->once())->method('estimateSize')->with('s1')->willReturn(12);
 
 		$response = $controller->show('s1');
 

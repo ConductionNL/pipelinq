@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -41,7 +42,8 @@ trait BrpRetentionContactReset {
 	 * Reset Contact.verifiedBSN/brpPersoonId once the linked persoon has been deleted.
 	 *
 	 * Contact.brpPersoonId is preserved (per spec — it may become a dangling pointer);
-	 * verifiedBSN is set to false.
+	 * verifiedBSN is set to false. A contact the BRP reported deceased (`deceasedOn`)
+	 * is deleted instead: its retention ran from the date of death (REQ-BSN-008-03).
 	 *
 	 * @param BrpRetentionSweep $sweep The retention pass.
 	 * @param array{contactId: string, persoonUuid: string} $link The contact UUID and the recently-deleted BrpPersoon UUID.
@@ -56,15 +58,12 @@ trait BrpRetentionContactReset {
 				return;
 			}
 
-			$existingArr['verifiedBSN'] = false;
-			// Per spec REQ-BSN-008-01: brpPersoonId stays (dangling pointer to deleted record).
-			$sweep->objects->saveObject(
-				object: $existingArr,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $sweep->register, schema: $sweep->contactSchema),
-					uuid: $contactId
-				)
-			);
+			if ((string)($existingArr['deceasedOn'] ?? '') !== '') {
+				$this->deleteContact(sweep: $sweep, contactId: $contactId);
+				return;
+			}
+
+			$this->saveUnverified(sweep: $sweep, contact: ['id' => $contactId, 'data' => $existingArr]);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'BRP retention: contact reset failed',
@@ -72,6 +71,41 @@ trait BrpRetentionContactReset {
 			);
 		}//end try
 	}//end resetContact()
+
+	/**
+	 * Delete a contact the BRP reported deceased (REQ-BSN-008-03).
+	 *
+	 * @param BrpRetentionSweep $sweep     The retention pass.
+	 * @param string            $contactId The contact UUID.
+	 *
+	 * @return void
+	 */
+	private function deleteContact(BrpRetentionSweep $sweep, string $contactId): void {
+		$this->eraseRelatedRecords(contactId: $contactId);
+		$sweep->objects->setRegister($sweep->register)
+			->setSchema($sweep->contactSchema)
+			->deleteObject(new ObjectDeletion(uuid: $contactId));
+	}//end deleteContact()
+
+	/**
+	 * Save the contact with verifiedBSN off; brpPersonId stays (REQ-BSN-008-01: a dangling pointer to the deleted record).
+	 *
+	 * @param BrpRetentionSweep                           $sweep   The retention pass.
+	 * @param array{id: string, data: array<string, mixed>} $contact The contact UUID and its data.
+	 *
+	 * @return void
+	 */
+	private function saveUnverified(BrpRetentionSweep $sweep, array $contact): void {
+		$data = $contact['data'];
+		$data['verifiedBSN'] = false;
+		$sweep->objects->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $sweep->register, schema: $sweep->contactSchema),
+				uuid: $contact['id']
+			)
+		);
+	}//end saveUnverified()
 
 	/**
 	 * The contact when it still points at the deleted persoon, else null.
@@ -93,4 +127,15 @@ trait BrpRetentionContactReset {
 
 		return $existingArr;
 	}//end contactPointingAt()
+
+	/**
+	 * Erase or pseudonymise the records that point at a deceased contact, before the contact goes.
+	 *
+	 * @param string $contactId The contact's UUID.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	abstract protected function eraseRelatedRecords(string $contactId): void;
 }//end trait

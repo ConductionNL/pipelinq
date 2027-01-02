@@ -187,7 +187,7 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 *
 	 * `clearMfaPending()` flipped a session from half-open to fully
 	 * authenticated. It had no caller, and there is nothing for it to clear:
-	 * `PortalAuthService` verifies the TOTP code in `completeMfaStage()` and
+	 * the sign-in service verifies the TOTP code in `completeMfaStage()` and
 	 * only calls `createSession()` afterwards, so no half-open session is ever
 	 * created. Giving this method a caller would have introduced the one
 	 * primitive that promotes a session past MFA — a widening of the auth

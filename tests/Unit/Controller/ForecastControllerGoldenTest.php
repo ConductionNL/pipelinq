@@ -173,7 +173,7 @@ class ForecastControllerGoldenTest extends TestCase {
 	private function runCase(array $case): array {
 		$this->trace = [];
 		$params = ($case['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
@@ -217,11 +217,11 @@ class ForecastControllerGoldenTest extends TestCase {
 	private function session(?string $uid): IUserSession {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()
@@ -232,7 +232,7 @@ class ForecastControllerGoldenTest extends TestCase {
 	 * @return ForecastAccessPolicy
 	 */
 	private function policy(): ForecastAccessPolicy {
-		$policy = $this->createMock(ForecastAccessPolicy::class);
+		$policy = $this->createStub(ForecastAccessPolicy::class);
 		$policy->method('canRead')->willReturnCallback(
 			function (string $userId, string $level, ?string $ownerId): bool {
 				$this->trace[] = ['canRead' => [$userId, $level, $ownerId]];
@@ -254,7 +254,7 @@ class ForecastControllerGoldenTest extends TestCase {
 	 * @return ForecastExportService
 	 */
 	private function exportService(): ForecastExportService {
-		$service = $this->createMock(ForecastExportService::class);
+		$service = $this->createStub(ForecastExportService::class);
 		$service->method('exportSnapshots')->willReturnCallback(
 			function (string $periodId, string $level, ?string $ownerId, int $limit, int $offset): array {
 				$this->trace[] = ['exportSnapshots' => [$periodId, $level, $ownerId, $limit, $offset]];
@@ -279,7 +279,7 @@ class ForecastControllerGoldenTest extends TestCase {
 	 */
 	private function overrideService(array $case): ForecastOverrideService {
 		$stored = ['ov-1' => ['id' => 'ov-1', 'level' => 'team'], 'ov-company' => ['id' => 'ov-company', 'level' => 'company'], 'ov-nolevel' => ['id' => 'ov-nolevel'], 'ov-alias' => ['id' => 'ov-real', 'level' => 'team']];
-		$service = $this->createMock(ForecastOverrideService::class);
+		$service = $this->createStub(ForecastOverrideService::class);
 		$service->method('validatePayload')->willReturnCallback(
 			function (array $payload) use ($case): ?string {
 				$this->trace[] = ['validatePayload' => $payload];
@@ -317,7 +317,7 @@ class ForecastControllerGoldenTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context = []) use ($level): void {

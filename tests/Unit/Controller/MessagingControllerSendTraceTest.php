@@ -116,7 +116,7 @@ class MessagingControllerSendTraceTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function trace(array $request): array {
-		$httpRequest = $this->createMock(IRequest::class);
+		$httpRequest = $this->createStub(IRequest::class);
 		$forged = ['userId' => 'forged-user', 'actor' => 'forged-user', 'agent' => 'forged-user'];
 		$params = $request + $forged;
 		$httpRequest->method('getParam')->willReturnCallback(
@@ -124,16 +124,16 @@ class MessagingControllerSendTraceTest extends TestCase {
 		);
 		$httpRequest->method('getParams')->willReturn($params);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-session');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => $uid === 'agent-session');
 
 		$calls = [];
-		$service = $this->createMock(MessagingService::class);
+		$service = $this->createStub(MessagingService::class);
 		$service->method('loadContact')->willReturnCallback(
 			static fn (string $contactId): array => ['uuid' => $contactId, 'loadedAs' => $contactId]
 		);
@@ -147,10 +147,10 @@ class MessagingControllerSendTraceTest extends TestCase {
 		$controller = new MessagingController(
 			$httpRequest,
 			$service,
-			$this->createMock(ChannelProviderRepository::class),
-			$this->createMock(ConsentService::class),
+			$this->createStub(ChannelProviderRepository::class),
+			$this->createStub(ConsentService::class),
 			new CrmPrivilegeCheck($session, $policy),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 		NextcloudDispatch::call(controller: $controller, method: 'send', params: $params);
 

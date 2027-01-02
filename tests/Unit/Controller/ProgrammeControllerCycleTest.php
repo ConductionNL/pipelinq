@@ -96,7 +96,7 @@ class ProgrammeControllerCycleTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(mixed $data): ObjectEntityInterface {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 
 		return $entity;
@@ -170,7 +170,7 @@ class ProgrammeControllerCycleTest extends TestCase {
 	 */
 	public function testWorkItemsWithoutTheAppListPresentNoInstalledApps(): void {
 		$this->apps->method('getEnabledApps')->willThrowException(new RuntimeException('app store down'));
-		$this->portfolio->method('workItemsOf')->with(programmeId: 'p-1')->willReturn([['id' => 'w-1']]);
+		$this->portfolio->expects($this->once())->method('workItemsOf')->with(programmeId: 'p-1')->willReturn([['id' => 'w-1']]);
 		$this->portfolio->expects($this->once())->method('presentWorkItem')
 			->with(workItem: ['id' => 'w-1'], resolvedTitles: [], installedApps: [])
 			->willReturn(['id' => 'w-1', 'title' => 'Motion 9']);

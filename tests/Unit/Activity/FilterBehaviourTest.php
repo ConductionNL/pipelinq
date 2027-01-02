@@ -35,7 +35,7 @@ class FilterBehaviourTest extends TestCase {
 		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->expects($this->once())->method('t')->with('Pipelinq')->willReturn('Pijplijn');
 
-		$filter = new Filter(l: $l10n, urlGenerator: $this->createMock(type: IURLGenerator::class));
+		$filter = new Filter(l: $l10n, urlGenerator: $this->createStub(type: IURLGenerator::class));
 
 		$this->assertSame('Pijplijn', $filter->getName());
 	}
@@ -46,13 +46,13 @@ class FilterBehaviourTest extends TestCase {
 		$urls->expects($this->once())->method('getAbsoluteURL')->with('/apps/pipelinq/img/app.svg')
 			->willReturn('https://cloud.example/apps/pipelinq/img/app.svg');
 
-		$filter = new Filter(l: $this->createMock(type: IL10N::class), urlGenerator: $urls);
+		$filter = new Filter(l: $this->createStub(type: IL10N::class), urlGenerator: $urls);
 
 		$this->assertSame('https://cloud.example/apps/pipelinq/img/app.svg', $filter->getIcon());
 	}
 
 	public function testOnlyPipelinqTypesPassWhateverIsAsked(): void {
-		$filter   = new Filter(l: $this->createMock(type: IL10N::class), urlGenerator: $this->createMock(type: IURLGenerator::class));
+		$filter   = new Filter(l: $this->createStub(type: IL10N::class), urlGenerator: $this->createStub(type: IURLGenerator::class));
 		$expected = ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes', 'pipelinq_deals', 'pipelinq_quotes'];
 
 		$this->assertSame($expected, $filter->filterTypes(types: ['file_created', 'calendar']));
@@ -66,19 +66,19 @@ class FilterBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryDeclaredActivitySettingPassesTheFilter(): void {
-		$l10n     = $this->createMock(type: IL10N::class);
+		$l10n     = $this->createStub(type: IL10N::class);
 		$declared = [];
 		foreach ([AssignmentSetting::class, StageStatusSetting::class, NoteSetting::class, DealSetting::class, QuoteSetting::class] as $setting) {
 			$declared[] = (new $setting(l: $l10n))->getIdentifier();
 		}
 
-		$filter = new Filter(l: $l10n, urlGenerator: $this->createMock(type: IURLGenerator::class));
+		$filter = new Filter(l: $l10n, urlGenerator: $this->createStub(type: IURLGenerator::class));
 
 		$this->assertEqualsCanonicalizing($declared, $filter->filterTypes(types: []));
 	}
 
 	public function testItListsOnlyPipelinqAtPriorityFifty(): void {
-		$filter = new Filter(l: $this->createMock(type: IL10N::class), urlGenerator: $this->createMock(type: IURLGenerator::class));
+		$filter = new Filter(l: $this->createStub(type: IL10N::class), urlGenerator: $this->createStub(type: IURLGenerator::class));
 
 		$this->assertSame(['pipelinq'], $filter->allowedApps());
 		$this->assertSame(50, $filter->getPriority());

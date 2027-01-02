@@ -427,6 +427,26 @@ class BookingService implements BookingServiceInterface {
 	 */
 	#[Override]
 	public function getAvailableSlots(string $serviceId, string $date): array {
+		return $this->getPartySlots(serviceId: $serviceId, party: ['date' => $date, 'persons' => 1]);
+	}//end getAvailableSlots()
+
+	/**
+	 * Compute available slots for a party of one or more persons.
+	 *
+	 * The slot grows per extra person; a party above the service's maximum is refused.
+	 *
+	 * @param string                            $serviceId Service UUID/slug.
+	 * @param array{date: string, persons: int} $party     The ISO date `YYYY-MM-DD` and how many persons come.
+	 *
+	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
+	 *
+	 * @throws \InvalidArgumentException When more persons come than the service allows.
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 */
+	#[Override]
+	public function getPartySlots(string $serviceId, array $party): array {
+		$date = $party['date'];
 		if ($serviceId === '' || $this->isValidDate(value: $date) === false) {
 			return [];
 		}
@@ -436,8 +456,10 @@ class BookingService implements BookingServiceInterface {
 			return [];
 		}
 
+		$service['durationMinutes'] = (new PartySlotDuration())->minutes(service: $service, persons: $party['persons']);
+
 		return $this->slotsForResources(service: $service, date: $date);
-	}//end getAvailableSlots()
+	}//end getPartySlots()
 
 	/**
 	 * The Service, when it exists and is offered online.

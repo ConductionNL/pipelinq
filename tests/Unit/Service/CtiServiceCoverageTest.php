@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
 use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
@@ -62,6 +63,14 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CtiServiceCoverageTest extends TestCase {
+
+	/**
+	 * The app-config keys the service deleted.
+	 *
+	 * @var list<string>
+	 */
+	private array $deletedKeys = [];
+
 
 	/**
 	 * App config values.
@@ -127,6 +136,13 @@ class CtiServiceCoverageTest extends TestCase {
 	private ContainerInterface $container;
 
 	/**
+	 * Whether the container reports OpenRegister's object service.
+	 *
+	 * @var boolean
+	 */
+	private bool $openRegisterInstalled = true;
+
+	/**
 	 * Set up shared doubles.
 	 *
 	 * @return void
@@ -189,6 +205,7 @@ class CtiServiceCoverageTest extends TestCase {
 		};
 
 		$this->container = $this->createMock(ContainerInterface::class);
+		$this->container->method('has')->willReturnCallback(fn () => $this->openRegisterInstalled);
 		$this->container->method('get')->willReturnCallback(fn () => $this->store);
 
 		$this->tickets = $this->createMock(TicketService::class);
@@ -214,6 +231,11 @@ class CtiServiceCoverageTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$appConfig->method('deleteKey')->willReturnCallback(
+			function (string $app, string $key): void {
+				$this->deletedKeys[] = $key;
+			}
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
@@ -490,6 +512,31 @@ class CtiServiceCoverageTest extends TestCase {
 	}//end testLoadConfigFallbacks()
 
 	/**
+	 * Without OpenRegister the config reads as empty, with no lookup and no error.
+	 *
+	 * @return void
+	 */
+	public function testLoadConfigWithoutOpenRegisterReadsEmpty(): void {
+		$this->openRegisterInstalled = false;
+		$calls = count($this->store->findAllCalls);
+
+		$this->assertSame([], $this->service()->loadConfig());
+		$this->assertCount($calls, $this->store->findAllCalls);
+		$this->assertSame([], $this->logs);
+	}//end testLoadConfigWithoutOpenRegisterReadsEmpty()
+
+	/**
+	 * Without OpenRegister a write degrades through its own catch instead of reaching the container.
+	 *
+	 * @return void
+	 */
+	public function testSaveConfigWithoutOpenRegisterDoesNotThrow(): void {
+		$this->openRegisterInstalled = false;
+
+		$this->assertSame([], $this->service()->saveConfig(['platform' => 'x']));
+	}//end testSaveConfigWithoutOpenRegisterDoesNotThrow()
+
+	/**
 	 * Saving the config updates the existing singleton and returns what was saved.
 	 *
 	 * @return void
@@ -502,6 +549,7 @@ class CtiServiceCoverageTest extends TestCase {
 
 		$this->assertSame(['id' => 'cfg-1', 'platform' => 'callvoip'], $result);
 		$this->assertSame([['platform' => 'callvoip'], [], 'reg-1', 'sch-config', 'cfg-1'], $this->store->saves[0]);
+		$this->assertSame([ScreenPopRecord::KEY], $this->deletedKeys, 'A saved configuration makes the app page\'s screen pop record stale.');
 	}//end testSaveConfigUpdatesSingleton()
 
 	/**
@@ -515,7 +563,9 @@ class CtiServiceCoverageTest extends TestCase {
 		$this->assertNull($this->store->saves[0][4]);
 
 		$this->store->saveThrows = true;
+		$this->deletedKeys = [];
 		$this->assertSame([], $service->saveConfig(['platform' => 'x']));
+		$this->assertSame([], $this->deletedKeys, 'A failed save keeps the record.');
 		$this->assertSame([['error', 'CTI saveConfig failed', ['exception' => 'save failed']]], $this->logs);
 
 		$this->config['register'] = '';

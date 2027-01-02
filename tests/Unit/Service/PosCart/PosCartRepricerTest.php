@@ -148,8 +148,8 @@ class PosCartRepricerTest extends TestCase {
 			$sale['priceMode'] = $priceMode;
 		}
 
-		$this->objects->method('transaction')->with('tx-1')->willReturn($sale);
-		$this->objects->method('lines')->with('tx-1')->willReturn($lines);
+		$this->objects->method('transaction')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx-1'], $args) ?? $sale));
+		$this->objects->method('lines')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['tx-1'], $args) ?? $lines));
 	}//end sale()
 
 	private function repricer(string $uid): PosCartRepricer {

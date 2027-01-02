@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.6.0-beta.24",
+        "version": "0.6.0-beta.27",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -446,6 +446,10 @@
         {
             "name": "resident-view",
             "description": "Answers the resident's view of one ticket."
+        },
+        {
+            "name": "retention-review",
+            "description": "The destruction lists that hold clients or contact persons."
         },
         {
             "name": "routing",
@@ -895,6 +899,63 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/analytics/export": {
+            "get": {
+                "operationId": "analytics-export",
+                "summary": "GET /api/analytics/export",
+                "description": "GET /api/analytics/export. The customer-360 report for the chosen period, written by the report engine as csv or pdf. Period defaults to \"month\", format to \"csv\". Invalid period or format -> 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "description": "The period.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "description": "csv or pdf.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The report file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
@@ -1379,6 +1440,54 @@
                 "description": "POST /api/blasts — create a draft Blast. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "blast"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/blasts/performance": {
+            "get": {
+                "operationId": "blast-performanceOverview",
+                "summary": "GET /api/blasts/performance: the Blast performance page in one read.",
+                "description": "GET /api/blasts/performance: the Blast performance page in one read. `overview` has one row per blast sent in the period, `abTests` one row per A/B pair with its chi-square verdict, and `attribution` the deals attributed per blast and in total. Only blasts the caller may read count. Needs a signed-in Nextcloud user with the CRM capability.",
+                "tags": [
+                    "blast"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Period start `YYYY-MM-DD`; open when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Period end `YYYY-MM-DD`, inclusive; open when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -4897,7 +5006,7 @@
             "get": {
                 "operationId": "kcc-agent-panel-show",
                 "summary": "The signed-in agent's open calls for the agent panel",
-                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The answer also carries `panel`: the caller and the open items as flat rows, each with the address it opens. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "kcc-agent-panel"
                 ],
@@ -9638,6 +9747,36 @@
                 }
             }
         },
+        "/my-work/overview": {
+            "get": {
+                "operationId": "my-work-overview",
+                "summary": "The team, the upcoming meetings and the recent activity of the signed-in user in one answer",
+                "description": "The three reads of `/my-work/team`, `/my-work/meetings` and `/my-work/recent-activity` combined as `{ team, meetings, recentActivity }`. The first read that does not succeed answers in place of the combination: 401 for a signed-out user, 500 for a failed team read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "my-work"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/my-work/recent-activity": {
             "get": {
                 "operationId": "my-work-recent-activity",
@@ -14014,6 +14153,145 @@
                 }
             }
         },
+        "/bulk-changes": {
+            "get": {
+                "operationId": "bulkChanges-index",
+                "summary": "The caller's bulk changes to clients and contacts, newest first",
+                "description": "The caller's bulk changes to clients and contacts, newest first. Needs a signed-in Nextcloud user with the CRM privilege.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/bulk-changes/{id}/undo-preview": {
+            "get": {
+                "operationId": "bulkChanges-undoPreview",
+                "summary": "What undoing one of the caller's bulk changes would do, without doing it",
+                "description": "What undoing one of the caller's bulk changes would do, without doing it. Needs a signed-in Nextcloud user with the CRM privilege who started the job.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bulk job id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/bulk-changes/{id}/undo": {
+            "post": {
+                "operationId": "bulkChanges-undo",
+                "summary": "Undo one of the caller's bulk changes: reverse it, then commit the reversal with the reason",
+                "description": "Undo one of the caller's bulk changes: reverse it, then commit the reversal with the reason. Needs a signed-in Nextcloud user with the CRM privilege who started the job.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bulk job id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "The change is being undone.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/prospects": {
             "get": {
                 "operationId": "prospect-index",
@@ -14122,6 +14400,64 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/prospects/{kvk}/client": {
+            "post": {
+                "operationId": "prospect-client-create",
+                "summary": "Add a prospect as a client",
+                "description": "Add the prospect with this KVK number, from the current prospect results, as a client, together with its contact. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "kvk",
+                        "in": "path",
+                        "required": true,
+                        "description": "The prospect's KVK number.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The client was created.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The client form was refused.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "description": "No prospect with this KVK number in the current results.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }
@@ -14445,37 +14781,6 @@
                 }
             }
         },
-        "/rapportage/pipeline-stats": {
-            "get": {
-                "operationId": "rapportage-get-pipeline-stats",
-                "summary": "Aggregate lead analytics for the Rapportage dashboard",
-                "description": "Aggregate lead analytics for the Rapportage dashboard. Available to any authenticated Nextcloud user (REQ-LM-009). The endpoint returns 401 for unauthenticated requests, 500 on aggregation failure with a static error string (no exception leakage). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "rapportage"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
         "/rapportage/sla": {
             "get": {
                 "operationId": "reporting-get-sla",
@@ -14719,6 +15024,39 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/retention-review": {
+            "get": {
+                "operationId": "retention-review-index",
+                "summary": "The destruction lists that hold clients or contact persons",
+                "description": "The destruction lists that hold clients or contact persons, newest first, as `{ results: [...], configured: bool }`. `configured` is false, with an empty list, when no destruction-list source is set up. Only an archivist with the CRM privilege may read it.",
+                "tags": [
+                    "retention-review"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

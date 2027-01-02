@@ -27,7 +27,6 @@ namespace OCA\Pipelinq\Service\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Service\BsnValidationService;
-use Override;
 use RuntimeException;
 use SensitiveParameter;
 
@@ -84,7 +83,6 @@ trait BsnHashRows {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
-	#[Override]
 	public function erase(#[SensitiveParameter] string $rawBsn): int {
 		$target = $this->config();
 		$erased = 0;

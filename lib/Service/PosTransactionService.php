@@ -1616,31 +1616,43 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @return iterable<mixed> The line objects.
 	 */
 	private function findLineObjects(string $transactionId): iterable {
-		[$register, $schema] = $this->config(schemaKey: 'posTransactionLine_schema');
+		$query = $this->lineQuery(transactionId: $transactionId);
 
 		try {
-			// The register + schema scope MUST live under a nested `@self` block
-			// (OpenRegister's findAll treats flat `filters.register` /
-			// `filters.schema` as ordinary property filters, which match nothing
-			// and silently return zero rows — the bug that left the cart "empty"
-			// and every total at 0). Custom property filters (transaction) stay at
-			// the top of the filters array.
-			return ($this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'@self' => [
-							'register' => $register,
-							'schema' => $schema,
-						],
-						'transaction' => $transactionId,
-					],
-				]
-			) ?? []);
+			return ($this->getObjectService()->findAll(config: $query) ?? []);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq: failed to fetch POS lines', ['exception' => $e->getMessage()]);
 			return [];
 		}//end try
 	}//end findLineObjects()
+
+	/**
+	 * The findAll config for the line objects of a transaction.
+	 *
+	 * The register + schema scope MUST live under a nested `@self` block
+	 * (OpenRegister's findAll treats flat `filters.register` /
+	 * `filters.schema` as ordinary property filters, which match nothing
+	 * and silently return zero rows — the bug that left the cart "empty"
+	 * and every total at 0). Custom property filters (transaction) stay at
+	 * the top of the filters array.
+	 *
+	 * @param string $transactionId The transaction UUID.
+	 *
+	 * @return array<string, mixed> The config.
+	 */
+	private function lineQuery(string $transactionId): array {
+		[$register, $schema] = $this->config(schemaKey: 'posTransactionLine_schema');
+
+		return [
+			'filters' => [
+				'@self' => [
+					'register' => $register,
+					'schema' => $schema,
+				],
+				'transaction' => $transactionId,
+			],
+		];
+	}//end lineQuery()
 
 	/**
 	 * Fetch all transactions in this app's register, optionally by status.

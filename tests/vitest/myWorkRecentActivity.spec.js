@@ -25,11 +25,12 @@ describe('My work: Recent activity', () => {
 		expect(widget.type).toBe('record-list')
 		expect(widget.title).toBe('Recent activity')
 		expect(widget.content.endpointSource).toEqual({
-			url: '/apps/pipelinq/api/my-work/recent-activity',
-			responsePath: 'items',
+			url: '/apps/pipelinq/api/my-work/overview',
+			responsePath: 'recentActivity.items',
 		})
 		expect(widget.content.limit).toBe(10)
 		expect(routes).toContain("'url' => '/api/my-work/recent-activity'")
+		expect(routes).toContain("'url' => '/api/my-work/overview'")
 	})
 
 	it('shows the kind, the title, how long ago, who and what changed, and opens the item', () => {

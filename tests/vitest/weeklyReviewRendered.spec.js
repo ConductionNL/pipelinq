@@ -10,8 +10,9 @@
  * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
  */
 
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { emit } from '@nextcloud/event-bus'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) =>
@@ -22,7 +23,6 @@ vi.hoisted(() => {
 
 const api = vi.hoisted(() => ({
 	fetchWeeklyReview: vi.fn(),
-	generateWeeklyReview: vi.fn(),
 }))
 vi.mock('../../src/services/journeysApi.js', () => api)
 vi.mock('@nextcloud/l10n', () => ({ getCanonicalLocale: () => 'en-GB' }))
@@ -30,22 +30,6 @@ vi.mock('@nextcloud/l10n', () => ({ getCanonicalLocale: () => 'en-GB' }))
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { defineComponent: define, h } = await import('vue')
 	return {
-		CnBuildiqEditButton: define({
-			name: 'CnBuildiqEditButton',
-			render: () => null,
-		}),
-		CnPageHeader: define({
-			name: 'CnPageHeader',
-			props: ['title', 'description'],
-			setup(props, { slots }) {
-				return () =>
-					h(
-						'header',
-						{ 'data-description': props.description },
-						slots.extra?.(),
-					)
-			},
-		}),
 		CnStatusBadge: define({
 			name: 'CnStatusBadge',
 			props: ['label'],
@@ -122,6 +106,9 @@ vi.mock('vue-material-design-icons/Refresh.vue', () => icon('Refresh'))
 const { default: WeeklyReview } =
 	await import('../../src/views/marketing/WeeklyReview.vue')
 
+// A mounted section keeps listening for the page refresh until it is unmounted.
+enableAutoUnmount(afterEach)
+
 /**
  * Mount the review and let its request settle.
  *
@@ -160,9 +147,6 @@ describe('WeeklyReview rendered', () => {
 		)
 		expect(wrapper.find('[data-testid="weekly-review-body"]').exists()).toBe(
 			false,
-		)
-		expect(wrapper.find('header').attributes('data-description')).toContain(
-			'newsletters, posts and search traffic of last week',
 		)
 	})
 
@@ -237,41 +221,35 @@ describe('WeeklyReview rendered', () => {
 		])
 	})
 
-	it('composes the review again on request', async () => {
-		api.fetchWeeklyReview.mockResolvedValue(null)
-		api.generateWeeklyReview.mockResolvedValue({
+	it('reads the review again on the page refresh signal', async () => {
+		api.fetchWeeklyReview.mockResolvedValueOnce(null)
+		const wrapper = await render()
+		api.fetchWeeklyReview.mockResolvedValueOnce({
 			...review,
 			summary: 'Composed again.',
 		})
-		const wrapper = await render()
-
-		await wrapper.find('[data-testid="weekly-review-refresh"]').trigger('click')
+		let waited
+		emit('cn:page:refresh', {
+			waitUntil: (done) => {
+				waited = done
+			},
+		})
+		await waited
 		await flushPromises()
 
-		expect(api.generateWeeklyReview).toHaveBeenCalledTimes(1)
+		expect(api.fetchWeeklyReview).toHaveBeenCalledTimes(2)
 		expect(wrapper.find('.weekly-review__summary').text()).toBe(
 			'Composed again.',
 		)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
-	it('reports a failed read and a failed compose, with the server reason when it gives one', async () => {
+	it('reports a failed read, with the server reason when it gives one', async () => {
 		api.fetchWeeklyReview.mockRejectedValue(new Error('x'))
 		const wrapper = await render()
 		expect(wrapper.find('[role="alert"]').text()).toBe(
 			'Could not read the weekly review.',
 		)
-
-		api.generateWeeklyReview.mockRejectedValueOnce({
-			response: { data: { error: 'No sources' } },
-		})
-		await wrapper.vm.regenerate()
-		expect(wrapper.vm.error).toBe('No sources')
-
-		api.generateWeeklyReview.mockRejectedValueOnce(new Error('x'))
-		await wrapper.vm.regenerate()
-		expect(wrapper.vm.error).toBe('Could not compose the weekly review.')
-		expect(wrapper.vm.loading).toBe(false)
 
 		api.fetchWeeklyReview.mockRejectedValueOnce({
 			response: { data: { error: 'Locked' } },

@@ -35,11 +35,11 @@ class TicketHandlerNameListenerTest extends TestCase {
 	 * @return TicketHandlerNameListener
 	 */
 	private function listener(): TicketHandlerNameListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['ticket_schema' => '40'][$key] ?? $default)
 		);
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				$names = ['noor' => 'Noor de Vries', 'bram' => 'bram'];
@@ -47,7 +47,7 @@ class TicketHandlerNameListenerTest extends TestCase {
 					return null;
 				}
 
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				$user->method('getDisplayName')->willReturn($names[$uid]);
 				return $user;

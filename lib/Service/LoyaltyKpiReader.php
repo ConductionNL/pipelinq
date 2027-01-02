@@ -82,10 +82,11 @@ class LoyaltyKpiReader {
 	/**
 	 * The programme's account and ledger figures for a period.
 	 *
-	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme and the period (Y-m-d):
-	 *                                                                               null `from` is all time, null `to` is today.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null, pointValue?: float} $query The programme and the period (Y-m-d):
+	 *                                                                                                  null `from` is all time, null `to` is today;
+	 *                                                                                                  `pointValue` prices the liability.
 	 *
-	 * @return array<string, mixed> activeAccounts, tierDistribution, outstandingPoints and the ledger figures.
+	 * @return array<string, mixed> activeAccounts, tierDistribution, outstandingPoints, estimatedLiability and the ledger figures.
 	 *
 	 * @throws RuntimeException When the template is not installed or its render lacks a section.
 	 *
@@ -93,20 +94,48 @@ class LoyaltyKpiReader {
 	 */
 	public function figures(array $query): array {
 		$sections = $this->renderedSections(query: $query);
-		$outstanding = $this->metricValues(section: $this->section(sections: $sections, key: 'outstandingPoints'), names: ['outstandingPoints']);
+		$outstanding = $this->metricValues(
+			section: $this->section(sections: $sections, key: 'outstandingPoints'),
+			names: ['outstandingPoints', 'estimatedLiability']
+		);
 		$points = $this->metricValues(section: $this->section(sections: $sections, key: 'points'), names: self::POINT_FIGURES);
 
 		return [
 			'activeAccounts' => (int)$this->totalValue(section: $this->section(sections: $sections, key: 'activeAccounts')),
 			'tierDistribution' => $this->tierDistribution(section: $this->section(sections: $sections, key: 'tierDistribution')),
 			'outstandingPoints' => (int)$outstanding['outstandingPoints'],
+			'estimatedLiability' => round((float)$outstanding['estimatedLiability'], 2),
 		] + $this->pointFigures(values: $points);
 	}//end figures()
 
 	/**
+	 * The points and accounts of a programme that pass an inactivity cutoff, from the engine's render.
+	 *
+	 * @param string $programmeId The programme UUID.
+	 * @param string $cutoff The day (Y-m-d): accounts last active before it, holding points, count.
+	 *
+	 * @return array{points: int, accounts: int}
+	 *
+	 * @throws RuntimeException When the template is not installed or its render lacks a section.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
+	 */
+	public function expiring(string $programmeId, string $cutoff): array {
+		$template = $this->parameters->bind(template: $this->template(), values: ['programmeId' => $programmeId, 'expiryCutoff' => $cutoff]);
+		$rendered = $this->generator->generate(template: $template, period: $this->period(query: []), format: 'json');
+		$sections = $this->sectionsByKey(template: $template, document: json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+		$points = $this->metricValues(section: $this->section(sections: $sections, key: 'expiringPoints'), names: ['expiringPoints']);
+
+		return [
+			'points' => (int)$points['expiringPoints'],
+			'accounts' => (int)$this->totalValue(section: $this->section(sections: $sections, key: 'expiringAccounts')),
+		];
+	}//end expiring()
+
+	/**
 	 * The programme's report as a file from the engine's own writer, for downloads and schedules.
 	 *
-	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme and the period, as for figures().
+	 * @param array{programmeId: string, from?: string|null, to?: string|null, pointValue?: float} $query The programme and the period, as for figures().
 	 * @param string $format One of EXPORT_FORMATS.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string} The rendered file.
@@ -122,7 +151,7 @@ class LoyaltyKpiReader {
 			throw new InvalidArgumentException('Unknown loyalty report format: ' . $format);
 		}
 
-		$template = $this->boundTemplate(programmeId: $query['programmeId']);
+		$template = $this->boundTemplate(query: $query);
 
 		return $this->generator->generate(template: $template, period: $this->period(query: $query), format: $format);
 	}//end export()
@@ -130,14 +159,26 @@ class LoyaltyKpiReader {
 	/**
 	 * The template's rendered sections by key, for the programme and period.
 	 *
-	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme and the period.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null, pointValue?: float} $query The programme and the period.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function renderedSections(array $query): array {
-		$template = $this->boundTemplate(programmeId: $query['programmeId']);
+		$template = $this->boundTemplate(query: $query);
 		$rendered = $this->generator->generate(template: $template, period: $this->period(query: $query), format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		return $this->sectionsByKey(template: $template, document: json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+	}//end renderedSections()
+
+	/**
+	 * A rendered document's sections by the key the template gives them.
+	 *
+	 * @param array<string, mixed> $template The bound template.
+	 * @param array<string, mixed> $document The engine's json render.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function sectionsByKey(array $template, array $document): array {
 		$templated = array_values((array)$template['sections']);
 		$sections = [];
 		foreach ((array)($document['sections'] ?? []) as $position => $section) {
@@ -145,17 +186,23 @@ class LoyaltyKpiReader {
 		}
 
 		return $sections;
-	}//end renderedSections()
+	}//end sectionsByKey()
 
 	/**
-	 * The installed template with the programme bound into its data sources.
+	 * The installed template with the programme bound into its data sources and, when given,
+	 * the point value bound into the liability metric (the template's default otherwise).
 	 *
-	 * @param string $programmeId The programme.
+	 * @param array{programmeId: string, pointValue?: float} $query The programme and its point value.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function boundTemplate(string $programmeId): array {
-		return $this->parameters->bind(template: $this->template(), values: ['programmeId' => $programmeId]);
+	private function boundTemplate(array $query): array {
+		$values = ['programmeId' => $query['programmeId']];
+		if (isset($query['pointValue']) === true) {
+			$values['pointValue'] = (float)$query['pointValue'];
+		}
+
+		return $this->parameters->bind(template: $this->template(), values: $values);
 	}//end boundTemplate()
 
 	/**

@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -36,7 +38,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Finding the quote's PDF, copying it for signing and storing the signed copy.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteSigningDocument::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalRequestAttachments::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Ticket\TicketUploads::class)]
 class QuoteSigningDocumentCoverageTest extends TestCase {
 
 	/**
@@ -93,11 +95,13 @@ class QuoteSigningDocumentCoverageTest extends TestCase {
 			}
 
 			/**
-			 * @param mixed ...$args Named args.
+			 * @param FileTarget $target The object.
+			 * @param FileUpload $upload The file.
 			 *
 			 * @return void
 			 */
-			public function addFile(...$args): void {
+			public function addFile(FileTarget $target, FileUpload $upload): void {
+				$args = ['objectEntity' => $target->object, 'registerId' => $target->registerId, 'fileName' => $upload->fileName, 'content' => $upload->content, 'share' => $upload->share, 'tags' => $upload->tags];
 				if ($this->failAdd === true) {
 					throw new RuntimeException('disk full');
 				}
@@ -144,7 +148,7 @@ class QuoteSigningDocumentCoverageTest extends TestCase {
 		$signing = $this->createMock(Folder::class);
 		$signing->method('getNonExistingName')->willReturnCallback(static fn (string $n): string => 'copy-' . $n);
 		$home = $this->createMock(Folder::class);
-		$home->method('nodeExists')->with(QuoteSigningDocument::FOLDER)->willReturn($exists);
+		$home->expects($this->once())->method('nodeExists')->with(QuoteSigningDocument::FOLDER)->willReturn($exists);
 		if ($exists === true) {
 			$home->method('get')->willReturn($signing);
 			$home->expects($this->never())->method('newFolder');
@@ -152,7 +156,7 @@ class QuoteSigningDocumentCoverageTest extends TestCase {
 			$home->expects($this->once())->method('newFolder')->with(QuoteSigningDocument::FOLDER)->willReturn($signing);
 		}
 
-		$this->rootFolder->method('getUserFolder')->with('alice')->willReturn($home);
+		$this->rootFolder->expects($this->once())->method('getUserFolder')->with('alice')->willReturn($home);
 
 		return $signing;
 	}//end signingFolder()
@@ -256,7 +260,7 @@ class QuoteSigningDocumentCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testStoresTheSignedCopyUnderAFreeName(): void {
-		$this->rootFolder->method('getFirstNodeById')->with(301)->willReturn($this->file('Offerte OFF-7 (2).pdf', 'signed'));
+		$this->rootFolder->expects($this->once())->method('getFirstNodeById')->with(301)->willReturn($this->file('Offerte OFF-7 (2).pdf', 'signed'));
 		$this->fileService->files['q1'] = [$this->file('Offerte OFF-7.pdf'), 'junk'];
 
 		$name = $this->service()->storeSigned(quoteId: 'q1', registerId: 'r1', fileRef: '301:signed:abc');

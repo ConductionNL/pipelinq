@@ -53,12 +53,12 @@ class PosTransactionAccessRefundGuardTest extends TestCase {
 	 * @return PosAccessPolicy The policy.
 	 */
 	private function policy(array $admins = [], array $groups = [], array $config = []): PosAccessPolicy {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, $admins, true)
 		);

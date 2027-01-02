@@ -48,7 +48,7 @@ class LabelControllerTest extends TestCase {
 	 * @return LabelController
 	 */
 	private function controller(LabelRenameService $service, string $name): LabelController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([['name', '', $name]]);
 
 		return new LabelController(request: $request, service: $service, logger: $this->createMock(type: LoggerInterface::class));

@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Controller\ProductCatalogController;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\ProductCatalogService;
 use OCP\AppFramework\Http;
@@ -111,7 +112,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return IL10N&MockObject
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')
 			->willReturnCallback(
 				static function (string $text, array $parameters = []): string {
@@ -135,7 +136,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier', bool $isPos = true): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 		$this->policy->method('isPosUser')->willReturn($isPos);
@@ -167,18 +168,18 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return ProductCatalogController
 	 */
 	private function controllerWithRealService(array $params): ProductCatalogController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')
 			->willReturnCallback(
 				static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
 			);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(PosAccessPolicy::class);
+		$policy = $this->createStub(PosAccessPolicy::class);
 		$policy->method('isPosUser')->willReturn(true);
 
 		$service = new ProductCatalogService($this->createMock(IAppConfig::class),
@@ -289,6 +290,31 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->assertArrayNotHasKey('product', $data);
 		$this->assertStringContainsString('0000000000000', (string)$data['error']);
 	}//end testLookupBarcodeMaps404WhenNothingMatches()
+
+	/**
+	 * A barcode that two products carry answers 409 with both products named, not the first match.
+	 *
+	 * @return void
+	 */
+	public function testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous(): void {
+		$this->loginAs();
+		$this->withParams(['barcode' => '8712345000124']);
+		$this->service->method('lookupByBarcode')->willThrowException(
+			new AmbiguousBarcodeException(
+				barcode: '8712345000124',
+				products: [['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']]
+			)
+		);
+
+		$response = $this->controller->lookupBarcode();
+		$data = $response->getData();
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('ambiguous', $data['status']);
+		$this->assertSame('8712345000124', $data['barcode']);
+		$this->assertSame([['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']], $data['products']);
+		$this->assertArrayNotHasKey('product', $data);
+	}//end testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous()
 
 	/**
 	 * A malformed barcode is a client error (422), not a 500 or an empty 200.

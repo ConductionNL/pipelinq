@@ -616,14 +616,12 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 			return;
 		}
 
+		$parameters = ['period' => $periodId, 'errors' => implode('; ', $errors)];
 		foreach ($adminGroup->getUsers() as $admin) {
 			$this->notifier->sendNotification(
 				userId: $admin->getUID(),
 				subject: 'forecast_snapshot_partial_failure',
-				parameters: [
-					'period' => $periodId,
-					'errors' => implode('; ', $errors),
-				]
+				parameters: $parameters
 			);
 		}
 	}//end notifyAdminGroup()

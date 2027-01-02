@@ -847,6 +847,74 @@
           }
         }
       }
-    }
+    },
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "appointment-figures"
+        },
+        "name": "Appointment figures",
+        "slug": "appointment-figures",
+        "app": "pipelinq",
+        "description": "How busy one service is: the bookings that take place in the period (cancelled and rescheduled bookings left out) and how many of them were no-shows. The service page renders it for this week and for this month.",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "dataSource": {
+          "register": "pipelinq",
+          "schema": "appointmentBooking",
+          "filters": {
+            "serviceId": {
+              "$param": "serviceId"
+            }
+          }
+        },
+        "dateField": "startAt",
+        "sections": [
+          {
+            "key": "bookings",
+            "title": "Bookings",
+            "type": "total",
+            "filters": {
+              "status": {
+                "in": [
+                  "pending-deposit",
+                  "confirmed",
+                  "completed",
+                  "no-show"
+                ]
+              }
+            },
+            "metrics": [
+              {
+                "expression": "COUNT(*)",
+                "decimals": 0,
+                "as": "bookings",
+                "label": "Bookings in the period"
+              },
+              {
+                "expression": "COUNT(status='no-show')",
+                "decimals": 0,
+                "as": "noShows",
+                "label": "No-shows in the period"
+              }
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
   }
 }

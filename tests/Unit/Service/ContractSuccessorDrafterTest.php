@@ -81,7 +81,7 @@ class ContractSuccessorDrafterTest extends TestCase {
 		$store->expects($this->exactly(2))->method('save')->with(['title' => 'Hosting 2027'])
 			->willReturnOnConsecutiveCalls(['id' => 'c-2'], null);
 		$contracts = $this->createMock(type: ContractService::class);
-		$contracts->method('buildSuccessorDraft')->with(['id' => 'c-1'])->willReturn(['title' => 'Hosting 2027']);
+		$contracts->expects($this->exactly(count: 2))->method('buildSuccessorDraft')->with(['id' => 'c-1'])->willReturn(['title' => 'Hosting 2027']);
 		$drafter = new ContractSuccessorDrafter($contracts, $store);
 
 		$this->assertTrue($drafter->draftOnce(predecessor: ['id' => 'c-1']));

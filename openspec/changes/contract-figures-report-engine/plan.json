@@ -1,0 +1,46 @@
+{
+  "change": "contract-figures-report-engine",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 6892,
+  "feature_branch": "feature/6892/contract-figures-report-engine",
+  "created": "2027-01-01",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Write the OpenSpec change.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Metrics routes read the engine.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 Remove the old recurring revenue code.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "3.1 Service figures route reads the engine.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.2 Resource booked minutes as a template; remove BookingFiguresService.",
+      "status": "todo"
+    },
+    {
+      "id": 5,
+      "title": "4.1 Time-zone check on a live render.",
+      "status": "todo"
+    },
+    {
+      "id": 6,
+      "title": "5.1 Archive the change.",
+      "status": "todo"
+    }
+  ]
+}

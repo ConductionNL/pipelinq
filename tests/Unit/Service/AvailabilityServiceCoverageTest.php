@@ -167,7 +167,7 @@ class AvailabilityServiceCoverageTest extends TestCase {
 	public function testResourceComesFromL1Cache(): void {
 		$service = $this->service();
 		$cache = $this->createMock(ICache::class);
-		$cache->method('get')->with('res:res-1')->willReturn(self::resource());
+		$cache->expects($this->once())->method('get')->with('res:res-1')->willReturn(self::resource());
 		$this->cacheFactory->method('createLocal')->willReturn($cache);
 		$this->objects->expects($this->never())->method('find');
 

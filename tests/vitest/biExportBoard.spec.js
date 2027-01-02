@@ -46,13 +46,15 @@ describe('the BI export pages (pl2 PqBiExport)', () => {
 			expect(schemas[tab.countFrom.schema], tab.countFrom.schema).toBeDefined()
 			expect(tab.countFrom.register).toBe('pipelinq')
 		}
-		for (const name of [
-			'ExportJobs.vue',
-			'ExportDestinations.vue',
-			'ExportRuns.vue',
-		]) {
-			expect(view(name), name).toContain(':pageTabs="pageTabs"')
-		}
+		const runs = manifest.pages.find((page) => page.id === 'ExportRuns')
+		expect(runs.config.pageTabs.map((tab) => [tab.label, tab.route])).toEqual([
+			['Jobs', 'ExportJobs'],
+			['Destinations', 'ExportDestinations'],
+			['Runs', 'ExportRuns'],
+		])
+		expect(view('ExportJobs.vue')).toContain(':pageTabs="pageTabs"')
+		const destinations = manifest.pages.find((page) => page.id === 'ExportDestinations')
+		expect(destinations.config.pageTabs).toEqual(runs.config.pageTabs)
 	})
 
 	it("puts Test run in each job's row menu, the outlined ⋯ the board draws", () => {

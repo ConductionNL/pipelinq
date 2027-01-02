@@ -101,6 +101,13 @@ class ShillinqInvoiceReader {
 	private const MAX_ROWS = 500;
 
 	/**
+	 * Warning logged when the read right cannot be checked.
+	 *
+	 * @var string
+	 */
+	private const READ_RIGHT_UNCHECKED = 'ShillinqInvoiceReader: the invoice read right could not be checked';
+
+	/**
 	 * Whether reads apply the signed-in user's rights.
 	 *
 	 * @var bool
@@ -153,10 +160,7 @@ class ShillinqInvoiceReader {
 		try {
 			return $this->grantedOnInvoiceSchema();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ShillinqInvoiceReader: the invoice read right could not be checked',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->warning(self::READ_RIGHT_UNCHECKED, ['exception' => $e->getMessage()]);
 			return false;
 		}//end try
 	}//end callerMayRead()
@@ -181,21 +185,24 @@ class ShillinqInvoiceReader {
 	}//end grantedOnInvoiceSchema()
 
 	/**
-	 * The invoice schema of the Shillinq register, or null when the register holds none.
+	 * The invoice schema of the Shillinq register, or null when the register
+	 * holds none or cannot be read. A failed read logs the same warning as
+	 * callerMayRead(), so one failure logs once.
 	 *
 	 * @return mixed The schema entity.
 	 */
 	private function invoiceSchema(): mixed {
-		$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
-			id: self::SHILLINQ_REGISTER,
-			_rbac: false,
-			_multitenancy: false
-		);
+		try {
+			$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(id: self::SHILLINQ_REGISTER, _rbac: false, _multitenancy: false);
 
-		return $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
-			slug: self::AR_INVOICE_SCHEMA,
-			schemaIds: $register->getSchemas()
-		);
+			return $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
+				slug: self::AR_INVOICE_SCHEMA,
+				schemaIds: $register->getSchemas()
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(self::READ_RIGHT_UNCHECKED, ['exception' => $e->getMessage()]);
+			return null;
+		}
 	}//end invoiceSchema()
 
 	/**

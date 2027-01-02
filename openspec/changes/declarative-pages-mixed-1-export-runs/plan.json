@@ -1,0 +1,15 @@
+{
+  "change": "declarative-pages-mixed-1-export-runs",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 6993,
+  "feature_branch": "feature/6993/declarative-pages-mixed-1-export-runs",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Check the library version", "status": "done"},
+    {"id": 2, "title": "Declare ExportRuns as an index page", "status": "done"},
+    {"id": 3, "title": "Delete the view and its specs", "status": "done"},
+    {"id": 4, "title": "Spec delta and manifest spec", "status": "done"}
+  ]
+}

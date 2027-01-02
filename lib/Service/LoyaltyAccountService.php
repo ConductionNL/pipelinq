@@ -99,7 +99,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 		}
 
 		return $this->persist(
-			payload: $this->newAccountPayload(customerId: $customerId, programmeId: $programmeId, termsVersion: $termsVersion),
+			payload: $this->newAccountPayload(identity: ['customerId' => $customerId, 'programmeId' => $programmeId], termsVersion: $termsVersion),
 			uuid: null
 		);
 	}//end createAccount()
@@ -107,16 +107,15 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	/**
 	 * The stored fields of a new, opted-in account with an empty balance.
 	 *
-	 * @param string $customerId   The Nextcloud contact UID.
-	 * @param string $programmeId  The programme UUID.
-	 * @param string $termsVersion The version of terms accepted.
+	 * @param array{customerId: string, programmeId: string} $identity     The contact UID and programme UUID.
+	 * @param string                                          $termsVersion The version of terms accepted.
 	 *
 	 * @return array<string, mixed> The account payload.
 	 */
-	private function newAccountPayload(string $customerId, string $programmeId, string $termsVersion): array {
+	private function newAccountPayload(array $identity, string $termsVersion): array {
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
 
-		return $this->openingFields(customerId: $customerId, programmeId: $programmeId, now: $now) + [
+		return $this->openingFields(identity: $identity, now: $now) + [
 			'optInAccepted' => true,
 			'optInTimestamp' => $now,
 			'optInTermsVersion' => $termsVersion,
@@ -126,16 +125,15 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	/**
 	 * The identity, empty balances and status of a new account.
 	 *
-	 * @param string $customerId  The Nextcloud contact UID.
-	 * @param string $programmeId The programme UUID.
-	 * @param string $now         The creation moment.
+	 * @param array{customerId: string, programmeId: string} $identity The contact UID and programme UUID.
+	 * @param string                                          $now      The creation moment.
 	 *
 	 * @return array<string, mixed> The opening fields.
 	 */
-	private function openingFields(string $customerId, string $programmeId, string $now): array {
+	private function openingFields(array $identity, string $now): array {
 		return [
-			'customerId' => $customerId,
-			'programmeId' => $programmeId,
+			'customerId' => $identity['customerId'],
+			'programmeId' => $identity['programmeId'],
 			'currentBalance' => 0,
 			'lifetimePoints' => 0,
 			'status' => 'active',

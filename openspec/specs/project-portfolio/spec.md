@@ -31,6 +31,7 @@ passers glpi and itop. GLPI's evidence: Projects with `front/project.php`,
 `projecttask.php`, `projectteam.php`, `projectcost.php` and `itil_project.php`.
 
 #### Scenario: A programme holds a team and its own tasks
+@e2e exclude covered by ProgrammePortfolioRecordTest::testATeamAndTasksResolveFromTheProgrammeAndNotFromACase (phpunit): the team member and the task each require the programme, the programme carries neither, and no other schema points at a programme; seen failing with the programme dropped from the task's required list
 - **GIVEN** a project "Omgevingswet implementatie" with three team members and four
   tasks
 - **WHEN** the project is read
@@ -38,6 +39,7 @@ passers glpi and itop. GLPI's evidence: Projects with `front/project.php`,
   a case
 
 #### Scenario: A project is a record
+@e2e exclude covered by ProgrammePortfolioRecordTest::testAProgrammeIsASchemaOfItsOwnAndNotATag (phpunit): the register names the project `deliveryProgramme`, a schema of its own with a required name, and no tags or labels property mentions a programme; seen failing with the name no longer required
 - **WHEN** the pipelinq register is inspected
 - **THEN** `project` is a schema with its own identity, and no capability expresses a
   project as a tag on another object

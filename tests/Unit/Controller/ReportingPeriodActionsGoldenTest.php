@@ -106,7 +106,7 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 	 * @return ReportingService The service.
 	 */
 	private function service(bool $throws, array &$calls): ReportingService {
-		$service = $this->createMock(ReportingService::class);
+		$service = $this->createStub(ReportingService::class);
 		$answers = [
 			'getKpis' => ['kpi' => 1],
 			'getChannelDistribution' => ['d'],
@@ -140,22 +140,22 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 	 * @return ReportingController The controller.
 	 */
 	private function controller(?string $caller, array $query, ReportingService $service): ReportingController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($caller !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($caller);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => $uid === 'agent');
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default)
 		);
 
-		return new ReportingController($request, $service, new CrmPrivilegeCheck($session, $policy), $this->createMock(ContactReportServiceInterface::class));
+		return new ReportingController($request, $service, new CrmPrivilegeCheck($session, $policy), $this->createStub(ContactReportServiceInterface::class));
 	}//end controller()
 
 	/**
@@ -201,7 +201,7 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 		];
 		foreach ($cases as $name => [$given, $rejected, $status, $body]) {
 			$calls = [];
-			$service = $this->createMock(ReportingService::class);
+			$service = $this->createStub(ReportingService::class);
 			$service->method('setSlaTarget')->willReturnCallback(
 				static function (string $channel, string $metric, string $value) use ($rejected, &$calls): bool {
 					$calls[] = [$channel, $metric, $value];

@@ -41,7 +41,7 @@ class TicketHandoverNoteSchemaTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function ticket(): array {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 		return $config['components']['schemas']['ticket'];

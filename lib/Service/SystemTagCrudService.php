@@ -179,15 +179,12 @@ class SystemTagCrudService {
 	 * @param string $newName The new name.
 	 *
 	 * @return void
+	 *
+	 * @throws TagNotFoundException When the tag no longer exists; nothing is created.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-4
 	 */
 	public function renameSystemTag(int $tagId, string $newName): void {
-		// A tag that is already gone is not an error: nothing is renamed or created.
-		try {
-			$this->updateKeepingAssignable(tagId: (string)$tagId, newName: $newName);
-		} catch (TagNotFoundException) {
-			return;
-		}
+		$this->updateKeepingAssignable(tagId: (string)$tagId, newName: $newName);
 	}//end renameSystemTag()
 
 	/**

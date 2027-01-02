@@ -57,15 +57,15 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return BookingLinkController The controller.
 	 */
 	private function own(?string $uid, BookingLinkTokens $tokens): BookingLinkController {
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(type: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token']
 		);

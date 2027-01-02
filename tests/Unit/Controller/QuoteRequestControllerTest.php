@@ -50,20 +50,20 @@ class QuoteRequestControllerTest extends TestCase {
 	 * @return QuoteRequestController
 	 */
 	private function controller(mixed $force, QuoteRequestConversion $conversion): QuoteRequestController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($key === 'force' ? ($force ?? $default) : $default)
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$reader = $this->createMock(CallerObjectReaderInterface::class);
+		$reader = $this->createStub(CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturn(['id' => 'q1', 'status' => 'accepted', 'request' => 'r-old']);
 
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/'.$args['path']);
 
 		return new QuoteRequestController(

@@ -10,7 +10,7 @@
  * saw. It never reads the dossier again for that ticket.
  *
  * The resident's replies to the answer land in the ticket's `portalReplies`,
- * the same list pipelinq's own portal writes (PortalRequestService::addReply).
+ * the same list pipelinq's own portal writes (the portal reply code).
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
