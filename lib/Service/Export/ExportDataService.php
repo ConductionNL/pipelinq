@@ -518,29 +518,35 @@ class ExportDataService extends AbstractExportService {
 	 */
 	public function sensitiveColumnsExported(array $presentColumns, ?array $allowlist): array {
 		$sensitive = array_fill_keys(self::SENSITIVE_COLUMNS, true);
-		$allowed = null;
-		if (is_array($allowlist) === true && $allowlist !== []) {
-			$allowed = array_fill_keys(array_map('strtolower', $allowlist), true);
-		}
+		$allowed = $this->allowlistLookup(allowlist: $allowlist);
 
-		$exported = [];
-		foreach ($presentColumns as $column) {
-			$lower = strtolower($column);
-			if (isset($sensitive[$lower]) === false) {
-				continue;
+		// When an allowlist is configured, only allowlisted columns are
+		// exported: a sensitive column is "exported" only if allowlisted.
+		$exported = array_filter(
+			$presentColumns,
+			static function (string $column) use ($sensitive, $allowed): bool {
+				$lower = strtolower($column);
+				return isset($sensitive[$lower]) === true && ($allowed === null || isset($allowed[$lower]) === true);
 			}
+		);
 
-			// When an allowlist is configured, only allowlisted columns are
-			// exported — a sensitive column is "exported" only if allowlisted.
-			if ($allowed !== null && isset($allowed[$lower]) === false) {
-				continue;
-			}
-
-			$exported[] = $column;
-		}
-
-		return $exported;
+		return array_values($exported);
 	}//end sensitiveColumnsExported()
+
+	/**
+	 * The lower-cased allowlist as a lookup, or null when every column is exported.
+	 *
+	 * @param array<int, string>|null $allowlist The configured allowlist.
+	 *
+	 * @return array<string, true>|null The lookup, or null for no allowlist.
+	 */
+	private function allowlistLookup(?array $allowlist): ?array {
+		if ($allowlist === null || $allowlist === []) {
+			return null;
+		}
+
+		return array_fill_keys(array_map('strtolower', $allowlist), true);
+	}//end allowlistLookup()
 
 	/**
 	 * Add a `_deleted` tombstone marker to each row for incremental exports.

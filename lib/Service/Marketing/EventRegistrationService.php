@@ -291,13 +291,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 		}
 
 		$wasAttended = (string)($registration['attendance'] ?? '') === 'attended';
-		$registration['attendance'] = 'no-show';
-		if ($attended === true) {
-			$registration['attendance'] = 'attended';
-			if (trim((string)($registration['checkedInAt'] ?? '')) === '') {
-				$registration['checkedInAt'] = $this->now();
-			}
-		}
+		$registration = $this->withAttendance(registration: $registration, attended: $attended);
 
 		$saved = ($this->store->save(schemaSlug: $this->registrationSlug(), payload: $registration, id: $registrationId) ?? $registration);
 
@@ -307,6 +301,28 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 
 		return $saved;
 	}//end markAttendance()
+
+	/**
+	 * The registration with its attendance set, and the check-in time stamped once on attending.
+	 *
+	 * @param array<string, mixed> $registration The registration.
+	 * @param bool                 $attended     True when the attendee showed up.
+	 *
+	 * @return array<string, mixed> The registration with the attendance change applied.
+	 */
+	private function withAttendance(array $registration, bool $attended): array {
+		$registration['attendance'] = 'no-show';
+		if ($attended === false) {
+			return $registration;
+		}
+
+		$registration['attendance'] = 'attended';
+		if (trim((string)($registration['checkedInAt'] ?? '')) === '') {
+			$registration['checkedInAt'] = $this->now();
+		}
+
+		return $registration;
+	}//end withAttendance()
 
 	/**
 	 * Stamp a time field on a registration (confirmation or reminder sent).
