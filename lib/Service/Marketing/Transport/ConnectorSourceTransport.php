@@ -38,7 +38,7 @@ namespace OCA\Pipelinq\Service\Marketing\Transport;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use Override;
@@ -468,7 +468,7 @@ final class ConnectorSourceTransport implements TransportInterface {
 		// fleet, straight into a catch that reads as "the optional app is not
 		// installed" — every campaign send through a connector source went
 		// dark with one log line and no error.
-		$callService = FleetAppId::getService(
+		$callService = FleetAppServices::getService(
 			container: $this->container,
 			canonical: 'integriq',
 			relative: 'Service\CallService'

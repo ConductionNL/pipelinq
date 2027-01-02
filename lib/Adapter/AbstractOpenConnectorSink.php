@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -216,13 +216,13 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	 * A container lookup on the wrong one throws, and a thrown lookup is
 	 * indistinguishable from the optional app not being installed — the export
 	 * then reports "CallService is not available" for an instance that has it.
-	 * {@see FleetAppId::getService()} tries every spelling, newest first, and
+	 * {@see FleetAppServices::getService()} tries every spelling, newest first, and
 	 * returns null only when none of them resolves.
 	 *
 	 * @return object|null The CallService instance, or null.
 	 */
 	protected function getCallService(): ?object {
-		return FleetAppId::getService(
+		return FleetAppServices::getService(
 			container: $this->container,
 			canonical: 'integriq',
 			relative: 'Service\CallService'

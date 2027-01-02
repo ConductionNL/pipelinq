@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Override;
@@ -414,7 +414,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 		// whose whole purpose is "the optional app is absent" — so a migrated
 		// instance read as an uninstalled one and every outbound read through
 		// this class stopped, logging `unavailable` and nothing else.
-		$callService = FleetAppId::getService(
+		$callService = FleetAppServices::getService(
 			container: $this->container,
 			canonical: 'integriq',
 			relative: 'Service\CallService'

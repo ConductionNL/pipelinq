@@ -41,7 +41,7 @@ use PHPUnit\Framework\Attributes\UsesTrait;
 #[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Egress\ConnectorRead::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ConnectorEgressCoverageTest extends TestCase {
