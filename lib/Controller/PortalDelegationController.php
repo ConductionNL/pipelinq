@@ -122,11 +122,13 @@ class PortalDelegationController extends PortalApiController {
 				}
 
 				$delegation = $this->delegations->grant(
-					granterAccountId: $ctx['accountId'],
-					tenantId: $ctx['tenantId'],
-					granteeEmail: $this->strParam(name: 'granteeEmail'),
-					scopes: $scopes,
-					validUntil: $validUntil
+					request: [
+						'granterAccountId' => $ctx['accountId'],
+						'tenantId' => $ctx['tenantId'],
+						'granteeEmail' => $this->strParam(name: 'granteeEmail'),
+						'scopes' => $scopes,
+						'validUntil' => $validUntil,
+					]
 				);
 				return [$delegation, Http::STATUS_CREATED];
 			}

@@ -69,11 +69,7 @@ class PortalDelegationServiceTest extends TestCase {
 		$this->repository->seed('crmPortalAccount', 'granter', ['email' => 'boss@org.nl', 'tenantId' => 'tenant-a']);
 
 		$delegation = $this->service->grant(
-			'granter',
-			'tenant-a',
-			'colleague@org.nl',
-			['view-invoices', 'evil-scope', 'submit-requests'],
-			null
+			['granterAccountId' => 'granter', 'tenantId' => 'tenant-a', 'granteeEmail' => 'colleague@org.nl', 'scopes' => ['view-invoices', 'evil-scope', 'submit-requests'], 'validUntil' => null]
 		);
 
 		$this->assertSame(['view-invoices', 'submit-requests'], $delegation['scopes']);
@@ -88,7 +84,7 @@ class PortalDelegationServiceTest extends TestCase {
 		$this->repository->seed('crmPortalAccount', 'granter', ['email' => 'boss@org.nl', 'tenantId' => 'tenant-a']);
 
 		try {
-			$this->service->grant('granter', 'tenant-a', 'boss@org.nl', ['view-invoices'], null);
+			$this->service->grant(['granterAccountId' => 'granter', 'tenantId' => 'tenant-a', 'granteeEmail' => 'boss@org.nl', 'scopes' => ['view-invoices'], 'validUntil' => null]);
 			$this->fail('Expected PortalException');
 		} catch (PortalException $e) {
 			$this->assertSame('cannotDelegateToSelf', $e->getErrorCode());
@@ -182,7 +178,7 @@ class PortalDelegationServiceTest extends TestCase {
 		$this->repository->seed('crmPortalAccount', 'colleague-a', ['email' => 'colleague@org.nl', 'tenantId' => 'tenant-a']);
 		$this->repository->seed('crmPortalAccount', 'colleague-b', ['email' => 'other@org.nl', 'tenantId' => 'tenant-b']);
 
-		$delegation = $service->grant('granter', 'tenant-a', '  Colleague@ORG.nl ', ['view-invoices'], '2027-01-01T00:00:00+00:00');
+		$delegation = $service->grant(['granterAccountId' => 'granter', 'tenantId' => 'tenant-a', 'granteeEmail' => '  Colleague@ORG.nl ', 'scopes' => ['view-invoices'], 'validUntil' => '2027-01-01T00:00:00+00:00']);
 		$this->assertSame('colleague-a', $delegation['granteeAccountId']);
 		$this->assertSame('colleague@org.nl', $delegation['granteeEmail']);
 		$this->assertSame(['view-invoices'], $delegation['scopes']);
@@ -194,11 +190,11 @@ class PortalDelegationServiceTest extends TestCase {
 			$audits
 		);
 
-		$this->assertNull($service->grant('granter', 'tenant-a', 'other@org.nl', [], null)['granteeAccountId']);
+		$this->assertNull($service->grant(['granterAccountId' => 'granter', 'tenantId' => 'tenant-a', 'granteeEmail' => 'other@org.nl', 'scopes' => [], 'validUntil' => null])['granteeAccountId']);
 
 		$audits = [];
 		try {
-			$service->grant('granter', 'tenant-a', ' BOSS@org.NL', ['view-invoices'], null);
+			$service->grant(['granterAccountId' => 'granter', 'tenantId' => 'tenant-a', 'granteeEmail' => ' BOSS@org.NL', 'scopes' => ['view-invoices'], 'validUntil' => null]);
 			$this->fail('Expected PortalException');
 		} catch (PortalException $e) {
 			$this->assertSame('cannotDelegateToSelf', $e->getErrorCode());
