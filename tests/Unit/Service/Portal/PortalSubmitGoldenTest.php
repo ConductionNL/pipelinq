@@ -87,7 +87,10 @@ class PortalSubmitGoldenTest extends TestCase {
 			$this->trace = [];
 			$service = $this->service(case: $case);
 			try {
-				$outcome = ['result' => $service->submit(...$case['args'])];
+				$outcome = ['result' => $service->submit(
+					context: ['account' => $case['args'][0], 'tenantId' => $case['args'][1]],
+					message: ['subject' => $case['args'][2], 'body' => $case['args'][3], 'attachments' => $case['args'][4], 'categoryId' => $case['args'][5]]
+				)];
 			} catch (PortalException $e) {
 				$outcome = ['refused' => [$e->getStatus(), $e->getErrorCode(), $e->getMessage()]];
 			}

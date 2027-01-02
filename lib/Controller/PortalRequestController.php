@@ -169,12 +169,13 @@ class PortalRequestController extends PortalApiController {
 				}
 
 				$result = $this->requests->submit(
-					account: $ctx['account'],
-					tenantId: $ctx['tenantId'],
-					subject: $this->strParam(name: 'subject'),
-					body: $this->strParam(name: 'body'),
-					attachments: $attachments,
-					categoryId: $this->strParam(name: 'categoryId')
+					context: ['account' => $ctx['account'], 'tenantId' => $ctx['tenantId']],
+					message: [
+						'subject'     => $this->strParam(name: 'subject'),
+						'body'        => $this->strParam(name: 'body'),
+						'attachments' => $attachments,
+						'categoryId'  => $this->strParam(name: 'categoryId'),
+					]
 				);
 				return [$result, Http::STATUS_CREATED];
 			}
