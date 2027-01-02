@@ -40,7 +40,7 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @param string         $mode    The configured `brp.deceased_related_records` value.
 	 * @param array|\Throwable $answer What the fake service answers, or throws.
 	 *
-	 * @return array{0: BrpDeceasedRecordsEraser, 1: object, 2: object} The eraser, the fake service and the warning log.
+	 * @return array{0: BrpDeceasedRecordsEraser, 1: object, 2: object, 3: IAppConfig} The eraser, the fake service, the warning log and the config.
 	 */
 	private function eraser(string $mode, array|\Throwable $answer): array {
 		$service = new class($answer) {
@@ -75,7 +75,7 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 			}
 		);
 
-		return [new BrpDeceasedRecordsEraser($container, $appConfig, $logger), $service, $log];
+		return [new BrpDeceasedRecordsEraser($container, $logger), $service, $log, $appConfig];
 	}//end eraser()
 
 	/**
@@ -84,9 +84,9 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @return void
 	 */
 	public function testPseudonymisesByDefault(): void {
-		[$eraser, $service, $log] = $this->eraser('pseudonymise', ['erased' => ['t-1', 'l-1', 'c-1']]);
+		[$eraser, $service, $log, $config] = $this->eraser('pseudonymise', ['erased' => ['t-1', 'l-1', 'c-1']]);
 
-		$summary = $eraser->erase(contactId: 'c-9');
+		$summary = $eraser->erase(contactId: 'c-9', appConfig: $config);
 
 		$this->assertSame(['erased' => 3, 'kept' => 0], $summary);
 		$this->assertCount(1, $service->requests);
@@ -102,9 +102,9 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeleteSettingRemovesTheWholeRecords(): void {
-		[$eraser, $service] = $this->eraser('delete', ['erased' => ['t-1']]);
+		[$eraser, $service, , $config] = $this->eraser('delete', ['erased' => ['t-1']]);
 
-		$eraser->erase(contactId: 'c-9');
+		$eraser->erase(contactId: 'c-9', appConfig: $config);
 
 		$this->assertSame('whole-object', $service->requests[0]->eraseMode);
 	}//end testTheDeleteSettingRemovesTheWholeRecords()
@@ -115,9 +115,9 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSettingPseudonymises(): void {
-		[$eraser, $service] = $this->eraser('everything', ['erased' => []]);
+		[$eraser, $service, , $config] = $this->eraser('everything', ['erased' => []]);
 
-		$eraser->erase(contactId: 'c-9');
+		$eraser->erase(contactId: 'c-9', appConfig: $config);
 
 		$this->assertSame('pseudonymise', $service->requests[0]->eraseMode);
 	}//end testAnUnknownSettingPseudonymises()
@@ -128,9 +128,9 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordsKeptBackAreCountedAndWarnedAbout(): void {
-		[$eraser, , $log] = $this->eraser('pseudonymise', ['erased' => ['t-1'], 'held' => ['l-1'], 'withheld' => ['c-1'], 'failed' => ['x-1']]);
+		[$eraser, , $log, $config] = $this->eraser('pseudonymise', ['erased' => ['t-1'], 'held' => ['l-1'], 'withheld' => ['c-1'], 'failed' => ['x-1']]);
 
-		$summary = $eraser->erase(contactId: 'c-9');
+		$summary = $eraser->erase(contactId: 'c-9', appConfig: $config);
 
 		$this->assertSame(['erased' => 1, 'kept' => 3], $summary);
 		$this->assertCount(1, $log->warnings);
@@ -143,9 +143,9 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingServiceIsWarnedAboutAndNeverThrown(): void {
-		[$eraser, , $log] = $this->eraser('pseudonymise', new \RuntimeException('store down'));
+		[$eraser, , $log, $config] = $this->eraser('pseudonymise', new \RuntimeException('store down'));
 
-		$summary = $eraser->erase(contactId: 'c-9');
+		$summary = $eraser->erase(contactId: 'c-9', appConfig: $config);
 
 		$this->assertSame(['erased' => 0, 'kept' => 1], $summary);
 		$this->assertSame('store down', $log->warnings[0][1]['error']);
@@ -157,9 +157,9 @@ class BrpDeceasedRecordsEraserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyContactIdErasesNothing(): void {
-		[$eraser, $service] = $this->eraser('pseudonymise', ['erased' => ['t-1']]);
+		[$eraser, $service, , $config] = $this->eraser('pseudonymise', ['erased' => ['t-1']]);
 
-		$this->assertSame(['erased' => 0, 'kept' => 0], $eraser->erase(contactId: ''));
+		$this->assertSame(['erased' => 0, 'kept' => 0], $eraser->erase(contactId: '', appConfig: $config));
 		$this->assertSame([], $service->requests);
 	}//end testAnEmptyContactIdErasesNothing()
 }//end class

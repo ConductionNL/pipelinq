@@ -134,6 +134,8 @@ trait BrpRetentionContactReset {
 	 * @param string $contactId The contact's UUID.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
 	 */
 	abstract protected function eraseRelatedRecords(string $contactId): void;
 }//end trait

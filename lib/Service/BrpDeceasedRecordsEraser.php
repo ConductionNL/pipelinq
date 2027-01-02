@@ -62,12 +62,10 @@ class BrpDeceasedRecordsEraser {
 	 * Build the eraser.
 	 *
 	 * @param ContainerInterface $container The service container.
-	 * @param IAppConfig         $appConfig The app configuration.
 	 * @param LoggerInterface    $logger    The logger.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -75,20 +73,21 @@ class BrpDeceasedRecordsEraser {
 	/**
 	 * Erase the records that point at a contact.
 	 *
-	 * @param string $contactId The contact's UUID.
+	 * @param string     $contactId The contact's UUID.
+	 * @param IAppConfig $appConfig The app configuration holding the municipality's erase setting.
 	 *
 	 * @return array{erased: int, kept: int} How many records were erased and how many were kept back or failed.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
 	 */
-	public function erase(string $contactId): array {
+	public function erase(string $contactId, IAppConfig $appConfig): array {
 		if ($contactId === '') {
 			return ['erased' => 0, 'kept' => 0];
 		}
 
 		try {
 			$result = $this->container->get(self::REQUEST_SERVICE)->erase(
-				request: new ErasureRequest(subjectId: $contactId, type: null, eraseMode: $this->eraseMode(), dryRun: false)
+				request: new ErasureRequest(subjectId: $contactId, type: null, eraseMode: $this->eraseMode(appConfig: $appConfig), dryRun: false)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -104,10 +103,12 @@ class BrpDeceasedRecordsEraser {
 	/**
 	 * The erase mode the municipality chose; anything but `delete` pseudonymises.
 	 *
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
 	 * @return string OpenRegister's erase mode.
 	 */
-	private function eraseMode(): string {
-		$setting = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SETTING, self::MODE_PSEUDONYMISE);
+	private function eraseMode(IAppConfig $appConfig): string {
+		$setting = $appConfig->getValueString(AppIdentity::APP_ID, self::SETTING, self::MODE_PSEUDONYMISE);
 
 		if ($setting === self::MODE_DELETE) {
 			return self::ERASE_WHOLE_OBJECT;

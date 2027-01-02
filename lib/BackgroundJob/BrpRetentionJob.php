@@ -239,9 +239,11 @@ class BrpRetentionJob extends TimedJob {
 	 * @param string $contactId The contact's UUID.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
 	 */
 	#[Override]
 	protected function eraseRelatedRecords(string $contactId): void {
-		(new BrpDeceasedRecordsEraser(container: $this->container, appConfig: $this->appConfig, logger: $this->logger))->erase(contactId: $contactId);
+		(new BrpDeceasedRecordsEraser(container: $this->container, logger: $this->logger))->erase(contactId: $contactId, appConfig: $this->appConfig);
 	}//end eraseRelatedRecords()
 }//end class
