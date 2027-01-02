@@ -197,8 +197,8 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		$listener->handle(event: new Event());
 
 		$this->assertSame(expected: [], actual: $this->saved);
-		$this->assertFalse(condition: $listener->record(quoteId: 'q-1', requestId: 'sr-1', status: 'pending', signedAt: null, signedDocumentRef: null));
-		$this->assertFalse(condition: $listener->record(quoteId: 'q-missing', requestId: 'sr-1', status: 'signed', signedAt: null, signedDocumentRef: null));
+		$this->assertFalse(condition: $listener->record(conclusion: ['quoteId' => 'q-1', 'requestId' => 'sr-1', 'status' => 'pending', 'signedAt' => null, 'signedDocumentRef' => null]));
+		$this->assertFalse(condition: $listener->record(conclusion: ['quoteId' => 'q-missing', 'requestId' => 'sr-1', 'status' => 'signed', 'signedAt' => null, 'signedDocumentRef' => null]));
 	}//end testOtherConclusionsAreIgnored()
 	/**
 	 * A failure while recording is logged with the quote id and swallowed.
@@ -234,9 +234,9 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		$before   = time();
 
 		$this->assertTrue(
-			condition: $listener->record(quoteId: 'q-1', requestId: 'sr-1', status: 'signed', signedAt: 'not a date at all', signedDocumentRef: null)
+			condition: $listener->record(conclusion: ['quoteId' => 'q-1', 'requestId' => 'sr-1', 'status' => 'signed', 'signedAt' => 'not a date at all', 'signedDocumentRef' => null])
 		);
-		$this->assertTrue(condition: $listener->record(quoteId: 'q-1', requestId: 'sr-1', status: 'signed', signedAt: null, signedDocumentRef: ''));
+		$this->assertTrue(condition: $listener->record(conclusion: ['quoteId' => 'q-1', 'requestId' => 'sr-1', 'status' => 'signed', 'signedAt' => null, 'signedDocumentRef' => '']));
 
 		foreach ($this->saved as $saved) {
 			$moment = strtotime($saved['signedAt']);

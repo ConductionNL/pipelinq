@@ -146,11 +146,13 @@ class QuoteSigningConcludedListener implements IEventListener {
 	private function recordLogged(array $fields): void {
 		try {
 			$this->record(
-				quoteId: $fields['getSubjectId'],
-				requestId: $fields['getSigningRequestId'],
-				status: $fields['getStatus'],
-				signedAt: $fields['getSignedAt'],
-				signedDocumentRef: $fields['getSignedDocumentRef']
+				conclusion: [
+					'quoteId' => $fields['getSubjectId'],
+					'requestId' => $fields['getSigningRequestId'],
+					'status' => $fields['getStatus'],
+					'signedAt' => $fields['getSignedAt'],
+					'signedDocumentRef' => $fields['getSignedDocumentRef'],
+				]
 			);
 		} catch (Throwable $e) {
 			$context = ['quote' => $fields['getSubjectId'], 'exception' => $e->getMessage()];
@@ -184,17 +186,18 @@ class QuoteSigningConcludedListener implements IEventListener {
 	/**
 	 * Write the outcome on the quote that waits for exactly this request.
 	 *
-	 * @param string      $quoteId           The quote.
-	 * @param string      $requestId         filinq's signing request id.
-	 * @param string      $status            signed, declined, expired or cancelled.
-	 * @param string|null $signedAt          When the client signed.
-	 * @param string|null $signedDocumentRef The signed copy, a Nextcloud file id.
+	 * @param array<string, string|null> $conclusion Keys quoteId, requestId, status, signedAt, signedDocumentRef.
 	 *
 	 * @return bool Whether a quote took the outcome.
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
-	public function record(string $quoteId, string $requestId, string $status, ?string $signedAt, ?string $signedDocumentRef): bool {
+	public function record(array $conclusion): bool {
+		$quoteId           = $conclusion['quoteId'];
+		$requestId         = $conclusion['requestId'];
+		$status            = $conclusion['status'];
+		$signedAt          = $conclusion['signedAt'];
+		$signedDocumentRef = $conclusion['signedDocumentRef'];
 		if ($this->isRecordable(ids: [$quoteId, $requestId], status: $status) === false) {
 			return false;
 		}
