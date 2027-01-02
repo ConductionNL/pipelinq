@@ -353,6 +353,18 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
+		return $this->findClientData(clientId: $clientId, config: $config);
+	}//end readClient()
+
+	/**
+	 * Read one client object as an array; null when it is missing, unreadable or not an array.
+	 *
+	 * @param string            $clientId The client id.
+	 * @param array<int, mixed> $config   The register and schema.
+	 *
+	 * @return array<string, mixed>|null The client data.
+	 */
+	private function findClientData(string $clientId, array $config): ?array {
 		[$register, $schema] = $config;
 		try {
 			$object = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
@@ -361,17 +373,13 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
-		if ($object === null) {
-			return null;
-		}
-
-		$data = $object->jsonSerialize();
+		$data = $object?->jsonSerialize();
 		if (is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end readClient()
+	}//end findClientData()
 
 	/**
 	 * The register and client schema ids, or null when either is not configured.

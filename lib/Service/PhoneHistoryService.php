@@ -168,8 +168,29 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function read(array $filters, int $limit): array {
+		$rows = $this->findTicketRows(filters: $filters, limit: $limit);
+		$tickets = [];
+		foreach ($rows as $row) {
+			$ticket = $this->toArray(value: $row);
+			if ($ticket !== []) {
+				$tickets[] = $ticket;
+			}
+		}
+
+		return $tickets;
+	}//end read()
+
+	/**
+	 * Find the newest ticket rows for the filters; a failed read gives none.
+	 *
+	 * @param array<string, mixed> $filters The extra filters.
+	 * @param int                  $limit   The most rows to read.
+	 *
+	 * @return iterable<mixed> The rows.
+	 */
+	private function findTicketRows(array $filters, int $limit): iterable {
 		try {
-			$rows = $this->ticketService->getObjectService()->findAll(
+			return $this->ticketService->getObjectService()->findAll(
 				[
 					'filters' => array_merge(
 						['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
@@ -183,17 +204,7 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);
 			return [];
 		}
-
-		$tickets = [];
-		foreach ($rows as $row) {
-			$ticket = $this->toArray(value: $row);
-			if ($ticket !== []) {
-				$tickets[] = $ticket;
-			}
-		}
-
-		return $tickets;
-	}//end read()
+	}//end findTicketRows()
 
 	/**
 	 * The ticket's id, or its position-free fingerprint when it has none.
