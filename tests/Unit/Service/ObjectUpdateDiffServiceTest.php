@@ -19,15 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for ObjectUpdateDiffService.
  */
 #[CoversClass(\OCA\Pipelinq\Service\ObjectUpdateDiffService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectUpdateDiffServiceTest extends TestCase {
 	/**
 	 * The service under test.
@@ -75,6 +78,26 @@ class ObjectUpdateDiffServiceTest extends TestCase {
 			dispatcher: $this->dispatcher
 		);
 	}//end testAssigneeChangeDispatches()
+
+	/**
+	 * A reassignment tells the previous handler; a first assignment does not.
+	 *
+	 * @return void
+	 */
+	public function testReassignmentTellsThePreviousHandlerOnly(): void {
+		$told = [];
+		$this->dispatcher->method('dispatchReassignedAway')->willReturnCallback(
+			function (ObjectEventTarget $target, string $previousAssignee) use (&$told): void {
+				$told[] = [$target->assignee, $target->entityType, $previousAssignee];
+			}
+		);
+		$change = ['new' => [], 'entityType' => 'ticket', 'title' => 'Deal', 'objectId' => '123', 'assignee' => 'user2'];
+
+		$this->service->dispatchAssigneeChangeIfNeeded(change: $change + ['old' => ['assignee' => 'user1']], dispatcher: $this->dispatcher);
+		$this->service->dispatchAssigneeChangeIfNeeded(change: $change + ['old' => ['assignee' => '']], dispatcher: $this->dispatcher);
+
+		$this->assertSame(expected: [['user2', 'ticket', 'user1']], actual: $told);
+	}//end testReassignmentTellsThePreviousHandlerOnly()
 
 	/**
 	 * Test same assignee does not dispatch.
