@@ -26,7 +26,7 @@
 ## 5. Staff side
 
 - [ ] 5.1 The booking list, the appointment board and the walk-in queue filter by location; a walk-in ticket records its location (REQ-APT-DESK-005).
-- [ ] 5.2 Location management in the services and resources page.
+- [x] 5.2 Location management in the services and resources page.
 
 ## 6. Demo
 
