@@ -539,8 +539,19 @@ final class ConnectorSourceTransport implements TransportInterface {
 			return $result;
 		}
 
-		$fields = $this->resultFields(result: $result);
-		foreach (['providerId', 'messageId', 'id', 'MessageID'] as $key) {
+		return $this->firstFilled(fields: $this->resultFields(result: $result), keys: ['providerId', 'messageId', 'id', 'MessageID']);
+	}//end extractProviderId()
+
+	/**
+	 * The first of the keys whose field is a non-empty scalar, as a string.
+	 *
+	 * @param array<array-key, mixed> $fields The decoded result fields.
+	 * @param list<string>            $keys   The keys to try, in order.
+	 *
+	 * @return string|null The value, or null when no key holds one.
+	 */
+	private function firstFilled(array $fields, array $keys): ?string {
+		foreach ($keys as $key) {
 			$value = $fields[$key] ?? null;
 			if (is_scalar($value) === true && (string)$value !== '') {
 				return (string)$value;
@@ -548,7 +559,7 @@ final class ConnectorSourceTransport implements TransportInterface {
 		}
 
 		return null;
-	}//end extractProviderId()
+	}//end firstFilled()
 
 	/**
 	 * The fields of a decoded connector result: an array as is, an object's public properties, else none.

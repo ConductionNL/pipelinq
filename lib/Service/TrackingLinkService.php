@@ -220,17 +220,29 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 			return null;
 		}
 
-		$decoded = json_decode((string)$this->base64UrlDecode(data: $encoded), true);
-		if (is_array($decoded) === false || isset($decoded['d']) === false || isset($decoded['exp']) === false) {
-			return null;
-		}
-
-		if ((int)$decoded['exp'] < $this->time->getTime()) {
+		$decoded = $this->decodedPayload(encoded: $encoded);
+		if ($decoded === null || (int)$decoded['exp'] < $this->time->getTime()) {
 			return null;
 		}
 
 		return $decoded;
 	}//end verifyToken()
+
+	/**
+	 * The payload of a signed part, when it decodes to an object carrying `d` and `exp`.
+	 *
+	 * @param string $encoded The encoded payload.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when it is not one.
+	 */
+	private function decodedPayload(string $encoded): ?array {
+		$decoded = json_decode((string)$this->base64UrlDecode(data: $encoded), true);
+		if (is_array($decoded) === false || isset($decoded['d'], $decoded['exp']) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end decodedPayload()
 
 	/**
 	 * The encoded payload of a well-formed token whose signature matches, or null.
