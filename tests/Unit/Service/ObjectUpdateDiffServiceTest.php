@@ -24,11 +24,13 @@ use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for ObjectUpdateDiffService.
  */
 #[CoversClass(\OCA\Pipelinq\Service\ObjectUpdateDiffService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectUpdateDiffServiceTest extends TestCase {
 	/**
 	 * The service under test.
