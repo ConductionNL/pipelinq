@@ -27,14 +27,7 @@
 			<NcSelect
 				v-model="form.accountOwner"
 				inputId="client-board-account-owner"
-				:inputLabel="t('pipelinq', 'Account owner')"
-				labelOutside
-				:options="userOptions"
-				:reduce="(option) => option.id"
-				label="displayName"
-				:filterable="false"
-				:loading="searchingUsers"
-				:placeholder="t('pipelinq', 'Search a user')"
+				v-bind="selectFields.accountOwner"
 				aria-describedby="client-board-account-owner-note"
 				data-testid="client-account-owner-select"
 				@search="searchUsers" />
@@ -129,12 +122,7 @@
 			<NcSelect
 				v-model="form.industry"
 				inputId="client-board-industry"
-				:inputLabel="t('pipelinq', 'Industry')"
-				labelOutside
-				multiple
-				:options="industryOptions"
-				:placeholder="t('pipelinq', 'Pick sectors')"
-				data-testid="client-industry-select" />
+				v-bind="selectFields.industry" />
 		</div>
 		<div class="client-form__field">
 			<label for="client-board-website" class="client-form__label">{{
@@ -170,12 +158,7 @@
 					<NcSelect
 						v-model="form.correspondenceLanguage"
 						inputId="client-board-language"
-						:inputLabel="t('pipelinq', 'Correspondence language')"
-						labelOutside
-						:options="languageOptions"
-						:reduce="(option) => option.id"
-						label="label"
-						data-testid="client-language-select" />
+						v-bind="selectFields.correspondenceLanguage" />
 				</div>
 				<div class="client-form__field">
 					<label for="client-board-timezone" class="client-form__label">{{
@@ -184,11 +167,7 @@
 					<NcSelect
 						v-model="form.timezone"
 						inputId="client-board-timezone"
-						:inputLabel="t('pipelinq', 'Timezone')"
-						labelOutside
-						:options="timezoneOptions"
-						:placeholder="t('pipelinq', 'Select a timezone')"
-						data-testid="client-timezone-select" />
+						v-bind="selectFields.timezone" />
 				</div>
 				<div v-if="partyKindChoices.length" class="client-form__field">
 					<label
@@ -199,13 +178,7 @@
 					<NcSelect
 						v-model="partyKind"
 						inputId="client-board-party-kind"
-						:inputLabel="t('pipelinq', 'Kind of party')"
-						labelOutside
-						:options="partyKindChoices"
-						:reduce="(option) => option.id"
-						label="label"
-						:placeholder="t('pipelinq', 'Choose a kind')"
-						data-testid="client-party-kind-select" />
+						v-bind="selectFields.partyKind" />
 				</div>
 				<ClientCustomFieldInputs
 					v-if="customFields.length"
@@ -250,13 +223,7 @@
 				<NcSelect
 					v-model="partyKind"
 					inputId="client-party-kind"
-					:inputLabel="t('pipelinq', 'Kind of party')"
-					labelOutside
-					:options="partyKindChoices"
-					:reduce="(option) => option.id"
-					label="label"
-					:placeholder="t('pipelinq', 'Choose a kind')"
-					data-testid="client-party-kind-select" />
+					v-bind="selectFields.partyKind" />
 			</div>
 			<div class="form-group">
 				<label for="client-email">{{ t('pipelinq', 'Email') }}</label>
@@ -297,12 +264,7 @@
 				<NcSelect
 					v-model="form.industry"
 					inputId="client-industry"
-					:inputLabel="t('pipelinq', 'Industry')"
-					labelOutside
-					multiple
-					:options="industryOptions"
-					:placeholder="t('pipelinq', 'Pick sectors')"
-					data-testid="client-industry-select" />
+					v-bind="selectFields.industry" />
 			</div>
 			<!-- Labels from the shared list (shared-label-list). -->
 			<div class="form-group" data-testid="client-form-labels">
@@ -315,14 +277,7 @@
 				<NcSelect
 					v-model="form.accountOwner"
 					inputId="client-account-owner"
-					:inputLabel="t('pipelinq', 'Account owner')"
-					labelOutside
-					:options="userOptions"
-					:reduce="(option) => option.id"
-					label="displayName"
-					:filterable="false"
-					:loading="searchingUsers"
-					:placeholder="t('pipelinq', 'Search a user')"
+					v-bind="selectFields.accountOwner"
 					data-testid="client-account-owner-select"
 					@search="searchUsers" />
 			</div>
@@ -336,23 +291,14 @@
 				<NcSelect
 					v-model="form.correspondenceLanguage"
 					inputId="client-language"
-					:inputLabel="t('pipelinq', 'Correspondence language')"
-					labelOutside
-					:options="languageOptions"
-					:reduce="(option) => option.id"
-					label="label"
-					data-testid="client-language-select" />
+					v-bind="selectFields.correspondenceLanguage" />
 			</div>
 			<div class="form-group">
 				<label for="client-timezone">{{ t('pipelinq', 'Timezone') }}</label>
 				<NcSelect
 					v-model="form.timezone"
 					inputId="client-timezone"
-					:inputLabel="t('pipelinq', 'Timezone')"
-					labelOutside
-					:options="timezoneOptions"
-					:placeholder="t('pipelinq', 'Select a timezone')"
-					data-testid="client-timezone-select" />
+					v-bind="selectFields.timezone" />
 			</div>
 		</div>
 
@@ -631,6 +577,65 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The props each select of the form shares between the board layout and
+		 * the plain layout; the layout adds its own input id and v-model.
+		 *
+		 * @return {Object<string, object>} The props, per form field.
+		 * @spec openspec/changes/archive/2026-05-31-2026-03-20-client-management/tasks.md#task-3.1
+		 */
+		selectFields() {
+			const byId = (option) => option.id
+			return {
+				accountOwner: {
+					inputLabel: this.t('pipelinq', 'Account owner'),
+					labelOutside: true,
+					options: this.userOptions,
+					reduce: byId,
+					label: 'displayName',
+					filterable: false,
+					loading: this.searchingUsers,
+					placeholder: this.t('pipelinq', 'Search a user'),
+				},
+
+				industry: {
+					inputLabel: this.t('pipelinq', 'Industry'),
+					labelOutside: true,
+					multiple: true,
+					options: this.industryOptions,
+					placeholder: this.t('pipelinq', 'Pick sectors'),
+					'data-testid': 'client-industry-select',
+				},
+
+				correspondenceLanguage: {
+					inputLabel: this.t('pipelinq', 'Correspondence language'),
+					labelOutside: true,
+					options: this.languageOptions,
+					reduce: byId,
+					label: 'label',
+					'data-testid': 'client-language-select',
+				},
+
+				timezone: {
+					inputLabel: this.t('pipelinq', 'Timezone'),
+					labelOutside: true,
+					options: this.timezoneOptions,
+					placeholder: this.t('pipelinq', 'Select a timezone'),
+					'data-testid': 'client-timezone-select',
+				},
+
+				partyKind: {
+					inputLabel: this.t('pipelinq', 'Kind of party'),
+					labelOutside: true,
+					options: this.partyKindChoices,
+					reduce: byId,
+					label: 'label',
+					placeholder: this.t('pipelinq', 'Choose a kind'),
+					'data-testid': 'client-party-kind-select',
+				},
+			}
+		},
+
 		/**
 		 * The kinds offered for the client's type: a person is offered the
 		 * kinds a natural person can be, an organisation the others.
