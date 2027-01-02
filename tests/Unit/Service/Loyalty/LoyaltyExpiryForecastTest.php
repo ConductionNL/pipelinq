@@ -27,7 +27,7 @@ use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Tests\Unit\Service\LoyaltyTemplateEngineFake;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyExpiryForecast::class)]
 #[CoversClass(\OCA\Pipelinq\Service\LoyaltyKpiReader::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class LoyaltyExpiryForecastTest extends TestCase {
 
 	/**
