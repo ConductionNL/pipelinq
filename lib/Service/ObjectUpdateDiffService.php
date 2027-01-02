@@ -68,7 +68,34 @@ class ObjectUpdateDiffService {
 			objectId: $change['objectId'],
 			assignee: $assignee
 		);
+
+		$this->dispatchReassignedAwayIfNeeded(change: $change, dispatcher: $dispatcher);
 	}//end dispatchAssigneeChangeIfNeeded()
+
+	/**
+	 * Tell the previous handler when the object had one and it moved to someone else.
+	 *
+	 * @param array<string, mixed> $change The update, as for the assignee change.
+	 * @param ObjectEventDispatcher $dispatcher The event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
+	 */
+	private function dispatchReassignedAwayIfNeeded(array $change, ObjectEventDispatcher $dispatcher): void {
+		$previous = (string) ($change['old']['assignee'] ?? '');
+		if ($previous === '') {
+			return;
+		}
+
+		$target = new ObjectEventTarget(
+			title: $change['title'],
+			objectId: $change['objectId'],
+			assignee: $change['assignee'],
+			entityType: $change['entityType']
+		);
+		$dispatcher->dispatchReassignedAway(target: $target, previousAssignee: $previous);
+	}//end dispatchReassignedAwayIfNeeded()
 
 	/**
 	 * Check if the stage has changed and dispatch if so: a won or lost stage
