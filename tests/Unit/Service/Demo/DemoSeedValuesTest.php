@@ -167,15 +167,15 @@ class DemoSeedValuesTest extends TestCase {
 
 		self::assertSame(
 			expected: ['title' => 'T', 'clientId' => 'uuid-acme'],
-			actual: $values->linkReference(data: ['title' => 'T'], definition: ['clientKey' => 'acme'], uuids: $uuids, link: $link)
+			actual: $values->linkReference(data: ['title' => 'T'], reference: ['definition' => ['clientKey' => 'acme'], 'uuids' => $uuids, 'link' => $link])
 		);
 		self::assertSame(
 			expected: ['title' => 'T'],
-			actual: $values->linkReference(data: ['title' => 'T'], definition: ['clientKey' => 'unseeded'], uuids: $uuids, link: $link)
+			actual: $values->linkReference(data: ['title' => 'T'], reference: ['definition' => ['clientKey' => 'unseeded'], 'uuids' => $uuids, 'link' => $link])
 		);
 		self::assertSame(
 			expected: ['title' => 'T'],
-			actual: $values->linkReference(data: ['title' => 'T'], definition: [], uuids: $uuids, link: $link)
+			actual: $values->linkReference(data: ['title' => 'T'], reference: ['definition' => [], 'uuids' => $uuids, 'link' => $link])
 		);
 	}//end testAReferenceFieldIsSetOnlyWhenItsKeyWasSeeded()
 }//end class

@@ -252,7 +252,7 @@ class DemoJourneySeeder {
 		$payload = $this->values->resolvePlaceholders(data: ($run['data'] ?? []));
 		$uuids = $target->scope->uuids;
 		foreach (self::RUN_LINKS as $link) {
-			$payload = $this->values->linkReference(data: $payload, definition: $run, uuids: $uuids, link: $link);
+			$payload = $this->values->linkReference(data: $payload, reference: ['definition' => $run, 'uuids' => $uuids, 'link' => $link]);
 		}
 
 		$payload['journeyId'] = $target->journeyId;
