@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Service\ShillinqInvoiceReader;
+use OCA\Pipelinq\Service\ShillinqInvoiceTarget;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -188,7 +188,7 @@ class PortalLedgerInvoicePdf {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function bookkeepingInstalled(): bool {
-		return class_exists(ShillinqInvoiceReader::SHILLINQ_PROBE_CLASS);
+		return class_exists(ShillinqInvoiceTarget::PROBE_CLASS);
 	}//end bookkeepingInstalled()
 
 	/**
@@ -202,8 +202,8 @@ class PortalLedgerInvoicePdf {
 		$object = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->find(
 			id: $invoiceId,
 			options: new ObjectFindOptions(
-				register: ShillinqInvoiceReader::SHILLINQ_REGISTER,
-				schema: ShillinqInvoiceReader::AR_INVOICE_SCHEMA
+				register: ShillinqInvoiceTarget::REGISTER,
+				schema: ShillinqInvoiceTarget::SCHEMA
 			),
 			_rbac: false,
 			_multitenancy: false

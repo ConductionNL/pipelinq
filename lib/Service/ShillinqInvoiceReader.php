@@ -63,21 +63,21 @@ class ShillinqInvoiceReader {
 	 *
 	 * @var string
 	 */
-	public const SHILLINQ_REGISTER = 'shillinq';
+	public const SHILLINQ_REGISTER = ShillinqInvoiceTarget::REGISTER;
 
 	/**
 	 * The AR invoice schema slug shillinq declares.
 	 *
 	 * @var string
 	 */
-	public const AR_INVOICE_SCHEMA = 'ARInvoice';
+	public const AR_INVOICE_SCHEMA = ShillinqInvoiceTarget::SCHEMA;
 
 	/**
 	 * A class that exists exactly when shillinq is installed.
 	 *
 	 * @var string
 	 */
-	public const SHILLINQ_PROBE_CLASS = 'OCA\\Shillinq\\AppInfo\\Application';
+	public const SHILLINQ_PROBE_CLASS = ShillinqInvoiceTarget::PROBE_CLASS;
 
 	/**
 	 * The lifecycle state that means the money arrived.
