@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\MessagingContactReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PreferenceCentreServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionQueryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
@@ -59,7 +59,7 @@ class SubscriptionController extends Controller {
 	 * @param PreferenceCentreServiceInterface $preferences The preference centre.
 	 * @param IUserSession $userSession Current user session.
 	 * @param ObjectOwnerAccessPolicy $policy Per-object owner access policy.
-	 * @param MessagingServiceInterface $contacts Finds the contact a link is minted for.
+	 * @param MessagingContactReaderInterface $contacts Finds the contact a link is minted for.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -68,7 +68,7 @@ class SubscriptionController extends Controller {
 		private readonly PreferenceCentreServiceInterface $preferences,
 		private readonly IUserSession $userSession,
 		private readonly ObjectOwnerAccessPolicy $policy,
-		private readonly MessagingServiceInterface $contacts,
+		private readonly MessagingContactReaderInterface $contacts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
