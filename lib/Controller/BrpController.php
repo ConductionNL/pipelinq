@@ -224,7 +224,7 @@ class BrpController extends Controller {
 	 */
 	private function privilegeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		if ($this->accessPolicy->isPrivileged(uid: $actor) === false) {
-			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-unauthorised', responseCode: Http::STATUS_FORBIDDEN);
+			$this->auditRefusal(actor: $actor, refusal: ['query' => $query, 'outcome' => 'refused-unauthorised', 'responseCode' => Http::STATUS_FORBIDDEN]);
 			return new JSONResponse(
 				['error' => $this->l10n->t('Forbidden')],
 				Http::STATUS_FORBIDDEN
@@ -245,7 +245,7 @@ class BrpController extends Controller {
 	private function formalBsnRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		$validation = $this->validation->validate($query->rawBsn);
 		if ($validation['isFormalValid'] === false) {
-			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-invalid-bsn', responseCode: Http::STATUS_BAD_REQUEST);
+			$this->auditRefusal(actor: $actor, refusal: ['query' => $query, 'outcome' => 'refused-invalid-bsn', 'responseCode' => Http::STATUS_BAD_REQUEST]);
 			return $this->badLookupRequest(errorCode: 'invalid-bsn', message: $validation['errorMessage'] ?? $this->l10n->t('Ongeldig BSN.'));
 		}
 
@@ -262,7 +262,8 @@ class BrpController extends Controller {
 	 */
 	private function purposeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		if ($query->hasPurpose() === false) {
-			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-missing-purpose', responseCode: Http::STATUS_BAD_REQUEST);
+			$refusal = ['query' => $query, 'outcome' => 'refused-missing-purpose', 'responseCode' => Http::STATUS_BAD_REQUEST];
+			$this->auditRefusal(actor: $actor, refusal: $refusal);
 			return $this->badLookupRequest(errorCode: 'doelbinding-missing', message: $this->l10n->t('A request reason and a purpose binding are required.'));
 		}
 
@@ -323,7 +324,7 @@ class BrpController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function refuseLookup(string $actor, LookupQuery $query): JSONResponse {
-		$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-unauthorised', responseCode: Http::STATUS_FORBIDDEN);
+		$this->auditRefusal(actor: $actor, refusal: ['query' => $query, 'outcome' => 'refused-unauthorised', 'responseCode' => Http::STATUS_FORBIDDEN]);
 		return new JSONResponse(
 			[
 				'errorCode' => 'unauthorized',
@@ -336,20 +337,22 @@ class BrpController extends Controller {
 	/**
 	 * Write the audit record of a refused lookup.
 	 *
-	 * @param string      $actor        The session user.
-	 * @param LookupQuery $query        The lookup.
-	 * @param string      $outcome      Why the lookup was refused.
-	 * @param int         $responseCode The status the caller is answered with.
+	 * @param string                                                        $actor   The session user.
+	 * @param array{query: LookupQuery, outcome: string, responseCode: int} $refusal The lookup, why it was refused and the answer status.
 	 *
 	 * @return void
 	 */
-	private function auditRefusal(string $actor, LookupQuery $query, string $outcome, int $responseCode): void {
+	private function auditRefusal(string $actor, array $refusal): void {
 		$this->audit->recordLookup(
 			actor: $actor,
 			lookup: new LookupAudit(
-				subject: new LookupSubject(rawBsn: $query->rawBsn),
-				reason: $query->reason,
-				result: new LookupResult(outcome: $outcome, action: 'brp-lookup-refused', responseCode: $responseCode),
+				subject: new LookupSubject(rawBsn: $refusal['query']->rawBsn),
+				reason: $refusal['query']->reason,
+				result: new LookupResult(
+					outcome: $refusal['outcome'],
+					action: 'brp-lookup-refused',
+					responseCode: $refusal['responseCode']
+				),
 			),
 		);
 	}//end auditRefusal()

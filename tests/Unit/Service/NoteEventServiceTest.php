@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ActivityService;
 use OCA\Pipelinq\Service\NoteEventService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCA\Pipelinq\Service\SettingsService;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -310,10 +311,7 @@ class NoteEventServiceTest extends TestCase {
 
 		$activityService = $this->createMock(type: ActivityService::class);
 		$activityService->expects($this->once())->method('publishNoteAdded')->with(
-			entityType: 'lead',
-			entityTitle: 'Acme deal',
-			objectId: 'lead-7',
-			affectedUser: 'sales-rep-1'
+			target: new ObjectEventTarget(title: 'Acme deal', objectId: 'lead-7', assignee: 'sales-rep-1', entityType: 'lead')
 		);
 
 		$notificationService = $this->createMock(type: NotificationService::class);

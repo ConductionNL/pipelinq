@@ -80,20 +80,16 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	/**
 	 * Write the file onto the destination's SFTP server.
 	 *
-	 * @param array<string, mixed> $credentials Not read: Integriq reads the password or key from the credential broker.
-	 * @param array<string, mixed> $destination The destination, naming its source.
-	 * @param string               $remotePath  The file's path under the source's root path.
-	 * @param string               $contents    The bytes.
+	 * @param array<string, array<string, mixed>> $target `credentials` (not read: Integriq reads the password or key from the broker) and `destination`.
+	 * @param array<string, string>                $file   `remotePath` (under the source's root path) and `contents` (the bytes).
 	 *
 	 * @return array<string, mixed> `{remotePath}`.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
 	 *
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	#[Override]
-	protected function transfer(array $credentials, array $destination, string $remotePath, string $contents): array {
-		return $this->delivery()->deliver(destination: $destination, remotePath: $remotePath, contents: $contents);
+	protected function transfer(array $target, array $file): array {
+		return $this->delivery()->deliver(destination: $target['destination'], remotePath: $file['remotePath'], contents: $file['contents']);
 	}//end transfer()
 
 	/**

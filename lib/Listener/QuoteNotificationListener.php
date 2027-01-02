@@ -245,11 +245,6 @@ class QuoteNotificationListener implements IEventListener {
 	 * @return void
 	 */
 	private function publish(array $notice, string $userId): void {
-		$this->activity->publishQuoteChange(
-			subject: $notice['subject'],
-			parameters: $notice['params'],
-			objectId: $notice['quoteId'],
-			affectedUser: $userId
-		);
+		$this->activity->publishQuoteChange(notice: $notice, affectedUser: $userId);
 	}//end publish()
 }//end class

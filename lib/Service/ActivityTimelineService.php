@@ -296,7 +296,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 				continue;
 			}
 
-			if ($this->isShadowedEvent(activity: $activity, uid: $uid, seen: $seen, leafUids: $leafUids) === true) {
+			if ($this->isShadowedEvent(activity: $activity, known: ['uid' => $uid, 'seen' => $seen, 'leafUids' => $leafUids]) === true) {
 				continue;
 			}
 
@@ -311,15 +311,15 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * Whether a calendar event was kept already, or is a stale copy of one the leaf delivered.
 	 *
 	 * @param array<string,mixed> $activity The item.
-	 * @param string              $uid      Its event UID.
-	 * @param array<string, true> $seen     The UIDs kept so far.
-	 * @param array<string, true> $leafUids The UIDs the calendar leaf delivered.
+	 * @param array{uid: string, seen: array<string, true>, leafUids: array<string, true>} $known Its event UID, the UIDs kept so far
+	 *        and the UIDs the calendar leaf delivered.
 	 *
 	 * @return bool
 	 */
-	private function isShadowedEvent(array $activity, string $uid, array $seen, array $leafUids): bool {
+	private function isShadowedEvent(array $activity, array $known): bool {
+		$uid = $known['uid'];
 		$fromLeaf = (($activity['metadata']['source'] ?? null) === 'calendar-leaf');
-		return (isset($seen[$uid]) === true || ($fromLeaf === false && isset($leafUids[$uid]) === true));
+		return (isset($known['seen'][$uid]) === true || ($fromLeaf === false && isset($known['leafUids'][$uid]) === true));
 	}//end isShadowedEvent()
 
 	/**
@@ -434,10 +434,8 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		$activities = [];
 		foreach ($source->objects as $object) {
 			$normalized = $this->normalizeActivity(
-				sourceType: $source->sourceType,
 				object: $object,
-				entityType: $run->entity->entityType,
-				entityId: $run->entity->entityId
+				origin: ['sourceType' => $source->sourceType, 'entityType' => $run->entity->entityType, 'entityId' => $run->entity->entityId]
 			);
 			if ($normalized !== null && $this->withinDateRange(date: $normalized['date'], bounds: $run->filter->bounds) === true) {
 				$activities[] = $normalized;
@@ -648,18 +646,20 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * Every item carries `userName`, its author's display name (the user id
 	 * when the user is unknown).
 	 *
-	 * @param string $sourceType The internal source-type key (interaction|task|emailLink|calendarLink|note|message).
 	 * @param array<string,mixed> $object The raw object array from OpenRegister.
-	 * @param string $entityType The originating entityType for back-reference.
-	 * @param string $entityId The originating entityId for back-reference.
+	 * @param array{sourceType: string, entityType: string, entityId: string} $origin The internal source-type key
+	 *        (interaction|task|emailLink|calendarLink|note|message) and the originating entityType and entityId for back-reference.
 	 *
 	 * @return array<string,mixed>|null The normalised item, or null if it should be skipped.
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-activity-events-must-cover-all-entity-types
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-the-timeline-names-authors-by-display-name
 	 */
-	public function normalizeActivity(string $sourceType, array $object, string $entityType, string $entityId): ?array {
-		return $this->itemNormalizer->normalize(sourceType: $sourceType, object: $object, entityType: $entityType, entityId: $entityId);
+	public function normalizeActivity(array $object, array $origin): ?array {
+		return $this->itemNormalizer->normalize(
+			source: ['type' => $origin['sourceType'], 'object' => $object],
+			origin: new ActivityOrigin(entityType: $origin['entityType'], entityId: $origin['entityId'])
+		);
 	}//end normalizeActivity()
 
 	/**
@@ -706,10 +706,8 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 */
 	private function worklogItem(mixed $saved, array $origin): array {
 		$normalized = $this->normalizeActivity(
-			sourceType: 'interaction',
 			object: $this->extractObjectArray(saved: $saved),
-			entityType: $origin[0],
-			entityId: $origin[1]
+			origin: ['sourceType' => 'interaction', 'entityType' => $origin[0], 'entityId' => $origin[1]]
 		);
 
 		return $normalized ?? [];
@@ -856,10 +854,8 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		$totalSeconds = 0;
 		foreach ($rawObjects as $object) {
 			$normalised = $this->normalizeActivity(
-				sourceType: 'interaction',
 				object: $object,
-				entityType: $entity->entityType,
-				entityId: $entity->entityId
+				origin: ['sourceType' => 'interaction', 'entityType' => $entity->entityType, 'entityId' => $entity->entityId]
 			);
 			if ($normalised === null) {
 				continue;

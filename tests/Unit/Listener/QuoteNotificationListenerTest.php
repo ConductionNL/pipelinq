@@ -72,8 +72,8 @@ class QuoteNotificationListenerTest extends TestCase {
 		);
 		$activity = $this->createStub(ActivityService::class);
 		$activity->method('publishQuoteChange')->willReturnCallback(
-			function (string $subject, array $parameters, string $objectId, ?string $affectedUser = null): void {
-				$this->published[] = [$subject, $affectedUser];
+			function (array $notice, ?string $affectedUser = null): void {
+				$this->published[] = [$notice['subject'], $affectedUser];
 			}
 		);
 		$user = $this->createStub(IUser::class);

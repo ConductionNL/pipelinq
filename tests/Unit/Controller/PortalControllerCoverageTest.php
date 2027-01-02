@@ -300,9 +300,9 @@ class PortalControllerCoverageTest extends TestCase {
 		$response = $this->controller()->book();
 
 		$this->assertSame('https://pay.example.test/s', $response->getData()['paymentRedirect']);
-		$this->assertSame(500, $seen[1]);
-		$this->assertSame('EUR', $seen[2]);
-		$this->assertStringContainsString('appointment', (string)$seen[3]);
+		$this->assertSame(500, $seen[1]['amountCents']);
+		$this->assertSame('EUR', $seen[1]['currency']);
+		$this->assertStringContainsString('appointment', (string)$seen[1]['description']);
 	}//end testTheDepositSessionFallsBackToEuroAndAGenericServiceName()
 
 	public function testBookReusesExistingCustomer(): void {
@@ -351,7 +351,7 @@ class PortalControllerCoverageTest extends TestCase {
 		$this->objects->find['svc-schema'] = self::SERVICE + ['requiresDeposit' => true, 'depositAmount' => 12.5];
 		$this->booking->method('createBooking')->willReturn('bk-1');
 		$this->deposit->expects($this->once())->method('createDepositSession')
-			->with('bk-1', 1250)
+			->with('bk-1', $this->callback(static fn (array $deposit): bool => $deposit['amountCents'] === 1250))
 			->willReturn(['sessionUrl' => '']);
 
 		$response = $this->controller()->book();

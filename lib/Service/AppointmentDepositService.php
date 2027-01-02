@@ -142,10 +142,9 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 * releases the slot if payment never completes.
 	 *
 	 * @param string $bookingId Booking UUID.
-	 * @param int $amountCents Deposit amount in integer cents.
-	 * @param string $currency ISO-4217 currency code (default EUR).
-	 * @param string $description Short description for the payment session.
-	 * @param string $returnUrl The portal URL the customer returns to.
+	 * @param array{amountCents: int, currency?: string, description?: string, returnUrl?: string} $deposit The deposit amount in
+	 *        integer cents, the ISO-4217 currency code (default EUR), a short description for the payment session and the
+	 *        portal URL the customer returns to.
 	 *
 	 * @return array{sessionUrl: string, status: string, providerReference: string}
 	 *
@@ -154,20 +153,20 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	#[Override]
-	public function createDepositSession(
-		string $bookingId,
-		int $amountCents,
-		string $currency = 'EUR',
-		string $description = '',
-		string $returnUrl = '',
-	): array {
+	public function createDepositSession(string $bookingId, array $deposit): array {
+		$amountCents = $deposit['amountCents'];
 		$target = $this->sessionTarget(bookingId: $bookingId, amountCents: $amountCents);
 		if ($target === null) {
 			return $this->unavailableSession();
 		}
 
-		$amount = $this->sessionAmount(amountCents: $amountCents, currency: $currency);
-		$payload = $this->sessionPayload(bookingId: $bookingId, amount: $amount, description: $description, returnUrl: $returnUrl);
+		$amount = $this->sessionAmount(amountCents: $amountCents, currency: ($deposit['currency'] ?? 'EUR'));
+		$payload = $this->sessionPayload(
+			bookingId: $bookingId,
+			amount: $amount,
+			description: ($deposit['description'] ?? ''),
+			returnUrl: ($deposit['returnUrl'] ?? '')
+		);
 		return $this->requestSession(target: $target, payload: $payload, amountCents: $amountCents);
 	}//end createDepositSession()
 

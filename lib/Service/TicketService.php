@@ -556,9 +556,7 @@ class TicketService implements TicketServiceInterface {
 	 */
 	private function updateRefusal(string $id, array $attempt): ?array {
 		return ($this->records()->refusal(
-			id: $id,
-			changes: $attempt['changes'],
-			status: $attempt['status'],
+			call: ['id' => $id, 'changes' => $attempt['changes'], 'status' => $attempt['status']],
 			statusRefusal: 'The status of a ticket cannot be set by updateTicket: use startTicket, completeTicket, '
 				. 'convertTicket, resolveTicket, rejectTicket or closeTicket.'
 		) ?? $this->configurationRefusal());

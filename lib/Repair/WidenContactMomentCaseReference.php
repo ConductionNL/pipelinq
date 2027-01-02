@@ -141,7 +141,7 @@ class WidenContactMomentCaseReference implements IRepairStep {
 		$actingAdmin = $this->actingAdmin();
 
 		$rows = $this->contactMomentRows(objectService: $objectService, register: $register, schema: $schema);
-		$save = $this->rowSaver(objectService: $objectService, register: $register, schema: $schema, actingAdmin: $actingAdmin);
+		$save = $this->rowSaver(objectService: $objectService, target: ['register' => $register, 'schema' => $schema, 'actingAdmin' => $actingAdmin]);
 		$counts = $this->widenRows(rows: $rows, save: $save);
 
 		$output->info(sprintf('Contact moment case sets: %d widened, %d already a set.', $counts['widened'], $counts['untouched']));

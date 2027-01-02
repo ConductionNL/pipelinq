@@ -306,10 +306,7 @@ class PortalController extends Controller {
 		try {
 			$session = $this->depositService->createDepositSession(
 				bookingId: $bookingId,
-				amountCents: $deposit['amountCents'],
-				currency: $deposit['currency'],
-				description: $deposit['description'],
-				returnUrl: $deposit['returnUrl']
+				deposit: $deposit
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq portal: deposit session could not be opened', ['booking' => $bookingId]);

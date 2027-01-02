@@ -162,16 +162,8 @@ class NoteEventService implements NoteEventServiceInterface {
 		$entityTitle = $entityData['title'] ?? $about->objectType . ' ' . $about->objectId;
 		$assignee = $entityData['assignee'] ?? '';
 		$author = ($this->userSession->getUser()?->getUID() ?? '');
-		$assigneeOrNull = null;
-		if ($assignee !== '') {
-			$assigneeOrNull = $assignee;
-		}
-
 		$this->activityService->publishNoteAdded(
-			entityType: $about->objectType,
-			entityTitle: $entityTitle,
-			objectId: $about->objectId,
-			affectedUser: $assigneeOrNull
+			target: new ObjectEventTarget(title: $entityTitle, objectId: $about->objectId, assignee: $assignee, entityType: $about->objectType)
 		);
 
 		if ($assignee !== '') {

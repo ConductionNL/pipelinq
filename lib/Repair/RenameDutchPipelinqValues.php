@@ -212,7 +212,7 @@ class RenameDutchPipelinqValues implements IRepairStep {
 				}
 
 				foreach ($values as $old => $new) {
-					$updated += $this->rewrite(table: $table, column: $column, old: $old, new: $new);
+					$updated += $this->rewrite(cell: ['table' => $table, 'column' => $column], values: ['old' => $old, 'new' => $new]);
 				}
 			}
 		}
@@ -223,24 +223,22 @@ class RenameDutchPipelinqValues implements IRepairStep {
 	/**
 	 * Rewrite one value in one column.
 	 *
-	 * @param string $table  Shard table.
-	 * @param string $column Column name.
-	 * @param string $old    Stored Dutch value.
-	 * @param string $new    English replacement.
+	 * @param array{table: string, column: string} $cell   Shard table and column name.
+	 * @param array{old: string, new: string}      $values Stored Dutch value and its English replacement.
 	 *
 	 * @return int Rows affected.
 	 */
-	private function rewrite(string $table, string $column, string $old, string $new): int {
-		$sql = 'UPDATE ' . $this->quote(identifier: $table)
-			. ' SET ' . $this->quote(identifier: $column) . ' = ?'
-			. ' WHERE ' . $this->quote(identifier: $column) . ' = ?';
+	private function rewrite(array $cell, array $values): int {
+		$sql = 'UPDATE ' . $this->quote(identifier: $cell['table'])
+			. ' SET ' . $this->quote(identifier: $cell['column']) . ' = ?'
+			. ' WHERE ' . $this->quote(identifier: $cell['column']) . ' = ?';
 
 		try {
-			return $this->db->executeStatement($sql, [$new, $old]);
+			return $this->db->executeStatement($sql, [$values['new'], $values['old']]);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'RenameDutchPipelinqValues: value rewrite failed.',
-				['table' => $table, 'column' => $column, 'exception' => $e->getMessage()]
+				['table' => $cell['table'], 'column' => $cell['column'], 'exception' => $e->getMessage()]
 			);
 			return 0;
 		}

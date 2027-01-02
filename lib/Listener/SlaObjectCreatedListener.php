@@ -240,7 +240,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		$this->armSlaStatus(uuid: $uuid, schemaId: $schemaId, matchType: $matchType, data: $data);
+		$this->armSlaStatus(target: ['uuid' => $uuid, 'schemaId' => $schemaId, 'matchType' => $matchType], data: $data);
 	}//end runDeferredWork()
 
 	/**
@@ -264,21 +264,19 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Resolve the matching policy and write the initial slaStatus envelope.
 	 *
-	 * @param string               $uuid      Object uuid.
-	 * @param string               $schemaId  Schema id.
-	 * @param string               $matchType The SLA type.
-	 * @param array<string, mixed> $data      Object data.
+	 * @param array{uuid: string, schemaId: string, matchType: string} $target The object uuid, its schema id and the SLA type.
+	 * @param array<string, mixed>                                      $data   Object data.
 	 *
 	 * @return void
 	 */
-	private function armSlaStatus(string $uuid, string $schemaId, string $matchType, array $data): void {
+	private function armSlaStatus(array $target, array $data): void {
 		$metadata = $this->extractMetadata(data: $data);
 		$engine = $this->container->get(SlaEngineServiceInterface::class);
-		$policy = $engine->resolvePolicyForObject($matchType, $uuid, $metadata);
+		$policy = $engine->resolvePolicyForObject($target['matchType'], $target['uuid'], $metadata);
 		if ($policy === null) {
 			$this->logger->debug(
 				'SlaObjectCreatedListener: no matching policy',
-				['type' => $matchType, 'tier' => ($metadata['tier'] ?? '')]
+				['type' => $target['matchType'], 'tier' => ($metadata['tier'] ?? '')]
 			);
 			return;
 		}
@@ -286,7 +284,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$data['slaStatus'] = $engine->initialiseStatus($policy, $now);
 
-		$this->persist(uuid: $uuid, schemaId: $schemaId, data: $data);
+		$this->persist(uuid: $target['uuid'], schemaId: $target['schemaId'], data: $data);
 	}//end armSlaStatus()
 
 	/**

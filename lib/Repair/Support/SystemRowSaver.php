@@ -41,16 +41,17 @@ trait SystemRowSaver {
 	/**
 	 * Build the writer that saves one row as the acting admin.
 	 *
-	 * @param ObjectServiceInterface $objectService The OR object service.
-	 * @param string $register The register id.
-	 * @param string $schema The schema id.
-	 * @param IUser|null $actingAdmin The admin to act as, or null when none exists.
+	 * @param ObjectServiceInterface                                            $objectService The OR object service.
+	 * @param array{register: string, schema: string, actingAdmin: IUser|null} $target        The register id, the schema id and the
+	 *        admin to act as (null when none exists).
 	 *
 	 * @return callable(array<string, mixed>): mixed
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function rowSaver(ObjectServiceInterface $objectService, string $register, string $schema, IUser|null $actingAdmin): callable {
+	private function rowSaver(ObjectServiceInterface $objectService, array $target): callable {
+		['register' => $register, 'schema' => $schema, 'actingAdmin' => $actingAdmin] = $target;
+
 		// Bypass RBAC here — and ONLY here: this is a system context
 		// reshaping data it already owns. TicketService::save() keeps
 		// RBAC on, because controllers call it.

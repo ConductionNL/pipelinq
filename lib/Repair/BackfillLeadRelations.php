@@ -196,21 +196,21 @@ class BackfillLeadRelations implements IRepairStep {
 			return;
 		}
 
-		$context = ['register' => $register, 'schema' => $leadSchema];
-		$this->backfillAll(objectService: $objectService, output: $output, context: $context, pipelineSchema: $pipelineSchema);
+		$store = ['objectService' => $objectService, 'context' => ['register' => $register, 'schema' => $leadSchema], 'pipelineSchema' => $pipelineSchema];
+		$this->backfillAll(store: $store, output: $output);
 	}//end run()
 
 	/**
 	 * Backfill every stored lead and report the tallies.
 	 *
-	 * @param object               $objectService  The OpenRegister ObjectService.
-	 * @param IOutput              $output         Output.
-	 * @param array<string,string> $context        Register and lead schema ids.
-	 * @param string               $pipelineSchema The pipeline schema id, '' when unset.
+	 * @param array{objectService: object, context: array<string,string>, pipelineSchema: string} $store The OpenRegister
+	 *        ObjectService, the register and lead schema ids, and the pipeline schema id ('' when unset).
+	 * @param IOutput $output Output.
 	 *
 	 * @return void
 	 */
-	private function backfillAll(object $objectService, IOutput $output, array $context, string $pipelineSchema): void {
+	private function backfillAll(array $store, IOutput $output): void {
+		['objectService' => $objectService, 'context' => $context, 'pipelineSchema' => $pipelineSchema] = $store;
 		$leads = $this->readAll(
 			target: new SchemaWriteTarget(objectService: $objectService, register: $context['register'], schema: $context['schema'], actingAdmin: null)
 		);
@@ -222,9 +222,8 @@ class BackfillLeadRelations implements IRepairStep {
 		$pipelines = $this->readPipelines(objectService: $objectService, register: $context['register'], pipelineSchema: $pipelineSchema);
 
 		$pipeline = $this->pickPipeline(pipelines: $pipelines);
-		$actingAdmin = $this->actingAdmin();
 		$target = new SchemaWriteTarget(
-			objectService: $objectService, register: $context['register'], schema: $context['schema'], actingAdmin: $actingAdmin
+			objectService: $objectService, register: $context['register'], schema: $context['schema'], actingAdmin: $this->actingAdmin()
 		);
 		$pass = new LeadBackfillPass(target: $target, pipeline: $pipeline, pipelines: $pipelines, output: $output);
 

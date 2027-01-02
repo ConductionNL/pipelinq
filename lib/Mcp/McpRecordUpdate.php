@@ -75,16 +75,16 @@ class McpRecordUpdate {
 	 * state is never written by an update tool: any `status` is refused with
 	 * `$statusRefusal`, which names the transition tools that move it.
 	 *
-	 * @param string               $id            The trimmed record id.
-	 * @param array<string, mixed> $changes       The fields that carry a value.
-	 * @param string|null          $status        The status argument.
-	 * @param string               $statusRefusal What a status argument is answered with.
+	 * @param array{id: string, changes: array<string, mixed>, status: string|null} $call The trimmed record id, the fields that
+	 *        carry a value and the status argument.
+	 * @param string $statusRefusal What a status argument is answered with.
 	 *
 	 * @return array<string, mixed>|null The envelope, or null.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
-	public function refusal(string $id, array $changes, ?string $status, string $statusRefusal): ?array {
+	public function refusal(array $call, string $statusRefusal): ?array {
+		['id' => $id, 'changes' => $changes, 'status' => $status] = $call;
 		if ($id === '') {
 			return $this->mcp->error(code: 'invalid_arguments', message: 'Required argument id is missing.');
 		}
