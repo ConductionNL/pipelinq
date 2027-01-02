@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
  */
 class ShillinqWipService implements ShillinqWipServiceInterface {
+	use DispatchesShillinqApproval;
+
 	/**
 	 * CloudEvents type for an approved time entry routed to WIP.
 	 *
@@ -70,23 +72,6 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Whether WIP dispatch is enabled.
-	 *
-	 * True when the Shillinq app is installed on this server. Nobody types a
-	 * webhook URL: the event travels internally through OpenRegister's
-	 * WebhookService, so detecting Shillinq is all the configuration there is.
-	 * Without Shillinq the listeners no-op silently.
-	 *
-	 * @return bool True when Shillinq is installed.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
-	 */
-	#[Override]
-	public function shouldDispatch(): bool {
-		return $this->integrations->shillinq()['installed'] === true;
-	}//end shouldDispatch()
-
-	/**
 	 * Dispatch a WIP CloudEvent for an approved time entry.
 	 *
 	 * Returns true when delivery succeeds, false on any error or when dispatch
@@ -102,12 +87,12 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	 */
 	#[Override]
 	public function dispatchWipEvent(array $timeEntry, string $approvedBy, string $approvedAt): bool {
-		if ($this->shouldDispatch() === false) {
-			return false;
-		}
-
-		$payload = $this->buildPayload(timeEntry: $timeEntry, approval: new ShillinqApproval(approvedBy: $approvedBy, approvedAt: $approvedAt));
-		return $this->cloudEvents()->dispatch(cloudEvent: $payload, handOff: 'WIP');
+		return $this->dispatchApproval(
+			payload: fn (ShillinqApproval $approval): array => $this->buildPayload(timeEntry: $timeEntry, approval: $approval),
+			handOff: 'WIP',
+			approvedBy: $approvedBy,
+			approvedAt: $approvedAt
+		);
 	}//end dispatchWipEvent()
 
 	/**
@@ -121,21 +106,13 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
 	 */
 	private function buildPayload(array $timeEntry, ShillinqApproval $approval): array {
-		$uuid = (string)($timeEntry['id'] ?? $timeEntry['uuid'] ?? '');
-		$time = $approval->approvedAt;
-		if ($time === '') {
-			$time = $this->now();
-		}
-
-		return [
-			'specversion' => '1.0',
-			'type' => self::EVENT_TIME_APPROVED,
-			'source' => self::EVENT_SOURCE,
-			'id' => $uuid,
-			'time' => $time,
-			'datacontenttype' => 'application/json',
-			'data' => $this->timeEntryData(timeEntry: $timeEntry, approval: $approval),
-		];
+		return $this->approvalEnvelope(
+			type: self::EVENT_TIME_APPROVED,
+			source: self::EVENT_SOURCE,
+			id: (string)($timeEntry['id'] ?? $timeEntry['uuid'] ?? ''),
+			approval: $approval,
+			data: $this->timeEntryData(timeEntry: $timeEntry, approval: $approval)
+		);
 	}//end buildPayload()
 
 	/**
@@ -159,26 +136,4 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 		];
 	}//end timeEntryData()
 
-	/**
-	 * Current UTC timestamp in ISO 8601 format.
-	 *
-	 * Public so the time-entry listener can stamp wipSyncedAt consistently
-	 * without coupling directly to the date-time classes.
-	 *
-	 * @return string The ISO 8601 timestamp.
-	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
-	 */
-	#[Override]
-	public function now(): string {
-		return $this->cloudEvents()->now();
-	}//end now()
-
-	/**
-	 * The shared Shillinq CloudEvent delivery on this service's container and logger.
-	 *
-	 * @return ShillinqCloudEvents The delivery.
-	 */
-	private function cloudEvents(): ShillinqCloudEvents {
-		return new ShillinqCloudEvents(container: $this->container, logger: $this->logger);
-	}//end cloudEvents()
 }//end class
