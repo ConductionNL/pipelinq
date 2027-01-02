@@ -162,7 +162,18 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 			$updated++;
 		}
 
-		$run = ['at' => $now, 'updated' => $updated, 'failed' => $failed];
+		return $this->storeRun(userId: $userId, run: ['at' => $now, 'updated' => $updated, 'failed' => $failed]);
+	}//end run()
+
+	/**
+	 * Remember the outcome of a run as the user's last run.
+	 *
+	 * @param string               $userId The user.
+	 * @param array<string, mixed> $run    The outcome.
+	 *
+	 * @return array<string, mixed> The same outcome.
+	 */
+	private function storeRun(string $userId, array $run): array {
 		$this->config->setUserValue(
 			userId: $userId,
 			appName: AppIdentity::APP_ID,
@@ -171,7 +182,7 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 		);
 
 		return $run;
-	}//end run()
+	}//end storeRun()
 
 	/**
 	 * Write one linked record back to the address book; a failure is logged.

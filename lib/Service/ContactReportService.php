@@ -347,13 +347,8 @@ class ContactReportService implements ContactReportServiceInterface {
 	 */
 	private function forecastFrom(float $average, DateTimeImmutable $today): array {
 		$days = [];
-		$weekdays = 0;
 		for ($i = 1; $i <= self::FORECAST_DAYS; $i++) {
-			$day = $today->modify('+'.$i.' days');
-			$days[] = $this->forecastDay(day: $day, average: $average);
-			if ((int)$day->format('N') <= 5) {
-				$weekdays++;
-			}
+			$days[] = $this->forecastDay(day: $today->modify('+'.$i.' days'), average: $average);
 		}
 
 		return [
@@ -361,9 +356,27 @@ class ContactReportService implements ContactReportServiceInterface {
 			'dailyAverage' => round($average, 1),
 			'days' => $days,
 			'total' => array_sum(array_column($days, 'expected')),
-			'normalWeekTotal' => (int)round($average) * $weekdays,
+			'normalWeekTotal' => (int)round($average) * $this->weekdaysAfter(today: $today),
 		];
 	}//end forecastFrom()
+
+	/**
+	 * How many of the forecast days fall on a weekday.
+	 *
+	 * @param DateTimeImmutable $today The day the forecast starts after.
+	 *
+	 * @return int The number of Monday to Friday days in the window.
+	 */
+	private function weekdaysAfter(DateTimeImmutable $today): int {
+		$weekdays = 0;
+		for ($i = 1; $i <= self::FORECAST_DAYS; $i++) {
+			if ((int)$today->modify('+'.$i.' days')->format('N') <= 5) {
+				$weekdays++;
+			}
+		}
+
+		return $weekdays;
+	}//end weekdaysAfter()
 
 	/**
 	 * One forecast day: the average when the business is open, else nothing.
