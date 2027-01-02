@@ -319,14 +319,12 @@
 		</div>
 
 		<!-- Actions -->
-		<div v-if="showActions" class="form-actions">
-			<NcButton variant="tertiary" @click="$emit('cancel')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton variant="primary" :disabled="!isValid" @click="onSave">
-				{{ isEdit ? t('pipelinq', 'Save') : t('pipelinq', 'Create') }}
-			</NcButton>
-		</div>
+		<FormActions
+			v-if="showActions"
+			:isEdit="isEdit"
+			:blocked="!isValid"
+			@cancel="$emit('cancel')"
+			@save="onSave" />
 	</div>
 </template>
 
@@ -349,6 +347,7 @@ import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import DomainIcon from 'vue-material-design-icons/Domain.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import PhoneOutline from 'vue-material-design-icons/PhoneOutline.vue'
+import FormActions from '../../components/FormActions.vue'
 import LinkedPartyCreateDialogs from '../../components/LinkedPartyCreateDialogs.vue'
 import PipelineStageFields from '../../components/PipelineStageFields.vue'
 import ClientBrpLookupDialog from '../../dialogs/ClientBrpLookupDialog.vue'
@@ -437,6 +436,7 @@ export default {
 		ClockOutline,
 		CnResourceSelect,
 		CnSearchSelect,
+		FormActions,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcDateTimePickerNative,
