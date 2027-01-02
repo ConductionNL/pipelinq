@@ -43,6 +43,8 @@ use OCA\Pipelinq\Controller\KeywordIntelligenceController;
 use OCA\Pipelinq\Controller\MarketingConnectorController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\Competitor\CompetitorWatchService;
 use OCA\Pipelinq\Service\Competitor\WatchEventStore;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
@@ -53,8 +55,10 @@ use OCA\Pipelinq\Service\Search\SiteContentCrawler;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCA\Pipelinq\Service\Social\ConnectionAuditService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -426,15 +430,11 @@ class MarketingIntelligenceControllerTest extends TestCase {
 	/**
 	 * A connector controller over mocked collaborators.
 	 *
-	 * @param bool $signedIn Whether a user is signed in.
-	 * @param bool $privileged Whether the caller is privileged.
 	 * @param array<string, mixed> $report What the Matomo service answers.
 	 *
 	 * @return MarketingConnectorController
 	 */
 	private function connectors(
-		bool $signedIn = true,
-		bool $privileged = true,
 		array $report = ['connected' => false, 'reason' => 'No Matomo source is configured under matomo.source_id.'],
 	): MarketingConnectorController {
 		$matomo = $this->createMock(MatomoReportService::class);
@@ -454,10 +454,31 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			matomo: $matomo,
 			audit: $audit,
-			time: $time,
-			privilege: new CrmPrivilegeCheck($this->session(signedIn: $signedIn), $this->policy(privileged: $privileged))
+			time: $time
 		);
 	}//end connectors()
+
+	/**
+	 * What the CRM privilege middleware answers before a connector endpoint runs, with the real check.
+	 *
+	 * @param string $method     The endpoint method.
+	 * @param bool   $signedIn   Whether a user is signed in.
+	 * @param bool   $privileged Whether the caller is privileged.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function connectorRefusal(string $method, bool $signedIn = true, bool $privileged = true): JSONResponse {
+		$controller = $this->connectors();
+		$check = new CrmPrivilegeCheck($this->session(signedIn: $signedIn), $this->policy(privileged: $privileged));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		$this->fail(message: $method . '() must be refused before it runs.');
+	}//end connectorRefusal()
 
 	/**
 	 * The connector endpoints refuse an anonymous and an unprivileged caller.
@@ -467,19 +488,19 @@ class MarketingIntelligenceControllerTest extends TestCase {
 	public function testTheConnectorEndpointsRefuseAnUnprivilegedCaller(): void {
 		$this->assertSame(
 			Http::STATUS_UNAUTHORIZED,
-			$this->connectors(signedIn: false)->matomo()->getStatus()
+			$this->connectorRefusal(method: 'matomo', signedIn: false)->getStatus()
 		);
 		$this->assertSame(
 			Http::STATUS_UNAUTHORIZED,
-			$this->connectors(signedIn: false)->connectionAudit()->getStatus()
+			$this->connectorRefusal(method: 'connectionAudit', signedIn: false)->getStatus()
 		);
 		$this->assertSame(
 			Http::STATUS_FORBIDDEN,
-			$this->connectors(privileged: false)->matomo()->getStatus()
+			$this->connectorRefusal(method: 'matomo', privileged: false)->getStatus()
 		);
 		$this->assertSame(
 			Http::STATUS_FORBIDDEN,
-			$this->connectors(privileged: false)->connectionAudit()->getStatus()
+			$this->connectorRefusal(method: 'connectionAudit', privileged: false)->getStatus()
 		);
 	}//end testTheConnectorEndpointsRefuseAnUnprivilegedCaller()
 
@@ -521,8 +542,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			matomo: $matomo,
 			audit: $this->createMock(ConnectionAuditService::class),
-			time: $time,
-			privilege: new CrmPrivilegeCheck($this->session(signedIn: true), $this->policy(privileged: true))
+			time: $time
 		);
 
 		$controller->matomo(from: '2026-08-01', to: '2026-08-31');
