@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -131,14 +132,14 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface  $container Reaches OpenRegister's validator and schema mapper.
-	 * @param WebFormFinder       $finder    Finds another published form on the same key.
+	 * @param WebFormFinderInterface       $finder    Finds another published form on the same key.
 	 * @param FormsQuestionReader $questions Reads a bound Nextcloud Forms form's questions.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly WebFormFinder $finder,
+		private readonly WebFormFinderInterface $finder,
 		private readonly FormsQuestionReader $questions,
 	) {
 
@@ -158,7 +159,7 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 	 */
 	#[Override]
 	public function findings(array $form): array {
-		if (($form['status'] ?? null) !== WebFormFinder::PUBLISHED) {
+		if (($form['status'] ?? null) !== WebFormFinderInterface::PUBLISHED) {
 			return [];
 		}
 

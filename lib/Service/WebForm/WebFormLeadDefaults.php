@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Service\WebForm;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -83,7 +84,7 @@ class WebFormLeadDefaults {
 	/**
 	 * Constructor.
 	 *
-	 * @param WebFormFinder      $finder    Finds the published form for a key.
+	 * @param WebFormFinderInterface      $finder    Finds the published form for a key.
 	 * @param ContainerInterface $container Reaches OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger    PSR logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
@@ -91,7 +92,7 @@ class WebFormLeadDefaults {
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly WebFormFinder $finder,
+		private readonly WebFormFinderInterface $finder,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
