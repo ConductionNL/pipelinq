@@ -56,4 +56,16 @@ abstract class DeferringObjectListener {
 		protected LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the entity belongs to the lead (deal) schema.
+	 *
+	 * @param object $entity The object entity.
+	 *
+	 * @return bool True when the entity is a lead.
+	 */
+	protected function isLead(object $entity): bool {
+		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $entity->getSchema());
+		return $entityType === 'lead';
+	}//end isLead()
 }//end class
