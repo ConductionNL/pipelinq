@@ -49,6 +49,10 @@ class AbTestStatisticsTest extends TestCase {
 			'no clicks at all' => [0, 500, 0, 500, null],
 			'nothing delivered' => [5, 0, 5, 100, null],
 			'more clicks than deliveries' => [30, 20, 1, 100, null],
+			'vitest fixture one' => [60, 600, 12, 600, 5.4091743306727835e-9],
+			'vitest fixture two' => [30, 500, 31, 500, 0.8948811968232554],
+			'vitest fixture three' => [10, 100, 20, 100, 0.04767024215002069],
+			'no non-clicks at all' => [10, 10, 5, 5, null],
 		];
 	}//end pValueFixtures()
 
@@ -65,7 +69,10 @@ class AbTestStatisticsTest extends TestCase {
 	 */
 	#[DataProvider('pValueFixtures')]
 	public function testThePValueEqualsTheBrowsers(int $aClicks, int $aDelivered, int $bClicks, int $bDelivered, ?float $expected): void {
-		$actual = (new AbTestStatistics())->chiSquarePValue($aClicks, $aDelivered, $bClicks, $bDelivered);
+		$actual = (new AbTestStatistics())->chiSquarePValue(
+			a: ['clicked' => $aClicks, 'delivered' => $aDelivered],
+			b: ['clicked' => $bClicks, 'delivered' => $bDelivered]
+		);
 
 		if ($expected === null) {
 			$this->assertNull($actual);

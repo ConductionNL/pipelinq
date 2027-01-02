@@ -100,23 +100,23 @@ final class AbTestStatistics {
 	 * Pearson chi-square p-value (one degree of freedom) on clicks against
 	 * non-clicks for two variants, or null when the table is degenerate.
 	 *
-	 * @param int $aClicks    Variant A clicks.
-	 * @param int $aDelivered Variant A delivered.
-	 * @param int $bClicks    Variant B clicks.
-	 * @param int $bDelivered Variant B delivered.
+	 * @param array{clicked: int, delivered: int} $a Variant A's clicks and deliveries.
+	 * @param array{clicked: int, delivered: int} $b Variant B's clicks and deliveries.
 	 *
 	 * @return float|null The p-value.
 	 *
 	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
 	 */
-	public function chiSquarePValue(int $aClicks, int $aDelivered, int $bClicks, int $bDelivered): ?float {
-		$a = ['clicks' => $aClicks, 'delivered' => $aDelivered, 'non' => ($aDelivered - $aClicks)];
-		$b = ['clicks' => $bClicks, 'delivered' => $bDelivered, 'non' => ($bDelivered - $bClicks)];
-		if ($this->isUsableTable(a: $a, b: $b) === false) {
+	public function chiSquarePValue(array $a, array $b): ?float {
+		$table = [
+			['clicks' => $a['clicked'], 'delivered' => $a['delivered'], 'non' => ($a['delivered'] - $a['clicked'])],
+			['clicks' => $b['clicked'], 'delivered' => $b['delivered'], 'non' => ($b['delivered'] - $b['clicked'])],
+		];
+		if ($this->isUsableTable(a: $table[0], b: $table[1]) === false) {
 			return null;
 		}
 
-		return $this->erfc(x: sqrt($this->chiSquare(a: $a, b: $b) / 2.0));
+		return $this->erfc(x: sqrt($this->chiSquare(table: $table) / 2.0));
 	}//end chiSquarePValue()
 
 	/**
@@ -163,25 +163,23 @@ final class AbTestStatistics {
 	/**
 	 * Pearson's chi-square statistic over the four cells.
 	 *
-	 * @param array{clicks: int, delivered: int, non: int} $a Variant A's counts.
-	 * @param array{clicks: int, delivered: int, non: int} $b Variant B's counts.
+	 * @param array{0: array{clicks: int, delivered: int, non: int}, 1: array{clicks: int, delivered: int, non: int}} $table The two variants' counts.
 	 *
 	 * @return float The statistic.
 	 */
-	private function chiSquare(array $a, array $b): float {
-		$colClicks = (float)($a['clicks'] + $b['clicks']);
-		$colNon    = (float)($a['non'] + $b['non']);
-		$total     = (float)($a['delivered'] + $b['delivered']);
-		$cells     = [
-			[(float)$a['clicks'], ((float)$a['delivered'] * $colClicks) / $total],
-			[(float)$a['non'], ((float)$a['delivered'] * $colNon) / $total],
-			[(float)$b['clicks'], ((float)$b['delivered'] * $colClicks) / $total],
-			[(float)$b['non'], ((float)$b['delivered'] * $colNon) / $total],
+	private function chiSquare(array $table): float {
+		$total   = (float)($table[0]['delivered'] + $table[1]['delivered']);
+		$columns = [
+			'clicks' => (float)($table[0]['clicks'] + $table[1]['clicks']),
+			'non' => (float)($table[0]['non'] + $table[1]['non']),
 		];
 
 		$sum = 0.0;
-		foreach ($cells as [$observed, $expected]) {
-			$sum += (($observed - $expected) ** 2) / $expected;
+		foreach ($table as $variant) {
+			foreach ($columns as $column => $columnTotal) {
+				$expected = ((float)$variant['delivered'] * $columnTotal) / $total;
+				$sum     += (((float)$variant[$column] - $expected) ** 2) / $expected;
+			}
 		}
 
 		return $sum;

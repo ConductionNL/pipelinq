@@ -69,6 +69,13 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	public const P_VALUE_ALPHA = 0.05;
 
 	/**
+	 * Segment names read so far, by segment id.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $segmentNames = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BlastServiceInterface       $blastService       The blast listing.
@@ -119,22 +126,35 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 */
 	private function blastsInPeriod(?int $from, ?int $to): array {
 		$found = [];
-		for ($page = 1; $page <= self::MAX_PAGES; $page++) {
+		$pages = 1;
+		for ($page = 1; $page <= min($pages, self::MAX_PAGES); $page++) {
 			$envelope = $this->blastService->listBlasts(status: null, page: $page, limit: self::PAGE_SIZE);
+			$pages    = (int)($envelope['pagination']['pages'] ?? 1);
 			foreach (($envelope['data'] ?? []) as $blast) {
-				$sent = $this->sentAt(blast: $blast);
-				if ($sent !== null && ($from === null || $sent >= $from) && ($to === null || $sent <= $to)) {
+				if ($this->inPeriod(sent: $this->sentAt(blast: $blast), period: [$from, $to]) === true) {
 					$found[] = $blast;
 				}
-			}
-
-			if ($page >= (int)($envelope['pagination']['pages'] ?? 1)) {
-				break;
 			}
 		}
 
 		return $found;
 	}//end blastsInPeriod()
+
+	/**
+	 * Whether a send moment falls in a period with open ends.
+	 *
+	 * @param int|null                      $sent   The send moment, or null when the blast has none.
+	 * @param array{0: int|null, 1: int|null} $period The start and end, null when open.
+	 *
+	 * @return bool
+	 */
+	private function inPeriod(?int $sent, array $period): bool {
+		if ($sent === null) {
+			return false;
+		}
+
+		return ($period[0] === null || $sent >= $period[0]) && ($period[1] === null || $sent <= $period[1]);
+	}//end inPeriod()
 
 	/**
 	 * One row per blast: its counts and its open and click rate over delivered.
@@ -144,40 +164,60 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 * @return list<array<string, mixed>> The rows.
 	 */
 	private function overview(array $blasts): array {
-		$segmentNames = [];
-		$rows         = [];
+		$rows = [];
 		foreach ($blasts as $blast) {
-			$segmentId = (string)($blast['segmentId'] ?? '');
-			if ($segmentId !== '' && array_key_exists($segmentId, $segmentNames) === false) {
-				$segment = $this->segmentService->getSegmentById(segmentId: $segmentId);
-				$segmentNames[$segmentId] = (string)($segment['name'] ?? $segmentId);
-			}
-
-			$totals = ($blast['totals'] ?? []);
-			if (is_array($totals) === false) {
-				$totals = [];
-			}
-
-
-			$delivered = (int)($totals['delivered'] ?? 0);
-			$opens     = (int)($totals['opened'] ?? 0);
-			$clicks    = (int)($totals['clicked'] ?? 0);
-			$rows[]    = [
+			$rows[] = [
 				'id' => $this->idOf(blast: $blast),
 				'name' => (string)($blast['name'] ?? ''),
-				'segmentName' => ($segmentNames[$segmentId] ?? ''),
+				'segmentName' => $this->segmentName(segmentId: (string)($blast['segmentId'] ?? '')),
 				'status' => (string)($blast['status'] ?? 'draft'),
-				'sent' => (int)($totals['sent'] ?? 0),
-				'delivered' => $delivered,
-				'opens' => $opens,
-				'clicks' => $clicks,
-				'openRate' => $this->statistics->rate(count: $opens, delivered: $delivered),
-				'clickRate' => $this->statistics->rate(count: $clicks, delivered: $delivered),
-			];
-		}//end foreach
+			] + $this->counts(totals: $this->totalsOf(blast: $blast));
+		}
 
 		return $rows;
 	}//end overview()
+
+	/**
+	 * The counts of a blast's totals, with the open and click rate over delivered.
+	 *
+	 * @param array<string, mixed> $totals The totals.
+	 *
+	 * @return array{sent: int, delivered: int, opens: int, clicks: int, openRate: float, clickRate: float}
+	 */
+	private function counts(array $totals): array {
+		$delivered = (int)($totals['delivered'] ?? 0);
+		$opens     = (int)($totals['opened'] ?? 0);
+		$clicks    = (int)($totals['clicked'] ?? 0);
+
+		return [
+			'sent' => (int)($totals['sent'] ?? 0),
+			'delivered' => $delivered,
+			'opens' => $opens,
+			'clicks' => $clicks,
+			'openRate' => $this->statistics->rate(count: $opens, delivered: $delivered),
+			'clickRate' => $this->statistics->rate(count: $clicks, delivered: $delivered),
+		];
+	}//end counts()
+
+	/**
+	 * A segment's name, read once per segment; its id when it has none.
+	 *
+	 * @param string $segmentId The segment id, empty when the blast names none.
+	 *
+	 * @return string The name.
+	 */
+	private function segmentName(string $segmentId): string {
+		if ($segmentId === '') {
+			return '';
+		}
+
+		if (array_key_exists($segmentId, $this->segmentNames) === false) {
+			$segment = $this->segmentService->getSegmentById(segmentId: $segmentId);
+			$this->segmentNames[$segmentId] = (string)($segment['name'] ?? $segmentId);
+		}
+
+		return $this->segmentNames[$segmentId];
+	}//end segmentName()
 
 	/**
 	 * One row per A/B pair: a parent in the period and its first variant.
@@ -195,11 +235,9 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 		$pairs = [];
 		foreach ($blasts as $variant) {
 			$parentId = (string)($variant['abVariantOf'] ?? '');
-			if ($parentId === '' || isset($byId[$parentId]) === false || isset($pairs[$parentId]) === true) {
-				continue;
+			if (isset($byId[$parentId]) === true && isset($pairs[$parentId]) === false) {
+				$pairs[$parentId] = $this->abPair(parent: $byId[$parentId], variant: $variant);
 			}
-
-			$pairs[$parentId] = $this->abPair(parent: $byId[$parentId], variant: $variant);
 		}
 
 		return array_values($pairs);
@@ -216,17 +254,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	private function abPair(array $parent, array $variant): array {
 		$a      = $this->statistics->variantStats(blast: $parent);
 		$b      = $this->statistics->variantStats(blast: $variant);
-		$pValue = $this->statistics->chiSquarePValue(
-			aClicks: $a['clicked'],
-			aDelivered: $a['delivered'],
-			bClicks: $b['clicked'],
-			bDelivered: $b['delivered']
-		);
-
-		$final = $a['delivered'] >= self::AB_MIN_DELIVERED
-			&& $b['delivered'] >= self::AB_MIN_DELIVERED
-			&& $this->outLongEnough(blast: $parent) === true
-			&& $this->outLongEnough(blast: $variant) === true;
+		$pValue = $this->statistics->chiSquarePValue(a: $a, b: $b);
 
 		return [
 			'id' => $this->idOf(blast: $parent),
@@ -236,9 +264,33 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 			'pValue' => $pValue,
 			'higherVariant' => $this->statistics->higherVariant(a: $a, b: $b),
 			'significant' => $pValue !== null && $pValue < self::P_VALUE_ALPHA,
-			'final' => $final,
+			'final' => $this->isFinal(blasts: [$parent, $variant], stats: [$a, $b]),
 		];
 	}//end abPair()
+
+	/**
+	 * Whether an A/B verdict is final: 500 delivered per variant, both out for a day.
+	 *
+	 * @param list<array<string, mixed>>     $blasts Both blasts of the pair.
+	 * @param list<array{delivered: int}> $stats  Both variants' stats.
+	 *
+	 * @return bool
+	 */
+	private function isFinal(array $blasts, array $stats): bool {
+		foreach ($stats as $variant) {
+			if ($variant['delivered'] < self::AB_MIN_DELIVERED) {
+				return false;
+			}
+		}
+
+		foreach ($blasts as $blast) {
+			if ($this->outLongEnough(blast: $blast) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isFinal()
 
 	/**
 	 * Attributed deals and value per blast that brought any, and in total.
@@ -248,32 +300,56 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 * @return array{blasts: list<array<string, mixed>>, dealCount: int, attributedValue: float, currency: string}
 	 */
 	private function attribution(array $blasts): array {
-		$rows     = [];
-		$deals    = 0;
-		$value    = 0.0;
-		$currency = 'EUR';
+		$result = ['blasts' => [], 'dealCount' => 0, 'attributedValue' => 0.0, 'currency' => 'EUR'];
 		foreach ($blasts as $blast) {
-			$id       = $this->idOf(blast: $blast);
-			$summary  = $this->attributionService->getBlastAttributionSummary(blastId: $id);
-			$currency = (string)($summary['currency'] ?? $currency);
-			$count    = (int)($summary['dealCount'] ?? 0);
-			$amount   = (float)($summary['attributedValue'] ?? 0);
-			if ($count === 0 && $amount === 0.0) {
-				continue;
+			$row = $this->attributionRow(blast: $blast);
+			$result['currency'] = $row['currency'];
+			unset($row['currency']);
+			if ($row['dealCount'] > 0 || $row['attributedValue'] !== 0.0) {
+				$result['blasts'][]         = $row;
+				$result['dealCount']       += $row['dealCount'];
+				$result['attributedValue'] += $row['attributedValue'];
 			}
-
-			$deals += $count;
-			$value += $amount;
-			$rows[] = [
-				'id' => $id,
-				'name' => (string)($blast['name'] ?? $id),
-				'dealCount' => $count,
-				'attributedValue' => $amount,
-			];
 		}
 
-		return ['blasts' => $rows, 'dealCount' => $deals, 'attributedValue' => $value, 'currency' => $currency];
+		return $result;
 	}//end attribution()
+
+	/**
+	 * One blast's attributed deals and value.
+	 *
+	 * @param array<string, mixed> $blast The blast.
+	 *
+	 * @return array{id: string, name: string, dealCount: int, attributedValue: float, currency: string}
+	 */
+	private function attributionRow(array $blast): array {
+		$id      = $this->idOf(blast: $blast);
+		$summary = $this->attributionService->getBlastAttributionSummary(blastId: $id);
+
+		return [
+			'id' => $id,
+			'name' => (string)($blast['name'] ?? $id),
+			'dealCount' => (int)($summary['dealCount'] ?? 0),
+			'attributedValue' => (float)($summary['attributedValue'] ?? 0),
+			'currency' => (string)($summary['currency'] ?? 'EUR'),
+		];
+	}//end attributionRow()
+
+	/**
+	 * A blast's totals, or none when it has no totals object.
+	 *
+	 * @param array<string, mixed> $blast The blast.
+	 *
+	 * @return array<string, mixed> The totals.
+	 */
+	private function totalsOf(array $blast): array {
+		$totals = ($blast['totals'] ?? []);
+		if (is_array($totals) === false) {
+			return [];
+		}
+
+		return $totals;
+	}//end totalsOf()
 
 	/**
 	 * Whether a blast went out at least a day ago.
