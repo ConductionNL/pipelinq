@@ -24,6 +24,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RetentionMetadataBackfillService;
 use OCP\IAppConfig;
@@ -191,14 +195,23 @@ class RetentionMetadataBackfillServiceTest extends TestCase {
 			}
 
 			/**
-			 * Find a stored record.
+			 * Find a stored record, asserting the lookup is scoped to the register and schema.
 			 *
-			 * @param string $uuid The uuid.
+			 * @param MagicIdentifierFind $find          The lookup.
+			 * @param RegisterSchema|null $table         The table.
+			 * @param bool                $_rbac         Whether RBAC applies.
+			 * @param bool                $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return object
 			 */
-			public function find(string $uuid): object {
-				return $this->test->stored($uuid);
+			public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table = null, bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->test->assertFalse($find->includeDeleted);
+				$this->test->assertSame(7, $find->registerIdScope);
+				$this->test->assertNotNull($table);
+				$this->test->assertFalse($_rbac);
+				$this->test->assertFalse($_multitenancy);
+
+				return $this->test->stored((string)$find->identifier);
 			}
 
 			/**
@@ -215,13 +228,14 @@ class RetentionMetadataBackfillServiceTest extends TestCase {
 			}
 		};
 
-		$schemaEntity = new class($archiveOn) {
+		$schemaEntity = new class($archiveOn) extends Schema {
 			/**
 			 * Constructor.
 			 *
 			 * @param bool $archiveEnabled Whether the term is enabled.
 			 */
 			public function __construct(public bool $archiveEnabled) {
+				parent::__construct();
 			}
 		};
 		$schemas = new class($schemaEntity) {
@@ -246,10 +260,13 @@ class RetentionMetadataBackfillServiceTest extends TestCase {
 			/**
 			 * Find a register.
 			 *
-			 * @return object
+			 * @return Register
 			 */
-			public function find(): object {
-				return new \stdClass();
+			public function find(): Register {
+				$register = new Register();
+				$register->setId(7);
+
+				return $register;
 			}
 		};
 

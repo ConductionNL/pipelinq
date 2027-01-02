@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
@@ -215,6 +217,21 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	}//end outcomeOf()
 
 	/**
+	 * One record of the register and schema in scope, read without RBAC or the organisation filter.
+	 *
+	 * @param array<string, mixed> $scope OpenRegister's services by role, plus the register and schema entities.
+	 * @param string               $uuid  The record.
+	 *
+	 * @return object The record.
+	 */
+	private static function findRecord(array $scope, string $uuid): object {
+		$find = new MagicIdentifierFind(identifier: $uuid, registerIdScope: $scope['register']->getId());
+		$table = new RegisterSchema(register: $scope['register'], schema: $scope['schema']);
+
+		return $scope['objects']->findObject(find: $find, table: $table, _rbac: false, _multitenancy: false);
+	}//end findRecord()
+
+	/**
 	 * Apply metadata to one record, unless it has a nomination already.
 	 *
 	 * @param array<string, mixed> $scope OpenRegister's services by role, plus the register and schema entities.
@@ -227,7 +244,7 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	private function backfillRecord(array $scope, string $uuid): string {
 		$register = $scope['register'];
 		$schema = $scope['schema'];
-		$object = $scope['objects']->find($uuid, $register, $schema, false, false, false);
+		$object = self::findRecord(scope: $scope, uuid: $uuid);
 		if (self::isNominated(retention: $object->getRetention()) === true) {
 			return 'skipped';
 		}
