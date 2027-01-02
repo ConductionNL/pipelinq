@@ -98,9 +98,42 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			throw new RuntimeException('Opt-in is mandatory for loyalty account creation (REQ-LOY-010-01).');
 		}
 
+		return $this->persist(
+			payload: $this->newAccountPayload(customerId: $customerId, programmeId: $programmeId, termsVersion: $termsVersion),
+			uuid: null
+		);
+	}//end createAccount()
+
+	/**
+	 * The stored fields of a new, opted-in account with an empty balance.
+	 *
+	 * @param string $customerId   The Nextcloud contact UID.
+	 * @param string $programmeId  The programme UUID.
+	 * @param string $termsVersion The version of terms accepted.
+	 *
+	 * @return array<string, mixed> The account payload.
+	 */
+	private function newAccountPayload(string $customerId, string $programmeId, string $termsVersion): array {
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
 
-		$payload = [
+		return $this->openingFields(customerId: $customerId, programmeId: $programmeId, now: $now) + [
+			'optInAccepted' => true,
+			'optInTimestamp' => $now,
+			'optInTermsVersion' => $termsVersion,
+		];
+	}//end newAccountPayload()
+
+	/**
+	 * The identity, empty balances and status of a new account.
+	 *
+	 * @param string $customerId  The Nextcloud contact UID.
+	 * @param string $programmeId The programme UUID.
+	 * @param string $now         The creation moment.
+	 *
+	 * @return array<string, mixed> The opening fields.
+	 */
+	private function openingFields(string $customerId, string $programmeId, string $now): array {
+		return [
 			'customerId' => $customerId,
 			'programmeId' => $programmeId,
 			'currentBalance' => 0,
@@ -108,14 +141,9 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			'status' => 'active',
 			'createdOn' => $now,
 			'lastActivityDate' => $now,
-			'optInAccepted' => true,
-			'optInTimestamp' => $now,
-			'optInTermsVersion' => $termsVersion,
 			'anonymized' => false,
 		];
-
-		return $this->persist(payload: $payload, uuid: null);
-	}//end createAccount()
+	}//end openingFields()
 
 	/**
 	 * Get an account by UUID.
