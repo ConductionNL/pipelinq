@@ -256,8 +256,8 @@ class PortalControllerTest extends TestCase {
 		);
 
 		$booking->expects($this->once())
-			->method('getAvailableSlots')
-			->with('svc-1', '2026-06-10')
+			->method('getPartySlots')
+			->with('svc-1', ['date' => '2026-06-10', 'persons' => 1])
 			->willReturn(
 				[
 					[
@@ -286,8 +286,8 @@ class PortalControllerTest extends TestCase {
 			requestParams: ['serviceId' => 'svc-1', 'date' => '2026-06-10', 'persons' => '6']
 		);
 		$booking->expects($this->once())
-			->method('getAvailableSlots')
-			->with('svc-1', '2026-06-10', 6)
+			->method('getPartySlots')
+			->with('svc-1', ['date' => '2026-06-10', 'persons' => 6])
 			->willThrowException(new \InvalidArgumentException('An appointment holds at most 5 persons.'));
 
 		$response = $controller->availability();

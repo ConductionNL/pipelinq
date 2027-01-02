@@ -21,38 +21,38 @@ use Psr\Log\LoggerInterface;
 class PartySlotDurationTest extends TestCase {
 
 	public function testOnePersonKeepsTheServiceDuration(): void {
-		$this->assertSame(expected: 10, actual: (new PartySlotDuration())->minutes(durationMinutes: 10, persons: 1, extraMinutes: 10, maxPersons: 5));
+		$this->assertSame(expected: 10, actual: (new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5], persons: 1));
 	}
 
 	public function testThreePersonsAddTwoExtraPersonBlocks(): void {
-		$this->assertSame(expected: 30, actual: (new PartySlotDuration())->minutes(durationMinutes: 10, persons: 3, extraMinutes: 10, maxPersons: 5));
+		$this->assertSame(expected: 30, actual: (new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5], persons: 3));
 	}
 
 	public function testTheMaximumIsStillAllowed(): void {
-		$this->assertSame(expected: 50, actual: (new PartySlotDuration())->minutes(durationMinutes: 10, persons: 5, extraMinutes: 10, maxPersons: 5));
+		$this->assertSame(expected: 50, actual: (new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5], persons: 5));
 	}
 
 	public function testTooManyPersonsAreRefusedWithTheMaximumInTheMessage(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('at most 5 persons');
-		(new PartySlotDuration())->minutes(durationMinutes: 10, persons: 6, extraMinutes: 10, maxPersons: 5);
+		(new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5], persons: 6);
 	}
 
 	public function testNoMaximumMeansNoLimit(): void {
-		$this->assertSame(expected: 100, actual: (new PartySlotDuration())->minutes(durationMinutes: 10, persons: 10, extraMinutes: 10, maxPersons: 0));
+		$this->assertSame(expected: 100, actual: (new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 0], persons: 10));
 	}
 
 	public function testZeroPersonsAreRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		(new PartySlotDuration())->minutes(durationMinutes: 10, persons: 0, extraMinutes: 10, maxPersons: 5);
+		(new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5], persons: 0);
 	}
 
 	public function testANegativeExtraPersonDurationNeverShortensTheSlot(): void {
-		$this->assertSame(expected: 10, actual: (new PartySlotDuration())->minutes(durationMinutes: 10, persons: 3, extraMinutes: -5, maxPersons: 5));
+		$this->assertSame(expected: 10, actual: (new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => -5, 'maxPersons' => 5], persons: 3));
 	}
 
 	public function testAShortGapIsNotOfferedForThreePersonsButALongOneIs(): void {
-		$minutes = (new PartySlotDuration())->minutes(durationMinutes: 10, persons: 3, extraMinutes: 10, maxPersons: 5);
+		$minutes = (new PartySlotDuration())->minutes(service: ['durationMinutes' => 10, 'minutesPerExtraPerson' => 10, 'maxPersons' => 5], persons: 3);
 
 		$this->assertSame(expected: [], actual: $this->slotsFor(open: '09:00', close: '09:20', minutes: $minutes));
 

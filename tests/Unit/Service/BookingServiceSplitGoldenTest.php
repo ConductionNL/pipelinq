@@ -505,7 +505,7 @@ class BookingServiceSplitGoldenTest extends TestCase {
 		$this->eligibility->method('getEligibleResources')->willReturn([['@self' => ['id' => 'res-a'], 'type' => 'staff']]);
 		$this->availability->expects($this->once())->method('computeAvailability')->with('res-a', '2026-06-15', 30)->willReturn([]);
 
-		$this->assertSame([], $this->service()->getAvailableSlots('svc-1', '2026-06-15', 3));
+		$this->assertSame([], $this->service()->getPartySlots('svc-1', ['date' => '2026-06-15', 'persons' => 3]));
 	}//end testAvailableSlotsGrowWithThePersons()
 
 	/**
@@ -521,7 +521,7 @@ class BookingServiceSplitGoldenTest extends TestCase {
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('at most 5 persons');
-		$this->service()->getAvailableSlots('svc-1', '2026-06-15', 6);
+		$this->service()->getPartySlots('svc-1', ['date' => '2026-06-15', 'persons' => 6]);
 	}//end testAvailableSlotsRefuseTooManyPersons()
 
 	/**

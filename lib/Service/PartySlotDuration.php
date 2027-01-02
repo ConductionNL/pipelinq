@@ -38,10 +38,8 @@ final class PartySlotDuration {
 	/**
 	 * The slot length in minutes for a party.
 	 *
-	 * @param int $durationMinutes     The service's duration for one person.
-	 * @param int $persons             How many persons come (at least one).
-	 * @param int $extraMinutes Minutes added for every person after the first.
-	 * @param int $maxPersons          The most persons one slot may hold; 0 or less means no limit.
+	 * @param array<string, mixed> $service The service: `durationMinutes`, `minutesPerExtraPerson` and `maxPersons`.
+	 * @param int                  $persons How many persons come (at least one).
 	 *
 	 * @return int The slot length in minutes.
 	 *
@@ -49,7 +47,8 @@ final class PartySlotDuration {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	public function minutes(int $durationMinutes, int $persons, int $extraMinutes, int $maxPersons): int {
+	public function minutes(array $service, int $persons): int {
+		$maxPersons = (int)($service['maxPersons'] ?? 0);
 		if ($persons < 1) {
 			throw new InvalidArgumentException(message: 'At least one person is needed for an appointment.');
 		}
@@ -58,6 +57,8 @@ final class PartySlotDuration {
 			throw new InvalidArgumentException(message: 'An appointment holds at most '.$maxPersons.' persons.');
 		}
 
-		return ($durationMinutes + (($persons - 1) * max(0, $extraMinutes)));
+		$extra = max(0, (int)($service['minutesPerExtraPerson'] ?? 0));
+
+		return ((int)($service['durationMinutes'] ?? 0) + (($persons - 1) * $extra));
 	}//end minutes()
 }//end class

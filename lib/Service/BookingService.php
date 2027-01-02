@@ -420,7 +420,23 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @param string $serviceId Service UUID/slug.
 	 * @param string $date ISO date `YYYY-MM-DD`.
-	 * @param int    $persons How many persons come; the slot grows per extra person.
+	 *
+	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 */
+	#[Override]
+	public function getAvailableSlots(string $serviceId, string $date): array {
+		return $this->getPartySlots(serviceId: $serviceId, party: ['date' => $date, 'persons' => 1]);
+	}//end getAvailableSlots()
+
+	/**
+	 * Compute available slots for a party of one or more persons.
+	 *
+	 * The slot grows per extra person; a party above the service's maximum is refused.
+	 *
+	 * @param string                            $serviceId Service UUID/slug.
+	 * @param array{date: string, persons: int} $party     The ISO date `YYYY-MM-DD` and how many persons come.
 	 *
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
 	 *
@@ -429,7 +445,8 @@ class BookingService implements BookingServiceInterface {
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	#[Override]
-	public function getAvailableSlots(string $serviceId, string $date, int $persons = 1): array {
+	public function getPartySlots(string $serviceId, array $party): array {
+		$date = $party['date'];
 		if ($serviceId === '' || $this->isValidDate(value: $date) === false) {
 			return [];
 		}
@@ -439,8 +456,10 @@ class BookingService implements BookingServiceInterface {
 			return [];
 		}
 
-		return $this->slotsForResources(service: $service, date: $date, persons: $persons);
-	}//end getAvailableSlots()
+		$service['durationMinutes'] = (new PartySlotDuration())->minutes(service: $service, persons: $party['persons']);
+
+		return $this->slotsForResources(service: $service, date: $date);
+	}//end getPartySlots()
 
 	/**
 	 * The Service, when it exists and is offered online.
@@ -480,17 +499,11 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @param array<string, mixed> $service The Service.
 	 * @param string               $date    ISO date `YYYY-MM-DD`.
-	 * @param int                  $persons How many persons come.
 	 *
 	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int, resourceId: string}>
 	 */
-	private function slotsForResources(array $service, string $date, int $persons = 1): array {
-		$duration = (new PartySlotDuration())->minutes(
-			durationMinutes: (int)($service['durationMinutes'] ?? 0),
-			persons: $persons,
-			extraMinutes: (int)($service['minutesPerExtraPerson'] ?? 0),
-			maxPersons: (int)($service['maxPersons'] ?? 0)
-		);
+	private function slotsForResources(array $service, string $date): array {
+		$duration = (int)($service['durationMinutes'] ?? 0);
 		$merged = [];
 		foreach ($this->loadCandidateResources(service: $service) as $resourceId) {
 			$slots = $this->availabilityService->computeAvailability(
