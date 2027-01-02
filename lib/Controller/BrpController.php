@@ -147,7 +147,7 @@ class BrpController extends Controller {
 	public function access(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['error' => $this->l10n->t('Authentication required')], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
 		$actor = $user->getUID();
@@ -522,12 +522,11 @@ class BrpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function revealAddress(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => $this->l10n->t('Authentication required')], Http::STATUS_UNAUTHORIZED);
+		$actor = $this->userSession->getUser()?->getUID();
+		if ($actor === null) {
+			return $this->unauthenticated();
 		}
 
-		$actor = $user->getUID();
 		$refusal = $this->roleRefusal(actor: $actor);
 		if ($refusal !== null) {
 			return $refusal;
@@ -537,13 +536,7 @@ class BrpController extends Controller {
 		// payload from the lookup). This endpoint only writes the audit entry.
 		$person = $this->findLatestPersonForContact(contactId: $id);
 		if ($person === null) {
-			return new JSONResponse(
-				[
-					'errorCode' => 'not-found',
-					'errorMessage' => $this->l10n->t('Geen BRP-persoon gekoppeld aan dit contact.'),
-				],
-				Http::STATUS_NOT_FOUND
-			);
+			return $this->noLinkedPerson();
 		}
 
 		// The raw BSN is not reconstructible here, but the persoon in hand carries
@@ -551,7 +544,6 @@ class BrpController extends Controller {
 		// It used to hash the empty string, which stamped every geheimhouding
 		// reveal with the same sha256("") and produced an audit trail that named
 		// no data subject at all.
-		$auditId = $this->recordAddressReveal(actor: $actor, person: $person);
 
 		// 🔴 NO AUDIT RECORD, NO REVEAL.
 		//
@@ -561,17 +553,36 @@ class BrpController extends Controller {
 		// geheimhouding address is the exact thing the audit trail exists to
 		// make impossible, so this fails closed: the caller is told the
 		// disclosure could not be recorded, and gets no address.
-		if ($auditId === '') {
+		if ($this->recordAddressReveal(actor: $actor, person: $person) === '') {
 			return $this->revealNotRecorded();
 		}
 
+		return new JSONResponse(['residence' => ($person['residence'] ?? null)], Http::STATUS_OK);
+	}//end revealAddress()
+
+	/**
+	 * The answer for a caller who is not signed in.
+	 *
+	 * @return JSONResponse The 401 answer.
+	 */
+	private function unauthenticated(): JSONResponse {
+		return new JSONResponse(['error' => $this->l10n->t('Authentication required')], Http::STATUS_UNAUTHORIZED);
+	}//end unauthenticated()
+
+	/**
+	 * The answer for a contact with no BRP person linked to it.
+	 *
+	 * @return JSONResponse The 404 answer.
+	 */
+	private function noLinkedPerson(): JSONResponse {
 		return new JSONResponse(
 			[
-				'residence' => $person['residence'] ?? null,
+				'errorCode' => 'not-found',
+				'errorMessage' => $this->l10n->t('Geen BRP-persoon gekoppeld aan dit contact.'),
 			],
-			Http::STATUS_OK
+			Http::STATUS_NOT_FOUND
 		);
-	}//end revealAddress()
+	}//end noLinkedPerson()
 
 	/**
 	 * Write the audit entry for a geheimhouding address reveal.

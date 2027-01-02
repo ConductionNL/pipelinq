@@ -310,28 +310,29 @@ class CtiController extends Controller {
 			return $refusal;
 		}
 
-		$subject = (string)$this->request->getParam('subject', '');
-		$outcome = (string)$this->request->getParam('outcome', '');
-		$notes = (string)$this->request->getParam('notes', '');
-		$queue = (string)$this->request->getParam('queue', '');
-
-		if ($subject === '' || $outcome === '') {
-			return new JSONResponse(
-				['error' => 'subject and outcome are required'],
-				Http::STATUS_BAD_REQUEST
-			);
+		$fields = $this->dispositionFields();
+		if ($fields['subject'] === '' || $fields['outcome'] === '') {
+			return new JSONResponse(['error' => 'subject and outcome are required'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return $this->dispositionAnswer(
-			process: fn (): array => $this->ctiService->processDisposition(
-				interactionId: $id,
-				subject: $subject,
-				outcome: $outcome,
-				notes: $notes,
-				queue: $queue,
-			)
+			process: fn (): array => $this->ctiService->processDisposition(...(['interactionId' => $id] + $fields))
 		);
 	}//end disposition()
+
+	/**
+	 * What the request says about the call's disposition.
+	 *
+	 * @return array{subject: string, outcome: string, notes: string, queue: string} The fields, '' for one left out.
+	 */
+	private function dispositionFields(): array {
+		return [
+			'subject' => (string)$this->request->getParam('subject', ''),
+			'outcome' => (string)$this->request->getParam('outcome', ''),
+			'notes' => (string)$this->request->getParam('notes', ''),
+			'queue' => (string)$this->request->getParam('queue', ''),
+		];
+	}//end dispositionFields()
 
 	/**
 	 * Run the disposition and answer its outcome, a 400 for a refused value or a logged 500.

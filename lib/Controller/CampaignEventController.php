@@ -97,24 +97,49 @@ class CampaignEventController extends Controller
             return new JSONResponse(['message' => 'Campaign not found'], Http::STATUS_NOT_FOUND);
         }
 
-        $input = [];
-        foreach (self::FIELDS as $field) {
-            $input[$field] = $this->request->getParam($field);
-        }
-
         try {
-            $event = $this->creator->create(campaignId: $id, input: array_filter($input, static fn (mixed $value): bool => $value !== null));
+            $event = $this->creator->create(campaignId: $id, input: $this->submittedFields());
         } catch (InvalidArgumentException $e) {
             return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
         } catch (Throwable $e) {
-            $this->logger->warning(
-                'Pipelinq: the campaign event could not be created',
-                ['app' => AppIdentity::APP_ID, 'campaign' => $id, 'exception' => $e->getMessage()]
-            );
-            return new JSONResponse(['message' => 'The event could not be created'], Http::STATUS_BAD_REQUEST);
+            return $this->creationFailed(campaignId: $id, failure: $e);
         }
 
         return new JSONResponse($event, Http::STATUS_CREATED);
 
     }//end create()
+
+    /**
+     * The event fields the request carries, without the ones it left out.
+     *
+     * @return array<string, mixed> The submitted fields.
+     */
+    private function submittedFields(): array
+    {
+        $input = [];
+        foreach (self::FIELDS as $field) {
+            $input[$field] = $this->request->getParam($field);
+        }
+
+        return array_filter($input, static fn (mixed $value): bool => $value !== null);
+
+    }//end submittedFields()
+
+    /**
+     * Log an unexpected creation failure and answer it.
+     *
+     * @param string    $campaignId The campaign the event was for.
+     * @param Throwable $failure    What went wrong.
+     *
+     * @return JSONResponse The 400 answer.
+     */
+    private function creationFailed(string $campaignId, Throwable $failure): JSONResponse
+    {
+        $this->logger->warning(
+            'Pipelinq: the campaign event could not be created',
+            ['app' => AppIdentity::APP_ID, 'campaign' => $campaignId, 'exception' => $failure->getMessage()]
+        );
+        return new JSONResponse(['message' => 'The event could not be created'], Http::STATUS_BAD_REQUEST);
+
+    }//end creationFailed()
 }//end class
