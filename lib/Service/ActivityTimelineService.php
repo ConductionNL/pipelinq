@@ -657,10 +657,8 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 */
 	public function normalizeActivity(array $object, array $origin): ?array {
 		return $this->itemNormalizer->normalize(
-			sourceType: $origin['sourceType'],
-			object: $object,
-			entityType: $origin['entityType'],
-			entityId: $origin['entityId']
+			source: ['type' => $origin['sourceType'], 'object' => $object],
+			origin: new ActivityOrigin(entityType: $origin['entityType'], entityId: $origin['entityId'])
 		);
 	}//end normalizeActivity()
 

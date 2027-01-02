@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ActivityService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -79,10 +80,8 @@ class ObjectEventDispatcherStatusChangeTest extends TestCase {
 	 */
 	public function testACompletedRequestIsPublishedAndItsAssigneeIsNotified(): void {
 		$this->activityService->expects($this->once())->method('publishStatusChanged')->with(
-			title: 'Storing waterleiding',
-			newStatus: 'completed',
-			objectId: '456',
-			affectedUser: $this->anything()
+			target: new ObjectEventTarget(title: 'Storing waterleiding', objectId: '456', assignee: 'jan'),
+			newStatus: 'completed'
 		);
 		$this->notifyService->expects($this->once())->method('notifyStatusChange')->with(
 			title: 'Storing waterleiding',
@@ -104,10 +103,8 @@ class ObjectEventDispatcherStatusChangeTest extends TestCase {
 	 */
 	public function testAStatusChangeWithoutAnAssigneeStillReachesTheTimeline(): void {
 		$this->activityService->expects($this->once())->method('publishStatusChanged')->with(
-			title: 'Storing waterleiding',
-			newStatus: 'in_progress',
-			objectId: '456',
-			affectedUser: $this->anything()
+			target: new ObjectEventTarget(title: 'Storing waterleiding', objectId: '456', assignee: ''),
+			newStatus: 'in_progress'
 		);
 		$this->notifyService->expects($this->never())->method('notifyStatusChange');
 

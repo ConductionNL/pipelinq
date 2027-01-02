@@ -248,7 +248,7 @@ class MigrateContactMomentDirection implements IRepairStep {
 	private function saveMigrated(array $target, array $data): int {
 		[$objectService, $register, $schema, $actingAdmin] = $target;
 		try {
-			$save = $this->rowSaver(objectService: $objectService, register: $register, schema: $schema, actingAdmin: $actingAdmin);
+			$save = $this->rowSaver(objectService: $objectService, target: ['register' => $register, 'schema' => $schema, 'actingAdmin' => $actingAdmin]);
 			$save($data);
 			return 1;
 		} catch (Throwable $e) {

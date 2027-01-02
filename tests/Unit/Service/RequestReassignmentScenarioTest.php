@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ActivityService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCP\IConfig;
 use OCP\IUser;
@@ -159,7 +160,7 @@ class RequestReassignmentScenarioTest extends TestCase {
 	 */
 	public function testTheReassignmentIsPublishedAsAnActivity(): void {
 		$activity = $this->createMock(type: ActivityService::class);
-		$activity->expects($this->once())->method('publishAssigned')->with('ticket', 'Storing waterleiding', 'maria', 'req-1');
+		$activity->expects($this->once())->method('publishAssigned')->with(new ObjectEventTarget(title: 'Storing waterleiding', objectId: 'req-1', assignee: 'maria', entityType: 'ticket'));
 
 		$this->reassign(activity: $activity);
 	}//end testTheReassignmentIsPublishedAsAnActivity()

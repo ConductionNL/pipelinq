@@ -131,8 +131,8 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 			return true;
 		}
 
-		$fields = preg_split('/\s+/', $expression);
-		if ($fields === false || count($fields) !== 5) {
+		$fields = $this->fiveFields(expression: $expression);
+		if ($fields === null) {
 			return false;
 		}
 
@@ -144,6 +144,22 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 
 		return true;
 	}//end isValid()
+
+	/**
+	 * The whitespace-separated fields of an expression, or null unless there are exactly five.
+	 *
+	 * @param string $expression The trimmed cron expression.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function fiveFields(string $expression): ?array {
+		$fields = preg_split('/\s+/', $expression);
+		if ($fields === false || count($fields) !== 5) {
+			return null;
+		}
+
+		return $fields;
+	}//end fiveFields()
 
 	/**
 	 * Normalise an expression to its canonical 5-field form (shortcuts expanded).

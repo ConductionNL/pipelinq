@@ -48,17 +48,43 @@ final class SegmentPlainNumber {
 			return $value;
 		}
 
-		if (is_string($value) === false || is_numeric($value) === false || trim($value) !== $value) {
+		if ($this->isPlainNumericString(value: $value) === false) {
 			return null;
 		}
 
 		// An integer spelling becomes an int, anything else (a fraction, an
 		// exponent, an integer past PHP_INT_MAX) a float, as `$value + 0` did.
 		$float = (float) $value;
-		if (preg_match('/^[+-]?\d+$/', $value) === 1 && $float >= PHP_INT_MIN && $float <= PHP_INT_MAX) {
+		if ($this->spellsInteger(value: $value, float: $float) === true) {
 			return (int) $value;
 		}
 
 		return $float;
 	}//end fromValue()
+
+	/**
+	 * Whether a value is a numeric string without surrounding whitespace.
+	 *
+	 * @param mixed $value The rule value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $value
+	 * @phpstan-assert-if-true string $value
+	 */
+	private function isPlainNumericString(mixed $value): bool {
+		return is_string($value) === true && is_numeric($value) === true && trim($value) === $value;
+	}//end isPlainNumericString()
+
+	/**
+	 * Whether a numeric string spells an integer that fits an int.
+	 *
+	 * @param string $value The numeric string.
+	 * @param float  $float The string read as a float.
+	 *
+	 * @return bool
+	 */
+	private function spellsInteger(string $value, float $float): bool {
+		return preg_match('/^[+-]?\d+$/', $value) === 1 && $float >= PHP_INT_MIN && $float <= PHP_INT_MAX;
+	}//end spellsInteger()
 }//end class

@@ -147,7 +147,7 @@ class NormaliseTicketTitle implements IRepairStep {
 
 		return [
 			$this->rowFetcher(objectService: $objectService, location: ['register' => $register, 'schema' => $schema]),
-			$this->rowSaver(objectService: $objectService, register: $register, schema: $schema, actingAdmin: $actingAdmin),
+			$this->rowSaver(objectService: $objectService, target: ['register' => $register, 'schema' => $schema, 'actingAdmin' => $actingAdmin]),
 		];
 	}//end repairSteps()
 

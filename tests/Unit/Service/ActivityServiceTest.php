@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCP\Activity\IEvent;
 use OCP\Activity\IManager;
 use OCP\IUser;
@@ -115,7 +116,7 @@ class ActivityServiceTest extends TestCase {
 			->with('lead_created', $this->anything());
 		$this->activityManager->expects($this->once())->method('publish');
 
-		$this->service->publishCreated('lead', 'Test Lead', '123');
+		$this->service->publishCreated(new ObjectEventTarget(title: 'Test Lead', objectId: '123', assignee: '', entityType: 'lead'));
 	}//end testPublishCreatedForLead()
 
 	/**
@@ -128,7 +129,7 @@ class ActivityServiceTest extends TestCase {
 		$event->expects($this->once())->method('setSubject')
 			->with('ticket_created', $this->anything());
 
-		$this->service->publishCreated('ticket', 'Test Ticket', '456');
+		$this->service->publishCreated(new ObjectEventTarget(title: 'Test Ticket', objectId: '456', assignee: '', entityType: 'ticket'));
 	}//end testPublishCreatedForTicket()
 
 	/**
@@ -143,7 +144,7 @@ class ActivityServiceTest extends TestCase {
 		$event->expects($this->once())->method('setAffectedUser')
 			->with('user2');
 
-		$this->service->publishAssigned('lead', 'Deal', 'user2', '789');
+		$this->service->publishAssigned(new ObjectEventTarget(title: 'Deal', objectId: '789', assignee: 'user2', entityType: 'lead'));
 	}//end testPublishAssignedForLead()
 
 	/**
@@ -163,7 +164,7 @@ class ActivityServiceTest extends TestCase {
 				)
 			);
 
-		$this->service->publishStageChanged('Deal', 'Won', '123');
+		$this->service->publishStageChanged(new ObjectEventTarget(title: 'Deal', objectId: '123', assignee: ''), 'Won');
 	}//end testPublishStageChanged()
 
 	/**
@@ -185,7 +186,7 @@ class ActivityServiceTest extends TestCase {
 
 		$event->expects($this->once())->method('setObject')->with('ticket', 456)->willReturnSelf();
 
-		$this->service->publishStatusChanged('Ticket', 'completed', '456');
+		$this->service->publishStatusChanged(new ObjectEventTarget(title: 'Ticket', objectId: '456', assignee: ''), 'completed');
 	}//end testPublishStatusChanged()
 
 	/**
@@ -198,7 +199,7 @@ class ActivityServiceTest extends TestCase {
 		$event->expects($this->once())->method('setSubject')
 			->with('note_added', $this->anything());
 
-		$this->service->publishNoteAdded('lead', 'Deal', '123');
+		$this->service->publishNoteAdded(new ObjectEventTarget(title: 'Deal', objectId: '123', assignee: '', entityType: 'lead'));
 	}//end testPublishNoteAdded()
 
 	/**
@@ -240,7 +241,7 @@ class ActivityServiceTest extends TestCase {
 		$this->logger->expects($this->once())->method('error');
 
 		// Should not throw.
-		$this->service->publishCreated('lead', 'Test', '123');
+		$this->service->publishCreated(new ObjectEventTarget(title: 'Test', objectId: '123', assignee: '', entityType: 'lead'));
 	}//end testPublishHandlesException()
 
 	/**
@@ -255,7 +256,7 @@ class ActivityServiceTest extends TestCase {
 		$this->activityManager->expects($this->never())->method('generateEvent');
 		$this->activityManager->expects($this->never())->method('publish');
 
-		$this->service->publishCreated('contact', 'Jan Jansen', '789');
+		$this->service->publishCreated(new ObjectEventTarget(title: 'Jan Jansen', objectId: '789', assignee: '', entityType: 'contact'));
 	}//end testPublishCreatedForContactPublishesNothing()
 	/**
 	 * Assigning a ticket publishes ticket_assigned, addressed to the new assignee.
@@ -269,7 +270,7 @@ class ActivityServiceTest extends TestCase {
 		$event->expects($this->once())->method('setAffectedUser')->with('user3');
 		$this->activityManager->expects($this->once())->method('publish');
 
-		$this->service->publishAssigned('ticket', 'Vraag', 'user3', '790');
+		$this->service->publishAssigned(new ObjectEventTarget(title: 'Vraag', objectId: '790', assignee: 'user3', entityType: 'ticket'));
 	}//end testPublishAssignedForTicket()
 
 	/**
@@ -284,7 +285,7 @@ class ActivityServiceTest extends TestCase {
 		$event->expects($this->once())->method('setAffectedUser')->with('sales-1');
 		$this->activityManager->expects($this->once())->method('publish');
 
-		$this->service->publishDealWon(title: 'Won Deal', value: '1200', objectId: '43', affectedUser: 'sales-1');
+		$this->service->publishDealWon(target: new ObjectEventTarget(title: 'Won Deal', objectId: '43', assignee: 'sales-1'), value: '1200');
 	}//end testPublishDealWon()
 
 	/**
@@ -297,12 +298,12 @@ class ActivityServiceTest extends TestCase {
 	 */
 	public function testLifecycleEventsUseTheirCategoryAndAuthor(): void {
 		$cases = [
-			['lead_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('lead', 'Tender', '1')],
-			['ticket_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('ticket', 'Permit', '2')],
-			['lead_assigned', 'pipelinq_assignment', fn () => $this->service->publishAssigned('lead', 'Tender', 'user2', '1')],
-			['lead_stage_changed', 'pipelinq_stage_status', fn () => $this->service->publishStageChanged('Tender', 'Won', '1')],
-			['ticket_status_changed', 'pipelinq_stage_status', fn () => $this->service->publishStatusChanged('Permit', 'completed', '2')],
-			['note_added', 'pipelinq_notes', fn () => $this->service->publishNoteAdded('lead', 'Tender', '1')],
+			['lead_created', 'pipelinq_assignment', fn () => $this->service->publishCreated(new ObjectEventTarget(title: 'Tender', objectId: '1', assignee: '', entityType: 'lead'))],
+			['ticket_created', 'pipelinq_assignment', fn () => $this->service->publishCreated(new ObjectEventTarget(title: 'Permit', objectId: '2', assignee: '', entityType: 'ticket'))],
+			['lead_assigned', 'pipelinq_assignment', fn () => $this->service->publishAssigned(new ObjectEventTarget(title: 'Tender', objectId: '1', assignee: 'user2', entityType: 'lead'))],
+			['lead_stage_changed', 'pipelinq_stage_status', fn () => $this->service->publishStageChanged(new ObjectEventTarget(title: 'Tender', objectId: '1', assignee: ''), 'Won')],
+			['ticket_status_changed', 'pipelinq_stage_status', fn () => $this->service->publishStatusChanged(new ObjectEventTarget(title: 'Permit', objectId: '2', assignee: ''), 'completed')],
+			['note_added', 'pipelinq_notes', fn () => $this->service->publishNoteAdded(new ObjectEventTarget(title: 'Tender', objectId: '1', assignee: '', entityType: 'lead'))],
 		];
 
 		$user = $this->createMock(type: IUser::class);
@@ -368,7 +369,7 @@ class ActivityServiceTest extends TestCase {
 		$event->expects($this->once())->method('setAffectedUser')->with('anna');
 		$this->activityManager->expects($this->once())->method('publish')->with($event);
 
-		$this->service->publishQuoteChange('quote_accepted', ['title' => 'Q-2026-0007', 'leadTitle' => 'Afvalpas deal', 'ignored' => 'x'], '77', 'anna');
+		$this->service->publishQuoteChange(['subject' => 'quote_accepted', 'params' => ['title' => 'Q-2026-0007', 'leadTitle' => 'Afvalpas deal', 'ignored' => 'x'], 'quoteId' => '77'], 'anna');
 	}//end testPublishQuoteChangeCarriesTheQuoteAndTheLeadForTheNamedUser()
 
 	/**
@@ -380,6 +381,6 @@ class ActivityServiceTest extends TestCase {
 		$event = $this->setupEventExpectation();
 		$event->expects($this->once())->method('setSubject')->with('quote_sent', ['title' => '', 'leadTitle' => '']);
 
-		$this->service->publishQuoteChange('quote_sent', [], '5');
+		$this->service->publishQuoteChange(['subject' => 'quote_sent', 'params' => [], 'quoteId' => '5']);
 	}//end testPublishQuoteChangeFillsMissingTextsWithEmptyStrings()
 }//end class

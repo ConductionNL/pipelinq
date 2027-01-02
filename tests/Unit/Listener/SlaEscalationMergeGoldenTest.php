@@ -85,7 +85,7 @@ class SlaEscalationMergeGoldenTest extends TestCase {
 		$listener   = $reflection->newInstanceWithoutConstructor();
 		$reflection->getProperty('engine')->setValue($listener, $engine);
 
-		$actual = (new ReflectionMethod($listener, 'applyEscalations'))->invoke($listener, $slaStatus, 'request', 'u1', ['id' => 'P1']);
+		$actual = (new ReflectionMethod($listener, 'applyEscalations'))->invoke($listener, $slaStatus, ['policy' => ['id' => 'P1'], 'type' => 'request', 'uuid' => 'u1']);
 		$name   = (string) $this->dataName();
 
 		if (getenv('SLA_MERGE_GOLDEN_RECORD') !== false) {
