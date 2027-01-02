@@ -74,11 +74,8 @@ class ObjectEventDispatcher {
 		if ($target->assignee !== '') {
 			$author = $this->getCurrentUser();
 			$this->notifyService->notifyAssignment(
-				entityType: $target->entityType,
-				title: $target->title,
-				assigneeUserId: $target->assignee,
-				objectId: $target->objectId,
-				author: $author
+				notice: new ObjectNotice(title: $target->title, recipientId: $target->assignee, objectId: $target->objectId, author: $author),
+				entityType: $target->entityType
 			);
 		}
 	}//end publishCreated()
@@ -114,11 +111,8 @@ class ObjectEventDispatcher {
 	private function publishAssigned(ObjectEventTarget $target): void {
 		$this->activityService->publishAssigned(target: $target);
 		$this->notifyService->notifyAssignment(
-			entityType: $target->entityType,
-			title: $target->title,
-			assigneeUserId: $target->assignee,
-			objectId: $target->objectId,
-			author: $this->getCurrentUser()
+			notice: new ObjectNotice(title: $target->title, recipientId: $target->assignee, objectId: $target->objectId, author: $this->getCurrentUser()),
+			entityType: $target->entityType
 		);
 	}//end publishAssigned()
 
@@ -151,11 +145,8 @@ class ObjectEventDispatcher {
 
 		if ($target->assignee !== '') {
 			$this->notifyService->notifyStageChange(
-				title: $target->title,
-				newStage: $newStage,
-				assigneeUserId: $target->assignee,
-				objectId: $target->objectId,
-				author: $this->getCurrentUser()
+				notice: new ObjectNotice(title: $target->title, recipientId: $target->assignee, objectId: $target->objectId, author: $this->getCurrentUser()),
+				newStage: $newStage
 			);
 		}
 	}//end publishStageChange()
@@ -189,11 +180,8 @@ class ObjectEventDispatcher {
 
 		if ($target->assignee !== '') {
 			$this->notifyService->notifyStatusChange(
-				title: $target->title,
-				newStatus: $newStatus,
-				assigneeUserId: $target->assignee,
-				objectId: $target->objectId,
-				author: $this->getCurrentUser()
+				notice: new ObjectNotice(title: $target->title, recipientId: $target->assignee, objectId: $target->objectId, author: $this->getCurrentUser()),
+				newStatus: $newStatus
 			);
 		}
 	}//end publishStatusChange()

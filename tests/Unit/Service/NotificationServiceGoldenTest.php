@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCP\IConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
@@ -52,18 +53,18 @@ class NotificationServiceGoldenTest extends TestCase {
 	 */
 	public function testGolden(): void {
 		$calls = [
-			'assignment lead' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('lead', 'Big deal', 'bob', 'obj-1', $author),
-			'assignment ticket' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('ticket', 'Help', 'bob', 'obj-2', $author),
-			'assignment task' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('task', 'Call back', 'bob', 'obj-3', $author),
-			'assignment other' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('complaint', 'Grr', 'bob', 'obj-4', $author),
-			'task completed' => static fn (NotificationService $s, string $author) => $s->notifyTaskCompleted('Call back', 'Done', 'bob', 'obj-5', $author),
-			'task reassigned' => static fn (NotificationService $s, string $author) => $s->notifyTaskReassigned('Call back', 'bob', 'obj-6', $author, '2026-04-01'),
-			'task reassigned without deadline' => static fn (NotificationService $s, string $author) => $s->notifyTaskReassigned('Call back', 'bob', 'obj-6', $author),
+			'assignment lead' => static fn (NotificationService $s, string $author) => $s->notifyAssignment(new ObjectNotice(title: 'Big deal', recipientId: 'bob', objectId: 'obj-1', author: $author), 'lead'),
+			'assignment ticket' => static fn (NotificationService $s, string $author) => $s->notifyAssignment(new ObjectNotice(title: 'Help', recipientId: 'bob', objectId: 'obj-2', author: $author), 'ticket'),
+			'assignment task' => static fn (NotificationService $s, string $author) => $s->notifyAssignment(new ObjectNotice(title: 'Call back', recipientId: 'bob', objectId: 'obj-3', author: $author), 'task'),
+			'assignment other' => static fn (NotificationService $s, string $author) => $s->notifyAssignment(new ObjectNotice(title: 'Grr', recipientId: 'bob', objectId: 'obj-4', author: $author), 'complaint'),
+			'task completed' => static fn (NotificationService $s, string $author) => $s->notifyTaskCompleted(new ObjectNotice(title: 'Call back', recipientId: 'bob', objectId: 'obj-5', author: $author), 'Done'),
+			'task reassigned' => static fn (NotificationService $s, string $author) => $s->notifyTaskReassigned(new ObjectNotice(title: 'Call back', recipientId: 'bob', objectId: 'obj-6', author: $author), '2026-04-01'),
+			'task reassigned without deadline' => static fn (NotificationService $s, string $author) => $s->notifyTaskReassigned(new ObjectNotice(title: 'Call back', recipientId: 'bob', objectId: 'obj-6', author: $author)),
 			'task expired' => static fn (NotificationService $s, string $author) => $s->notifyTaskExpired('Call back', 'bob', 'obj-7', '2026-04-02'),
 			'task expired without deadline' => static fn (NotificationService $s, string $author) => $s->notifyTaskExpired('Call back', 'bob', 'obj-7'),
-			'stage change' => static fn (NotificationService $s, string $author) => $s->notifyStageChange('Big deal', 'Proposal', 'bob', 'obj-8', $author),
-			'status change' => static fn (NotificationService $s, string $author) => $s->notifyStatusChange('Help', 'Closed', 'bob', 'obj-9', $author),
-			'note added' => static fn (NotificationService $s, string $author) => $s->notifyNoteAdded('client', 'ACME', 'bob', 'obj-10', $author),
+			'stage change' => static fn (NotificationService $s, string $author) => $s->notifyStageChange(new ObjectNotice(title: 'Big deal', recipientId: 'bob', objectId: 'obj-8', author: $author), 'Proposal'),
+			'status change' => static fn (NotificationService $s, string $author) => $s->notifyStatusChange(new ObjectNotice(title: 'Help', recipientId: 'bob', objectId: 'obj-9', author: $author), 'Closed'),
+			'note added' => static fn (NotificationService $s, string $author) => $s->notifyNoteAdded(new ObjectNotice(title: 'ACME', recipientId: 'bob', objectId: 'obj-10', author: $author), 'client'),
 			'deal won' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'lead_won', ['title' => 'Big deal', 'value' => '1200', 'author' => $author], 'lead', 'obj-11'),
 			'deal lost' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'lead_lost', ['title' => 'Big deal', 'author' => $author], 'lead', 'obj-12'),
 			'custom subject' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'custom_thing', ['x' => $author]),

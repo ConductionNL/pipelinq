@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Listener\ObjectEventListener;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\ActivityService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
@@ -130,11 +131,8 @@ class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 	 */
 	public function testALeadReassignedFromAnotherAppNotifiesAndLogsTheNewAssignee(): void {
 		$this->notifications->expects($this->once())->method('notifyAssignment')->with(
+			new ObjectNotice(title: 'Bakker BV renovation', recipientId: 'jeroen', objectId: '42', author: ''),
 			'lead',
-			'Bakker BV renovation',
-			'jeroen',
-			'42',
-			'',
 		);
 		$this->activity->expects($this->once())->method('publishAssigned')->with(
 			new ObjectEventTarget(title: 'Bakker BV renovation', objectId: '42', assignee: 'jeroen', entityType: 'lead'),

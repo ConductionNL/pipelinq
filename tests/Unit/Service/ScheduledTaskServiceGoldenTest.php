@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\ScheduledTaskService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\Pipelinq\Tests\Unit\Support\Autowire;
@@ -292,8 +293,8 @@ class ScheduledTaskServiceGoldenTest extends TestCase {
 	private function notifications(string $fail): NotificationService {
 		$service = $this->createMock(NotificationService::class);
 		$service->method('notifyAssignment')->willReturnCallback(
-			function (string $entityType, string $title, string $assigneeUserId, string $objectId, string $author) use ($fail): void {
-				$this->trace[] = ['notifyAssignment' => [$entityType, $title, $assigneeUserId, $objectId, $author]];
+			function (ObjectNotice $notice, string $entityType) use ($fail): void {
+				$this->trace[] = ['notifyAssignment' => [$entityType, $notice->title, $notice->recipientId, $notice->objectId, $notice->author]];
 				if ($fail === 'notify') {
 					throw new RuntimeException('push down');
 				}

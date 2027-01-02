@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\CallbackController;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\CallbackService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ScheduledTaskService;
@@ -268,7 +269,7 @@ class CallbackControllerTest extends TestCase {
 			->with('task-123', $completed)
 			->willReturn($completed);
 		$this->notificationService->expects($this->once())->method('notifyTaskCompleted')
-			->with('Terugbellen over vergunning', 'Burger teruggebeld, vraag beantwoord', 'anouk', 'task-123', 'test-agent');
+			->with(new ObjectNotice(title: 'Terugbellen over vergunning', recipientId: 'anouk', objectId: 'task-123', author: 'test-agent'), 'Burger teruggebeld, vraag beantwoord');
 
 		$response = $this->controller->complete('task-123');
 
@@ -298,7 +299,7 @@ class CallbackControllerTest extends TestCase {
 		$this->callbackService->expects($this->once())->method('addAttempt')->with($reassigned, 'hertoegewezen', '')->willReturn($logged);
 		$this->scheduledTaskService->expects($this->once())->method('updateScheduledTask')->with('task-123', $logged)->willReturn($logged);
 		$this->notificationService->expects($this->once())->method('notifyTaskReassigned')
-			->with('Terugbellen', 'mark', 'task-123', 'test-agent', '2026-12-21T12:00:00+00:00');
+			->with(new ObjectNotice(title: 'Terugbellen', recipientId: 'mark', objectId: 'task-123', author: 'test-agent'), '2026-12-21T12:00:00+00:00');
 
 		$response = $this->controller->reassign('task-123');
 

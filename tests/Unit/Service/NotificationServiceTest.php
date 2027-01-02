@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCP\IConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
@@ -87,13 +88,7 @@ class NotificationServiceTest extends TestCase {
 	public function testNotifyAssignmentSkipsSelfAssignment(): void {
 		$this->notificationManager->expects($this->never())->method('createNotification');
 
-		$this->service->notifyAssignment(
-			entityType: 'lead',
-			title: 'Test Lead',
-			assigneeUserId: 'admin',
-			objectId: '123',
-			author: 'admin'
-		);
+		$this->service->notifyAssignment(notice: new ObjectNotice(title: 'Test Lead', recipientId: 'admin', objectId: '123', author: 'admin'), entityType: 'lead');
 	}//end testNotifyAssignmentSkipsSelfAssignment()
 
 	/**
@@ -116,13 +111,7 @@ class NotificationServiceTest extends TestCase {
 		$notification->expects($this->once())->method('setSubject')
 			->with('lead_assigned', $this->anything());
 
-		$this->service->notifyAssignment(
-			entityType: 'lead',
-			title: 'Test Lead',
-			assigneeUserId: 'user2',
-			objectId: '123',
-			author: 'admin'
-		);
+		$this->service->notifyAssignment(notice: new ObjectNotice(title: 'Test Lead', recipientId: 'user2', objectId: '123', author: 'admin'), entityType: 'lead');
 	}//end testNotifyAssignmentSendsForLead()
 
 	/**
@@ -151,13 +140,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify');
 
-		$this->service->notifyAssignment(
-			entityType: 'lead',
-			title: 'Test Lead',
-			assigneeUserId: 'user2',
-			objectId: '123',
-			author: 'admin'
-		);
+		$this->service->notifyAssignment(notice: new ObjectNotice(title: 'Test Lead', recipientId: 'user2', objectId: '123', author: 'admin'), entityType: 'lead');
 
 		$this->assertSame(expected: ['notify_assignments' => 'true'], actual: $defaults);
 	}//end testAUserWhoNeverChangedSettingsIsNotifiedByDefault()
@@ -182,13 +165,7 @@ class NotificationServiceTest extends TestCase {
 		$notification->expects($this->once())->method('setSubject')
 			->with('ticket_assigned', $this->anything());
 
-		$this->service->notifyAssignment(
-			entityType: 'ticket',
-			title: 'Test Ticket',
-			assigneeUserId: 'user2',
-			objectId: '456',
-			author: 'admin'
-		);
+		$this->service->notifyAssignment(notice: new ObjectNotice(title: 'Test Ticket', recipientId: 'user2', objectId: '456', author: 'admin'), entityType: 'ticket');
 	}//end testNotifyAssignmentSendsForTicket()
 
 	/**
@@ -200,13 +177,7 @@ class NotificationServiceTest extends TestCase {
 		$this->config->method('getUserValue')->willReturn('false');
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		$this->service->notifyAssignment(
-			entityType: 'lead',
-			title: 'Test',
-			assigneeUserId: 'user2',
-			objectId: '123',
-			author: 'admin'
-		);
+		$this->service->notifyAssignment(notice: new ObjectNotice(title: 'Test', recipientId: 'user2', objectId: '123', author: 'admin'), entityType: 'lead');
 	}//end testNotificationSuppressedByUserSetting()
 
 	/**
@@ -226,7 +197,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->expects($this->never())->method('notify');
 
 		foreach (['lead', 'ticket'] as $type) {
-			$this->service->notifyAssignment(entityType: $type, title: 'Test', assigneeUserId: 'user2', objectId: '123', author: 'admin');
+			$this->service->notifyAssignment(notice: new ObjectNotice(title: 'Test', recipientId: 'user2', objectId: '123', author: 'admin'), entityType: $type);
 		}
 
 		$this->assertSame(
@@ -243,13 +214,7 @@ class NotificationServiceTest extends TestCase {
 	public function testNotifyStageChangeSkipsSelf(): void {
 		$this->notificationManager->expects($this->never())->method('createNotification');
 
-		$this->service->notifyStageChange(
-			title: 'Test Lead',
-			newStage: 'Won',
-			assigneeUserId: 'admin',
-			objectId: '123',
-			author: 'admin'
-		);
+		$this->service->notifyStageChange(notice: new ObjectNotice(title: 'Test Lead', recipientId: 'admin', objectId: '123', author: 'admin'), newStage: 'Won');
 	}//end testNotifyStageChangeSkipsSelf()
 
 	/**
@@ -260,13 +225,7 @@ class NotificationServiceTest extends TestCase {
 	public function testNotifyStatusChangeSkipsSelf(): void {
 		$this->notificationManager->expects($this->never())->method('createNotification');
 
-		$this->service->notifyStatusChange(
-			title: 'Test Request',
-			newStatus: 'completed',
-			assigneeUserId: 'admin',
-			objectId: '456',
-			author: 'admin'
-		);
+		$this->service->notifyStatusChange(notice: new ObjectNotice(title: 'Test Request', recipientId: 'admin', objectId: '456', author: 'admin'), newStatus: 'completed');
 	}//end testNotifyStatusChangeSkipsSelf()
 
 	/**
@@ -279,13 +238,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->expects($this->never())->method('createNotification');
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		$this->service->notifyStatusChange(
-			title: 'Storing waterleiding',
-			newStatus: 'completed',
-			assigneeUserId: 'jan',
-			objectId: '456',
-			author: 'jan'
-		);
+		$this->service->notifyStatusChange(notice: new ObjectNotice(title: 'Storing waterleiding', recipientId: 'jan', objectId: '456', author: 'jan'), newStatus: 'completed');
 	}//end testASelfStatusChangeNotifiesNobodyWithTheCategoryOn()
 
 	/**
@@ -305,13 +258,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify');
 
-		$this->service->notifyStatusChange(
-			title: 'Storing waterleiding',
-			newStatus: 'completed',
-			assigneeUserId: 'jan',
-			objectId: '456',
-			author: 'piet'
-		);
+		$this->service->notifyStatusChange(notice: new ObjectNotice(title: 'Storing waterleiding', recipientId: 'jan', objectId: '456', author: 'piet'), newStatus: 'completed');
 	}//end testAnotherUsersStatusChangeNotifiesTheAssignee()
 
 	/**
@@ -322,13 +269,7 @@ class NotificationServiceTest extends TestCase {
 	public function testNotifyNoteAddedSkipsSelf(): void {
 		$this->notificationManager->expects($this->never())->method('createNotification');
 
-		$this->service->notifyNoteAdded(
-			entityType: 'lead',
-			entityTitle: 'Test Lead',
-			assigneeUserId: 'admin',
-			objectId: '123',
-			author: 'admin'
-		);
+		$this->service->notifyNoteAdded(notice: new ObjectNotice(title: 'Test Lead', recipientId: 'admin', objectId: '123', author: 'admin'), entityType: 'lead');
 	}//end testNotifyNoteAddedSkipsSelf()
 
 	/**
@@ -432,13 +373,7 @@ class NotificationServiceTest extends TestCase {
 			)
 			->willReturnSelf();
 
-		$this->service->notifyNoteAdded(
-			entityType: 'lead',
-			entityTitle: 'Acme renewal',
-			assigneeUserId: 'user2',
-			objectId: '42',
-			author: 'admin'
-		);
+		$this->service->notifyNoteAdded(notice: new ObjectNotice(title: 'Acme renewal', recipientId: 'user2', objectId: '42', author: 'admin'), entityType: 'lead');
 	}//end testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity()
 
 	/**
@@ -465,13 +400,7 @@ class NotificationServiceTest extends TestCase {
 			)
 			->willReturnSelf();
 
-		$this->service->notifyStageChange(
-			title: 'Acme renewal',
-			newStage: 'Negotiation',
-			assigneeUserId: 'user2',
-			objectId: '42',
-			author: 'admin'
-		);
+		$this->service->notifyStageChange(notice: new ObjectNotice(title: 'Acme renewal', recipientId: 'user2', objectId: '42', author: 'admin'), newStage: 'Negotiation');
 	}//end testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage()
 
 	/**

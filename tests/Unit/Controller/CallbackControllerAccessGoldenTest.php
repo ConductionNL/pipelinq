@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use ArrayObject;
 use OCA\Pipelinq\Controller\CallbackController;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\CallbackService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ScheduledTaskService;
@@ -260,11 +261,11 @@ class CallbackControllerAccessGoldenTest extends TestCase {
 		});
 
 		$notifications = $this->createMock(NotificationService::class);
-		$notifications->method('notifyTaskCompleted')->willReturnCallback(static function (...$args) use ($calls): void {
-			$calls[] = array_merge(['notifyCompleted'], array_values($args));
+		$notifications->method('notifyTaskCompleted')->willReturnCallback(static function (ObjectNotice $notice, string $resultText) use ($calls): void {
+			$calls[] = ['notifyCompleted', $notice->title, $resultText, $notice->recipientId, $notice->objectId, $notice->author];
 		});
-		$notifications->method('notifyTaskReassigned')->willReturnCallback(static function (...$args) use ($calls): void {
-			$calls[] = array_merge(['notifyReassigned'], array_values($args));
+		$notifications->method('notifyTaskReassigned')->willReturnCallback(static function (ObjectNotice $notice, string $deadline = '') use ($calls): void {
+			$calls[] = ['notifyReassigned', $notice->title, $notice->recipientId, $notice->objectId, $notice->author, $deadline];
 		});
 
 		$groups = $this->createMock(IGroupManager::class);

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\ObjectNotice;
+
 /**
  * Contract of NotificationService.
  *
@@ -48,13 +50,7 @@ interface NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function notifyTaskCompleted(
-		string $title,
-		string $resultText,
-		string $userId,
-		string $objectId,
-		string $author,
-	): void;
+	public function notifyTaskCompleted(ObjectNotice $notice, string $resultText): void;
 
 	/**
 	 * Notify a user about a task reassignment.
@@ -69,13 +65,7 @@ interface NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function notifyTaskReassigned(
-		string $title,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-		string $deadline = '',
-	): void;
+	public function notifyTaskReassigned(ObjectNotice $notice, string $deadline = ''): void;
 
 	/**
 	 * Send a generic notification to a user.
