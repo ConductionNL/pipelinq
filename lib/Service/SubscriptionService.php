@@ -64,32 +64,32 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	use SubscriptionContactKey;
 
 	/**
-	 * A membership awaiting its confirmation link.
+	 * A membership awaiting its confirmation link; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_PENDING = 'pending';
+	public const STATE_PENDING = SubscriptionState::PENDING;
 
 	/**
-	 * A membership that may receive a mailing.
+	 * A membership that may receive a mailing; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_CONFIRMED = 'confirmed';
+	public const STATE_CONFIRMED = SubscriptionState::CONFIRMED;
 
 	/**
-	 * A membership the subscriber ended.
+	 * A membership the subscriber ended; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_UNSUBSCRIBED = 'unsubscribed';
+	public const STATE_UNSUBSCRIBED = SubscriptionState::UNSUBSCRIBED;
 
 	/**
-	 * A membership whose address stopped accepting mail.
+	 * A membership whose address stopped accepting mail; see SubscriptionState, kept here for existing callers.
 	 *
 	 * @var string
 	 */
-	public const STATE_BOUNCED = 'bounced';
+	public const STATE_BOUNCED = SubscriptionState::BOUNCED;
 
 	/**
 	 * Default Subscription schema slug, matching the register fragment.
@@ -684,6 +684,25 @@ class SubscriptionService implements SubscriptionServiceInterface {
 			return false;
 		}
 
+		$subscription = $this->unsubscribed(subscription: $subscription, reason: $reason);
+		if ($this->save(payload: $subscription, id: $this->idOf(payload: $subscription)) === null) {
+			return false;
+		}
+
+		$this->recordWithdrawal(subscription: $subscription);
+
+		return true;
+	}//end closeSubscription()
+
+	/**
+	 * The membership as it is once unsubscribed: new state, the moment, no confirm token, and the reason when one was given.
+	 *
+	 * @param array<string, mixed> $subscription The membership to close.
+	 * @param string               $reason       What the subscriber gave as the reason.
+	 *
+	 * @return array<string, mixed> The closed membership.
+	 */
+	private function unsubscribed(array $subscription, string $reason): array {
 		$subscription['state'] = self::TRANSITION_TARGETS['unsubscribe'];
 		$subscription['unsubscribedAt'] = $this->nowIso();
 		$subscription['confirmTokenHash'] = '';
@@ -691,10 +710,17 @@ class SubscriptionService implements SubscriptionServiceInterface {
 			$subscription['reason'] = $reason;
 		}
 
-		if ($this->save(payload: $subscription, id: $this->idOf(payload: $subscription)) === null) {
-			return false;
-		}
+		return $subscription;
+	}//end unsubscribed()
 
+	/**
+	 * Record the consent withdrawal of a membership that was just closed.
+	 *
+	 * @param array<string, mixed> $subscription The closed membership.
+	 *
+	 * @return void
+	 */
+	private function recordWithdrawal(array $subscription): void {
 		$this->compliance->recordConsentWithdrawal(
 			request: new ConsentWithdrawalRequest(
 				contactId: $this->contactKeyFor(subscription: $subscription),
@@ -704,9 +730,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 				listId: (string)($subscription['listId'] ?? ''),
 			),
 		);
-
-		return true;
-	}//end closeSubscription()
+	}//end recordWithdrawal()
 
 	/**
 	 * Resolve the subscription an unsubscribe token points at.

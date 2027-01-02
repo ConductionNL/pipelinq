@@ -87,19 +87,19 @@ class ViesVatLookup {
 	public function check(string $number): array {
 		$vies = $this->vies();
 		if ($vies === null) {
-			return ['checkStatus' => ClientIdentifierChecks::STATUS_UNCHECKED, 'checkSource' => self::SOURCE_NO_SHILLINQ];
+			return ['checkStatus' => ClientIdentifierStatus::UNCHECKED, 'checkSource' => self::SOURCE_NO_SHILLINQ];
 		}
 
 		try {
 			$result = $vies->validate(administrationId: '', vatId: $number);
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq: the VIES check failed', ['exception' => $e->getMessage()]);
-			return ['checkStatus' => ClientIdentifierChecks::STATUS_UNAVAILABLE, 'checkSource' => self::SOURCE_VIES];
+			return ['checkStatus' => ClientIdentifierStatus::UNAVAILABLE, 'checkSource' => self::SOURCE_VIES];
 		}
 
 		$outcome = ['checkStatus' => self::statusOf(result: (array)$result), 'checkSource' => self::SOURCE_VIES];
 		$validUntil = trim((string)($result['validUntil'] ?? ''));
-		if ($outcome['checkStatus'] === ClientIdentifierChecks::STATUS_VALID && $validUntil !== '') {
+		if ($outcome['checkStatus'] === ClientIdentifierStatus::VALID && $validUntil !== '') {
 			$outcome['validUntil'] = $validUntil;
 		}
 
@@ -115,14 +115,14 @@ class ViesVatLookup {
 	 */
 	private static function statusOf(array $result): string {
 		if (($result['outage'] ?? false) === true) {
-			return ClientIdentifierChecks::STATUS_UNAVAILABLE;
+			return ClientIdentifierStatus::UNAVAILABLE;
 		}
 
 		if (($result['valid'] ?? false) === true) {
-			return ClientIdentifierChecks::STATUS_VALID;
+			return ClientIdentifierStatus::VALID;
 		}
 
-		return ClientIdentifierChecks::STATUS_INVALID;
+		return ClientIdentifierStatus::INVALID;
 	}//end statusOf()
 
 	/**

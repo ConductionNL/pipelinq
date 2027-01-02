@@ -45,6 +45,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\OrphanedLeadPlacer::class)]
 #[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadPipelineChoice::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class OrphanedLeadRepairServiceTail2Test extends TestCase {
 

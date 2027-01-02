@@ -33,10 +33,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use Override;
 use RuntimeException;
 
 /**
@@ -44,7 +46,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/pipeline/spec.md
  */
-class SystemServiceAccount {
+class SystemServiceAccount implements SystemAccountRunnerInterface {
 	/**
 	 * The account's user id.
 	 */
@@ -84,6 +86,7 @@ class SystemServiceAccount {
 	 *
 	 * @spec openspec/specs/pipeline/spec.md
 	 */
+	#[Override]
 	public function runAsCurrentOrSystem(callable $operation): mixed {
 		if ($this->userSession->getUser() !== null) {
 			return $operation();

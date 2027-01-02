@@ -67,6 +67,10 @@ class TicketBackfillRowsTest extends TestCase {
 					throw $this->rows;
 				}
 
+				if ($this->rows instanceof \Closure) {
+					return ($this->rows)($config['offset']);
+				}
+
 				return $this->rows;
 			}
 
@@ -195,6 +199,55 @@ class TicketBackfillRowsTest extends TestCase {
 		$this->assertFalse(condition: $rbac);
 		$this->assertFalse(condition: $multitenancy);
 	}//end testABatchReadsTheTicketSchemaUnfiltered()
+
+	/**
+	 * Every ticket is visited once, and reading goes on while a batch comes back full.
+	 *
+	 * @return void
+	 */
+	public function testEveryTicketIsVisitedAcrossBatchesUntilOneIsShort(): void {
+		$pages = [
+			0  => array_map(static fn (int $n): array => ['id' => 't-' . $n], range(1, 50)),
+			50 => [['id' => 't-51'], ['id' => 't-52']],
+		];
+		$host  = $this->host(rows: static fn (int $offset): array => $pages[$offset]);
+
+		$seen = [];
+		$host->call(
+			'eachTicket',
+			static function (array $row) use (&$seen): void {
+				$seen[] = $row['id'];
+			}
+		);
+
+		$this->assertCount(expectedCount: 52, haystack: $seen);
+		$this->assertSame(expected: 't-1', actual: $seen[0]);
+		$this->assertSame(expected: 't-52', actual: $seen[51]);
+		$this->assertSame(
+			expected: [0, 50],
+			actual: array_map(static fn (array $call): int => $call[1]['offset'], $host->objects->calls)
+		);
+	}//end testEveryTicketIsVisitedAcrossBatchesUntilOneIsShort()
+
+	/**
+	 * A reading that fails ends the walk after one attempt, visiting nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableBatchEndsTheWalkWithoutVisits(): void {
+		$host = $this->host(rows: new RuntimeException('register down'));
+
+		$visits = 0;
+		$host->call(
+			'eachTicket',
+			static function (array $row) use (&$visits): void {
+				$visits++;
+			}
+		);
+
+		$this->assertSame(expected: 0, actual: $visits);
+		$this->assertCount(expectedCount: 1, haystack: $host->objects->calls);
+	}//end testAnUnreadableBatchEndsTheWalkWithoutVisits()
 
 	/**
 	 * A row the host cannot turn into an array is left out of the batch.

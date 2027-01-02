@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\NoteEventService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventTarget;
@@ -316,11 +317,8 @@ class NoteEventServiceTest extends TestCase {
 
 		$notificationService = $this->createMock(type: NotificationService::class);
 		$notificationService->expects($this->once())->method('notifyNoteAdded')->with(
-			entityType: 'lead',
-			entityTitle: 'Acme deal',
-			assigneeUserId: 'sales-rep-1',
-			objectId: 'lead-7',
-			author: 'alice'
+			new ObjectNotice(title: 'Acme deal', recipientId: 'sales-rep-1', objectId: 'lead-7', author: 'alice'),
+			'lead'
 		);
 
 		$user = $this->createMock(type: \OCP\IUser::class);

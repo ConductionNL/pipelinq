@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Service\Messaging\MessageContent;
 use OCA\Pipelinq\Service\Messaging\MessageRoute;
@@ -98,7 +99,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @param ContainerInterface $container DI container (OR services).
 	 * @param IAppConfig $appConfig App config.
-	 * @param ChannelProviderRepository $providerRepo Provider read-side.
+	 * @param ChannelProviderRepositoryInterface $providerRepo Provider read-side.
 	 * @param SmsAdapter $smsAdapter SMS adapter.
 	 * @param WhatsAppAdapter $whatsAppAdapter WhatsApp adapter.
 	 * @param ConsentService $consentService Consent gate + records.
@@ -107,7 +108,7 @@ class MessagingService implements MessagingServiceInterface {
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
-		private ChannelProviderRepository $providerRepo,
+		private ChannelProviderRepositoryInterface $providerRepo,
 		private SmsAdapter $smsAdapter,
 		private WhatsAppAdapter $whatsAppAdapter,
 		private ConsentService $consentService,

@@ -113,67 +113,49 @@ class NotificationService implements NotificationServiceInterface {
 	/**
 	 * Notify a user about a lead or request assignment.
 	 *
+	 * @param ObjectNotice $notice The title, recipient, object and author of the change.
 	 * @param string $entityType The entity type.
-	 * @param string $title The entity title.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function notifyAssignment(
-		string $entityType,
-		string $title,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
+	public function notifyAssignment(ObjectNotice $notice, string $entityType): void {
 		$this->notifyAbout(
 			subject: (self::ASSIGNMENT_SUBJECTS[$entityType] ?? 'lead_assigned'),
 			parameters: [
-				'title' => $title,
+				'title' => $notice->title,
 				'entityType' => $entityType,
-				'author' => $author,
+				'author' => $notice->author,
 			],
-			userId: $assigneeUserId,
+			userId: $notice->recipientId,
 			objectType: $entityType,
-			objectId: $objectId
+			objectId: $notice->objectId
 		);
 	}//end notifyAssignment()
 
 	/**
 	 * Notify a user about a task completion.
 	 *
-	 * @param string $title The task subject.
+	 * @param ObjectNotice $notice The title, recipient, object and author of the change.
 	 * @param string $resultText The completion result text.
-	 * @param string $userId The user to notify (typically the creator).
-	 * @param string $objectId The task object ID.
-	 * @param string $author The user who completed the task.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
 	#[Override]
-	public function notifyTaskCompleted(
-		string $title,
-		string $resultText,
-		string $userId,
-		string $objectId,
-		string $author,
-	): void {
+	public function notifyTaskCompleted(ObjectNotice $notice, string $resultText): void {
 		$this->notifyAbout(
 			subject: 'task_completed',
 			parameters: [
-				'title' => $title,
+				'title' => $notice->title,
 				'resultText' => $resultText,
-				'author' => $author,
+				'author' => $notice->author,
 			],
-			userId: $userId,
+			userId: $notice->recipientId,
 			objectType: 'task',
-			objectId: $objectId
+			objectId: $notice->objectId
 		);
 	}//end notifyTaskCompleted()
 
@@ -208,10 +190,7 @@ class NotificationService implements NotificationServiceInterface {
 	/**
 	 * Notify a user about a task reassignment.
 	 *
-	 * @param string $title The task subject.
-	 * @param string $assigneeUserId The new assignee user ID.
-	 * @param string $objectId The task object ID.
-	 * @param string $author The user who reassigned.
+	 * @param ObjectNotice $notice The title, recipient, object and author of the change.
 	 * @param string $deadline The task deadline.
 	 *
 	 * @return void
@@ -219,23 +198,17 @@ class NotificationService implements NotificationServiceInterface {
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
 	#[Override]
-	public function notifyTaskReassigned(
-		string $title,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-		string $deadline = '',
-	): void {
+	public function notifyTaskReassigned(ObjectNotice $notice, string $deadline = ''): void {
 		$this->notifyAbout(
 			subject: 'task_reassigned',
 			parameters: [
-				'title' => $title,
-				'author' => $author,
+				'title' => $notice->title,
+				'author' => $notice->author,
 				'deadline' => $deadline,
 			],
-			userId: $assigneeUserId,
+			userId: $notice->recipientId,
 			objectType: 'task',
-			objectId: $objectId
+			objectId: $notice->objectId
 		);
 	}//end notifyTaskReassigned()
 
@@ -272,99 +245,72 @@ class NotificationService implements NotificationServiceInterface {
 	/**
 	 * Notify a user about a lead stage change.
 	 *
-	 * @param string $title The entity title.
+	 * @param ObjectNotice $notice The title, recipient, object and author of the change.
 	 * @param string $newStage The new stage name.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function notifyStageChange(
-		string $title,
-		string $newStage,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
+	public function notifyStageChange(ObjectNotice $notice, string $newStage): void {
 		$this->notifyAbout(
 			subject: 'lead_stage_changed',
 			parameters: [
-				'title' => $title,
+				'title' => $notice->title,
 				'stage' => $newStage,
-				'author' => $author,
+				'author' => $notice->author,
 			],
-			userId: $assigneeUserId,
+			userId: $notice->recipientId,
 			objectType: 'lead',
-			objectId: $objectId
+			objectId: $notice->objectId
 		);
 	}//end notifyStageChange()
 
 	/**
 	 * Notify a user about a ticket status change.
 	 *
-	 * @param string $title The entity title.
+	 * @param ObjectNotice $notice The title, recipient, object and author of the change.
 	 * @param string $newStatus The new status name.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function notifyStatusChange(
-		string $title,
-		string $newStatus,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
+	public function notifyStatusChange(ObjectNotice $notice, string $newStatus): void {
 		$this->notifyAbout(
 			subject: 'ticket_status_changed',
 			parameters: [
-				'title' => $title,
+				'title' => $notice->title,
 				'status' => $newStatus,
-				'author' => $author,
+				'author' => $notice->author,
 			],
-			userId: $assigneeUserId,
+			userId: $notice->recipientId,
 			objectType: 'ticket',
-			objectId: $objectId
+			objectId: $notice->objectId
 		);
 	}//end notifyStatusChange()
 
 	/**
 	 * Notify a user about a new note on an entity.
 	 *
+	 * @param ObjectNotice $notice The title, recipient, object and author of the change.
 	 * @param string $entityType The entity type.
-	 * @param string $entityTitle The entity title.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function notifyNoteAdded(
-		string $entityType,
-		string $entityTitle,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
+	public function notifyNoteAdded(ObjectNotice $notice, string $entityType): void {
 		$this->notifyAbout(
 			subject: 'note_added',
 			parameters: [
-				'title' => $entityTitle,
+				'title' => $notice->title,
 				'entityType' => $entityType,
-				'author' => $author,
+				'author' => $notice->author,
 			],
-			userId: $assigneeUserId,
+			userId: $notice->recipientId,
 			objectType: $entityType,
-			objectId: $objectId
+			objectId: $notice->objectId
 		);
 	}//end notifyNoteAdded()
 

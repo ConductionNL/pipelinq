@@ -38,6 +38,61 @@ use RuntimeException;
 interface WebFormFinderInterface {
 
 	/**
+	 * The status a form takes submits in.
+	 *
+	 * @var string
+	 */
+	public const PUBLISHED = 'published';
+
+	/**
+	 * The published form a website names with its `source`, or null.
+	 *
+	 * @param string $key The form's key.
+	 *
+	 * @return array<string, mixed>|null The form body with its `id`, or null when none is published.
+	 *
+	 * @throws RuntimeException When the register or webForm schema is not configured.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 */
+	public function publishedByKey(string $key): ?array;
+
+	/**
+	 * Every published form on a key.
+	 *
+	 * @param string $key The form's key.
+	 *
+	 * @return array<int, array<string, mixed>> The forms, each with its `id`.
+	 *
+	 * @throws RuntimeException When the register or webForm schema is not configured.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 */
+	public function allPublishedByKey(string $key): array;
+
+	/**
+	 * Every published form, at most a fixed list limit.
+	 *
+	 * @return array<int, array<string, mixed>> The forms, each with its `id`.
+	 *
+	 * @throws RuntimeException When the register or webForm schema is not configured.
+	 *
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function allPublished(): array;
+
+	/**
+	 * The writes a form declares: its `writes`, or one write from `destination` and `mapping`.
+	 *
+	 * @param array<string, mixed> $form The form body.
+	 *
+	 * @return array<int, array<string, mixed>> The writes: `{ as, register, schema, mapping }`.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 */
+	public function writesOf(array $form): array;
+
+	/**
 	 * The published form bound to a Nextcloud Forms form, or null.
 	 *
 	 * @param int $formsFormId The Nextcloud Forms form id.

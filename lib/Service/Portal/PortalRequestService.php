@@ -384,14 +384,16 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 */
 	private function auditSubmitted(PortalActor $actor, string $requestId): void {
 		$this->audit->log(
-			$actor->accountId,
-			$actor->tenantId,
-			'request-submit',
-			'success',
-			[
-				'targetObjectType' => 'request',
-				'targetObjectId' => $requestId,
-			]
+			event: new PortalAuditEvent(
+				accountId: $actor->accountId,
+				tenantId: $actor->tenantId,
+				eventType: 'request-submit',
+				outcome: 'success',
+				details: [
+					'targetObjectType' => 'request',
+					'targetObjectId' => $requestId,
+				]
+			)
 		);
 	}//end auditSubmitted()
 
@@ -535,14 +537,16 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 */
 	private function auditReply(PortalActor $actor, string $requestId): void {
 		$this->audit->log(
-			$actor->accountId,
-			$actor->tenantId,
-			'request-reply',
-			'success',
-			[
-				'targetObjectType' => 'request',
-				'targetObjectId' => $requestId,
-			]
+			event: new PortalAuditEvent(
+				accountId: $actor->accountId,
+				tenantId: $actor->tenantId,
+				eventType: 'request-reply',
+				outcome: 'success',
+				details: [
+					'targetObjectType' => 'request',
+					'targetObjectId' => $requestId,
+				]
+			)
 		);
 	}//end auditReply()
 

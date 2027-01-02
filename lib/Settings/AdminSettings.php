@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Settings;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\IntegrationDetectorInterface;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
-use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SettingsReaderInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -45,14 +45,14 @@ class AdminSettings implements IDelegatedSettings {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param SettingsReaderInterface $settingsService The settings service.
 	 * @param IAppManager $appManager The app manager.
 	 * @param IInitialState $initialState The initial state service.
 	 * @param MenuStructureInterface $menuStructure How the stored structure settings read.
 	 * @param IntegrationDetectorInterface $integrations Detects Shillinq and XWiki for the read-only integrations card.
 	 */
 	public function __construct(
-		private SettingsServiceInterface $settingsService,
+		private SettingsReaderInterface $settingsService,
 		private IAppManager $appManager,
 		private IInitialState $initialState,
 		private MenuStructureInterface $menuStructure,
@@ -75,14 +75,10 @@ class AdminSettings implements IDelegatedSettings {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 
 		$this->initialState->provideInitialState('version', $version);
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::KEY,
-			$this->menuStructure->normalise(stored: (string)($config[MenuStructureInterface::KEY] ?? ''))
-		);
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::MODULES_KEY,
-			$this->menuStructure->normaliseModules(stored: (string)($config[MenuStructureInterface::MODULES_KEY] ?? ''))
-		);
+		$states = $this->menuStructure->statesFrom(read: static fn (string $key): string => (string)($config[$key] ?? ''));
+		foreach ($states as $key => $value) {
+			$this->initialState->provideInitialState($key, $value);
+		}
 
 		// Detected, never typed: the admin page shows what this instance has.
 		$this->initialState->provideInitialState('detected_integrations', $this->integrations->all());

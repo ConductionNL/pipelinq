@@ -36,6 +36,40 @@ namespace OCA\Pipelinq\Kernel\Contracts;
 interface TouchpointServiceInterface {
 
 	/**
+	 * The interaction kinds a touchpoint may carry.
+	 *
+	 * @var array<int, string>
+	 */
+	public const KINDS = ['click', 'visit', 'submit', 'reply', 'attend'];
+
+	/**
+	 * The contact schema a submission's touches are written on.
+	 */
+	public const CONTACT_SLUG = 'contact';
+
+	/**
+	 * The touchpoints of one campaign, oldest first.
+	 *
+	 * @param string $campaignId The campaign.
+	 *
+	 * @return array<int, array<string, mixed>> The touchpoints.
+	 *
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-attribution-is-computed-at-report-time-in-three-models
+	 */
+	public function forCampaign(string $campaignId): array;
+
+	/**
+	 * The canonical id of a touchpoint row.
+	 *
+	 * @param array<string, mixed>|null $touchpoint The touchpoint.
+	 *
+	 * @return string The id, or an empty string.
+	 *
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 */
+	public function idOf(?array $touchpoint): string;
+
+	/**
 	 * Append one touchpoint.
 	 *
 	 * @param array<string, mixed> $touchpoint The row: `campaignId`, `kind`,

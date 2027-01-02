@@ -126,7 +126,7 @@ class AcClient {
 	 */
 	private function autorisaties(array $source, array $client): ?array {
 		try {
-			$response = $this->api->callComponent(componentUrl: $source['ac'], method: 'GET', path: '/autorisaties', client: $client);
+			$response = $this->api->callComponent(request: new ZgwRequest(componentUrl: $source['ac'], method: 'GET', path: '/autorisaties'), client: $client);
 		} catch (Throwable $e) {
 			$this->logger->warning('ZGW AC: refreshScopes failed', ['endpoint' => $source['endpoint'], 'err' => $e->getMessage()]);
 			return null;

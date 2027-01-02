@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
+use OCA\Pipelinq\Service\Bsn\BsnHash;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use OCA\Pipelinq\Service\Support\OptOutPeriod;
 use OCA\Pipelinq\Util\InjectedObjectService;
@@ -46,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006
  *
- * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure,
+ * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of() is a pure,
  *  side-effect-free hashing utility shared across BSN-handling services; injecting
  *  it as a collaborator would not change behaviour.
  */
@@ -142,7 +143,7 @@ class OptOutService implements OptOutServiceInterface {
 
 		return $this->saveFlag(
 			object: [
-				'bsnHash' => BsnValidationService::hash($rawBsn),
+				'bsnHash' => BsnHash::of($rawBsn),
 				'type' => 'confidentiality-municipality',
 				'source' => 'BRP',
 				'effectiveDate' => (new OptOutPeriod())->today(),
@@ -171,7 +172,7 @@ class OptOutService implements OptOutServiceInterface {
 		?string $note = null,
 	): bool {
 		$object = [
-			'bsnHash' => BsnValidationService::hash($rawBsn),
+			'bsnHash' => BsnHash::of($rawBsn),
 			'type' => 'local-contact-opt-out',
 			'source' => 'local',
 			'effectiveDate' => (new OptOutPeriod())->today(),

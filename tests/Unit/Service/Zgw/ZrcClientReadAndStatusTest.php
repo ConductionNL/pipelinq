@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwException;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCA\Pipelinq\Service\Zgw\ZrcClient;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -119,7 +120,7 @@ class ZrcClientReadAndStatusTest extends TestCase {
 		$this->clientResolves();
 		$this->api->expects(self::once())
 			->method('callComponent')
-			->with(self::ZAAK_URL, 'GET', '', $this->client)
+			->with(new ZgwRequest(componentUrl: self::ZAAK_URL, method: 'GET', path: ''), $this->client)
 			->willReturn(['status' => 200, 'headers' => ['etag' => 'W/"7"'], 'body' => ['url' => self::ZAAK_URL]]);
 
 		$saved = [];
@@ -229,11 +230,13 @@ class ZrcClientReadAndStatusTest extends TestCase {
 		$this->api->expects(self::once())
 			->method('callComponent')
 			->with(
-				self::ZRC,
-				'POST',
-				'/statussen',
-				$this->client,
-				['zaak' => self::ZAAK_URL, 'statustype' => 'st-1', 'datumStatusGezet' => '2026-01-01T00:00:00Z']
+				new ZgwRequest(
+					componentUrl: self::ZRC,
+					method: 'POST',
+					path: '/statussen',
+					body: ['zaak' => self::ZAAK_URL, 'statustype' => 'st-1', 'datumStatusGezet' => '2026-01-01T00:00:00Z']
+				),
+				$this->client
 			)
 			->willReturn(['status' => 201, 'headers' => ['location' => self::ZRC . '/statussen/9'], 'body' => ['url' => 'ignored']]);
 
@@ -255,8 +258,8 @@ class ZrcClientReadAndStatusTest extends TestCase {
 		$this->clientResolves();
 		$bodies = [];
 		$this->api->method('callComponent')->willReturnCallback(
-			static function (string $c, string $m, string $p, array $cl, ?array $body) use (&$bodies): array {
-				$bodies[] = $body;
+			static function (ZgwRequest $request, array $cl) use (&$bodies): array {
+				$bodies[] = $request->body;
 				if (count($bodies) === 1) {
 					return ['status' => 201, 'headers' => [], 'body' => ['url' => 'https://zrc/statussen/body']];
 				}
@@ -296,7 +299,7 @@ class ZrcClientReadAndStatusTest extends TestCase {
 		$statusUrl = self::ZRC . '/statussen/3';
 		$this->api->expects(self::once())
 			->method('callComponent')
-			->with($statusUrl, 'GET', '', $this->client)
+			->with(new ZgwRequest(componentUrl: $statusUrl, method: 'GET', path: ''), $this->client)
 			->willReturn(['status' => 200, 'headers' => [], 'body' => ['url' => $statusUrl, 'statustype' => 'st-2']]);
 
 		self::assertSame(['url' => $statusUrl, 'statustype' => 'st-2'], $this->zrc()->getStatus($this->endpoint, $statusUrl));

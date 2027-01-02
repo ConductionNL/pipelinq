@@ -140,16 +140,18 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 */
 	private function auditGrant(array $record, ?string $delegationId): void {
 		$this->audit->log(
-			$record['granterAccountId'],
-			$record['tenantId'],
-			'delegation-grant',
-			'success',
-			[
-				'targetObjectType' => 'portalDelegation',
-				'targetObjectId' => $delegationId,
-				'granteeEmail' => $record['granteeEmail'],
-				'scopes' => $record['scopes'],
-			]
+			event: new PortalAuditEvent(
+				accountId: $record['granterAccountId'],
+				tenantId: $record['tenantId'],
+				eventType: 'delegation-grant',
+				outcome: 'success',
+				details: [
+					'targetObjectType' => 'portalDelegation',
+					'targetObjectId' => $delegationId,
+					'granteeEmail' => $record['granteeEmail'],
+					'scopes' => $record['scopes'],
+				]
+			)
 		);
 	}//end auditGrant()
 
@@ -255,14 +257,16 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 */
 	private function auditRevoke(string $delegationId, array $owner): void {
 		$this->audit->log(
-			$owner['granterAccountId'],
-			$owner['tenantId'],
-			'delegation-revoke',
-			'success',
-			[
-				'targetObjectType' => 'portalDelegation',
-				'targetObjectId' => $delegationId,
-			]
+			event: new PortalAuditEvent(
+				accountId: $owner['granterAccountId'],
+				tenantId: $owner['tenantId'],
+				eventType: 'delegation-revoke',
+				outcome: 'success',
+				details: [
+					'targetObjectType' => 'portalDelegation',
+					'targetObjectId' => $delegationId,
+				]
+			)
 		);
 	}//end auditRevoke()
 

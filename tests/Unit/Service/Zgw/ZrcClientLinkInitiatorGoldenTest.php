@@ -34,6 +34,7 @@ use OCA\Pipelinq\Service\Zgw\RolType;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwException;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCA\Pipelinq\Service\Zgw\ZrcClient;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -132,9 +133,17 @@ class ZrcClientLinkInitiatorGoldenTest extends TestCase {
 		$calls = [];
 		$api = $this->createMock(ZgwApiClient::class);
 		$api->method('callComponent')->willReturnCallback(
-			static function (string $componentUrl, string $method, string $path, array $client, ?array $body = null, array $extraHeaders = [], array $query = []) use (&$calls, $getAnswer, $postAnswer): array {
-				$calls[] = compact('componentUrl', 'method', 'path', 'client', 'body', 'extraHeaders', 'query');
-				if ($method === 'GET') {
+			static function (ZgwRequest $request, array $client) use (&$calls, $getAnswer, $postAnswer): array {
+				$calls[] = [
+					'componentUrl' => $request->componentUrl,
+					'method' => $request->method,
+					'path' => $request->path,
+					'client' => $client,
+					'body' => $request->body,
+					'extraHeaders' => $request->extraHeaders,
+					'query' => $request->query,
+				];
+				if ($request->method === 'GET') {
 					if ($getAnswer instanceof RuntimeException) {
 						throw $getAnswer;
 					}

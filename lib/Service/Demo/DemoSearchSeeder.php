@@ -209,7 +209,7 @@ class DemoSearchSeeder {
 	 */
 	private function isDemoTarget(array $target, string $property): bool {
 		return (string)($target['property'] ?? '') === $property
-			&& str_starts_with((string)($target['notes'] ?? ''), DemoSeedValues::DEMO_PREFIX) === true;
+			&& str_starts_with((string)($target['notes'] ?? ''), DemoSeedMarker::PREFIX) === true;
 	}//end isDemoTarget()
 
 	/**

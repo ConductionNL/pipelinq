@@ -44,4 +44,34 @@ interface ChannelProviderRepositoryInterface {
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
 	public function findById(string $id): ?array;
+	/**
+	 * Every active provider of the given kind, sorted by priority.
+	 *
+	 * @param string $kind `whatsapp-cloud-api` / `whatsapp-bsp` / `sms`.
+	 *
+	 * @return array<int, array<string, mixed>> Provider rows.
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 */
+	public function listActive(string $kind): array;
+
+	/**
+	 * Load one provider row by id as the system, for a signed inbound webhook.
+	 *
+	 * @param string $id Provider UUID / slug.
+	 *
+	 * @return array<string, mixed>|null Row or null.
+	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
+	 */
+	public function findByIdForWebhook(string $id): ?array;
+
+	/**
+	 * First active row matching kind + vendor.
+	 *
+	 * @param string $kind   Provider kind.
+	 * @param string $vendor Vendor key (twilio / messagebird / ...).
+	 *
+	 * @return array<string, mixed>|null Row or null.
+	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
+	 */
+	public function findByVendor(string $kind, string $vendor): ?array;
 }//end interface

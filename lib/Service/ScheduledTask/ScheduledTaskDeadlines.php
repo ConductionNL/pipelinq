@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Service\ScheduledTask;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -106,11 +107,13 @@ class ScheduledTaskDeadlines {
 
 		try {
 			$this->notificationService->notifyAssignment(
-				entityType: 'task',
-				title: (string)($task['subject'] ?? 'Scheduled task'),
-				assigneeUserId: (string)$assignee,
-				objectId: (string)($task['id'] ?? ''),
-				author: 'system'
+				notice: new ObjectNotice(
+					title: (string)($task['subject'] ?? 'Scheduled task'),
+					recipientId: (string)$assignee,
+					objectId: (string)($task['id'] ?? ''),
+					author: 'system'
+				),
+				entityType: 'task'
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

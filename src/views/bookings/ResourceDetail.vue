@@ -270,7 +270,7 @@ import {
 	CnTabs,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
@@ -283,6 +283,11 @@ import ResourceForm from './ResourceForm.vue'
 import { useLiveDetailObject } from '../../composables/useLiveDetailObject.js'
 import { weekLoadOf } from '../../services/bookingFigures.js'
 import { useObjectStore } from '../../store/modules/object.js'
+import {
+	loadEditSchema,
+	saveEditedObject,
+	saveNewObject,
+} from '../../utils/bookingObjectActions.js'
 import { vacationsError, workingHoursError } from '../../utils/resourceValidation.js'
 
 export default {
@@ -718,12 +723,12 @@ export default {
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		async openEditDialog() {
-			await this.objectStore.fetchSchema('appointmentResource')
-			if (!this.resourceSchema) {
-				showError(t('pipelinq', 'Could not load the resource form.'))
-				return
-			}
-			this.showEditDialog = true
+			this.showEditDialog = await loadEditSchema({
+				objectStore: this.objectStore,
+				objectType: 'appointmentResource',
+				schema: () => this.resourceSchema,
+				failure: t('pipelinq', 'Could not load the resource form.'),
+			})
 		},
 
 		/**
@@ -751,48 +756,39 @@ export default {
 				return
 			}
 
-			const saved = await this.objectStore.saveObject('appointmentResource', {
-				...formData,
+			await saveEditedObject({
+				objectStore: this.objectStore,
+				objectType: 'appointmentResource',
 				id: this.resourceId,
-				workingHours: (formData.workingHours || []).map((r) => ({
-					day: r.day,
-					openTime: r.openTime,
-					closeTime: r.closeTime,
-				})),
-				vacations: (formData.vacations || []).map((r) => ({
-					startDate: r.startDate,
-					endDate: r.endDate,
-					label: r.label || '',
-				})),
+				data: {
+					...formData,
+					workingHours: (formData.workingHours || []).map((r) => ({
+						day: r.day,
+						openTime: r.openTime,
+						closeTime: r.closeTime,
+					})),
+					vacations: (formData.vacations || []).map((r) => ({
+						startDate: r.startDate,
+						endDate: r.endDate,
+						label: r.label || '',
+					})),
+				},
+				dialog,
+				failure: t('pipelinq', 'Failed to save resource.'),
 			})
-			if (!saved) {
-				const error = this.objectStore.getError?.('appointmentResource')
-				dialog?.setResult({
-					error:
-						error?.message || t('pipelinq', 'Failed to save resource.'),
-				})
-				return
-			}
-			dialog?.setResult({ success: true })
-			await this.objectStore.fetchObject(
-				'appointmentResource',
-				this.resourceId,
-			)
 		},
 
 		async onFormSave(formData) {
-			const saved = await this.objectStore.saveObject(
-				'appointmentResource',
-				formData,
-			)
+			const saved = await saveNewObject({
+				objectStore: this.objectStore,
+				objectType: 'appointmentResource',
+				data: formData,
+				failure: t('pipelinq', 'Failed to save resource.'),
+				success: t('pipelinq', 'Resource saved.'),
+			})
 			if (!saved) {
-				const error = this.objectStore.getError?.('appointmentResource')
-				showError(
-					error?.message || t('pipelinq', 'Failed to save resource.'),
-				)
 				return
 			}
-			showSuccess(t('pipelinq', 'Resource saved.'))
 			this.$router.push({
 				name: 'ResourceDetail',
 				params: { id: saved.id },

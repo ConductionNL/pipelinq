@@ -100,10 +100,27 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function requestAvailability(string $id = ''): JSONResponse {
-		// This controller already authorises per object further down via
-		// accessPolicy->mayAccess(); these two entry points reach the handoff
-		// surface before any object is resolved, so the privileged-group half
-		// of the same policy is the check available here.
+		$request = $this->requestOrRefusal(id: $id);
+		if ($request instanceof JSONResponse) {
+			return $request;
+		}
+
+		return new JSONResponse($this->availability(request: $request));
+	}//end requestAvailability()
+
+	/**
+	 * The request ticket, or the refusal that answers for it.
+	 *
+	 * This controller authorises per object further down via
+	 * accessPolicy->mayAccess(); the request entry points reach the handoff
+	 * surface before any object is resolved, so the privileged-group half of the
+	 * same policy is the check available here.
+	 *
+	 * @param string $id The request ticket id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The ticket, or a 401, 403 or 404.
+	 */
+	private function requestOrRefusal(string $id): array|JSONResponse {
 		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
 		if ($refusal !== null) {
 			return $refusal;
@@ -114,8 +131,36 @@ class SemanticHandoffController extends Controller {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse($this->availability(request: $request));
-	}//end requestAvailability()
+		return $request;
+	}//end requestOrRefusal()
+
+	/**
+	 * The acting user and the contract they may act on, or the refusal that answers for it.
+	 *
+	 * Authorizes BEFORE any status gate: a stranger must not be able to
+	 * distinguish "not yours" from "not active" on someone else's contract.
+	 *
+	 * @param string $id The contract id.
+	 *
+	 * @return array{uid: string, contract: array<string, mixed>}|JSONResponse The actor and contract, or a 401, 403 or 404.
+	 */
+	private function contractActorOrRefusal(string $id): array|JSONResponse {
+		$uid = $this->privilege->actingUserId();
+		if ($uid === '') {
+			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$contract = $this->handover->loadContract(id: $id);
+		if ($contract === null) {
+			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
+			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return ['uid' => $uid, 'contract' => $contract];
+	}//end contractActorOrRefusal()
 
 	/**
 	 * Whether a request can become a case, and where the case types and the portal name come from.
@@ -169,18 +214,9 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function convertRequestToCase(string $id = ''): JSONResponse {
-		// This controller already authorises per object further down via
-		// accessPolicy->mayAccess(); these two entry points reach the handoff
-		// surface before any object is resolved, so the privileged-group half
-		// of the same policy is the check available here.
-		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$request = $this->handover->loadRequestTicket(id: $id);
-		if ($request === null) {
-			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
+		$request = $this->requestOrRefusal(id: $id);
+		if ($request instanceof JSONResponse) {
+			return $request;
 		}
 
 		$result = $this->handover->convert(
@@ -210,19 +246,12 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function contractAvailability(string $id = ''): JSONResponse {
-		$uid = $this->privilege->actingUserId();
-		if ($uid === '') {
-			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		$actor = $this->contractActorOrRefusal(id: $id);
+		if ($actor instanceof JSONResponse) {
+			return $actor;
 		}
 
-		$contract = $this->handover->loadContract(id: $id);
-		if ($contract === null) {
-			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
+		['uid' => $uid, 'contract' => $contract] = $actor;
 
 		$available = $this->handoffService->hasImplementer(kindUri: SemanticHandover::KIND_INVOICE);
 		$status = (string)($contract['status'] ?? '');
@@ -247,21 +276,12 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function sendContractToInvoicing(string $id = ''): JSONResponse {
-		$uid = $this->privilege->actingUserId();
-		if ($uid === '') {
-			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		$actor = $this->contractActorOrRefusal(id: $id);
+		if ($actor instanceof JSONResponse) {
+			return $actor;
 		}
 
-		$contract = $this->handover->loadContract(id: $id);
-		if ($contract === null) {
-			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
-		}
-
-		// Authorize BEFORE the status gate: a stranger must not be able to
-		// distinguish "not yours" from "not active" on someone else's contract.
-		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
+		['uid' => $uid, 'contract' => $contract] = $actor;
 
 		$result = $this->handover->invoice(id: $id, uid: $uid, contract: $contract);
 

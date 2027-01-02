@@ -76,7 +76,7 @@ describe('the section ids', () => {
 		for (const [cnSectionContext, id] of hosts) {
 			const expected = id.startsWith('a') ? '' : id
 			expect(
-				sections.satisfaction.computed.resolvedId.call({
+				sections.satisfaction.mixins[0].computed.resolvedId.call({
 					clientId: '',
 					cnSectionContext,
 				}),
@@ -89,7 +89,7 @@ describe('the section ids', () => {
 			).toBe(expected)
 		}
 		expect(
-			sections.satisfaction.computed.resolvedId.call({
+			sections.satisfaction.mixins[0].computed.resolvedId.call({
 				clientId: 'c',
 				cnSectionContext: { objectId: 'o' },
 			}),

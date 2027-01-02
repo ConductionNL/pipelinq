@@ -42,28 +42,28 @@ class ClientIdentifierChecks {
 	 *
 	 * @var string
 	 */
-	public const STATUS_UNCHECKED = 'unchecked';
+	public const STATUS_UNCHECKED = ClientIdentifierStatus::UNCHECKED;
 
 	/**
 	 * The register knows the number.
 	 *
 	 * @var string
 	 */
-	public const STATUS_VALID = 'valid';
+	public const STATUS_VALID = ClientIdentifierStatus::VALID;
 
 	/**
 	 * The register does not know the number.
 	 *
 	 * @var string
 	 */
-	public const STATUS_INVALID = 'invalid';
+	public const STATUS_INVALID = ClientIdentifierStatus::INVALID;
 
 	/**
 	 * The register could not be reached.
 	 *
 	 * @var string
 	 */
-	public const STATUS_UNAVAILABLE = 'unavailable';
+	public const STATUS_UNAVAILABLE = ClientIdentifierStatus::UNAVAILABLE;
 
 	/**
 	 * The source a KvK check names.

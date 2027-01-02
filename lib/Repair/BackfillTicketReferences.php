@@ -30,12 +30,9 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Kernel\Contracts\TicketLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketReferenceSequenceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
-use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCA\Pipelinq\Repair\Support\TicketBackfillStep;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -49,16 +46,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee/tasks.md#task-3.1
  */
-class BackfillTicketReferences implements IRepairStep {
-	use FirstAdminUser;
-	use TicketBackfillRows;
-	use JsonSerializableToArray;
-
-	/**
-	 * Tickets read per batch.
-	 */
-	public const BATCH_SIZE = 500;
-
+class BackfillTicketReferences extends TicketBackfillStep {
 	/**
 	 * Constructor.
 	 *
@@ -68,11 +56,12 @@ class BackfillTicketReferences implements IRepairStep {
 	 * @param LoggerInterface                  $logger        PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketServiceInterface $ticketService,
+		TicketServiceInterface $ticketService,
 		private readonly TicketReferenceSequenceInterface $sequence,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		IGroupManager $groupManager,
+		LoggerInterface $logger,
 	) {
+		parent::__construct(ticketService: $ticketService, groupManager: $groupManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -103,17 +92,12 @@ class BackfillTicketReferences implements IRepairStep {
 			return;
 		}
 
-		$tally  = ['numbered' => 0, 'unchanged' => 0, 'failed' => 0];
-		$offset = 0;
-		do {
-			$rows = $this->batch(offset: $offset);
-			$read = count($rows);
-			foreach ($rows as $row) {
+		$tally = ['numbered' => 0, 'unchanged' => 0, 'failed' => 0];
+		$this->eachTicket(
+			visit: function (array $row) use (&$tally): void {
 				$tally[$this->backfill(row: $row)]++;
 			}
-
-			$offset += self::BATCH_SIZE;
-		} while ($read === self::BATCH_SIZE);
+		);
 
 		$output->info(
 			sprintf(

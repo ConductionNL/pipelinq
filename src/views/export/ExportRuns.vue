@@ -10,14 +10,7 @@
 				t('pipelinq', 'History of scheduled and manual export runs')
 			"
 			:pageTabs="pageTabs"
-			:schema="schema"
-			:objects="objects"
-			:pagination="pagination"
-			:loading="loading"
-			:refreshing="refreshing"
-			:sortKey="sortKey"
-			:sortOrder="sortOrder"
-			:includeColumns="visibleColumns"
+			v-bind="listBindings"
 			:emptyTitle="t('pipelinq', 'No export runs yet')"
 			:showAdd="false"
 			rowClickToView
@@ -40,7 +33,7 @@
 </template>
 
 <script>
-import { CnIndexPage, openRowTarget } from '@conduction/nextcloud-vue'
+import { CnIndexPage } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton } from '@nextcloud/vue'
 import { exportApi } from '../../services/exportApi.js'
@@ -98,11 +91,7 @@ export default {
 		 * @spec exclude row navigation to the run's detail page; no requirement covers the export run list
 		 */
 		openRun(row, event) {
-			openRowTarget(
-				event,
-				{ name: 'ExportRunDetail', params: { id: row.id } },
-				this.$router,
-			)
+			this.openRowRoute('ExportRunDetail', row, event)
 		},
 
 		/**
@@ -111,16 +100,15 @@ export default {
 		 * @param {object} row The run row.
 		 */
 		async retry(row) {
-			this.busyId = row.id
-			try {
-				await exportApi.retryRun(row.id)
-				showSuccess(this.t('pipelinq', 'A new run has been queued'))
-				await this.refresh()
-			} catch (e) {
-				showError(e.message || this.t('pipelinq', 'Could not retry the run'))
-			} finally {
-				this.busyId = null
-			}
+			await this.runRowAction(row, async () => {
+				try {
+					await exportApi.retryRun(row.id)
+					showSuccess(this.t('pipelinq', 'A new run has been queued'))
+					await this.refresh()
+				} catch (e) {
+					showError(e.message || this.t('pipelinq', 'Could not retry the run'))
+				}
+			})
 		},
 	},
 }

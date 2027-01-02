@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCA\Pipelinq\Service\ObjectEventTarget;
@@ -54,7 +55,7 @@ class ObjectEventDispatcherCoverageTest extends TestCase {
 		$activity = $this->createMock(type: ActivityService::class);
 		$activity->expects($this->once())->method('publishAssigned')->with(new ObjectEventTarget(title: 'Big deal', objectId: 'obj-1', assignee: 'fatma', entityType: 'lead'));
 		$notify = $this->createMock(type: NotificationService::class);
-		$notify->expects($this->once())->method('notifyAssignment')->with('lead', 'Big deal', 'fatma', 'obj-1', $author);
+		$notify->expects($this->once())->method('notifyAssignment')->with(new ObjectNotice(title: 'Big deal', recipientId: 'fatma', objectId: 'obj-1', author: $author), 'lead');
 
 		(new ObjectEventDispatcher($notify, $activity, $session))->dispatchAssigneeChange('lead', 'Big deal', 'obj-1', 'fatma');
 	}//end runAssigneeChange()

@@ -55,21 +55,21 @@ class WorkScope {
 	 *
 	 * @var string
 	 */
-	public const MINE = 'mine';
+	public const MINE = WorkScopeName::MINE;
 
 	/**
 	 * The work of the user's team.
 	 *
 	 * @var string
 	 */
-	public const TEAM = 'team';
+	public const TEAM = WorkScopeName::TEAM;
 
 	/**
 	 * Everyone's work.
 	 *
 	 * @var string
 	 */
-	public const ORGANISATION = 'organisation';
+	public const ORGANISATION = WorkScopeName::ORGANISATION;
 
 	/**
 	 * The app setting naming the team manager groups.

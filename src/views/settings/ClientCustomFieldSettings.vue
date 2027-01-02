@@ -153,6 +153,7 @@ import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import AdminDeleteConfirm from '../../components/admin/AdminDeleteConfirm.vue'
 import RowEditDeleteButtons from '../../components/admin/RowEditDeleteButtons.vue'
+import adminEditListMixin from '../../mixins/adminEditListMixin.js'
 import {
 	FIELD_TYPES,
 	fieldProblem,
@@ -180,16 +181,12 @@ export default {
 		RowEditDeleteButtons,
 	},
 
+	mixins: [adminEditListMixin],
+
 	data() {
 		return {
 			fields: [],
 			form: formOf(null),
-			editing: null,
-			removing: null,
-			loading: true,
-			saving: false,
-			message: '',
-			error: '',
 		}
 	},
 

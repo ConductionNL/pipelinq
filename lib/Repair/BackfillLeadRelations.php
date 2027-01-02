@@ -42,12 +42,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
-use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
+use OCA\Pipelinq\Repair\Support\SchemaBackfillHost;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Service\LeadStagePlacer;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -63,18 +60,8 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
  */
 class BackfillLeadRelations implements IRepairStep {
-	use ResolvesRegister;
+	use SchemaBackfillHost;
 	use \OCA\Pipelinq\Service\Support\LeadBackfillSave;
-	use ReadsSchemaRows;
-	use ResolvesObjectService;
-	use FirstAdminUser;
-
-	/**
-	 * Upper bound on rows fetched per schema.
-	 *
-	 * @var int
-	 */
-	private const BATCH_LIMIT = 10000;
 
 	/**
 	 * Constructor.
@@ -182,23 +169,21 @@ class BackfillLeadRelations implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$pipelineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 
-		if ($register === '' || $leadSchema === '') {
-			$output->info('BackfillLeadRelations: pipelinq register or lead schema not configured, skipping');
+		$run = $this->openBackfill(
+			output: $output,
+			skipMessage: 'BackfillLeadRelations: pipelinq register or lead schema not configured, skipping',
+			configured: $leadSchema !== ''
+		);
+		if ($run === null) {
 			return;
 		}
 
-		$objectService = $this->objectServiceFor(output: $output);
-		if ($objectService === null) {
-			return;
-		}
-
-		$context = ['register' => $register, 'schema' => $leadSchema];
+		$context = ['register' => $run['register'], 'schema' => $leadSchema];
 		$this->backfillAll(
-			store: ['objectService' => $objectService, 'context' => $context, 'pipelineSchema' => $pipelineSchema],
+			store: ['objectService' => $run['objectService'], 'context' => $context, 'pipelineSchema' => $pipelineSchema],
 			output: $output
 		);
 	}//end run()

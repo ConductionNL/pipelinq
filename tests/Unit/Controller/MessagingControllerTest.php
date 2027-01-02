@@ -34,6 +34,7 @@ use OCA\Pipelinq\Service\MessagingService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\NextcloudDispatch;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
@@ -98,6 +99,18 @@ class MessagingControllerTest extends TestCase {
 		$this->params = $params;
 		return NextcloudDispatch::call(controller: $this->controller, method: 'send', params: $params);
 	}//end send()
+
+	/**
+	 * Call consent() with the given request parameters.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return JSONResponse
+	 */
+	private function consent(array $params): JSONResponse {
+		$this->params = $params;
+		return $this->controller->consent();
+	}//end consent()
 
 	/**
 	 * Stub the session to return a user with the given uid.
@@ -201,7 +214,7 @@ class MessagingControllerTest extends TestCase {
 	 */
 	public function testConsentRequiresEvidenceAndLegalBasis(): void {
 		$this->signIn('agent-1');
-		$response = $this->controller->consent(contactId: 'c1', channel: 'whatsapp', action: 'opt-in');
+		$response = $this->consent(params: ['contactId' => 'c1', 'channel' => 'whatsapp', 'action' => 'opt-in']);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testConsentRequiresEvidenceAndLegalBasis()
 
@@ -216,13 +229,15 @@ class MessagingControllerTest extends TestCase {
 		$this->consentService->expects($this->once())->method('recordOptIn');
 		$this->consentService->method('latestState')->willReturn('opted-in');
 
-		$response = $this->controller->consent(
-			contactId: 'c1',
-			channel: 'whatsapp',
-			action: 'opt-in',
-			source: 'manual',
-			evidence: 'customer confirmed by phone',
-			legalBasis: 'consent'
+		$response = $this->consent(
+			params: [
+				'contactId' => 'c1',
+				'channel' => 'whatsapp',
+				'action' => 'opt-in',
+				'source' => 'manual',
+				'evidence' => 'customer confirmed by phone',
+				'legalBasis' => 'consent',
+			]
 		);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
@@ -514,7 +529,7 @@ class MessagingControllerTest extends TestCase {
 		$this->consentService->expects($this->never())->method('recordOptIn');
 		$this->consentService->expects($this->never())->method('recordOptOut');
 
-		$response = $this->controller->consent(contactId: 'c1', channel: 'sms', action: 'opt-in', evidence: 'call', legalBasis: 'consent');
+		$response = $this->consent(params: ['contactId' => 'c1', 'channel' => 'sms', 'action' => 'opt-in', 'evidence' => 'call', 'legalBasis' => 'consent']);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testConsentForAnUnreadableContactIsNotFound()
@@ -528,7 +543,7 @@ class MessagingControllerTest extends TestCase {
 		$this->signIn('agent-1');
 		$this->messagingService->expects($this->never())->method('loadContact');
 
-		$response = $this->controller->consent(contactId: 'c1', channel: 'sms', action: 'maybe', evidence: 'call', legalBasis: 'consent');
+		$response = $this->consent(params: ['contactId' => 'c1', 'channel' => 'sms', 'action' => 'maybe', 'evidence' => 'call', 'legalBasis' => 'consent']);
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['status' => 'invalid-action'], $response->getData());
@@ -547,13 +562,15 @@ class MessagingControllerTest extends TestCase {
 			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo('c1'))->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('letter'))->evaluate(($grounds['source']), '', true) && ($this->equalTo('signed form (recorded by agent-1)'))->evaluate(($grounds['evidence']), '', true) && ($this->equalTo('consent'))->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)));
 		$this->consentService->method('latestState')->willReturn('opted-out');
 
-		$response = $this->controller->consent(
-			contactId: 'c1',
-			channel: 'sms',
-			action: 'opt-out',
-			source: 'letter',
-			evidence: 'signed form',
-			legalBasis: 'consent'
+		$response = $this->consent(
+			params: [
+				'contactId' => 'c1',
+				'channel' => 'sms',
+				'action' => 'opt-out',
+				'source' => 'letter',
+				'evidence' => 'signed form',
+				'legalBasis' => 'consent',
+			]
 		);
 
 		$this->assertSame(['status' => 'recorded', 'state' => 'opted-out'], $response->getData());

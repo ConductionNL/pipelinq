@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\PosCart\PosCartObjects;
 use OCA\Pipelinq\Service\PosCart\PosLinePricer;
 use OCA\Pipelinq\Service\PosTransactionService;
 use OCA\Pipelinq\Service\ProductCatalogService;
+use OCA\Pipelinq\Service\QuoteLine;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -56,18 +57,17 @@ class PosTierPricedLineTest extends TestCase {
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 
-		return $catalogue->resolveEffectivePrice(
-			[
-				'unitPrice'  => 5.49,
-				'vatClass'   => 'zero',
-				'priceTiers' => [
-					['minQuantity' => 1, 'unitPrice' => 5.49, 'label' => 'Losse verpakking'],
-					['minQuantity' => 5, 'unitPrice' => 4.75, 'label' => 'Doos'],
-					['minQuantity' => 10, 'unitPrice' => 4.25, 'label' => 'Pallet'],
-				],
+		$product = [
+			'unitPrice'  => 5.49,
+			'vatClass'   => 'zero',
+			'priceTiers' => [
+				['minQuantity' => 1, 'unitPrice' => 5.49, 'label' => 'Losse verpakking'],
+				['minQuantity' => 5, 'unitPrice' => 4.75, 'label' => 'Doos'],
+				['minQuantity' => 10, 'unitPrice' => 4.25, 'label' => 'Pallet'],
 			],
-			$quantity
-		);
+		];
+
+		return $catalogue->resolveEffectivePrice(new QuoteLine(product: $product, quantity: $quantity, variantSku: null, currency: null));
 	}//end resolved()
 
 	/**

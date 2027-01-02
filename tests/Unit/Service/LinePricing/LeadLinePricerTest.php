@@ -16,6 +16,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LinePricing;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
 use OCA\Pipelinq\Service\LinePricing\LeadLinePricer;
+use OCA\Pipelinq\Service\QuoteLine;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -75,7 +76,7 @@ class LeadLinePricerTest extends TestCase {
 	 * @return callable
 	 */
 	private function ownOrClientPrice(array $own, array $forClient): callable {
-		return static function (array $product, float $quantity, ?string $variantSku=null, ?array $client=null) use ($own, $forClient): array {
+		return static function (QuoteLine $line, ?array $client=null) use ($own, $forClient): array {
 			if ($client === null) {
 				return $own;
 			}
@@ -91,13 +92,7 @@ class LeadLinePricerTest extends TestCase {
 	 */
 	public function testANewLineWithoutAPriceIsPricedForTheLeadsClientAndCurrency(): void {
 		$this->catalog->expects($this->once())->method('resolveEffectivePrice')
-			->with(
-				$this->objects['product_schema']['p-1'],
-				2.0,
-				'V-1',
-				$this->objects['client_schema']['c-1'],
-				'EUR'
-			)
+			->with($this->equalTo(new QuoteLine(product: $this->objects['product_schema']['p-1'], quantity: 2.0, variantSku: 'V-1', currency: 'EUR')), $this->objects['client_schema']['c-1'])
 			->willReturn(['unitPrice' => 95.0, 'source' => 'price-list', 'priceListId' => 'pl-1', 'priceListTitle' => 'Overheid 2027']);
 
 		$figures = $this->pricer()->figures(line: ['lead' => 'l-1', 'product' => 'p-1', 'quantity' => 2, 'variantSku' => 'V-1'], old: null);
@@ -112,7 +107,7 @@ class LeadLinePricerTest extends TestCase {
 	 */
 	public function testALeadWithoutAClientGetsTheProductsOwnPrice(): void {
 		$this->catalog->expects($this->once())->method('resolveEffectivePrice')
-			->with($this->objects['product_schema']['p-1'], 1.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $this->objects['product_schema']['p-1'], quantity: 1.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 120.0, 'source' => 'base']);
 
 		$figures = $this->pricer()->figures(line: ['lead' => 'l-2', 'product' => 'p-1', 'unitPrice' => ''], old: null);
@@ -127,7 +122,7 @@ class LeadLinePricerTest extends TestCase {
 	 */
 	public function testANewLineWithATypedPriceIsMarkedAsSetByHand(): void {
 		$this->catalog->expects($this->once())->method('resolveEffectivePrice')
-			->with($this->objects['product_schema']['p-1'], 1.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $this->objects['product_schema']['p-1'], quantity: 1.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 120.0, 'source' => 'base']);
 
 		$figures = $this->pricer()->figures(line: ['lead' => 'l-1', 'product' => 'p-1', 'quantity' => 1, 'unitPrice' => 88], old: null);
@@ -169,7 +164,10 @@ class LeadLinePricerTest extends TestCase {
 	 */
 	public function testAQuantityChangeRepricesAServerPricedLine(): void {
 		$this->catalog->expects($this->once())->method('resolveEffectivePrice')
-			->with($this->anything(), 10.0, null, $this->anything(), 'EUR')
+			->with(
+				$this->callback(static fn (QuoteLine $line): bool => $line->quantity === 10.0 && $line->variantSku === null && $line->currency === 'EUR'),
+				$this->anything()
+			)
 			->willReturn(['unitPrice' => 90.0, 'source' => 'price-list', 'priceListTitle' => 'Overheid 2027']);
 		$old = ['lead' => 'l-1', 'product' => 'p-1', 'quantity' => 1, 'unitPrice' => 95, 'priceSource' => 'price-list'];
 
@@ -244,7 +242,7 @@ class LeadLinePricerTest extends TestCase {
 	 */
 	public function testAPickedProductsCopiedPriceIsPricedForTheQuantity(): void {
 		$this->catalog->expects($this->once())->method('resolveEffectivePrice')
-			->with($this->objects['product_schema']['p-1'], 12.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $this->objects['product_schema']['p-1'], quantity: 12.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 100.0, 'source' => 'tier']);
 
 		$figures = $this->pricer()->figures(line: ['lead' => 'l-2', 'product' => 'p-1', 'quantity' => 12, 'unitPrice' => 120], old: null);

@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SocialAdvocacyServiceInterface;
-use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
+use OCA\Pipelinq\Service\Social\SocialAdapterLookupInterface;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use Override;
@@ -68,7 +68,7 @@ class SocialAdvocacyService implements SocialAdvocacyServiceInterface {
 	 *
 	 * @param SocialPublicationStore $publications The per-account result rows.
 	 * @param SocialAccountService $accounts The account lifecycle and its ownership guard.
-	 * @param SocialAdapterRegistry $registry The network adapters, for the composer deep link.
+	 * @param SocialAdapterLookupInterface $registry The network adapters, for the composer deep link.
 	 * @param NotificationService $notifications Nextcloud notifications.
 	 *
 	 * @return void
@@ -76,7 +76,7 @@ class SocialAdvocacyService implements SocialAdvocacyServiceInterface {
 	public function __construct(
 		private readonly SocialPublicationStore $publications,
 		private readonly SocialAccountService $accounts,
-		private readonly SocialAdapterRegistry $registry,
+		private readonly SocialAdapterLookupInterface $registry,
 		private readonly NotificationService $notifications,
 	) {
 	}//end __construct()

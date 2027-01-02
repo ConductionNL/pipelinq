@@ -63,23 +63,13 @@ nobody has surveyed gets a sentence saying so.
 <script>
 import { getLanguage } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import clientSectionIdMixin from '../../mixins/clientSectionIdMixin.js'
 import { fetchClientSatisfaction } from '../../services/satisfactionApi.js'
-import { sectionObjectId } from '../../utils/sectionContext.js'
 
 export default {
 	name: 'ClientSatisfactionSection',
 	components: { NcLoadingIcon },
-	inject: {
-		cnSectionContext: { default: null },
-	},
-
-	props: {
-		/** The client id (resolved from `@objectId`). */
-		clientId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [clientSectionIdMixin],
 
 	data() {
 		return {
@@ -90,16 +80,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The client id from the prop or the section context.
-		 *
-		 * @return {string} The id.
-		 * @spec openspec/specs/customer-360/spec.md#requirement-per-client-satisfaction-panel
-		 */
-		resolvedId() {
-			return this.clientId || sectionObjectId(this.cnSectionContext)
-		},
-
 		/**
 		 * Up to three latest comments.
 		 *

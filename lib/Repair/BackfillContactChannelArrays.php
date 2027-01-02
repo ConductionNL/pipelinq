@@ -37,11 +37,8 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Repair\Support\ChannelPatchSaver;
-use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
-use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
+use OCA\Pipelinq\Repair\Support\SchemaBackfillHost;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -57,17 +54,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
  */
 class BackfillContactChannelArrays implements IRepairStep {
-	use ResolvesRegister;
-	use ReadsSchemaRows;
-	use ResolvesObjectService;
-	use FirstAdminUser;
-
-	/**
-	 * Upper bound on rows fetched per schema.
-	 *
-	 * @var int
-	 */
-	private const BATCH_LIMIT = 10000;
+	use SchemaBackfillHost;
 
 	/**
 	 * The two schemas this step backfills.
@@ -115,20 +102,14 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->resolvedRegisterId();
-		if ($register === '') {
-			$output->info('BackfillContactChannelArrays: pipelinq register not configured, skipping');
-			return;
-		}
-
-		$objectService = $this->objectServiceFor(output: $output);
-		if ($objectService === null) {
+		$run = $this->openBackfill(output: $output, skipMessage: 'BackfillContactChannelArrays: pipelinq register not configured, skipping');
+		if ($run === null) {
 			return;
 		}
 
 		$actingAdmin = $this->actingAdmin();
 
-		$totals = $this->backfillAllTypes(objectService: $objectService, register: $register, actingAdmin: $actingAdmin);
+		$totals = $this->backfillAllTypes(objectService: $run['objectService'], register: $run['register'], actingAdmin: $actingAdmin);
 
 		$output->info(
 			sprintf(

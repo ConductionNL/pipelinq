@@ -48,12 +48,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SocialAccountServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
-use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
-use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialReadinessLookupInterface;
+use OCA\Pipelinq\Service\Social\SocialReadiness;
 use OCA\Pipelinq\Service\Support\ClientWritableFields;
 use OCP\IGroupManager;
 use Override;
@@ -141,7 +142,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ListObjectStore $store The register-scoped object plumbing.
-	 * @param SocialAdapterRegistry $registry The network adapters and their readiness.
+	 * @param SocialReadinessLookupInterface $registry The network adapters and their readiness.
 	 * @param BrokerCredentialReader $credentials Metadata-only reads of a brokered credential.
 	 * @param ObjectOwnerAccessPolicy $policy Owner-or-privileged policy, for company accounts.
 	 * @param IGroupManager $groupManager Group manager, for the administrator half of the personal guard.
@@ -151,7 +152,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 */
 	public function __construct(
 		private readonly ListObjectStore $store,
-		private readonly SocialAdapterRegistry $registry,
+		private readonly SocialReadinessLookupInterface $registry,
 		private readonly BrokerCredentialReader $credentials,
 		private readonly ObjectOwnerAccessPolicy $policy,
 		private readonly IGroupManager $groupManager,
@@ -294,7 +295,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 		$readiness = $this->registry->readinessFor(network: $owner['network']);
 		$account['status'] = self::STATUS_PENDING;
 		$account['statusReason'] = '';
-		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
+		if ($readiness['state'] === SocialReadiness::NOT_CONFIGURED) {
 			$account['status'] = self::STATUS_NOT_CONFIGURED;
 			$account['statusReason'] = $readiness['reason'];
 		}
@@ -338,7 +339,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	private function connectParameters(array $account, array $request): array {
 		$network = (string)($account['network'] ?? '');
 		$readiness = $this->registry->readinessFor(network: $network);
-		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
+		if ($readiness['state'] === SocialReadiness::NOT_CONFIGURED) {
 			// Refuse, and say what is missing. The account is left as it is: a
 			// row sitting in `pending` would read as a connection under way.
 			$this->store->save(
@@ -394,7 +395,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 		return [
 			'provider' => $this->registry->providerFor(network: $network),
 			'scope' => $scope,
-			'allowedApps' => [SocialBrokerGateway::APP_ID],
+			'allowedApps' => [AppIdentity::APP_ID],
 			'name' => trim((string)($account['displayName'] ?? $account['handle'] ?? $network)),
 		];
 	}//end connectFor()

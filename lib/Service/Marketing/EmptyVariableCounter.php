@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
-use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BlastAudienceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 
 /**
@@ -73,12 +73,12 @@ class EmptyVariableCounter {
 	 * Constructor.
 	 *
 	 * @param ComplianceServiceInterface $templates      Reads the template.
-	 * @param BlastServiceInterface      $audiences      Resolves an audience the way the send does.
+	 * @param BlastAudienceInterface     $audiences      Resolves an audience the way the send does.
 	 * @param RecipientNameReader        $recipientNames Reads the name a recipient is greeted by.
 	 */
 	public function __construct(
 		private readonly ComplianceServiceInterface $templates,
-		private readonly BlastServiceInterface $audiences,
+		private readonly BlastAudienceInterface $audiences,
 		private readonly RecipientNameReader $recipientNames,
 	) {
 	}//end __construct()

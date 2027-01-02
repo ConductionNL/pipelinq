@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
+use OCA\Pipelinq\Service\QuoteLine;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -201,11 +202,13 @@ class ProductCatalogController extends Controller {
 	 */
 	private function effectivePrice(array $product, array $terms): array {
 		return $this->service->resolveEffectivePrice(
-			product: $product,
-			quantity: $terms['quantity'],
-			variantSku: $this->optionalStringParam(name: 'variantSku'),
-			client: $terms['client'],
-			currency: $this->optionalStringParam(name: 'currency')
+			line: new QuoteLine(
+				product: $product,
+				quantity: $terms['quantity'],
+				variantSku: $this->optionalStringParam(name: 'variantSku'),
+				currency: $this->optionalStringParam(name: 'currency')
+			),
+			client: $terms['client']
 		);
 	}//end effectivePrice()
 

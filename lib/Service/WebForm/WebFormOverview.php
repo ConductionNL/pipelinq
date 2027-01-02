@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -47,7 +48,7 @@ class WebFormOverview {
 	/**
 	 * Constructor.
 	 *
-	 * @param WebFormFinder                $finder The published forms.
+	 * @param WebFormFinderInterface                $finder The published forms.
 	 * @param WebFormBindingCheckInterface $check  The check publishing runs.
 	 * @param WebFormSubmissionCount       $counts The submits per form this month.
 	 * @param LoggerInterface              $logger Logger, for a check that cannot run.
@@ -55,7 +56,7 @@ class WebFormOverview {
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly WebFormFinder $finder,
+		private readonly WebFormFinderInterface $finder,
 		private readonly WebFormBindingCheckInterface $check,
 		private readonly WebFormSubmissionCount $counts,
 		private readonly LoggerInterface $logger,

@@ -162,11 +162,8 @@ class NrcSubscriptionService {
 	private function postAbonnement(NrcConnection $nrc, array $body): string {
 		try {
 			$response = $this->api->callComponent(
-				componentUrl: $nrc->url,
-				method: 'POST',
-				path: '/abonnement',
-				client: $nrc->client,
-				body: $body
+				request: new ZgwRequest(componentUrl: $nrc->url, method: 'POST', path: '/abonnement', body: $body),
+				client: $nrc->client
 			);
 		} catch (Throwable $e) {
 			throw new NrcSubscriptionFailedException(
@@ -270,9 +267,7 @@ class NrcSubscriptionService {
 	private function deleteAbonnement(NrcConnection $nrc): void {
 		try {
 			$this->api->callComponent(
-				componentUrl: $nrc->url,
-				method: 'DELETE',
-				path: '',
+				request: new ZgwRequest(componentUrl: $nrc->url, method: 'DELETE', path: ''),
 				client: $nrc->client
 			);
 		} catch (Throwable $e) {
