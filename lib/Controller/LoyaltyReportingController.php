@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Loyalty\LoyaltyExpiryForecast;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -54,11 +55,13 @@ class LoyaltyReportingController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param LoyaltyReportingServiceInterface $reportingService The reporting service.
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param LoyaltyExpiryForecast $forecastReader The expiry forecast, from the report engine.
 	 */
 	public function __construct(
 		IRequest $request,
 		private LoyaltyReportingServiceInterface $reportingService,
 		private CrmPrivilegeCheck $privilege,
+		private LoyaltyExpiryForecast $forecastReader,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -263,7 +266,7 @@ class LoyaltyReportingController extends Controller {
 		}
 
 		return new JSONResponse(
-			$this->reportingService->getExpiryForecast(programmeId: $programmeId, days: $days)
+			$this->forecastReader->forecast(programmeId: $programmeId, days: $days)
 		);
 	}//end expiryForecast()
 }//end class
