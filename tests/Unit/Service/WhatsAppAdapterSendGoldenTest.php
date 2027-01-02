@@ -220,7 +220,13 @@ class WhatsAppAdapterSendGoldenTest extends TestCase {
 
 		$moments = $this->createMock(ContactmomentService::class);
 		$moments->method('recordOutboundMessage')->willReturnCallback(function (...$args) {
-			$this->record(ContactmomentService::class, 'recordOutboundMessage', $args);
+			// One OutboundMessage is recorded as its fields, defaults left out, as the six parameters were.
+			$message = $args[0];
+			$this->calls[] = ['ContactmomentService::recordOutboundMessage' => array_filter(
+				get_object_vars($message),
+				static fn (mixed $value, string $key): bool => !(in_array($key, ['clientId', 'agent'], true) && $value === ''),
+				ARRAY_FILTER_USE_BOTH
+			)];
 			return null;
 		});
 

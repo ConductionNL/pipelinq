@@ -800,18 +800,20 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		}
 
 		$auditor->recordOutboundMessage(
-			channel: 'chat',
-			subject: 'Outbound WhatsApp',
-			summary: $run->outboundBody(),
-			channelMetadata: [
-				'platform' => 'whatsapp',
-				'direction' => 'outbound',
-				'messageId' => $this->extractId(payload: $persisted),
-				'conversationId' => (string)($persisted['conversationId'] ?? ''),
-				'contactId' => $run->message->contactId,
-			],
-			clientId: (string)($run->message->context['clientId'] ?? ''),
-			agent: (string)($run->message->context['agent'] ?? ''),
+			message: new OutboundMessage(
+				channel: 'chat',
+				subject: 'Outbound WhatsApp',
+				summary: $run->outboundBody(),
+				channelMetadata: [
+					'platform' => 'whatsapp',
+					'direction' => 'outbound',
+					'messageId' => $this->extractId(payload: $persisted),
+					'conversationId' => (string)($persisted['conversationId'] ?? ''),
+					'contactId' => $run->message->contactId,
+				],
+				clientId: (string)($run->message->context['clientId'] ?? ''),
+				agent: (string)($run->message->context['agent'] ?? ''),
+			),
 		);
 	}//end auditOutbound()
 

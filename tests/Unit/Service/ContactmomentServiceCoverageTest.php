@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactmomentService;
+use OCA\Pipelinq\Service\OutboundMessage;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\NotPermittedException;
@@ -134,12 +135,12 @@ class ContactmomentServiceCoverageTest extends TestCase {
 			);
 
 		$this->assertNull(
-			$this->service->recordOutboundMessage(
+			$this->service->recordOutboundMessage(message: new OutboundMessage(
 				channel: 'chat',
 				subject: 'WhatsApp',
 				summary: 'Body',
 				channelMetadata: ['platform' => 'whatsapp'],
-			)
+			))
 		);
 	}//end testAFailedSaveIsLoggedAndAnswersNull()
 

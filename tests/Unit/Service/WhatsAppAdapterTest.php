@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
+use OCA\Pipelinq\Service\OutboundMessage;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\WhatsAppProviderClient;
@@ -508,8 +509,8 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->contactmoments->expects($this->once())
 			->method('recordOutboundMessage')
 			->willReturnCallback(
-				static function (string $channel, string $subject, string $summary, array $channelMetadata, string $clientId = '', string $agent = '') use (&$recorded): ?string {
-					$recorded = ['clientId' => $clientId, 'agent' => $agent];
+				static function (OutboundMessage $message) use (&$recorded): ?string {
+					$recorded = ['clientId' => $message->clientId, 'agent' => $message->agent];
 					return null;
 				}
 			);

@@ -121,35 +121,17 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	 * schema unconfigured, save error) returns null and MUST never block,
 	 * fail, or roll back the send itself.
 	 *
-	 * The `$subject` / `$summary` / `$agent` arguments keep their caller-facing
-	 * names (the messaging adapters pass them by name) but are persisted onto
-	 * the ticket fields `title` / `description` / `assignee`.
+	 * The message's `subject` / `summary` / `agent` are persisted onto the
+	 * ticket fields `title` / `description` / `assignee`.
 	 *
-	 * @param string $channel `sms` or `chat` (WhatsApp).
-	 * @param string $subject Human-readable subject line.
-	 * @param string $summary Message body / summary text.
-	 * @param array<string, mixed> $channelMetadata Metadata envelope
-	 *                                              (platform, direction,
-	 *                                              messageId, conversationId,
-	 *                                              contactId).
-	 * @param string $clientId Linked client UUID, or empty.
-	 * @param string $agent Acting agent id
-	 *                      (`system:sla-engine` for
-	 *                      SLA escalations), or empty.
+	 * @param OutboundMessage $message The sent message: channel, subject, summary, metadata envelope, client and agent.
 	 *
 	 * @return string|null The contactmoment ticket UUID, or null when skipped/failed.
 	 *
 	 * @spec openspec/specs/omnichannel-registratie/spec.md#requirement-outbound-messages-registered-as-contactmomenten
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
-	public function recordOutboundMessage(
-		string $channel,
-		string $subject,
-		string $summary,
-		array $channelMetadata,
-		string $clientId = '',
-		string $agent = '',
-	): ?string {
+	public function recordOutboundMessage(OutboundMessage $message): ?string {
 		$config = $this->configOrNull(logMessage: 'ContactmomentService.recordOutboundMessage: audit skipped (ticket schema unconfigured)');
 		if ($config === null) {
 			return null;
@@ -157,18 +139,18 @@ class ContactmomentService implements ContactmomentServiceInterface {
 
 		$payload = [
 			'ticketType' => TicketService::TYPE_CONTACTMOMENT,
-			'title' => $subject,
-			'description' => $summary,
-			'channel' => $channel,
+			'title' => $message->subject,
+			'description' => $message->summary,
+			'channel' => $message->channel,
 			// This method records an outbound send and nothing else, so the
 			// direction is the method's, not the caller's envelope. The
 			// envelope keeps whatever it carried; the field is what surfaces
 			// and what facets.
 			'direction' => 'outbound',
 			'occurredAt' => gmdate('Y-m-d\TH:i:s\Z'),
-			'channelMetadata' => $channelMetadata,
+			'channelMetadata' => $message->channelMetadata,
 		];
-		$payload += array_filter(['client' => $clientId, 'assignee' => $agent], static fn (string $value): bool => $value !== '');
+		$payload += array_filter(['client' => $message->clientId, 'assignee' => $message->agent], static fn (string $value): bool => $value !== '');
 
 		return $this->saveTicket(payload: $payload, config: $config);
 	}//end recordOutboundMessage()
