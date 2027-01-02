@@ -591,21 +591,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 */
 	private function notifyAdmin(string $periodId, array $errors): void {
 		try {
-			$adminGroup = $this->groupManager->get('admin');
-			if ($adminGroup === null) {
-				return;
-			}
-
-			foreach ($adminGroup->getUsers() as $admin) {
-				$this->notifier->sendNotification(
-					userId: $admin->getUID(),
-					subject: 'forecast_snapshot_partial_failure',
-					parameters: [
-						'period' => $periodId,
-						'errors' => implode('; ', $errors),
-					]
-				);
-			}
+			$this->notifyAdminGroup(periodId: $periodId, errors: $errors);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: failed to notify admin of snapshot failures',
@@ -615,4 +601,30 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 			);
 		}//end try
 	}//end notifyAdmin()
+
+	/**
+	 * Send the partial-failure notification to every member of the admin group.
+	 *
+	 * @param string             $periodId The snapshot period.
+	 * @param array<int, string> $errors   The failures.
+	 *
+	 * @return void
+	 */
+	private function notifyAdminGroup(string $periodId, array $errors): void {
+		$adminGroup = $this->groupManager->get('admin');
+		if ($adminGroup === null) {
+			return;
+		}
+
+		foreach ($adminGroup->getUsers() as $admin) {
+			$this->notifier->sendNotification(
+				userId: $admin->getUID(),
+				subject: 'forecast_snapshot_partial_failure',
+				parameters: [
+					'period' => $periodId,
+					'errors' => implode('; ', $errors),
+				]
+			);
+		}
+	}//end notifyAdminGroup()
 }//end class
