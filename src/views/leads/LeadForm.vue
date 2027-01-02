@@ -159,14 +159,12 @@
 		</div>
 
 		<!-- Actions -->
-		<div v-if="showActions" class="form-actions">
-			<NcButton variant="tertiary" @click="$emit('cancel')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton variant="primary" :disabled="!isValid" @click="onSave">
-				{{ isEdit ? t('pipelinq', 'Save') : t('pipelinq', 'Create') }}
-			</NcButton>
-		</div>
+		<FormActions
+			v-if="showActions"
+			:isEdit="isEdit"
+			:blocked="!isValid"
+			@cancel="$emit('cancel')"
+			@save="onSave" />
 	</div>
 </template>
 
@@ -174,11 +172,11 @@
 import { CnResourceSelect } from '@conduction/nextcloud-vue'
 import { translate } from '@nextcloud/l10n'
 import {
-	NcButton,
 	NcDateTimePickerNative,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
+import FormActions from '../../components/FormActions.vue'
 import LabelSelect from '../../components/LabelSelect.vue'
 import LinkedPartyCreateDialogs from '../../components/LinkedPartyCreateDialogs.vue'
 import PipelineStageFields from '../../components/PipelineStageFields.vue'
@@ -204,8 +202,8 @@ export default {
 	components: {
 		LinkedPartyCreateDialogs,
 		CnResourceSelect,
+		FormActions,
 		LabelSelect,
-		NcButton,
 		NcDateTimePickerNative,
 		NcSelect,
 		NcTextField,
