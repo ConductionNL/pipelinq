@@ -51,6 +51,7 @@ use UnexpectedValueException;
  * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
  */
 class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
+	use AppFlowNodePalette;
 
 	/**
 	 * The app-namespaced type identifier.
@@ -108,33 +109,6 @@ class JourneyActionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	public function getDescription(): string {
 		return 'Send the journey\'s mailing or create its task, after the consent gate.';
 	}//end getDescription()
-
-	/**
-	 * Absolute URL of the palette icon.
-	 *
-	 * @return string The icon URL.
-	 *
-	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
-	 */
-	#[Override]
-	public function getIcon(): string {
-		return $this->urls->getAbsoluteURL($this->urls->imagePath('pipelinq', 'app.svg'));
-	}//end getIcon()
-
-	/**
-	 * A journey acts on the tenant's own contacts, so both scopes apply.
-	 *
-	 * @param int $scope The scope constant.
-	 *
-	 * @return bool Whether it is available.
-	 *
-	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
-	 */
-	#[Override]
-	public function isAvailableForScope(int $scope): bool {
-		unset($scope);
-		return true;
-	}//end isAvailableForScope()
 
 	/**
 	 * The configuration keys this node reads.
