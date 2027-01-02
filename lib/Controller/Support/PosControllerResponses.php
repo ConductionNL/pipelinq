@@ -48,6 +48,25 @@ trait PosControllerResponses {
 	}//end requireUserId()
 
 	/**
+	 * Run an action for the signed-in user, or answer 401 when there is none.
+	 *
+	 * The host class provides `run(callable $action, string $label)`.
+	 *
+	 * @param callable $action Receives the user id and returns the response data.
+	 * @param string   $label  A short label for log context.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function runAsUser(callable $action, string $label): JSONResponse {
+		$uid = $this->requireUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
+		}
+
+		return $this->run(action: fn (): array => $action($uid), label: $label);
+	}//end runAsUser()
+
+	/**
 	 * The login check and error mapping shared by the POS controllers.
 	 *
 	 * @return PosResponses The shared responses.
