@@ -115,6 +115,21 @@ class InitSlaStatus implements IRepairStep {
 			return;
 		}
 
+		$totals = $this->initialiseAll(register: $register, objectService: $objectService);
+
+		$output->info(sprintf('InitSlaStatus: initialised=%d, skipped=%d', $totals['initialised'], $totals['skipped']));
+		$this->logger->info('InitSlaStatus: completed', $totals);
+	}//end run()
+
+	/**
+	 * Initialise every surface of the sweep and add up the counts.
+	 *
+	 * @param string $register      The pipelinq register.
+	 * @param object $objectService The object service the sweep reads and writes through.
+	 *
+	 * @return array{initialised: int, skipped: int} The totals over all surfaces.
+	 */
+	private function initialiseAll(string $register, object $objectService): array {
 		$run = new SlaSweepRun(
 			register: $register,
 			policies: [],
@@ -128,9 +143,8 @@ class InitSlaStatus implements IRepairStep {
 			$totals['skipped'] += $counts['skipped'];
 		}
 
-		$output->info(sprintf('InitSlaStatus: initialised=%d, skipped=%d', $totals['initialised'], $totals['skipped']));
-		$this->logger->info('InitSlaStatus: completed', $totals);
-	}//end run()
+		return $totals;
+	}//end initialiseAll()
 
 	/**
 	 * Initialise every untracked object of one surface, page by page.
