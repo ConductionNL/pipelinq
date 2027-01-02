@@ -111,11 +111,8 @@ class CashShiftController extends Controller {
 		return $this->run(
 			action: fn (): array => [
 				'shift' => $this->service->openShift(
-					drawer: $drawer,
-					floatAmount: $floatAmount,
-					userId: $uid,
-					reference: $reference,
-					notes: $notes
+					declared: ['drawer' => $drawer, 'floatAmount' => $floatAmount, 'reference' => $reference, 'notes' => $notes],
+					userId: $uid
 				),
 			],
 			label: 'open'

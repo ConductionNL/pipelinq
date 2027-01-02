@@ -610,7 +610,7 @@ class CashShiftServiceTest extends TestCase {
 	public function testOpenShiftRejectsNonPosUser(): void {
 		// 'stranger' is neither an admin nor a POS-group member.
 		$this->expectException(OCSForbiddenException::class);
-		$this->service->openShift('kassa-01', 100.00, 'stranger');
+		$this->service->openShift(['drawer' => 'kassa-01', 'floatAmount' => 100.00], 'stranger');
 	}//end testOpenShiftRejectsNonPosUser()
 
 	/**
@@ -622,7 +622,7 @@ class CashShiftServiceTest extends TestCase {
 		$this->asAdmin();
 
 		$this->expectException(OCSBadRequestException::class);
-		$this->service->openShift('kassa-01', -1.00, 'boss');
+		$this->service->openShift(['drawer' => 'kassa-01', 'floatAmount' => -1.00], 'boss');
 	}//end testOpenShiftRejectsNegativeFloat()
 
 	/**
@@ -633,7 +633,7 @@ class CashShiftServiceTest extends TestCase {
 	public function testOpenShiftSetsServerFields(): void {
 		$this->asAdmin();
 
-		$shift = $this->service->openShift('kassa-01', 100.00, 'boss');
+		$shift = $this->service->openShift(['drawer' => 'kassa-01', 'floatAmount' => 100.00], 'boss');
 
 		$this->assertSame('open', $shift['status']);
 		$this->assertSame('boss', $shift['operator']);
