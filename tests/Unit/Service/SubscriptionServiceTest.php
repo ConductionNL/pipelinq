@@ -870,22 +870,15 @@ class SubscriptionServiceTest extends TestCase {
 	private function makeCompliance(): ComplianceService {
 		$compliance = $this->createMock(ComplianceService::class);
 		$compliance->method('recordListConsent')->willReturnCallback(
-			function (
-				string $contactId,
-				string $listId,
-				string $channel,
-				string $lawfulBasis,
-				string $consentSource,
-				array $evidence,
-			): void {
+			function (array $subject, array $grounds): void {
 				$this->consentWrites[] = [
-					'contactId' => $contactId,
-					'listId' => $listId,
-					'lawfulBasis' => $lawfulBasis,
-					'consentSource' => $consentSource,
-					'evidence' => $evidence,
+					'contactId' => $subject['contactId'],
+					'listId' => $subject['listId'],
+					'lawfulBasis' => $grounds['lawfulBasis'],
+					'consentSource' => $grounds['consentSource'],
+					'evidence' => $grounds['evidence'],
 				];
-				$this->listConsent[$contactId . '|' . $listId] = true;
+				$this->listConsent[$subject['contactId'] . '|' . $subject['listId']] = true;
 			}
 		);
 		$compliance->method('recordConsentWithdrawal')->willReturnCallback(

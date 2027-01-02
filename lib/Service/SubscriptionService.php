@@ -327,12 +327,12 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 */
 	private function recordConsent(array $confirmed, array $evidence): void {
 		$this->compliance->recordListConsent(
-			contactId: $this->contactKeyFor(subscription: $confirmed),
-			listId: (string)($confirmed['listId'] ?? ''),
-			channel: self::CHANNEL,
-			lawfulBasis: 'consent',
-			consentSource: 'double-opt-in',
-			evidence: $evidence,
+			subject: [
+				'contactId' => $this->contactKeyFor(subscription: $confirmed),
+				'listId' => (string)($confirmed['listId'] ?? ''),
+				'channel' => self::CHANNEL,
+			],
+			grounds: ['lawfulBasis' => 'consent', 'consentSource' => 'double-opt-in', 'evidence' => $evidence],
 		);
 	}//end recordConsent()
 
@@ -506,12 +506,12 @@ class SubscriptionService implements SubscriptionServiceInterface {
 		}
 
 		$this->compliance->recordListConsent(
-			contactId: (string)$run->contactId,
-			listId: $run->listId,
-			channel: self::CHANNEL,
-			lawfulBasis: 'soft-opt-in',
-			consentSource: 'soft-opt-in-import',
-			evidence: array_merge(['mechanism' => 'soft-opt-in-import', 'recordedAt' => $record['confirmedAt']], $evidence),
+			subject: ['contactId' => (string)$run->contactId, 'listId' => $run->listId, 'channel' => self::CHANNEL],
+			grounds: [
+				'lawfulBasis' => 'soft-opt-in',
+				'consentSource' => 'soft-opt-in-import',
+				'evidence' => array_merge(['mechanism' => 'soft-opt-in-import', 'recordedAt' => $record['confirmedAt']], $evidence),
+			],
 		);
 
 		return ['status' => 'imported'];
@@ -568,12 +568,12 @@ class SubscriptionService implements SubscriptionServiceInterface {
 		}
 
 		$this->compliance->recordListConsent(
-			contactId: (string)$run->contactId,
-			listId: $run->listId,
-			channel: self::CHANNEL,
-			lawfulBasis: 'consent',
-			consentSource: $run->source,
-			evidence: (new SubscriptionRecords())->contactEvidence(confirmed: $record),
+			subject: ['contactId' => (string)$run->contactId, 'listId' => $run->listId, 'channel' => self::CHANNEL],
+			grounds: [
+				'lawfulBasis' => 'consent',
+				'consentSource' => $run->source,
+				'evidence' => (new SubscriptionRecords())->contactEvidence(confirmed: $record),
+			],
 		);
 
 		return true;
