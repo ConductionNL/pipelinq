@@ -252,7 +252,6 @@ export default {
 		/**
 		 * Part of the capability named by the file's spec.
 		 *
-		 * @param value
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		onSkillsInput(value) {
