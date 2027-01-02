@@ -151,8 +151,20 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 	 */
 	#[Override]
 	public function run(string $userId, string $now): array {
+		$run = ['at' => $now] + $this->writeBackAll();
+		$this->storeRun(userId: $userId, run: $run);
+
+		return $run;
+	}//end run()
+
+	/**
+	 * Write every linked record back, counting the ones that worked and naming the ones that failed.
+	 *
+	 * @return array{updated: int, failed: array<int, array{name: mixed}>} The outcome.
+	 */
+	private function writeBackAll(): array {
 		$updated = 0;
-		$failed = [];
+		$failed  = [];
 		foreach ($this->linked->all() as $record) {
 			if ($this->writeBack(record: $record) === false) {
 				$failed[] = ['name' => $record['name']];
@@ -162,26 +174,24 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 			$updated++;
 		}
 
-		return $this->storeRun(userId: $userId, run: ['at' => $now, 'updated' => $updated, 'failed' => $failed]);
-	}//end run()
+		return ['updated' => $updated, 'failed' => $failed];
+	}//end writeBackAll()
 
 	/**
-	 * Remember the outcome of a run as the user's last run.
+	 * Keep the run as the user's last one.
 	 *
 	 * @param string               $userId The user.
-	 * @param array<string, mixed> $run    The outcome.
+	 * @param array<string, mixed> $run    The run.
 	 *
-	 * @return array<string, mixed> The same outcome.
+	 * @return void
 	 */
-	private function storeRun(string $userId, array $run): array {
+	private function storeRun(string $userId, array $run): void {
 		$this->config->setUserValue(
 			userId: $userId,
 			appName: AppIdentity::APP_ID,
 			key: self::KEY_LAST_RUN,
 			value: (string)json_encode($run)
 		);
-
-		return $run;
 	}//end storeRun()
 
 	/**
