@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
-use OCA\Pipelinq\Portal\PortalQuotes;
+use OCA\Pipelinq\Portal\PortalQuoteStatements;
 
 /**
  * Reads the accept ticks and rejection of a portal quote.
@@ -40,7 +40,7 @@ trait PortalQuoteTicks {
 	 */
 	private function ticked(): array {
 		$ticked = [];
-		foreach (array_keys(PortalQuotes::STATEMENTS) as $field) {
+		foreach (array_keys(PortalQuoteStatements::TICKED) as $field) {
 			$value = $this->request->getParam($field);
 			if ($value === true || $value === 'true') {
 				$ticked[] = $field;

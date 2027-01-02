@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Portal\PortalQuotes;
+use OCA\Pipelinq\Portal\PortalQuoteStatements;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -230,7 +230,7 @@ final class PortalQuoteSigning {
 		$quote['signedAt']           = $signedAt;
 		$quote['signedBy']           = mb_substr(trim($subject), 0, 255);
 		$quote['acceptedAt']         = $signedAt;
-		$quote['acceptedStatements'] = [PortalQuotes::SIGN_STATEMENT];
+		$quote['acceptedStatements'] = [PortalQuoteStatements::SIGNED];
 
 		return $quote;
 	}//end signed()
