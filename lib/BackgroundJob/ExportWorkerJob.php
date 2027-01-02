@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\Contracts\ExportExecutionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ExportRunServiceInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Override;
@@ -64,14 +64,14 @@ class ExportWorkerJob extends TimedJob {
 	 * @param ExportRunServiceInterface $runs The run service.
 	 * @param ExportExecutionServiceInterface $execution The run executor.
 	 * @param LoggerInterface $logger The logger.
-	 * @param SystemServiceAccount $systemAccount The account the run records are written as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface $systemAccount The account the run records are written as when nobody is signed in.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private ExportRunServiceInterface $runs,
 		private ExportExecutionServiceInterface $execution,
 		private LoggerInterface $logger,
-		private SystemServiceAccount $systemAccount,
+		private SystemAccountRunnerInterface $systemAccount,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
