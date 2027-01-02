@@ -24,7 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationServiceInterface;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Listener\DeferredObjectWork;
 use OCP\AppFramework\Utility\ITimeFactory;
