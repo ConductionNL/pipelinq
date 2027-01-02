@@ -114,4 +114,21 @@ final class IdentityObjectStore {
 				->saveObject(object: $object, options: $options)
 		);
 	}//end save()
+
+	/**
+	 * Save a plain object under a UUID.
+	 *
+	 * @param IdentityCollection  $collection The collection to save into.
+	 * @param array<string,mixed> $object     The object payload.
+	 * @param string              $uuid       The UUID to save it under.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the object service refuses the save; the caller decides how to report it.
+	 *
+	 * @spec openspec/specs/unify-client-contact/spec.md
+	 */
+	public function saveObject(IdentityCollection $collection, array $object, string $uuid): void {
+		$this->save(collection: $collection, record: new IdentityRecord(object: $object, uuid: $uuid));
+	}//end saveObject()
 }//end class

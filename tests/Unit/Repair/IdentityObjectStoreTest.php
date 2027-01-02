@@ -74,4 +74,14 @@ final class IdentityObjectStoreTest extends TestCase {
 		self::assertSame([['r', 's', 'o1', ['id' => 'o1']], ['r', 's', null, ['new' => true]]], $service->saved);
 		self::assertSame(2, $service->systemRuns);
 	}//end testItSavesAsTheSystemUserUnderTheUuid()
+
+	public function testSaveObjectSavesThePayloadUnderTheGivenUuid(): void {
+		$service = new FakeIdentityObjectService();
+		$store = new IdentityObjectStore(logger: $this->createMock(LoggerInterface::class));
+
+		$store->saveObject(collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'), object: ['name' => 'Acme'], uuid: 'u9');
+
+		self::assertSame([['r', 's', 'u9', ['name' => 'Acme']]], $service->saved);
+		self::assertSame(1, $service->systemRuns);
+	}//end testSaveObjectSavesThePayloadUnderTheGivenUuid()
 }//end class
