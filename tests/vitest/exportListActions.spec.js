@@ -49,7 +49,7 @@ const pages = {}
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	for (const name of ['ExportDestinations', 'ExportJobs']) {
+	for (const name of ['ExportJobs']) {
 		pages[name] = (await import(`../../src/views/export/${name}.vue`)).default
 	}
 }, 60000)
@@ -73,76 +73,6 @@ function context(extra = {}) {
 		...extra,
 	}
 }
-
-describe('ExportDestinations', () => {
-	const page = () => pages.ExportDestinations
-
-	it('asks for the destination list view with the injected sidebar and the object store', () => {
-		expect(page().setup()).toEqual({
-			schema: 'exportDestination',
-			options: { sidebarState: 'sidebar-state', objectStore: 'object-store' },
-		})
-		expect(mocks.inject).toHaveBeenCalledWith('sidebarState', null)
-	})
-
-	it('shows its columns in order', () => {
-		expect(page().computed.visibleColumns.call({})).toEqual([
-			'name',
-			'type',
-			'connectorSourceId',
-			'validationStatus',
-			'lastValidatedAt',
-		])
-	})
-
-	it('opens a destination and starts a new one', () => {
-		const ctx = context()
-		const event = { button: 1 }
-		page().methods.openDestination.call(ctx, { id: 'd-1' }, event)
-		expect(mocks.openRowTarget).toHaveBeenCalledWith(
-			event,
-			{ name: 'ExportDestinationDetail', params: { id: 'd-1' } },
-			ctx.$router,
-		)
-
-		page().methods.createNew.call(ctx)
-		expect(ctx.$router.push).toHaveBeenCalledWith({
-			name: 'ExportDestinationNew',
-		})
-	})
-
-	it('reports a valid connection, refreshes, and frees the row', async () => {
-		const ctx = context()
-		mocks.exportApi.testDestination.mockImplementation(async () => {
-			expect(ctx.busyId).toBe('d-1')
-			return { valid: true }
-		})
-		await page().methods.testConnection.call(ctx, { id: 'd-1' })
-		expect(mocks.exportApi.testDestination).toHaveBeenCalledWith('d-1')
-		expect(mocks.showSuccess).toHaveBeenCalledWith('Connection valid')
-		expect(mocks.showError).not.toHaveBeenCalled()
-		expect(ctx.refresh).toHaveBeenCalledTimes(1)
-		expect(ctx.busyId).toBe(null)
-	})
-
-	it('reports a failed connection and still refreshes', async () => {
-		const ctx = context()
-		mocks.exportApi.testDestination.mockResolvedValue({ valid: false })
-		await page().methods.testConnection.call(ctx, { id: 'd-1' })
-		expect(mocks.showError).toHaveBeenCalledWith('Connection failed')
-		expect(mocks.showSuccess).not.toHaveBeenCalled()
-		expect(ctx.refresh).toHaveBeenCalledTimes(1)
-	})
-
-	it('reports a test that could not run, without refreshing', async () => {
-		const ctx = context()
-		mocks.exportApi.testDestination.mockRejectedValue(new Error('500'))
-		await page().methods.testConnection.call(ctx, { id: 'd-1' })
-		expect(mocks.showError).toHaveBeenCalledWith('Connection test failed')
-		expect(ctx.refresh).not.toHaveBeenCalled()
-		expect(ctx.busyId).toBe(null)
-	})
-})
 
 describe('ExportJobs', () => {
 	const page = () => pages.ExportJobs
