@@ -114,6 +114,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[Override]
 	public function find(string $schemaSlug, string $id): ?array {
 		$context = $this->context(schemaSlug: $schemaSlug);
 		if ($context === null || $id === '') {
@@ -319,6 +320,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[Override]
 	public function delete(string $schemaSlug, string $id): bool {
 		$context = $this->context(schemaSlug: $schemaSlug);
 		if ($context === null || $id === '') {
