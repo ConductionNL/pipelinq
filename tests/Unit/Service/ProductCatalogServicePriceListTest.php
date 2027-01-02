@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
+use OCA\Pipelinq\Service\QuoteLine;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -130,7 +131,7 @@ class ProductCatalogServicePriceListTest extends TestCase {
 	public function testAPublicSectorClientGetsTheListPrice(): void {
 		$this->lists = [self::list('Overheid 2027', ['segments' => ['public-sector']], 95)];
 
-		$price = $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: ['segment' => 'public-sector']);
+		$price = $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null), ['segment' => 'public-sector']);
 
 		self::assertSame(
 			[
@@ -161,13 +162,13 @@ class ProductCatalogServicePriceListTest extends TestCase {
 		];
 		$client      = ['segment' => 'public-sector', 'country' => 'NL', 'priceList' => 'Zeist'];
 
-		self::assertSame(90.0, $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: $client)['unitPrice']);
+		self::assertSame(90.0, $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null), $client)['unitPrice']);
 
 		unset($client['priceList']);
-		self::assertSame(95.0, $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: $client)['unitPrice']);
+		self::assertSame(95.0, $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null), $client)['unitPrice']);
 
 		$client['segment'] = 'SMB';
-		self::assertSame('NL', $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: $client)['priceListTitle']);
+		self::assertSame('NL', $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null), $client)['priceListTitle']);
 	}//end testOwnListThenSegmentThenCountry()
 
 	/**
@@ -184,12 +185,12 @@ class ProductCatalogServicePriceListTest extends TestCase {
 			self::list('Geldig', ['segments' => ['public-sector'], 'validFrom' => '2000-01-01', 'validUntil' => '2999-12-31'], 95),
 		];
 
-		$price = $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: ['segment' => 'public-sector'], currency: 'eur');
+		$price = $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: 'eur'), ['segment' => 'public-sector']);
 
 		self::assertSame('Geldig', $price['priceListTitle']);
 		self::assertSame(
 			'Dollar',
-			$this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: ['segment' => 'public-sector'], currency: 'USD')['priceListTitle']
+			$this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: 'USD'), ['segment' => 'public-sector'])['priceListTitle']
 		);
 	}//end testIgnoresOtherCurrenciesExpiredAndInactiveLists()
 
@@ -201,7 +202,7 @@ class ProductCatalogServicePriceListTest extends TestCase {
 	public function testFallsBackToTheProductsOwnPrice(): void {
 		$this->lists = [self::list('Overheid', ['segments' => ['public-sector']], 95)];
 
-		$price = $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 12, client: ['segment' => 'SMB', 'country' => 'BE']);
+		$price = $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 12, variantSku: null, currency: null), ['segment' => 'SMB', 'country' => 'BE']);
 
 		self::assertSame(110.0, $price['unitPrice']);
 		self::assertSame('tier', $price['source']);
@@ -218,7 +219,7 @@ class ProductCatalogServicePriceListTest extends TestCase {
 	public function testWithoutAClientTheAnswerIsUnchanged(): void {
 		$this->lists = [self::list('Overheid', ['segments' => ['public-sector']], 95)];
 
-		$price = $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1);
+		$price = $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null));
 
 		self::assertSame(
 			['unitPrice' => 120.0, 'source' => 'base', 'tierLabel' => '', 'quantity' => 1.0, 'vatClass' => 'high', 'taxRate' => 21],
@@ -236,9 +237,9 @@ class ProductCatalogServicePriceListTest extends TestCase {
 		$this->lists = [self::list('Overheid', ['segments' => ['public-sector']], 95)];
 		$client      = ['segment' => 'public-sector'];
 
-		self::assertSame('base', $this->service(configured: false)->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: $client)['source']);
+		self::assertSame('base', $this->service(configured: false)->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null), $client)['source']);
 		self::assertSame([], $this->queries);
-		self::assertSame('base', $this->service(failing: true)->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, client: $client)['source']);
+		self::assertSame('base', $this->service(failing: true)->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: null, currency: null), $client)['source']);
 	}//end testFallsBackWhenListsCannotBeRead()
 
 	/**
@@ -252,9 +253,9 @@ class ProductCatalogServicePriceListTest extends TestCase {
 		$this->lists    = [$list];
 		$client          = ['segment' => 'public-sector'];
 
-		self::assertSame(130.0, $this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, variantSku: 'LIC-PRO', client: $client)['unitPrice']);
+		self::assertSame(130.0, $this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: 'LIC-PRO', currency: null), $client)['unitPrice']);
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->service()->resolveEffectivePrice(product: self::LICENTIE, quantity: 1, variantSku: 'LIC-NOPE', client: ['segment' => 'public-sector', 'priceList' => 'none']);
+		$this->service()->resolveEffectivePrice(new QuoteLine(product: self::LICENTIE, quantity: 1, variantSku: 'LIC-NOPE', currency: null), ['segment' => 'public-sector', 'priceList' => 'none']);
 	}//end testPricesAVariantAndStillRefusesAnUnknownOne()
 }//end class

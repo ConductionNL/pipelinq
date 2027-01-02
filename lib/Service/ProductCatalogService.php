@@ -225,11 +225,8 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * price-list when a list priced the line. Without a client the answer is
 	 * the product's own price, as before.
 	 *
-	 * @param array<string, mixed>      $product    The product object.
-	 * @param float                     $quantity   The ordered quantity (clamped to >= 0).
-	 * @param string|null               $variantSku Optional variant SKU.
-	 * @param array<string, mixed>|null $client     The client the line is for, read with the caller's rights.
-	 * @param string|null               $currency   The quote's currency; EUR when empty.
+	 * @param QuoteLine                 $line   The product, quantity (clamped to >= 0), optional variant SKU and currency (EUR when empty).
+	 * @param array<string, mixed>|null $client The client the line is for, read with the caller's rights.
 	 *
 	 * @return array<string, mixed> The resolution: unitPrice, source
 	 *                              (base|tier|variant|price-list), tierLabel,
@@ -240,14 +237,8 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
 	#[Override]
-	public function resolveEffectivePrice(
-		array $product,
-		float $quantity,
-		?string $variantSku = null,
-		?array $client = null,
-		?string $currency = null
-	): array {
-		$line = new QuoteLine(product: $product, quantity: max(0.0, $quantity), variantSku: $variantSku, currency: $currency);
+	public function resolveEffectivePrice(QuoteLine $line, ?array $client = null): array {
+		$line = new QuoteLine(product: $line->product, quantity: max(0.0, $line->quantity), variantSku: $line->variantSku, currency: $line->currency);
 		if ($client !== null) {
 			return $this->resolveForClient(line: $line, client: $client);
 		}

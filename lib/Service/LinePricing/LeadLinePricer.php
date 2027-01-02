@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Service\LinePricing;
 
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
+use OCA\Pipelinq\Service\QuoteLine;
 
 /**
  * The price a lead line is stored with.
@@ -154,11 +155,12 @@ class LeadLinePricer {
 		}
 
 		$own = $this->catalog->resolveEffectivePrice(
-			product: $product,
-			quantity: self::quantityOf(line: $line),
-			variantSku: self::textOrNull(value: $line['variantSku'] ?? null),
-			client: null,
-			currency: null
+			line: new QuoteLine(
+				product: $product,
+				quantity: self::quantityOf(line: $line),
+				variantSku: self::textOrNull(value: $line['variantSku'] ?? null),
+				currency: null
+			)
 		);
 
 		return self::sameNumber(left: $line['unitPrice'] ?? null, right: $own['unitPrice'] ?? null);
@@ -180,11 +182,13 @@ class LeadLinePricer {
 		$lead     = $this->readOptional(id: $line['lead'] ?? null, schemaKey: 'lead_schema');
 		$client   = $this->readOptional(id: $lead['client'] ?? null, schemaKey: 'client_schema');
 		$price    = $this->catalog->resolveEffectivePrice(
-			product: $product,
-			quantity: self::quantityOf(line: $line),
-			variantSku: self::textOrNull(value: $line['variantSku'] ?? null),
-			client: $client,
-			currency: self::textOrNull(value: $lead['currency'] ?? null)
+			line: new QuoteLine(
+				product: $product,
+				quantity: self::quantityOf(line: $line),
+				variantSku: self::textOrNull(value: $line['variantSku'] ?? null),
+				currency: self::textOrNull(value: $lead['currency'] ?? null)
+			),
+			client: $client
 		);
 
 		return [

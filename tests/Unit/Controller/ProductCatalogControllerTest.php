@@ -38,6 +38,7 @@ use OCA\Pipelinq\Controller\ProductCatalogController;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\ProductCatalogService;
+use OCA\Pipelinq\Service\QuoteLine;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -350,7 +351,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->expects($this->once())->method('read')->with('p-1', 'product_schema')->willReturn($stored);
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with($stored, 12.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $stored, quantity: 12.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 16.25, 'source' => 'tier', 'taxRate' => 9]);
 
 		$response = $this->controller->resolvePrice();
@@ -373,7 +374,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->expects($this->once())->method('read')->with('p-2', 'product_schema')->willReturn($stored);
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with($stored, 1.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $stored, quantity: 1.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 40.0]);
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->resolvePrice()->getStatus());
@@ -396,7 +397,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->expects($this->once())->method('read')->with('p-3', 'product_schema')->willReturn($stored);
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with($stored, 2.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $stored, quantity: 2.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 100.0]);
 
 		$response = $this->controller->resolvePrice();
@@ -418,7 +419,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->expects($this->never())->method('read');
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with($sent, 1.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: $sent, quantity: 1.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 3.5]);
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->resolvePrice()->getStatus());
@@ -459,7 +460,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->method('read')->willReturn($stored);
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with($stored, 2.0, 'WS-L', null, null)
+			->with($this->equalTo(new QuoteLine(product: $stored, quantity: 2.0, variantSku: 'WS-L', currency: null)), null)
 			->willThrowException(new OCSNotFoundException('Variant niet gevonden.'));
 
 		$response = $this->controller->resolvePrice();
@@ -480,7 +481,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->expects($this->never())->method('read');
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with(['unitPrice' => 7.0], 1.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: ['unitPrice' => 7.0], quantity: 1.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 7.0]);
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->resolvePrice()->getStatus());
@@ -501,7 +502,7 @@ class ProductCatalogControllerTest extends TestCase {
 
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with(['unitPrice' => 10.0], 12.0, 'COF-L')
+			->with($this->equalTo(new QuoteLine(product: ['unitPrice' => 10.0], quantity: 12.0, variantSku: 'COF-L', currency: null)), null)
 			->willReturn(
 				[
 					'unitPrice' => 8.0,
@@ -532,7 +533,7 @@ class ProductCatalogControllerTest extends TestCase {
 
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with(['id' => 'p-1'], 2.0, null, $client, 'eur')
+			->with($this->equalTo(new QuoteLine(product: ['id' => 'p-1'], quantity: 2.0, variantSku: null, currency: 'eur')), $client)
 			->willReturn(['unitPrice' => 95.0, 'source' => 'price-list', 'priceListTitle' => 'Overheid 2027']);
 
 		$response = $this->controller->resolvePrice();
@@ -569,7 +570,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->reader->expects($this->never())->method('read');
 		$this->service->expects($this->once())
 			->method('resolveEffectivePrice')
-			->with(['unitPrice' => 5.0], 1.0, null, null, null)
+			->with($this->equalTo(new QuoteLine(product: ['unitPrice' => 5.0], quantity: 1.0, variantSku: null, currency: null)), null)
 			->willReturn(['unitPrice' => 5.0]);
 
 		$this->assertSame(Http::STATUS_OK, $this->controller->resolvePrice()->getStatus());
