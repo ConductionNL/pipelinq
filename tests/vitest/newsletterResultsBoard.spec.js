@@ -24,6 +24,10 @@ const view = readFileSync(
 	resolve(__dirname, '../../src/views/blasts/PerformanceDashboard.vue'),
 	'utf8',
 )
+const headerActions = readFileSync(
+	resolve(__dirname, '../../src/components/HeaderDownloadActions.vue'),
+	'utf8',
+)
 
 describe('A/B arithmetic', () => {
 	it("reads delivered, clicked, click rate and the subject of the variant's template", () => {
@@ -85,9 +89,8 @@ describe('A/B arithmetic', () => {
 describe('the page header (board PqNewsletterPerformance)', () => {
 	it('is a CnPageHeader titled as the board, with Download and buildiq beside it', () => {
 		expect(view).toMatch(/<CnPageHeader[\s\S]*?'Results of your sends'/)
-		expect(view).toMatch(
-			/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/,
-		)
+		expect(view).toMatch(/<template #extra>[\s\S]*?<HeaderDownloadActions/)
+		expect(headerActions).toMatch(/'Download'[\s\S]*?<CnBuildiqEditButton/)
 		expect(view).not.toMatch(/<h2>\{\{ t\('pipelinq', 'Blast performance'\)/)
 	})
 

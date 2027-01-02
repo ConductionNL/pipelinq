@@ -20,14 +20,14 @@ function read(file) {
 const hub = read('src/views/marketing/SearchQueries.vue')
 const keywords = read('src/views/marketing/KeywordIntelligence.vue')
 const competitors = read('src/views/marketing/CompetitorWatches.vue')
+const headerActions = read('src/components/HeaderDownloadActions.vue')
 const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('the search insight page header', () => {
 	it('is a CnPageHeader titled Search insight with Download and buildiq', () => {
 		expect(hub).toMatch(/<CnPageHeader[\s\S]*?'Search insight'/)
-		expect(hub).toMatch(
-			/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/,
-		)
+		expect(hub).toMatch(/<template #extra>[\s\S]*?<HeaderDownloadActions/)
+		expect(headerActions).toMatch(/'Download'[\s\S]*?<CnBuildiqEditButton/)
 		expect(nl['Search insight']).toBe('Zoekinzicht')
 	})
 

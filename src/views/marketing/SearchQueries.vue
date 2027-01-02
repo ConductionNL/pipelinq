@@ -26,17 +26,10 @@
 			">
 			<template #extra>
 				<div class="search-queries__header-actions">
-					<NcButton
-						variant="secondary"
+					<HeaderDownloadActions
 						:disabled="rows.length === 0"
-						data-testid="search-queries-download"
-						@click="download">
-						<template #icon>
-							<Download :size="18" />
-						</template>
-						{{ t('pipelinq', 'Download') }}
-					</NcButton>
-					<CnBuildiqEditButton />
+						testid="search-queries-download"
+						@download="download" />
 				</div>
 			</template>
 		</CnPageHeader>
@@ -212,7 +205,6 @@
 
 <script>
 import {
-	CnBuildiqEditButton,
 	CnDataTable,
 	CnPageHeader,
 	CnSegmentedControl,
@@ -222,9 +214,9 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
-import Download from 'vue-material-design-icons/Download.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
+import HeaderDownloadActions from '../../components/HeaderDownloadActions.vue'
 import CompetitorWatches from './CompetitorWatches.vue'
 import KeywordIntelligence from './KeywordIntelligence.vue'
 import {
@@ -242,12 +234,11 @@ const AUDIT_ROWS = 5
 export default {
 	name: 'SearchQueries',
 	components: {
-		CnBuildiqEditButton,
 		CnDataTable,
 		CnPageHeader,
 		CnSegmentedControl,
 		CompetitorWatches,
-		Download,
+		HeaderDownloadActions,
 		KeywordIntelligence,
 		Magnify,
 		NcButton,
