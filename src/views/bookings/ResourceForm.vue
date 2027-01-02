@@ -40,17 +40,11 @@
 		</div>
 
 		<div class="form-row">
-			<div class="form-group">
-				<label for="resource-status">{{ t('pipelinq', 'Status') }} *</label>
-				<NcSelect
-					v-model="form.status"
-					inputId="resource-status"
-					:aria-label-combobox="t('pipelinq', 'Status')"
-					labelOutside
-					:options="statusOptions"
-					:reduce="(o) => o.value"
-					label="label" />
-			</div>
+			<RequiredStatusField
+				id="resource-status"
+				v-model="form.status"
+				class="form-group"
+				:options="statusOptions" />
 			<div class="form-group">
 				<NcTextField
 					id="resource-max-concurrent"
@@ -119,6 +113,7 @@
 import { NcSelect, NcTextField } from '@nextcloud/vue'
 import BookingFormActions from '../../components/bookings/BookingFormActions.vue'
 import RequiredNameField from '../../components/bookings/RequiredNameField.vue'
+import RequiredStatusField from '../../components/bookings/RequiredStatusField.vue'
 import ResourceHoursEditor from '../../components/bookings/ResourceHoursEditor.vue'
 import ResourceVacationsEditor from '../../components/bookings/ResourceVacationsEditor.vue'
 import { commaList, populateFormWatcher } from '../../utils/formFields.js'
@@ -131,6 +126,7 @@ export default {
 		NcSelect,
 		NcTextField,
 		RequiredNameField,
+		RequiredStatusField,
 		ResourceHoursEditor,
 		ResourceVacationsEditor,
 	},
@@ -256,6 +252,7 @@ export default {
 		/**
 		 * Part of the capability named by the file's spec.
 		 *
+		 * @param value
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		onSkillsInput(value) {

@@ -186,17 +186,11 @@
 			</div>
 		</div>
 
-		<div class="form-group">
-			<label for="service-status">{{ t('pipelinq', 'Status') }} *</label>
-			<NcSelect
-				v-model="form.status"
-				inputId="service-status"
-				:aria-label-combobox="t('pipelinq', 'Status')"
-				labelOutside
-				:options="statusOptions"
-				:reduce="(o) => o.value"
-				label="label" />
-		</div>
+		<RequiredStatusField
+			id="service-status"
+			v-model="form.status"
+			class="form-group"
+			:options="statusOptions" />
 
 		<BookingFormActions
 			testidPrefix="service-form"
@@ -211,6 +205,7 @@ import { translate } from '@nextcloud/l10n'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
 import BookingFormActions from '../../components/bookings/BookingFormActions.vue'
 import RequiredNameField from '../../components/bookings/RequiredNameField.vue'
+import RequiredStatusField from '../../components/bookings/RequiredStatusField.vue'
 import ServiceStepsEditor from '../../components/bookings/ServiceStepsEditor.vue'
 import { reportingCurrency } from '../../services/reportingCurrency.js'
 import { serializeStep } from '../../services/serviceSteps.js'
@@ -224,6 +219,7 @@ export default {
 		NcSelect,
 		NcTextField,
 		RequiredNameField,
+		RequiredStatusField,
 		ServiceStepsEditor,
 	},
 
