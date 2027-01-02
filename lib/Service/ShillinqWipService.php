@@ -28,8 +28,6 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ShillinqWipServiceInterface;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Builds and dispatches Shillinq WIP CloudEvents.
@@ -40,7 +38,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
  */
-class ShillinqWipService implements ShillinqWipServiceInterface {
+class ShillinqWipService extends ShillinqHandOff implements ShillinqWipServiceInterface {
 	/**
 	 * CloudEvents type for an approved time entry routed to WIP.
 	 *
@@ -54,37 +52,6 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	 * @var string
 	 */
 	private const EVENT_SOURCE = '/apps/pipelinq/time-entries';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IntegrationDetector $integrations Detects the Shillinq app on this server.
-	 * @param ContainerInterface $container The DI container (OpenRegister WebhookService lookup).
-	 * @param LoggerInterface $logger The logger.
-	 */
-	public function __construct(
-		private IntegrationDetector $integrations,
-		private ContainerInterface $container,
-		private LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
-	 * Whether WIP dispatch is enabled.
-	 *
-	 * True when the Shillinq app is installed on this server. Nobody types a
-	 * webhook URL: the event travels internally through OpenRegister's
-	 * WebhookService, so detecting Shillinq is all the configuration there is.
-	 * Without Shillinq the listeners no-op silently.
-	 *
-	 * @return bool True when Shillinq is installed.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
-	 */
-	#[Override]
-	public function shouldDispatch(): bool {
-		return $this->integrations->shillinq()['installed'] === true;
-	}//end shouldDispatch()
 
 	/**
 	 * Dispatch a WIP CloudEvent for an approved time entry.
@@ -158,27 +125,4 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 			'approvedAt' => $approval->approvedAt,
 		];
 	}//end timeEntryData()
-
-	/**
-	 * Current UTC timestamp in ISO 8601 format.
-	 *
-	 * Public so the time-entry listener can stamp wipSyncedAt consistently
-	 * without coupling directly to the date-time classes.
-	 *
-	 * @return string The ISO 8601 timestamp.
-	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
-	 */
-	#[Override]
-	public function now(): string {
-		return $this->cloudEvents()->now();
-	}//end now()
-
-	/**
-	 * The shared Shillinq CloudEvent delivery on this service's container and logger.
-	 *
-	 * @return ShillinqCloudEvents The delivery.
-	 */
-	private function cloudEvents(): ShillinqCloudEvents {
-		return new ShillinqCloudEvents(container: $this->container, logger: $this->logger);
-	}//end cloudEvents()
 }//end class
