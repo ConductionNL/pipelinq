@@ -112,33 +112,13 @@
 		<div class="form-row">
 			<div class="form-group" data-testid="contactmoment-form-client">
 				<CnResourceSelect
-					register="pipelinq"
-					schema="client"
-					labelField="name"
-					:modelValue="form.client || ''"
-					:inputLabel="t('pipelinq', 'Client')"
-					:placeholder="t('pipelinq', 'Select or create a client')"
-					:preload="true"
-					:createHandler="createClient"
+					v-bind="clientPickerProps"
 					@update:modelValue="onClientChange" />
 			</div>
 			<div class="form-group" data-testid="contactmoment-form-contact">
 				<CnResourceSelect
-					register="pipelinq"
-					schema="contact"
-					labelField="name"
-					:modelValue="form.contact || ''"
-					:inputLabel="t('pipelinq', 'Contact')"
-					:filters="contactFilters"
-					:disabled="!form.client"
-					:preload="true"
-					:createHandler="createContact"
-					:placeholder="
-						form.client
-							? t('pipelinq', 'Select or create a contact')
-							: t('pipelinq', 'Select a client first')
-					"
-					@update:modelValue="(v) => (form.contact = v || null)" />
+					v-bind="contactPickerProps"
+					@update:modelValue="onContactChange" />
 			</div>
 		</div>
 

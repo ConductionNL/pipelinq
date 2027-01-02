@@ -188,15 +188,8 @@
 					@update:modelValue="onClientChange" />
 				<CnResourceSelect
 					v-else
-					register="pipelinq"
-					schema="client"
-					labelField="name"
-					:modelValue="form.client || ''"
+					v-bind="clientPickerProps"
 					:inputId="`${fieldIdBase}-client`"
-					:inputLabel="t('pipelinq', 'Client')"
-					:placeholder="t('pipelinq', 'Select or create a client')"
-					:preload="true"
-					:createHandler="createClient"
 					@update:modelValue="onClientChange" />
 				<div v-if="boardLayout" class="rf-client__actions">
 					<NcButton
@@ -244,22 +237,9 @@
 				:class="{ 'rf-more': boardLayout }"
 				data-testid="request-form-contact">
 				<CnResourceSelect
-					register="pipelinq"
-					schema="contact"
-					labelField="name"
-					:modelValue="form.contact || ''"
+					v-bind="contactPickerProps"
 					:inputId="`${fieldIdBase}-contact`"
-					:inputLabel="t('pipelinq', 'Contact')"
-					:filters="contactFilters"
-					:disabled="!form.client"
-					:preload="true"
-					:createHandler="createContact"
-					:placeholder="
-						form.client
-							? t('pipelinq', 'Select or create a contact')
-							: t('pipelinq', 'Select a client first')
-					"
-					@update:modelValue="(v) => (form.contact = v || null)" />
+					@update:modelValue="onContactChange" />
 			</div>
 		</div>
 
