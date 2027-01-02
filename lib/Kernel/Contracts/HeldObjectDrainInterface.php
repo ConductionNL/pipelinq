@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\WebForm\HeldDrainRequest;
+
 /**
  * Contract of HeldObjectDrain.
  *
@@ -38,16 +40,12 @@ interface HeldObjectDrainInterface {
 	/**
 	 * Drain the open objects of one held schema.
 	 *
-	 * @param string               $register    The register id or slug.
-	 * @param string               $schema      The held schema id or slug.
-	 * @param string               $keyProperty The property naming the form a held object came from.
-	 * @param array<string, mixed> $openFilter  Property filters that select the still-open objects.
-	 * @param bool                 $apply       True to submit and delete; false to report only.
+	 * @param HeldDrainRequest $request The register, the held schema, the key property, the open filter and whether to apply.
 	 *
 	 * @return array<string, mixed> The report: `delivered`, `refused` and `unmapped` lists, and
 	 *   `pending`, what is still held after this run.
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
-	public function drain(string $register, string $schema, string $keyProperty, array $openFilter, bool $apply): array;
+	public function drain(HeldDrainRequest $request): array;
 }//end interface

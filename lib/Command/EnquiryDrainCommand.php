@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Command;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\HeldObjectDrainInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\WebForm\HeldDrainRequest;
 use OCP\IAppConfig;
 use Override;
 use Symfony\Component\Console\Command\Command;
@@ -173,11 +174,13 @@ class EnquiryDrainCommand extends Command {
 	 */
 	private function drained(array $source, array $run): array {
 		return $this->drain->drain(
-			register: $run['register'],
-			schema: $source['schema'],
-			keyProperty: 'source',
-			openFilter: $source['openFilter'],
-			apply: $run['apply']
+			request: new HeldDrainRequest(
+				register: $run['register'],
+				schema: $source['schema'],
+				keyProperty: 'source',
+				openFilter: $source['openFilter'],
+				apply: $run['apply']
+			)
 		);
 	}//end drained()
 

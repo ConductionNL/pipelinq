@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
+use OCA\Pipelinq\Service\WebForm\HeldDrainRequest;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormIntakeService;
@@ -120,7 +121,7 @@ class HeldObjectDrainTest extends TestCase {
 	 * @return void
 	 */
 	public function testDryRunWritesNothing(): void {
-		$report = $this->drain()->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false);
+		$report = $this->drain()->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false));
 
 		$this->assertSame([], $this->submitter->calls);
 		$this->assertSame([], $this->store->deleted);
@@ -137,7 +138,7 @@ class HeldObjectDrainTest extends TestCase {
 	 * @return void
 	 */
 	public function testApplyDeliversAndRemoves(): void {
-		$report = $this->drain()->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: true);
+		$report = $this->drain()->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: true));
 
 		$this->assertCount(2, $this->submitter->calls);
 		$this->assertSame('drain:e-1', $this->submitter->calls[0]['idempotencyKey']);
@@ -157,7 +158,7 @@ class HeldObjectDrainTest extends TestCase {
 	 */
 	public function testRefusedStaysHeld(): void {
 		$drain = $this->drain(submitThrow: new FakeRefusal('Refused.', 422, [['property' => 'reporterEmail', 'code' => 'format']]));
-		$report = $drain->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: true);
+		$report = $drain->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: true));
 
 		$this->assertSame([], $report['delivered']);
 		$this->assertSame(['e-1', 'e-2'], array_column($report['refused'], 'id'));
@@ -174,7 +175,7 @@ class HeldObjectDrainTest extends TestCase {
 	 */
 	public function testDeliveredButNotRemovedIsPending(): void {
 		$report = $this->drain(deleteThrow: new RuntimeException('locked'))
-			->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: true);
+			->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: true));
 
 		$this->assertSame('locked', $report['delivered'][0]['notRemoved']);
 		$this->assertSame(3, $report['pending']);
@@ -214,7 +215,7 @@ class HeldObjectDrainTest extends TestCase {
 			'not a row',
 		];
 
-		$report = $drain->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false);
+		$report = $drain->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false));
 
 		$this->assertSame(['e-uuid'], array_column($report['delivered'], 'id'));
 		$this->assertSame([], $report['unmapped']);

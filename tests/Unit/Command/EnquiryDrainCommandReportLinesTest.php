@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Command;
 
 use OCA\Pipelinq\Command\EnquiryDrainCommand;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Service\WebForm\HeldDrainRequest;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,7 +48,7 @@ class EnquiryDrainCommandReportLinesTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '20', 'enquiry_schema' => '26'][$key] ?? $default)
 		);
 		$drain = $this->createMock(HeldObjectDrain::class);
-		$drain->expects($this->once())->method('drain')->with('20', '26', 'source', ['status' => 'new'], true)->willReturn(
+		$drain->expects($this->once())->method('drain')->with($this->callback(static fn (HeldDrainRequest $request): bool => $request->register === '20' && $request->schema === '26' && $request->keyProperty === 'source' && $request->openFilter === ['status' => 'new'] && $request->apply === true))->willReturn(
 			[
 				'delivered' => [
 					['id' => 'e-1', 'key' => 'contact-form', 'destination' => 'lead', 'reference' => 'L-9', 'notRemoved' => 'locked'],

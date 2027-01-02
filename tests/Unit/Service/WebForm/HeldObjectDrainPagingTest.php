@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
+use OCA\Pipelinq\Service\WebForm\HeldDrainRequest;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormIntakeService;
@@ -68,7 +69,7 @@ class HeldObjectDrainPagingTest extends TestCase {
 	 */
 	public function testReadsInPagesOf200UntilAShortPage(): void {
 		$report = $this->drain(held: self::held(count: 450))
-			->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false);
+			->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false));
 
 		self::assertSame([0, 200, 400], array_column($this->heldQueries(), 'offset'));
 		self::assertSame([200, 200, 200], array_column($this->heldQueries(), 'limit'));
@@ -85,7 +86,7 @@ class HeldObjectDrainPagingTest extends TestCase {
 	 */
 	public function testAFullLastPageIsFollowedByOneEmptyRead(): void {
 		$report = $this->drain(held: self::held(count: 200))
-			->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false);
+			->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false));
 
 		self::assertSame([0, 200], array_column($this->heldQueries(), 'offset'));
 		self::assertCount(200, $report['delivered']);
@@ -98,7 +99,7 @@ class HeldObjectDrainPagingTest extends TestCase {
 	 */
 	public function testQueriesWithRegisterSchemaAndOpenFilterWithoutRbac(): void {
 		$this->drain(held: [])
-			->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new', 'channel' => 'web'], apply: false);
+			->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new', 'channel' => 'web'], apply: false));
 
 		self::assertSame(
 			[['filters' => ['register' => '20', 'schema' => '26', 'status' => 'new', 'channel' => 'web'], 'limit' => 200, 'offset' => 0, '_rbac' => false]],
@@ -117,7 +118,7 @@ class HeldObjectDrainPagingTest extends TestCase {
 		$held[] = ['@self' => ['id' => 'x-2'], 'source' => 'website-careers', 'status' => 'new'];
 
 		$report = $this->drain(held: $held)
-			->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false);
+			->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false));
 
 		$keysLookedUp = array_map(
 			static fn (array $query): string => (string)($query['filters']['key'] ?? ''),
@@ -134,7 +135,7 @@ class HeldObjectDrainPagingTest extends TestCase {
 	 */
 	public function testMissingKeyPropertyIsUnmappedWithoutLookup(): void {
 		$report = $this->drain(held: [['@self' => ['id' => 'nokey'], 'title' => 'x', 'status' => 'new']])
-			->drain(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false);
+			->drain(request: new HeldDrainRequest(register: '20', schema: '26', keyProperty: 'source', openFilter: ['status' => 'new'], apply: false));
 
 		self::assertSame([['id' => 'nokey', 'key' => '']], $report['unmapped']);
 		self::assertSame([], $report['delivered']);

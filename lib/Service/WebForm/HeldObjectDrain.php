@@ -90,11 +90,7 @@ class HeldObjectDrain implements HeldObjectDrainInterface {
 	/**
 	 * Drain the open objects of one held schema.
 	 *
-	 * @param string               $register    The register id or slug.
-	 * @param string               $schema      The held schema id or slug.
-	 * @param string               $keyProperty The property naming the form a held object came from.
-	 * @param array<string, mixed> $openFilter  Property filters that select the still-open objects.
-	 * @param bool                 $apply       True to submit and delete; false to report only.
+	 * @param HeldDrainRequest $request The register, the held schema, the key property, the open filter and whether to apply.
 	 *
 	 * @return array<string, mixed> The report: `delivered`, `refused` and `unmapped` lists, and
 	 *   `pending`, what is still held after this run.
@@ -102,8 +98,14 @@ class HeldObjectDrain implements HeldObjectDrainInterface {
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
 	#[Override]
-	public function drain(string $register, string $schema, string $keyProperty, array $openFilter, bool $apply): array {
-		$run = new HeldDrainRun(register: $register, schema: $schema, keyProperty: $keyProperty, openFilter: $openFilter, apply: $apply);
+	public function drain(HeldDrainRequest $request): array {
+		$run = new HeldDrainRun(
+			register: $request->register,
+			schema: $request->schema,
+			keyProperty: $request->keyProperty,
+			openFilter: $request->openFilter,
+			apply: $request->apply
+		);
 		foreach ($this->openObjects(run: $run) as $held) {
 			$this->drainOne(run: $run, held: $held);
 		}
