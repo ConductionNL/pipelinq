@@ -138,6 +138,8 @@ vi.mock('vue-material-design-icons/Refresh.vue', () => icon('Refresh'))
 
 const { default: SearchQueries } =
 	await import('../../src/views/marketing/SearchQueries.vue')
+const { default: ConnectionAuditSection } =
+	await import('../../src/components/marketing/ConnectionAuditSection.vue')
 
 const queries = {
 	rows: [
@@ -206,8 +208,9 @@ function answer(queryAnswer, auditAnswer = audit) {
  *
  * @return {Promise<object>} The wrapper.
  */
-async function render() {
-	const wrapper = mount(SearchQueries, {
+async function render(component = SearchQueries, props = {}) {
+	const wrapper = mount(component, {
+		props,
 		global: { mocks: { t: globalThis.t, n: globalThis.n } },
 	})
 	await flushPromises()
@@ -237,9 +240,7 @@ describe('SearchQueries rendered', () => {
 		expect(
 			wrapper.find('[data-testid="search-queries-download"]').element.disabled,
 		).toBe(false)
-		expect(
-			wrapper.findComponent({ name: 'KeywordIntelligence' }).props('days'),
-		).toBe(28)
+		expect(axios.get.mock.calls.some(([url]) => url.includes('connection-audit'))).toBe(false)
 	})
 
 	it('explains an empty period differently from an unconnected property', async () => {
@@ -271,29 +272,27 @@ describe('SearchQueries rendered', () => {
 		)
 	})
 
-	it('reloads the chosen period, falling back to 28 days', async () => {
+	it('reloads when the page filter changes the period, falling back to 28 days', async () => {
+		vi.useFakeTimers({ now: new Date('2026-11-10T12:00:00Z'), toFake: ['Date'] })
 		answer(queries)
-		const wrapper = await render()
-		const control = wrapper.findComponent({ name: 'CnSegmentedControl' })
+		const wrapper = await render(SearchQueries, { days: 7 })
+		const froms = () => axios.get.mock.calls
+			.filter(([url]) => url.endsWith('/search-queries'))
+			.map(([, options]) => options.params.from)
 
-		control.vm.$emit('update:modelValue', 7)
+		expect(froms()).toEqual(['2026-11-03'])
+		await wrapper.setProps({ days: 90 })
 		await flushPromises()
-		expect(wrapper.vm.days).toBe(7)
-		expect(
-			wrapper.findComponent({ name: 'KeywordIntelligence' }).props('days'),
-		).toBe(7)
-		control.vm.$emit('update:modelValue', 'nonsense')
+		expect(froms()).toEqual(['2026-11-03', '2026-08-12'])
+		await wrapper.setProps({ days: Number.NaN })
 		await flushPromises()
-		expect(wrapper.vm.days).toBe(28)
-		const queryCalls = axios.get.mock.calls.filter(([url]) =>
-			url.endsWith('/search-queries'),
-		)
-		expect(queryCalls).toHaveLength(3)
+		expect(froms()).toEqual(['2026-11-03', '2026-08-12', '2026-10-13'])
+		vi.useRealTimers()
 	})
 
 	it('draws the connection audit with readable networks and verdicts', async () => {
 		answer(queries)
-		const wrapper = await render()
+		const wrapper = await render(ConnectionAuditSection)
 
 		const table = wrapper.find('[data-testid="search-insight-audit-table"]')
 		const first = table.find('[data-row="a-1"]')
@@ -313,7 +312,7 @@ describe('SearchQueries rendered', () => {
 
 	it('says no connections were checked, and checks again on request', async () => {
 		answer(queries, { rows: [] })
-		const wrapper = await render()
+		const wrapper = await render(ConnectionAuditSection)
 		expect(wrapper.text()).toContain('No connections checked yet.')
 
 		answer(queries, audit)

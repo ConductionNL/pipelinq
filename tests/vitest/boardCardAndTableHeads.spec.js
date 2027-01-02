@@ -61,20 +61,25 @@ describe('board card titles', () => {
 		expect(rule).toContain('font-weight: 700;')
 		expect(rule).toContain('line-height: normal;')
 
-		// The four cards the scenario names ("Zoekopdrachten", "Trefwoorden",
-		// "Concurrenten", "Verbindingscontrole") all use the class.
-		const template = read('views/marketing/SearchQueries.vue')
-		const titles = [
-			...template.matchAll(
-				/class="search-queries__card-title">\s*\{\{ t\('pipelinq', '([^']+)'\) \}\}/g,
+		const audit = ruleOf(
+			'components/marketing/ConnectionAuditSection.vue',
+			'.connection-audit-section__card-title {',
+		)
+		expect(audit).toContain('font-size: 17px;')
+		expect(audit).toContain('font-weight: 700;')
+		expect(audit).toContain('line-height: normal;')
+
+		// The four parts the scenario names ("Zoekopdrachten", "Trefwoorden",
+		// "Concurrenten", "Verbindingscontrole") are tabs of the declared page
+		// since declarative-pages-g3-2-search-queries; the two tabs that draw a
+		// card title of their own keep the 17px rule.
+		const title = (file, cls) => [
+			...read(file).matchAll(
+				new RegExp(`class="${cls}">\\s*\\{\\{ t\\('pipelinq', '([^']+)'\\) \\}\\}`, 'g'),
 			),
 		].map((match) => match[1])
-		expect(titles).toEqual([
-			'Search queries',
-			'Keywords',
-			'Competitors',
-			'Connection audit',
-		])
+		expect(title('views/marketing/SearchQueries.vue', 'search-queries__card-title')).toEqual(['Search queries'])
+		expect(title('components/marketing/ConnectionAuditSection.vue', 'connection-audit-section__card-title')).toEqual(['Connection audit'])
 	})
 
 	it('PqDeliveryMonitor "Recent events" is 17px at 700 on the normal line', () => {

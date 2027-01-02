@@ -2,21 +2,16 @@
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 
-  Search insight (board PqSearchInsights): where residents find us in search
-  engines, and what others publish, on one page. Four sections, each over an
-  endpoint that already serves its own page:
-  - Search queries: the top queries by clicks over a window, aggregated from
-    the Search Console rows the daily import wrote;
-  - Keywords: the keyword proposals (KeywordIntelligence, embedded);
-  - Competitors: the competitor watches (CompetitorWatches, embedded);
-  - Connection audit: the stored follow audit, with Check again.
-
-  The body section of the declarative SearchQueries dashboard page: the page owns
-  the title, the description, the documentation link and the editor button; this
-  section keeps the period, the Download of the query rows and the four cards.
+  The Search queries tab of the declared Search insight dashboard (board
+  PqSearchInsights): the top queries by clicks over the period the page filter
+  picks, aggregated from the Search Console rows the daily import wrote, with
+  the Download of the rows as the table shows them. The page owns the title,
+  the description, the period and the other tabs (keywords, competitors, the
+  connection audit).
 
   @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
   @spec openspec/specs/marketing/spec.md
+  @spec openspec/changes/declarative-pages-g3-2-search-queries/specs/marketing-campaign-attribution/spec.md
 -->
 <template>
 	<div class="search-queries" :class="lookClass">
@@ -36,17 +31,6 @@
 						</template>
 						{{ t('pipelinq', 'Download') }}
 					</NcButton>
-				</div>
-				<div class="search-queries__period">
-					<span class="search-queries__period-label">{{
-						t('pipelinq', 'Period')
-					}}</span>
-					<CnSegmentedControl
-						:modelValue="days"
-						:options="windowOptions"
-						:ariaLabel="t('pipelinq', 'Period')"
-						size="compact"
-						@update:modelValue="setDays" />
 				</div>
 			</div>
 
@@ -104,143 +88,38 @@
 				{{ error }}
 			</p>
 		</section>
-
-		<section class="search-queries__card" data-testid="search-insight-keywords">
-			<div
-				class="search-queries__card-head search-queries__card-head--stacked">
-				<h2 class="search-queries__card-title">
-					{{ t('pipelinq', 'Keywords') }}
-				</h2>
-				<span class="search-queries__card-subtitle">
-					{{
-						t(
-							'pipelinq',
-							'Suggestions from the search data: what to improve first',
-						)
-					}}
-				</span>
-			</div>
-			<KeywordIntelligence embedded :days="days" />
-		</section>
-
-		<section
-			class="search-queries__card"
-			data-testid="search-insight-competitors">
-			<div
-				class="search-queries__card-head search-queries__card-head--stacked">
-				<h2 class="search-queries__card-title">
-					{{ t('pipelinq', 'Competitors') }}
-				</h2>
-				<span class="search-queries__card-subtitle">
-					{{
-						t(
-							'pipelinq',
-							'Follows feeds, sitemaps, shares of pages, public fediverse timelines and saved searches',
-						)
-					}}
-				</span>
-			</div>
-			<CompetitorWatches embedded />
-		</section>
-
-		<section
-			class="search-queries__card"
-			data-testid="search-insight-connections">
-			<div class="search-queries__card-head">
-				<div class="search-queries__card-head--stacked">
-					<h2 class="search-queries__card-title">
-						{{ t('pipelinq', 'Connection audit') }}
-					</h2>
-					<span class="search-queries__card-subtitle">
-						{{
-							t(
-								'pipelinq',
-								'Clients with an account on a network we publish on',
-							)
-						}}
-					</span>
-				</div>
-				<NcButton
-					class="cn-button--tonal"
-					variant="tertiary"
-					:disabled="auditRunning"
-					data-testid="search-insight-audit-rerun"
-					@click="rerunAudit">
-					<template #icon>
-						<Refresh :size="18" />
-					</template>
-					{{ t('pipelinq', 'Check again') }}
-				</NcButton>
-			</div>
-			<p v-if="auditRows.length === 0" class="search-queries__meta">
-				{{ t('pipelinq', 'No connections checked yet.') }}
-			</p>
-			<CnDataTable
-				v-else
-				data-testid="search-insight-audit-table"
-				framed
-				filterable
-				localHeaders
-				:columns="auditColumns"
-				:rows="auditRows"
-				rowKey="rowKey">
-				<template #column-counterpartHandle="{ row }">
-					{{ row.counterpartHandle || '—' }}
-				</template>
-				<template #column-network="{ row }">
-					{{ networkLabel(row.network) }}
-				</template>
-				<template #column-weFollowThem="{ row }">
-					{{ auditVerdict(row.weFollowThem) }}
-				</template>
-				<template #column-theyFollowUs="{ row }">
-					{{ auditVerdict(row.theyFollowUs) }}
-				</template>
-			</CnDataTable>
-		</section>
 	</div>
 </template>
 
 <script>
-import {
-	CnDataTable,
-	CnSegmentedControl,
-	useLook,
-} from '@conduction/nextcloud-vue'
+import { CnDataTable, useLook } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
-import Refresh from 'vue-material-design-icons/Refresh.vue'
-import CompetitorWatches from './CompetitorWatches.vue'
-import KeywordIntelligence from './KeywordIntelligence.vue'
-import {
-	auditVerdict,
-	CONNECTION_AUDIT_PATH,
-} from '../../services/connectionAudit.js'
 import { downloadCsv } from '../../services/csvExport.js'
 import { relativeMoment } from '../../utils/relativeMoment.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
-/** How many audit rows the section shows; the Connection audit page has them all. */
-const AUDIT_ROWS = 5
-
 export default {
 	name: 'SearchQueries',
 	components: {
 		CnDataTable,
-		CnSegmentedControl,
-		CompetitorWatches,
 		Download,
-		KeywordIntelligence,
 		Magnify,
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
-		Refresh,
+	},
+
+	props: {
+		/** The period in days, from the page filter `days`. */
+		days: {
+			type: Number,
+			default: 28,
+		},
 	},
 
 	setup() {
@@ -258,12 +137,9 @@ export default {
 			to: '',
 			configured: false,
 			lastImportAt: '',
-			days: 28,
 			// The server's own order, until a header is clicked.
 			sortKey: 'clicks',
 			sortOrder: 'desc',
-			auditRows: [],
-			auditRunning: false,
 		}
 	},
 
@@ -293,43 +169,6 @@ export default {
 			]
 		},
 
-		/**
-		 * The connection audit columns: every one sorts and filters the rows
-		 * the section holds, as board PqSearchInsights draws the heads.
-		 *
-		 * @return {Array<object>}
-		 * @spec openspec/specs/marketing/spec.md#requirement-the-search-insight-tables-are-framed-and-sort-and-filter-from-their-heads
-		 */
-		auditColumns() {
-			return [
-				{
-					key: 'counterpartHandle',
-					label: this.t('pipelinq', 'Username'),
-					sortable: true,
-				},
-				{
-					key: 'network',
-					label: this.t('pipelinq', 'Network'),
-					sortable: true,
-				},
-				{
-					key: 'weFollowThem',
-					label: this.t('pipelinq', 'We follow them'),
-					sortable: true,
-				},
-				{
-					key: 'theyFollowUs',
-					label: this.t('pipelinq', 'They follow us'),
-					sortable: true,
-				},
-				{
-					key: 'reason',
-					label: this.t('pipelinq', 'Reason'),
-					sortable: true,
-				},
-			]
-		},
-
 		sortedRows() {
 			if (!this.sortKey) {
 				return this.rows
@@ -347,14 +186,6 @@ export default {
 			})
 		},
 
-		windowOptions() {
-			return [
-				{ value: 7, label: this.t('pipelinq', 'Last 7 days') },
-				{ value: 28, label: this.t('pipelinq', 'Last 28 days') },
-				{ value: 90, label: this.t('pipelinq', 'Last 90 days') },
-			]
-		},
-
 		emptyDescription() {
 			if (!this.configured) {
 				return this.t(
@@ -369,30 +200,29 @@ export default {
 		},
 	},
 
+	watch: {
+		days() {
+			this.fetchRows()
+		},
+	},
+
 	mounted() {
 		this.fetchRows()
-		this.fetchAudit()
 	},
 
 	methods: {
 		relativeMoment,
-		auditVerdict,
 
 		onSort(event) {
 			this.sortKey = event?.key || null
 			this.sortOrder = event?.order || 'asc'
 		},
 
-		setDays(value) {
-			this.days = Number(value) || 28
-			this.fetchRows()
-		},
-
 		async fetchRows() {
 			this.loading = true
 			this.error = ''
 			const today = new Date()
-			const start = new Date(today.getTime() - this.days * DAY)
+			const start = new Date(today.getTime() - (Number(this.days) || 28) * DAY)
 			try {
 				const url = generateUrl(
 					'/apps/pipelinq/api/marketing/search-queries',
@@ -418,56 +248,6 @@ export default {
 			} finally {
 				this.loading = false
 			}
-		},
-
-		/**
-		 * The stored connection audit, or a fresh run of it.
-		 *
-		 * @param {boolean} refresh Re-run the audit before reading.
-		 * @return {Promise<boolean>} Whether the audit answered.
-		 * @spec openspec/specs/marketing/spec.md#requirement-the-search-insight-tables-are-framed-and-sort-and-filter-from-their-heads
-		 */
-		async fetchAudit(refresh = false) {
-			try {
-				const { data } = await axios.get(
-					generateUrl(CONNECTION_AUDIT_PATH),
-					{
-						params: refresh ? { refresh: 'true' } : {},
-					},
-				)
-				this.auditRows = (data?.rows || [])
-					.slice(0, AUDIT_ROWS)
-					.map((row) => ({
-						...row,
-						rowKey: row.id || `${row.network}:${row.counterpartHandle}`,
-					}))
-				return true
-			} catch {
-				this.auditRows = []
-				return false
-			}
-		},
-
-		async rerunAudit() {
-			this.auditRunning = true
-			const ok = await this.fetchAudit(true)
-			this.auditRunning = false
-			if (ok) {
-				showSuccess(this.t('pipelinq', 'The connection audit ran again.'))
-			} else {
-				showError(this.t('pipelinq', 'Could not load the connection audit.'))
-			}
-		},
-
-		networkLabel(network) {
-			const labels = {
-				mastodon: 'Mastodon',
-				bluesky: 'Bluesky',
-				linkedin: 'LinkedIn',
-				instagram: 'Instagram',
-				facebook: 'Facebook',
-			}
-			return labels[String(network || '').toLowerCase()] || network || '—'
 		},
 
 		/**
@@ -502,9 +282,6 @@ export default {
 .search-queries {
 	box-sizing: border-box;
 	width: 100%;
-	max-width: 1240px;
-	/* The title at 96, as the Dq page headers (28px under the content top). */
-	padding: 28px 28px 24px;
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
@@ -535,33 +312,11 @@ export default {
 	gap: 8px 16px;
 }
 
-.search-queries__card-head--stacked {
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 2px;
-}
-
 .search-queries__card-title {
 	margin: 0;
 	font-size: 17px;
 	font-weight: 700;
 	line-height: normal;
-}
-
-.search-queries__card-subtitle {
-	font-size: 13px;
-	color: var(--color-text-maxcontrast);
-}
-
-.search-queries__period {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-.search-queries__period-label {
-	font-size: 14px;
-	font-weight: 600;
 }
 
 .search-queries__meta {
