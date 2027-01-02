@@ -62,10 +62,8 @@ class PortalMailService {
 	 * Send a tokenised action link (reset / verify / close).
 	 *
 	 * @param string $recipient The recipient email.
-	 * @param string $route The frontend route (e.g. /portal/password-reset).
-	 * @param string $token The plaintext token.
-	 * @param string $subject The localised subject.
-	 * @param string $intro The localised intro line.
+	 * @param array{route: string, token: string, subject: string, intro: string} $link The link to send: its frontend route
+	 *        (e.g. /portal/password-reset), the plaintext token, the localised subject and the localised intro line.
 	 *
 	 * @return bool True when the message was accepted for delivery.
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
@@ -73,14 +71,12 @@ class PortalMailService {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function sendTokenLink(
-		string $recipient,
-		string $route,
-		string $token,
-		string $subject,
-		string $intro,
-	): bool {
-		return $this->send(recipient: $recipient, subject: $subject, body: $this->tokenLinkBody(intro: $intro, link: [$route, $token]));
+	public function sendTokenLink(string $recipient, array $link): bool {
+		return $this->send(
+			recipient: $recipient,
+			subject: $link['subject'],
+			body: $this->tokenLinkBody(intro: $link['intro'], link: [$link['route'], $link['token']])
+		);
 	}//end sendTokenLink()
 
 	/**

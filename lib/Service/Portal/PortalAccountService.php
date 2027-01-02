@@ -98,10 +98,12 @@ class PortalAccountService implements PortalAccountServiceInterface {
 
 		$this->mail->sendTokenLink(
 			(string)($account['email'] ?? ''),
-			'/index.php/apps/pipelinq/portal/account-close',
-			$token['plain'],
-			$this->l10n->t('Confirm closing your portal account'),
-			$this->l10n->t('Click the link below to confirm that you want to close your portal account. This cannot be undone.')
+			[
+				'route' => '/index.php/apps/pipelinq/portal/account-close',
+				'token' => $token['plain'],
+				'subject' => $this->l10n->t('Confirm closing your portal account'),
+				'intro' => $this->l10n->t('Click the link below to confirm that you want to close your portal account. This cannot be undone.'),
+			]
 		);
 
 		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'account-close', outcome: 'pending-verification');

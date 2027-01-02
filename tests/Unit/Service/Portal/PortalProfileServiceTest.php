@@ -57,8 +57,8 @@ class PortalProfileServiceTest extends TestCase {
 
 		$mail = $this->createMock(PortalMailService::class);
 		$mail->method('sendTokenLink')->willReturnCallback(
-			function (...$args): bool {
-				$this->calls[] = ['mail', $args];
+			function (string $recipient, array $link): bool {
+				$this->calls[] = ['mail', [$recipient, $link['route'], $link['token'], $link['subject'], $link['intro']]];
 				return true;
 			}
 		);
