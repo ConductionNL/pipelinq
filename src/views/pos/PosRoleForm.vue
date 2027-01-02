@@ -8,18 +8,13 @@
   -->
 <template>
 	<div class="pos-role-form">
-		<div class="pos-role-form__header">
-			<NcButton @click="goBack">
-				{{ t('pipelinq', 'Back to list') }}
-			</NcButton>
-			<h2>
-				{{
-					isNew
-						? t('pipelinq', 'New POS role')
-						: form.name || t('pipelinq', 'POS role')
-				}}
-			</h2>
-		</div>
+		<BackToListHeader
+			:title="
+				isNew
+					? t('pipelinq', 'New POS role')
+					: form.name || t('pipelinq', 'POS role')
+			"
+			@back="goBack" />
 
 		<NcLoadingIcon v-if="loading" :size="32" />
 
@@ -82,12 +77,8 @@
 </template>
 
 <script>
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcLoadingIcon,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
+import BackToListHeader from '../../components/BackToListHeader.vue'
 import PosRecordFormActions from '../../components/pos/PosRecordFormActions.vue'
 import ConfirmDialog from '../../dialogs/ConfirmDialog.vue'
 import posRecordFormMixin from './posRecordFormMixin.js'
@@ -95,8 +86,8 @@ import posRecordFormMixin from './posRecordFormMixin.js'
 export default {
 	name: 'PosRoleForm',
 	components: {
+		BackToListHeader,
 		ConfirmDialog,
-		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
 		NcTextField,
@@ -189,12 +180,6 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 	padding: 16px;
-}
-
-.pos-role-form__header {
-	display: flex;
-	gap: 12px;
-	align-items: center;
 }
 
 .pos-role-form__fields {

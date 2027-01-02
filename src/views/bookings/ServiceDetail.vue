@@ -19,14 +19,10 @@
 -->
 <template>
 	<div v-if="isNew">
-		<div class="service-detail__header">
-			<NcButton :to="{ name: 'Services' }">
-				{{ t('pipelinq', 'Back to list') }}
-			</NcButton>
-			<h2>
-				{{ t('pipelinq', 'New service') }}
-			</h2>
-		</div>
+		<BackToListHeader
+			:title="t('pipelinq', 'New service')"
+			:to="{ name: 'Services' }"
+			inset />
 		<ServiceForm
 			:service="serviceData"
 			@save="onFormSave"
@@ -330,6 +326,7 @@ import { translate } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
+import BackToListHeader from '../../components/BackToListHeader.vue'
 import ServiceStepsEditor from '../../components/bookings/ServiceStepsEditor.vue'
 import DeleteServiceDialog from '../../dialogs/DeleteServiceDialog.vue'
 import ServiceForm from './ServiceForm.vue'
@@ -452,6 +449,7 @@ const STATUS_LABELS = {
 export default {
 	name: 'ServiceDetail',
 	components: {
+		BackToListHeader,
 		NcButton,
 		Pencil,
 		PencilOutline,
@@ -979,14 +977,6 @@ export default {
 <style scoped src="../../components/bookings/bookingTable.css"></style>
 
 <style scoped>
-.service-detail__header {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	margin-bottom: 20px;
-	padding: 20px 20px 0;
-}
-
 /* The service details and its rules stacked, as the board draws them. */
 .service-detail__stack {
 	display: flex;

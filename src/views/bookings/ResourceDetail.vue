@@ -14,14 +14,10 @@
 -->
 <template>
 	<div v-if="isNew">
-		<div class="resource-detail__header">
-			<NcButton :to="{ name: 'Resources' }">
-				{{ t('pipelinq', 'Back to list') }}
-			</NcButton>
-			<h2>
-				{{ t('pipelinq', 'New resource') }}
-			</h2>
-		</div>
+		<BackToListHeader
+			:title="t('pipelinq', 'New resource')"
+			:to="{ name: 'Resources' }"
+			inset />
 		<ResourceForm
 			:resource="resourceData"
 			@save="onFormSave"
@@ -275,6 +271,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import BackToListHeader from '../../components/BackToListHeader.vue'
 import ResourceHoursEditor from '../../components/bookings/ResourceHoursEditor.vue'
 import ResourceVacationsEditor from '../../components/bookings/ResourceVacationsEditor.vue'
 import KpiFigure from '../../components/KpiFigure.vue'
@@ -293,6 +290,7 @@ import { vacationsError, workingHoursError } from '../../utils/resourceValidatio
 export default {
 	name: 'ResourceDetail',
 	components: {
+		BackToListHeader,
 		NcButton,
 		CnDetailPage,
 		CnDetailCard,
@@ -819,14 +817,6 @@ export default {
 </script>
 
 <style scoped>
-.resource-detail__header {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	margin-bottom: 20px;
-	padding: 20px 20px 0;
-}
-
 .resource-facts {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
