@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\DeliveryCostRecorder;
 use OCA\Pipelinq\Service\DeliveryWebhook;
@@ -507,11 +508,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->isString(),
-				$this->equalTo('sms'),
-				$this->equalTo('keyword-stop'),
-				$this->stringContains('STOP'),
-			)
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->isString())->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('keyword-stop'))->evaluate(($grounds['source']), '', true) && ($this->stringContains('STOP'))->evaluate(($grounds['evidence']), '', true)))
 			->willReturn(['store' => 'integriq']);
 
 		$rawBody = json_encode(['From' => '+31600000000', 'Body' => 'STOP']);
@@ -535,7 +532,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->equalTo('c-gert'), $this->equalTo('sms'))
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo('c-gert'))->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true)), $this->callback(fn (array $grounds): bool => true))
 			->willReturn(['store' => 'integriq']);
 
 		$result = $this->adapter->handleInboundWebhook(json_encode(['from' => '+31611119999', 'body' => 'STOP']), 'sig', 'prov-1');
@@ -561,7 +558,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->equalTo(value: 'c-sanne'), $this->equalTo(value: 'sms'))
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo(value: 'c-sanne'))->evaluate($subject->contactId, '', true) && ($this->equalTo(value: 'sms'))->evaluate($subject->channel, '', true)), $this->callback(fn (array $grounds): bool => true))
 			->willReturn(['store' => 'integriq']);
 
 		$result = $this->adapter->handleInboundWebhook(json_encode(['from' => '+31786123341', 'body' => 'STOP']), 'sig', 'prov-1');
@@ -607,14 +604,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with(
-				$this->isString(),
-				$this->equalTo('sms'),
-				$this->equalTo('keyword-stop'),
-				$this->stringContains('STOP'),
-				$this->anything(),
-				$this->equalTo('+31611119999'),
-			);
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->isString())->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true) && ($this->equalTo('+31611119999'))->evaluate($subject->address, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('keyword-stop'))->evaluate(($grounds['source']), '', true) && ($this->stringContains('STOP'))->evaluate(($grounds['evidence']), '', true) && ($this->anything())->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)));
 
 		$result = $this->adapter->handleInboundWebhook(json_encode(['from' => '+31611119999', 'body' => 'STOP']), 'sig', 'prov-1');
 
@@ -651,14 +641,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with(
-				$this->equalTo(''),
-				$this->equalTo('sms'),
-				$this->equalTo('keyword-stop'),
-				$this->anything(),
-				$this->anything(),
-				$this->equalTo('+31699990000'),
-			)
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo(''))->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true) && ($this->equalTo('+31699990000'))->evaluate($subject->address, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('keyword-stop'))->evaluate(($grounds['source']), '', true) && ($this->anything())->evaluate(($grounds['evidence']), '', true) && ($this->anything())->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)))
 			->willReturn(['store' => 'integriq']);
 		$this->contactmoments->expects($this->never())->method('recordInboundFromUnknownNumber');
 
@@ -737,7 +720,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->expects($this->never())->method('recordOptOut');
 		$this->consentService->expects($this->once())
 			->method('recordOptIn')
-			->with('c-gert', 'sms', 'chat-reply', 'Inbound SMS body "START" matched opt-in keyword', 'consent', '+31611119999');
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo('c-gert'))->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true) && ($this->equalTo('+31611119999'))->evaluate($subject->address, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('chat-reply'))->evaluate(($grounds['source']), '', true) && ($this->equalTo('Inbound SMS body "START" matched opt-in keyword'))->evaluate(($grounds['evidence']), '', true) && ($this->equalTo('consent'))->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)));
 
 		$result = $this->adapter->handleInboundWebhook(json_encode(['from' => '31611119999', 'body' => 'START']), 'sig', 'prov-1');
 

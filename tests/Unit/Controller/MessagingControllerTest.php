@@ -29,6 +29,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\MessagingService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\NextcloudDispatch;
@@ -543,7 +544,7 @@ class MessagingControllerTest extends TestCase {
 		$this->messagingService->method('loadContact')->willReturn(['uuid' => 'c1']);
 		$this->consentService->expects($this->never())->method('recordOptIn');
 		$this->consentService->expects($this->once())->method('recordOptOut')
-			->with('c1', 'sms', 'letter', 'signed form (recorded by agent-1)', 'consent');
+			->with($this->callback(fn (ConsentSubject $subject): bool => ($this->equalTo('c1'))->evaluate($subject->contactId, '', true) && ($this->equalTo('sms'))->evaluate($subject->channel, '', true)), $this->callback(fn (array $grounds): bool => ($this->equalTo('letter'))->evaluate(($grounds['source']), '', true) && ($this->equalTo('signed form (recorded by agent-1)'))->evaluate(($grounds['evidence']), '', true) && ($this->equalTo('consent'))->evaluate(($grounds['legalBasis'] ?? 'consent'), '', true)));
 		$this->consentService->method('latestState')->willReturn('opted-out');
 
 		$response = $this->controller->consent(
