@@ -92,7 +92,11 @@ class CostReconciliationServiceTest extends TestCase {
 		$this->budget = $this->createMock(BudgetService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
-			fn (string $id) => $id === 'OCA\\OpenRegister\\Service\\ObjectService' ? $this->objectService : throw new RuntimeException('unknown ' . $id)
+			fn (string $id) => match ($id) {
+				'OCA\\OpenRegister\\Service\\ObjectService' => $this->objectService,
+				BudgetService::class => $this->budget,
+				default => throw new RuntimeException('unknown ' . $id),
+			}
 		);
 	}//end setUp()
 
@@ -108,7 +112,6 @@ class CostReconciliationServiceTest extends TestCase {
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
 			new RegisterResolverService($this->appConfig),
-			$this->budget,
 		);
 	}//end service()
 
@@ -326,7 +329,6 @@ class CostReconciliationServiceTest extends TestCase {
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
 			new RegisterResolverService($this->appConfig),
-			$this->budget,
 		);
 
 		self::assertSame(['scanned' => 0, 'reconciled' => 0], $service->reconcile());

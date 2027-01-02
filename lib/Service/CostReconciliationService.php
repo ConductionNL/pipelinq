@@ -79,7 +79,6 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 * @param MessagingExchangeRateService $exchangeRate Rate service.
 	 * @param LoggerInterface $logger Logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
-	 * @param BudgetService $budgetService The budget a reconciled cost is added to.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -89,7 +88,6 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		private MessagingExchangeRateService $exchangeRate,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
-		private readonly BudgetService $budgetService,
 	) {
 	}//end __construct()
 
@@ -184,7 +182,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		}
 
 		try {
-			$this->budgetService->recordCost(
+			$this->container->get(BudgetService::class)->recordCost(
 				charge: new ProviderCost(tenantId: $this->getTenantId(), providerId: $providerId, costEur: (float)($row['costEur'] ?? 0.0))
 			);
 		} catch (Throwable $e) {
