@@ -117,12 +117,16 @@ class PortalAuthController extends PortalApiController {
 				}
 
 				$result = $this->auth->login(
-					email: $this->strParam(name: 'email'),
-					password: (string)$this->request->getParam('password', ''),
-					tenantId: $tenantId,
-					totpCode: $totpCode,
-					ipHash: $this->guard->ipHash(request: $this->request),
-					userAgentHash: $this->guard->userAgentHash(request: $this->request)
+					credentials: [
+						'email' => $this->strParam(name: 'email'),
+						'password' => (string)$this->request->getParam('password', ''),
+						'tenantId' => $tenantId,
+						'totpCode' => $totpCode,
+					],
+					client: [
+						'ipHash' => $this->guard->ipHash(request: $this->request),
+						'userAgentHash' => $this->guard->userAgentHash(request: $this->request),
+					]
 				);
 
 				return [$result, Http::STATUS_OK];
