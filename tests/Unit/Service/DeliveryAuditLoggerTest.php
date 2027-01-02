@@ -118,7 +118,7 @@ class DeliveryAuditLoggerTest extends TestCase {
 	 */
 	public function testLogSentCarriesLogiusId(): void {
 		$logger = $this->buildLogger();
-		$logger->logSent('msg-1', 'logius-42', 'hash');
+		$logger->logSent($this->entry('msg-1', 'hash'), 'logius-42');
 		$this->assertSame('sent', $this->captured[0]['event']);
 		$this->assertSame('logius-42', $this->captured[0]['logiusMessageId']);
 	}//end testLogSentCarriesLogiusId()
@@ -130,7 +130,7 @@ class DeliveryAuditLoggerTest extends TestCase {
 	 */
 	public function testLogFallbackCarriesReason(): void {
 		$logger = $this->buildLogger();
-		$logger->logFallback('msg-1', '5-day-unread', 'hash');
+		$logger->logFallback($this->entry('msg-1', 'hash'), '5-day-unread');
 		$this->assertSame('fallback', $this->captured[0]['event']);
 		$this->assertSame('5-day-unread', $this->captured[0]['reason']);
 	}//end testLogFallbackCarriesReason()
@@ -143,11 +143,11 @@ class DeliveryAuditLoggerTest extends TestCase {
 	 */
 	public function testAllEventTags(): void {
 		$logger = $this->buildLogger();
-		$logger->logFailed('m', 'reason', 'h');
+		$logger->logFailed($this->entry('m', 'h'), 'reason');
 		$logger->logRead('m', 'h');
 		$logger->logReplyReceived('r', 'h');
 		$logger->logOptedOut('m', 'h');
-		$logger->logProcessingError('m', 'err', 'h');
+		$logger->logProcessingError($this->entry('m', 'h'), 'err');
 
 		$events = array_column($this->captured, 'event');
 		$this->assertSame(['failed', 'read', 'reply-received', 'opted-out', 'processing-error'], $events);
@@ -225,13 +225,13 @@ class DeliveryAuditLoggerTest extends TestCase {
 	public function testEveryStateChangeAppendsARowWithTheAuditFields(): void {
 		$logger = $this->buildLogger();
 		$logger->logQueued('msg-1', 'h-queued');
-		$logger->logSent('msg-1', 'logius-1', 'h-sent');
+		$logger->logSent($this->entry('msg-1', 'h-sent'), 'logius-1');
 		$logger->logRead('msg-1', 'h-read');
-		$logger->logFailed('msg-1', 'timeout', 'h-failed');
-		$logger->logFallback('msg-1', 'no-mailbox', 'h-fallback');
+		$logger->logFailed($this->entry('msg-1', 'h-failed'), 'timeout');
+		$logger->logFallback($this->entry('msg-1', 'h-fallback'), 'no-mailbox');
 		$logger->logOptedOut('msg-1', 'h-opted');
 		$logger->logReplyReceived('reply-1', 'h-reply');
-		$logger->logProcessingError('reply-1', 'boom', 'h-error');
+		$logger->logProcessingError($this->entry('reply-1', 'h-error'), 'boom');
 
 		$this->assertSame(
 			['queued', 'sent', 'read', 'failed', 'fallback', 'opted-out', 'reply-received', 'processing-error'],
@@ -250,4 +250,22 @@ class DeliveryAuditLoggerTest extends TestCase {
 			$this->assertGreaterThan(time(), (new DateTimeImmutable($row['retentionUntil']))->getTimestamp());
 		}
 	}//end testEveryStateChangeAppendsARowWithTheAuditFields()
+
+	/**
+	 * Build an audit entry whose event name the logger is expected to overwrite.
+	 *
+	 * @param string $messageId   Message id.
+	 * @param string $payloadHash Payload hash.
+	 *
+	 * @return \OCA\Pipelinq\Service\DeliveryAuditEntry
+	 */
+	private function entry(string $messageId, string $payloadHash): \OCA\Pipelinq\Service\DeliveryAuditEntry {
+		return new \OCA\Pipelinq\Service\DeliveryAuditEntry(
+			messageId: $messageId,
+			event: 'placeholder',
+			payloadHash: $payloadHash,
+			retentionUntil: null,
+			actor: 'system'
+		);
+	}//end entry()
 }//end class

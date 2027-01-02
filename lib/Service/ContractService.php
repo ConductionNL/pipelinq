@@ -293,18 +293,24 @@ class ContractService implements ContractServiceInterface {
 	 */
 	#[Override]
 	public function buildSuccessorDraft(array $predecessor): array {
-		return array_merge(
-			$this->carriedTerms(predecessor: $predecessor),
-			$this->successorState(predecessor: $predecessor)
-		);
+		return $this->carriedTerms(predecessor: $predecessor)
+			+ ['startDate' => $this->dayAfter(date: (string)($predecessor['endDate'] ?? ''))]
+			+ $this->carriedRenewal(predecessor: $predecessor)
+			+ [
+				'status' => 'draft',
+				'ownerId' => (string)($predecessor['ownerId'] ?? ''),
+				'predecessorContractRef' => (string)($predecessor['id'] ?? ($predecessor['uuid'] ?? '')),
+				'renewalLeadOutcome' => '',
+				'noticeReminderSent' => false,
+			];
 	}//end buildSuccessorDraft()
 
 	/**
-	 * The commercial terms a successor copies from its predecessor.
+	 * The commercial terms a successor draft takes over from its predecessor.
 	 *
-	 * @param array<string, mixed> $predecessor The predecessor contract row.
+	 * @param array<string, mixed> $predecessor The predecessor contract.
 	 *
-	 * @return array<string, mixed> The copied terms.
+	 * @return array<string, mixed> Title, client, lines, billing interval, value and currency.
 	 */
 	private function carriedTerms(array $predecessor): array {
 		$valuePerInterval = (float)($predecessor['valuePerInterval'] ?? 0);
@@ -321,24 +327,18 @@ class ContractService implements ContractServiceInterface {
 	}//end carriedTerms()
 
 	/**
-	 * The dates, ownership and fresh lifecycle state of a successor draft.
+	 * The renewal settings a successor draft takes over from its predecessor.
 	 *
-	 * @param array<string, mixed> $predecessor The predecessor contract row.
+	 * @param array<string, mixed> $predecessor The predecessor contract.
 	 *
-	 * @return array<string, mixed> The successor's own state.
+	 * @return array<string, mixed> Auto-renew and the notice period in days.
 	 */
-	private function successorState(array $predecessor): array {
+	private function carriedRenewal(array $predecessor): array {
 		return [
-			'startDate' => $this->dayAfter(date: (string)($predecessor['endDate'] ?? '')),
 			'autoRenew' => (bool)($predecessor['autoRenew'] ?? false),
 			'noticePeriodDays' => (int)($predecessor['noticePeriodDays'] ?? 0),
-			'status' => 'draft',
-			'ownerId' => (string)($predecessor['ownerId'] ?? ''),
-			'predecessorContractRef' => (string)($predecessor['id'] ?? ($predecessor['uuid'] ?? '')),
-			'renewalLeadOutcome' => '',
-			'noticeReminderSent' => false,
 		];
-	}//end successorState()
+	}//end carriedRenewal()
 
 	/**
 	 * The day after a date.

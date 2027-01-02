@@ -19,7 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
+use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
+use OCA\Pipelinq\Service\Portal\PortalSessionRequest;
 use OCA\Pipelinq\Service\Portal\PortalTokenService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ISecureRandom;
@@ -84,7 +86,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreatedSessionValidates(): void {
-		$created = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash');
+		$created = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash')));
 		$session = $this->manager->validateSession($created['token'], 'tenant-a');
 
 		$this->assertNotNull($session);
@@ -97,7 +99,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCrossTenantTokenRejected(): void {
-		$created = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash');
+		$created = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash')));
 		$this->assertNull($this->manager->validateSession($created['token'], 'tenant-b'));
 	}//end testCrossTenantTokenRejected()
 
@@ -107,7 +109,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokedSessionRejected(): void {
-		$created = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash');
+		$created = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash')));
 		$sessionId = $this->repository->idOf($created['session']);
 		$this->manager->revokeSession($sessionId, 'logout');
 
@@ -120,7 +122,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpiredSessionRejected(): void {
-		$created = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash', 8);
+		$created = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash'), ttlHours: 8));
 		// Advance past the 8-hour TTL.
 		$this->now += (9 * 3600);
 		$this->assertNull($this->manager->validateSession($created['token'], 'tenant-a'));
@@ -133,7 +135,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMfaPendingSessionNeverValidates(): void {
-		$created = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash', 8, true);
+		$created = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash'), ttlHours: 8, mfaPending: true));
 		$this->assertNull($this->manager->validateSession($created['token'], 'tenant-a'));
 
 		// The live flow (PortalAuthService::completeMfaStage) verifies the TOTP
@@ -149,7 +151,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGarbageTokenRejected(): void {
-		$this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash');
+		$this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash')));
 		$this->assertNull($this->manager->validateSession('not-a-real-token', 'tenant-a'));
 		$this->assertNull($this->manager->validateSession(null, 'tenant-a'));
 	}//end testGarbageTokenRejected()
@@ -160,8 +162,8 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokeAllForAccount(): void {
-		$first = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash');
-		$second = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash');
+		$first = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash')));
+		$second = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash')));
 
 		$count = $this->manager->revokeAllForAccount('acc-1', 'account-closure');
 		$this->assertSame(2, $count);
@@ -175,7 +177,7 @@ class PortalSessionManagerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtendSession(): void {
-		$created = $this->manager->createSession('acc-1', 'tenant-a', 'iphash', 'uahash', 8);
+		$created = $this->manager->createSession(new PortalSessionRequest(accountId: 'acc-1', tenantId: 'tenant-a', client: new PortalClient(ipHash: 'iphash', userAgentHash: 'uahash'), ttlHours: 8));
 		$sessionId = $this->repository->idOf($created['session']);
 
 		$this->now += (7 * 3600);

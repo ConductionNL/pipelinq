@@ -212,18 +212,7 @@ class FormDestinationBackfill implements FormDestinationBackfillInterface {
 	 * @return array{id: string, data: array<string, mixed>}|null The form, or null when it has no id.
 	 */
 	private function formOf(mixed $row): ?array {
-		$id = '';
-		$data = [];
-		if (is_object($row) === true && method_exists($row, 'getObject') === true && method_exists($row, 'getUuid') === true) {
-			$id = (string)$row->getUuid();
-			$data = (array)$row->getObject();
-		}
-
-		if (is_array($row) === true) {
-			$id = (string)($row['@self']['id'] ?? ($row['uuid'] ?? ($row['id'] ?? '')));
-			$data = $row;
-		}
-
+		[$id, $data] = $this->idAndData(row: $row);
 		unset($data['@self'], $data['id'], $data['uuid']);
 		if ($id === '') {
 			return null;
@@ -231,6 +220,25 @@ class FormDestinationBackfill implements FormDestinationBackfillInterface {
 
 		return ['id' => $id, 'data' => $data];
 	}//end formOf()
+
+	/**
+	 * The id and the data of a form row, which is an OpenRegister entity or an array.
+	 *
+	 * @param mixed $row An entity or an array row.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The id ('' when unknown) and the data.
+	 */
+	private function idAndData(mixed $row): array {
+		if (is_array($row) === true) {
+			return [(string)($row['@self']['id'] ?? ($row['uuid'] ?? ($row['id'] ?? ''))), $row];
+		}
+
+		if (is_object($row) === true && method_exists($row, 'getObject') === true && method_exists($row, 'getUuid') === true) {
+			return [(string)$row->getUuid(), (array)$row->getObject()];
+		}
+
+		return ['', []];
+	}//end idAndData()
 
 	/**
 	 * Name one form's destination, unless it has one.

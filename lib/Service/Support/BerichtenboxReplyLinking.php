@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service\Support;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\Pipelinq\Service\DeliveryAuditEntry;
 use OCA\Pipelinq\Service\TicketService;
 use RuntimeException;
 
@@ -79,9 +80,14 @@ trait BerichtenboxReplyLinking {
 			return $this->linkReplyToContactmoment(parent: $parent, reply: $reply);
 		} catch (\Throwable $e) {
 			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
+				entry: new DeliveryAuditEntry(
+					messageId: $reply['uuid'],
+					event: 'processing-error',
+					payloadHash: $this->auditLogger->hashPayload($bodyText),
+					retentionUntil: null,
+					actor: 'system'
+				),
+				reason: $e->getMessage()
 			);
 			throw $e;
 		}

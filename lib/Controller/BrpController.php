@@ -548,6 +548,18 @@ class BrpController extends Controller {
 		// reveal with the same sha256("") and produced an audit trail that named
 		// no data subject at all.
 
+		return $this->revealRecorded(actor: $actor, person: $person);
+	}//end revealAddress()
+
+	/**
+	 * Answer with the withheld residence only once its reveal is audited.
+	 *
+	 * @param string               $actor  The acting user id.
+	 * @param array<string, mixed> $person The linked BRP person.
+	 *
+	 * @return JSONResponse The residence, or the not-recorded refusal.
+	 */
+	private function revealRecorded(string $actor, array $person): JSONResponse {
 		// 🔴 NO AUDIT RECORD, NO REVEAL.
 		//
 		// recordLookup() answers '' when the write failed, and that return used
@@ -561,7 +573,7 @@ class BrpController extends Controller {
 		}
 
 		return new JSONResponse(['residence' => ($person['residence'] ?? null)], Http::STATUS_OK);
-	}//end revealAddress()
+	}//end revealRecorded()
 
 	/**
 	 * The answer for a caller who is not signed in.
