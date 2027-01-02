@@ -290,17 +290,31 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		];
 
 		if ($includeMaskedSecrets === true) {
-			foreach (self::SENSITIVE_FIELDS as $field) {
-				$stored = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
-				$config[$field] = '';
-				if ($stored !== '') {
-					$config[$field] = self::MASK;
-				}
-			}
+			$config += $this->maskedSecrets(name: $name);
 		}
 
 		return $config;
 	}//end getProviderConfig()
+
+	/**
+	 * The sensitive fields of a provider: the mask when a value is stored, else an empty string.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return array<string, string> The masked fields.
+	 */
+	private function maskedSecrets(string $name): array {
+		$masked = [];
+		foreach (self::SENSITIVE_FIELDS as $field) {
+			$stored = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
+			$masked[$field] = '';
+			if ($stored !== '') {
+				$masked[$field] = self::MASK;
+			}
+		}
+
+		return $masked;
+	}//end maskedSecrets()
 
 	/**
 	 * Update a provider configuration (admin-only — controller enforces).

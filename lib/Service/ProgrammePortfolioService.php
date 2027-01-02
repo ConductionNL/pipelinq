@@ -442,16 +442,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 		string $domainObjectRef,
 		string $title = '',
 	): array {
-		$answer = $this->mayLink(
-			domainObjectType: $domainObjectType,
-			domainObjectRef: $domainObjectRef,
-			programmeId: $programmeId,
-			existingLinks: $this->workItemsReferencing(
-				domainObjectType: $domainObjectType,
-				domainObjectRef: $domainObjectRef,
-			),
-		);
-
+		$answer = $this->linkAnswer(programmeId: $programmeId, record: ['type' => $domainObjectType, 'ref' => $domainObjectRef]);
 		if ($answer['allowed'] === false) {
 			return ['status' => 409, 'error' => $answer['reason']];
 		}
@@ -465,6 +456,26 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 			]
 		);
 	}//end linkWork()
+
+	/**
+	 * Whether a record may be linked to the programme, given the links that already reference it.
+	 *
+	 * @param string                           $programmeId The programme.
+	 * @param array{type: string, ref: string} $record      The type and reference of the record.
+	 *
+	 * @return array{allowed: bool, reason: string} The answer.
+	 */
+	private function linkAnswer(string $programmeId, array $record): array {
+		return $this->mayLink(
+			domainObjectType: $record['type'],
+			domainObjectRef: $record['ref'],
+			programmeId: $programmeId,
+			existingLinks: $this->workItemsReferencing(
+				domainObjectType: $record['type'],
+				domainObjectRef: $record['ref'],
+			),
+		);
+	}//end linkAnswer()
 
 	/**
 	 * Write a work item: 201 with the item, 422 naming the field when it fails

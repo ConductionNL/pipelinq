@@ -427,12 +427,7 @@ class MessagingService implements MessagingServiceInterface {
 			return;
 		}
 
-		$metadata = $row['metadata'] ?? [];
-		if (is_array($metadata) === false) {
-			$metadata = [];
-		}
-
-		$row['metadata'] = array_merge($metadata, $fields);
+		$row['metadata'] = $this->mergedMetadata(row: $row, fields: $fields);
 		try {
 			$objectService->saveObject(
 				object: $row,
@@ -448,6 +443,23 @@ class MessagingService implements MessagingServiceInterface {
 			);
 		}
 	}//end mergeMetadata()
+
+	/**
+	 * The row's metadata with the fields laid over it; a non-array metadata counts as empty.
+	 *
+	 * @param array<string, mixed> $row    The message row.
+	 * @param array<string, mixed> $fields The fields to set.
+	 *
+	 * @return array<string, mixed> The merged metadata.
+	 */
+	private function mergedMetadata(array $row, array $fields): array {
+		$metadata = $row['metadata'] ?? [];
+		if (is_array($metadata) === false) {
+			$metadata = [];
+		}
+
+		return array_merge($metadata, $fields);
+	}//end mergedMetadata()
 
 	/**
 	 * The channelMessage schema slug.
