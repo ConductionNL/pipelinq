@@ -28,20 +28,16 @@ namespace OCA\Pipelinq\Listener;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
-use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Listener\Support\DeferringObjectListener;
 use OCA\Pipelinq\Util\ChecksOwnDeferredWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -69,7 +65,7 @@ use Throwable;
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
-class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
+class SlaObjectCreatedListener extends DeferringObjectListener implements IEventListener, DeferredObjectWork {
 	use ChecksOwnDeferredWrite;
 	use ResolvesRegister;
 	use SlaTrackedObjectStore;
@@ -96,28 +92,6 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 		TicketServiceInterface::TYPE_REQUEST => 'request',
 		TicketServiceInterface::TYPE_COMPLAINT => 'complaint',
 	];
-
-	/**
-	 * Constructor.
-	 *
-	 * The SLA engine is resolved from the container in the deferred run only:
-	 * this listener runs on every object create of every app, and building
-	 * the engine for the rest is work nobody asked for.
-	 *
-	 * @param SchemaMapServiceInterface $schemaMapService Schema → entity-type map.
-	 * @param ContainerInterface $container DI container (OR ObjectService, SLA engine).
-	 * @param IAppConfig $appConfig App config.
-	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
-	 * @param LoggerInterface $logger PSR logger.
-	 */
-	public function __construct(
-		private SchemaMapServiceInterface $schemaMapService,
-		private ContainerInterface $container,
-		private IAppConfig $appConfig,
-		private ListenerDeferralService $deferral,
-		private LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * Handle a dispatched event.
