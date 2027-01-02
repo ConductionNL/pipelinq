@@ -704,15 +704,8 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	private function linkReferences(array $data, array $seed): array {
 		$definition = $seed['definition'];
 		$uuids = $seed['uuids'];
-		foreach ($this->referenceLinks(definition: $definition, ticketType: $seed['ticketType']) as [$keyName, $section, $field]) {
-			$data = $this->values->linkReference(
-				data: $data,
-				definition: $definition,
-				uuids: $uuids,
-				keyName: $keyName,
-				section: $section,
-				field: $field,
-			);
+		foreach ($this->referenceLinks(definition: $definition, ticketType: $seed['ticketType']) as $link) {
+			$data = $this->values->linkReference(data: $data, reference: ['definition' => $definition, 'uuids' => $uuids, 'link' => $link]);
 		}
 
 		return $this->values->linkListReferences(
