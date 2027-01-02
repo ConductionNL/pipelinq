@@ -37,16 +37,9 @@
 			">
 			<template #extra>
 				<div class="performance-dashboard__header-actions">
-					<NcButton
-						variant="secondary"
+					<HeaderDownloadActions
 						:disabled="overviewRows.length === 0"
-						@click="downloadOverview">
-						<template #icon>
-							<Download :size="18" />
-						</template>
-						{{ t('pipelinq', 'Download') }}
-					</NcButton>
-					<CnBuildiqEditButton />
+						@download="downloadOverview" />
 				</div>
 			</template>
 		</CnPageHeader>
@@ -450,7 +443,6 @@
 <script>
 import {
 	CnActionsMenu,
-	CnBuildiqEditButton,
 	CnPageHeader,
 	CnStatusBadge,
 	CnTab,
@@ -459,10 +451,10 @@ import {
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
+import { NcLoadingIcon } from '@nextcloud/vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
 import Check from 'vue-material-design-icons/Check.vue'
-import Download from 'vue-material-design-icons/Download.vue'
+import HeaderDownloadActions from '../../components/HeaderDownloadActions.vue'
 import {
 	abTemplateIds,
 	chiSquarePValue,
@@ -628,12 +620,10 @@ export default {
 	name: 'PerformanceDashboard',
 	components: {
 		CnActionsMenu,
-		CnBuildiqEditButton,
 		CnPageHeader,
 		ArrowLeft,
 		Check,
-		Download,
-		NcButton,
+		HeaderDownloadActions,
 		NcLoadingIcon,
 		CnStatusBadge,
 		CnTab,
