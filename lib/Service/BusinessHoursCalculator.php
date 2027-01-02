@@ -108,11 +108,26 @@ class BusinessHoursCalculator {
 			return $start->add($duration);
 		}
 
-		// A day or week part counts working days, an hour or minute part counts
-		// business hours (spec: a 24-hour target over a holiday lands on the next
-		// business day at the same time). A full week is 5 working days, so P3W is
-		// 15 working days, not 21 x 8 business hours (which made it 63 working days).
 		$calendar = new BusinessCalendar(type: $calendarType, holidayCalendar: $holidayCalendar);
+
+		return $this->addBusinessDuration(calendar: $calendar, start: $start, duration: $duration);
+	}//end addDuration()
+
+	/**
+	 * Add a duration on a business calendar.
+	 *
+	 * A day or week part counts working days, an hour or minute part counts
+	 * business hours (spec: a 24-hour target over a holiday lands on the next
+	 * business day at the same time). A full week is 5 working days, so P3W is
+	 * 15 working days, not 21 x 8 business hours (which made it 63 working days).
+	 *
+	 * @param BusinessCalendar  $calendar The calendar the duration runs on.
+	 * @param DateTimeImmutable $start    Start instant.
+	 * @param DateInterval      $duration Duration to add.
+	 *
+	 * @return DateTimeImmutable End instant.
+	 */
+	private function addBusinessDuration(BusinessCalendar $calendar, DateTimeImmutable $start, DateInterval $duration): DateTimeImmutable {
 		$days = $this->intervalToDays(duration: $duration);
 		$minutes = $this->intervalToMinutes(duration: $duration) - ($days * 24 * 60);
 
@@ -129,7 +144,7 @@ class BusinessHoursCalculator {
 			calendar: $calendar,
 			work: new RemainingMinutes(from: $cursor, minutes: $minutes)
 		);
-	}//end addDuration()
+	}//end addBusinessDuration()
 
 	/**
 	 * The whole days in a duration's date part (years, months, weeks and days).
