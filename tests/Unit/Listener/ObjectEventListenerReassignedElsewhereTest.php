@@ -30,6 +30,7 @@ use OCA\Pipelinq\Listener\ObjectEventListener;
 use OCA\Pipelinq\Service\ActivityService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
@@ -136,10 +137,7 @@ class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 			'',
 		);
 		$this->activity->expects($this->once())->method('publishAssigned')->with(
-			'lead',
-			'Bakker BV renovation',
-			'jeroen',
-			'42',
+			new ObjectEventTarget(title: 'Bakker BV renovation', objectId: '42', assignee: 'jeroen', entityType: 'lead'),
 		);
 
 		$this->listener->handle(event: new ObjectUpdatedEvent(newObject: $this->lead(assignee: 'jeroen'), oldObject: $this->lead(assignee: 'sanne')));

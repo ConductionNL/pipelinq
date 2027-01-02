@@ -659,7 +659,10 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-the-timeline-names-authors-by-display-name
 	 */
 	public function normalizeActivity(string $sourceType, array $object, string $entityType, string $entityId): ?array {
-		return $this->itemNormalizer->normalize(sourceType: $sourceType, object: $object, entityType: $entityType, entityId: $entityId);
+		return $this->itemNormalizer->normalize(
+			source: ['type' => $sourceType, 'object' => $object],
+			origin: new ActivityOrigin(entityType: $entityType, entityId: $entityId)
+		);
 	}//end normalizeActivity()
 
 	/**

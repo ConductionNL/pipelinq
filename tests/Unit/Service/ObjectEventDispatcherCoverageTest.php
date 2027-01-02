@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ActivityService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
+use OCA\Pipelinq\Service\ObjectEventTarget;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +52,7 @@ class ObjectEventDispatcherCoverageTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$activity = $this->createMock(type: ActivityService::class);
-		$activity->expects($this->once())->method('publishAssigned')->with('lead', 'Big deal', 'fatma', 'obj-1');
+		$activity->expects($this->once())->method('publishAssigned')->with(new ObjectEventTarget(title: 'Big deal', objectId: 'obj-1', assignee: 'fatma', entityType: 'lead'));
 		$notify = $this->createMock(type: NotificationService::class);
 		$notify->expects($this->once())->method('notifyAssignment')->with('lead', 'Big deal', 'fatma', 'obj-1', $author);
 

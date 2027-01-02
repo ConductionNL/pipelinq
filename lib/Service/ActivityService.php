@@ -77,149 +77,105 @@ class ActivityService {
 	 * fall through to `lead_created` and read "Lead created: " with an empty
 	 * name, while OpenRegister already writes "Contact <name> created" for it.
 	 *
-	 * @param string $entityType The entity type.
-	 * @param string $title The entity title.
-	 * @param string $objectId The object ID.
-	 * @param ?string $affectedUser The affected user or null.
+	 * @param ObjectEventTarget $target The new object: its type, title, id and assignee.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-capture-all-interaction-types
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-each-object-type-publishes-its-own-created-activity
 	 */
-	public function publishCreated(
-		string $entityType,
-		string $title,
-		string $objectId,
-		?string $affectedUser = null,
-	): void {
-		$type = self::CREATED_SUBJECTS[$entityType] ?? null;
+	public function publishCreated(ObjectEventTarget $target): void {
+		$entityType = $target->entityType;
+		$type       = self::CREATED_SUBJECTS[$entityType] ?? null;
 		if ($type === null) {
 			return;
 		}
 
-		$subject = new ActivitySubject(subject: $type, type: 'pipelinq_assignment', parameters: ['title' => $title, 'entityType' => $entityType]);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: $entityType, objectId: $objectId, affectedUser: $affectedUser));
+		$subject = new ActivitySubject(subject: $type, type: 'pipelinq_assignment', parameters: ['title' => $target->title, 'entityType' => $entityType]);
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: $entityType, objectId: $target->objectId, affectedUser: $target->affectedUser()));
 	}//end publishCreated()
 
 	/**
 	 * Publish an assignment event for a lead or ticket.
 	 *
-	 * @param string $entityType The entity type.
-	 * @param string $title The entity title.
-	 * @param string $newAssignee The newly assigned user.
-	 * @param string $objectId The object ID.
+	 * @param ObjectEventTarget $target The object and its new assignee.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-capture-all-interaction-types
 	 */
-	public function publishAssigned(
-		string $entityType,
-		string $title,
-		string $newAssignee,
-		string $objectId,
-	): void {
+	public function publishAssigned(ObjectEventTarget $target): void {
 		$type = 'lead_assigned';
-		if ($entityType === 'ticket') {
+		if ($target->entityType === 'ticket') {
 			$type = 'ticket_assigned';
 		}
 
-		$parameters = ['title' => $title, 'entityType' => $entityType, 'assignee' => $newAssignee];
+		$parameters = ['title' => $target->title, 'entityType' => $target->entityType, 'assignee' => $target->assignee];
 		$subject = new ActivitySubject(subject: $type, type: 'pipelinq_assignment', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: $entityType, objectId: $objectId, affectedUser: $newAssignee));
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: $target->entityType, objectId: $target->objectId, affectedUser: $target->assignee));
 	}//end publishAssigned()
 
 	/**
 	 * Publish a stage change event for a lead.
 	 *
-	 * @param string $title The entity title.
-	 * @param string $newStage The new stage name.
-	 * @param string $objectId The object ID.
-	 * @param ?string $affectedUser The affected user or null.
+	 * @param ObjectEventTarget $target   The lead: its title, id and assignee.
+	 * @param string            $newStage The new stage name.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-capture-all-interaction-types
 	 */
-	public function publishStageChanged(
-		string $title,
-		string $newStage,
-		string $objectId,
-		?string $affectedUser = null,
-	): void {
-		$parameters = ['title' => $title, 'stage' => $newStage];
+	public function publishStageChanged(ObjectEventTarget $target, string $newStage): void {
+		$parameters = ['title' => $target->title, 'stage' => $newStage];
 		$subject = new ActivitySubject(subject: 'lead_stage_changed', type: 'pipelinq_stage_status', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'lead', objectId: $objectId, affectedUser: $affectedUser));
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'lead', objectId: $target->objectId, affectedUser: $target->affectedUser()));
 	}//end publishStageChanged()
 
 	/**
 	 * Publish a status change event for a ticket.
 	 *
-	 * @param string $title The entity title.
-	 * @param string $newStatus The new status name.
-	 * @param string $objectId The object ID.
-	 * @param ?string $affectedUser The affected user or null.
+	 * @param ObjectEventTarget $target    The ticket: its title, id and assignee.
+	 * @param string            $newStatus The new status name.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-capture-all-interaction-types
 	 */
-	public function publishStatusChanged(
-		string $title,
-		string $newStatus,
-		string $objectId,
-		?string $affectedUser = null,
-	): void {
-		$parameters = ['title' => $title, 'status' => $newStatus];
+	public function publishStatusChanged(ObjectEventTarget $target, string $newStatus): void {
+		$parameters = ['title' => $target->title, 'status' => $newStatus];
 		$subject = new ActivitySubject(subject: 'ticket_status_changed', type: 'pipelinq_stage_status', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'ticket', objectId: $objectId, affectedUser: $affectedUser));
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'ticket', objectId: $target->objectId, affectedUser: $target->affectedUser()));
 	}//end publishStatusChanged()
 
 	/**
 	 * Publish a note added event.
 	 *
-	 * @param string $entityType The entity type.
-	 * @param string $entityTitle The entity title.
-	 * @param string $objectId The object ID.
-	 * @param ?string $affectedUser The affected user or null.
+	 * @param ObjectEventTarget $target The entity the note is on: its type, title, id and assignee.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-capture-all-interaction-types
 	 */
-	public function publishNoteAdded(
-		string $entityType,
-		string $entityTitle,
-		string $objectId,
-		?string $affectedUser = null,
-	): void {
-		$parameters = ['title' => $entityTitle, 'entityType' => $entityType];
+	public function publishNoteAdded(ObjectEventTarget $target): void {
+		$parameters = ['title' => $target->title, 'entityType' => $target->entityType];
 		$subject = new ActivitySubject(subject: 'note_added', type: 'pipelinq_notes', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: $entityType, objectId: $objectId, affectedUser: $affectedUser));
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: $target->entityType, objectId: $target->objectId, affectedUser: $target->affectedUser()));
 	}//end publishNoteAdded()
 
 	/**
 	 * Publish a deal won event.
 	 *
-	 * @param string $title The lead title.
-	 * @param string $value The deal value.
-	 * @param string $objectId The object ID.
-	 * @param ?string $affectedUser The affected user or null.
+	 * @param ObjectEventTarget $target The lead: its title, id and assignee.
+	 * @param string            $value  The deal value.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	public function publishDealWon(
-		string $title,
-		string $value,
-		string $objectId,
-		?string $affectedUser = null,
-	): void {
+	public function publishDealWon(ObjectEventTarget $target, string $value): void {
 		$this->publish(
-			subject: new ActivitySubject(subject: 'lead_won', type: 'pipelinq_deals', parameters: ['title' => $title, 'value' => $value]),
-			object: new ActivityObject(objectType: 'lead', objectId: $objectId, affectedUser: $affectedUser)
+			subject: new ActivitySubject(subject: 'lead_won', type: 'pipelinq_deals', parameters: ['title' => $target->title, 'value' => $value]),
+			object: new ActivityObject(objectType: 'lead', objectId: $target->objectId, affectedUser: $target->affectedUser())
 		);
 	}//end publishDealWon()
 
@@ -249,23 +205,22 @@ class ActivityService {
 	 * Publish a quote sent or accepted, in the Quotes category, in the stream
 	 * of one user (the author's own stream when none is named).
 	 *
-	 * @param string               $subject      quote_sent or quote_accepted.
-	 * @param array<string, mixed> $parameters   The quote number (title) and the lead's title (leadTitle).
-	 * @param string               $objectId     The quote id.
-	 * @param ?string              $affectedUser The user whose stream shows it.
+	 * @param array{subject: string, params: array<string, mixed>, quoteId: string} $notice The notice: `subject` is quote_sent or
+	 *        quote_accepted, `params` holds the quote number (title) and the lead's title (leadTitle), `quoteId` is the quote id.
+	 * @param ?string $affectedUser The user whose stream shows it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
 	 */
-	public function publishQuoteChange(string $subject, array $parameters, string $objectId, ?string $affectedUser=null): void {
+	public function publishQuoteChange(array $notice, ?string $affectedUser=null): void {
 		$texts = [
-			'title'     => (string)($parameters['title'] ?? ''),
-			'leadTitle' => (string)($parameters['leadTitle'] ?? ''),
+			'title'     => (string)($notice['params']['title'] ?? ''),
+			'leadTitle' => (string)($notice['params']['leadTitle'] ?? ''),
 		];
 		$this->publish(
-			subject: new ActivitySubject(subject: $subject, type: 'pipelinq_quotes', parameters: $texts),
-			object: new ActivityObject(objectType: 'quote', objectId: $objectId, affectedUser: $affectedUser)
+			subject: new ActivitySubject(subject: $notice['subject'], type: 'pipelinq_quotes', parameters: $texts),
+			object: new ActivityObject(objectType: 'quote', objectId: $notice['quoteId'], affectedUser: $affectedUser)
 		);
 	}//end publishQuoteChange()
 

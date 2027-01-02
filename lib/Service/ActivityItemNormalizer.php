@@ -60,18 +60,15 @@ class ActivityItemNormalizer {
 	 * carries `userName`, its author's display name (the user id when the user
 	 * is unknown).
 	 *
-	 * @param string $sourceType The internal source-type key (interaction|task|emailLink|calendarLink|note|message).
-	 * @param array<string,mixed> $object The raw row.
-	 * @param string $entityType The originating entityType for back-reference.
-	 * @param string $entityId The originating entityId for back-reference.
+	 * @param array{type: string, object: array<string,mixed>} $source The internal source-type key (interaction|task|emailLink|calendarLink|note|message) and the raw row.
+	 * @param ActivityOrigin $origin The originating entity type and id, for back-reference.
 	 *
 	 * @return array<string,mixed>|null The normalised item, or null if it should be skipped.
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-the-timeline-names-authors-by-display-name
 	 */
-	public function normalize(string $sourceType, array $object, string $entityType, string $entityId): ?array {
-		$origin = new ActivityOrigin(entityType: $entityType, entityId: $entityId);
-		$item = $this->normalizeBySource(source: ['type' => $sourceType, 'object' => $object], origin: $origin);
+	public function normalize(array $source, ActivityOrigin $origin): ?array {
+		$item = $this->normalizeBySource(source: $source, origin: $origin);
 		return $this->withUserName(item: $item);
 	}//end normalize()
 
