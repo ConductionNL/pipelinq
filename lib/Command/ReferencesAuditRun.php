@@ -138,12 +138,23 @@ class ReferencesAuditRun {
 		}
 
 		$this->owners = $owners;
+		$this->rememberOwnerIds(owners: $owners);
+	}//end indexOwners()
+
+	/**
+	 * Remember every owner id, for the quick "does this owner exist" check.
+	 *
+	 * @param array<string, array<int, string>> $owners The owner ids by identity key.
+	 *
+	 * @return void
+	 */
+	private function rememberOwnerIds(array $owners): void {
 		foreach ($owners as $ids) {
 			foreach ($ids as $id) {
 				$this->ownerIds[$id] = true;
 			}
 		}
-	}//end indexOwners()
+	}//end rememberOwnerIds()
 
 	/**
 	 * The owner ids grouped by their identity key; rows without a key are skipped.
