@@ -116,6 +116,23 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	private function newAccountPayload(string $customerId, string $programmeId, string $termsVersion): array {
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
 
+		return $this->openingFields(customerId: $customerId, programmeId: $programmeId, now: $now) + [
+			'optInAccepted' => true,
+			'optInTimestamp' => $now,
+			'optInTermsVersion' => $termsVersion,
+		];
+	}//end newAccountPayload()
+
+	/**
+	 * The identity, empty balances and status of a new account.
+	 *
+	 * @param string $customerId  The Nextcloud contact UID.
+	 * @param string $programmeId The programme UUID.
+	 * @param string $now         The creation moment.
+	 *
+	 * @return array<string, mixed> The opening fields.
+	 */
+	private function openingFields(string $customerId, string $programmeId, string $now): array {
 		return [
 			'customerId' => $customerId,
 			'programmeId' => $programmeId,
@@ -124,12 +141,9 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			'status' => 'active',
 			'createdOn' => $now,
 			'lastActivityDate' => $now,
-			'optInAccepted' => true,
-			'optInTimestamp' => $now,
-			'optInTermsVersion' => $termsVersion,
 			'anonymized' => false,
 		];
-	}//end newAccountPayload()
+	}//end openingFields()
 
 	/**
 	 * Get an account by UUID.
