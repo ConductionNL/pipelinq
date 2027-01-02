@@ -59,6 +59,22 @@ export default {
 		},
 
 		/**
+		 * The list page events that both export lists handle the same way:
+		 * refresh, sort and paging (`onSort` and `onPageChange` come from
+		 * `useListView`).
+		 *
+		 * @return {object} The event name to handler map for `v-on`.
+		 * @spec exclude list page event wiring shared by the export lists; no requirement covers it
+		 */
+		listListeners() {
+			return {
+				refresh: this.onRefresh,
+				sort: this.onSort,
+				pageChanged: this.onPageChange,
+			}
+		},
+
+		/**
 		 * The tab strip over the BI export lists (board PqBiExport).
 		 *
 		 * @return {Array<object>}

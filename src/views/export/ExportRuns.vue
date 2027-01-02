@@ -14,11 +14,9 @@
 			:emptyTitle="t('pipelinq', 'No export runs yet')"
 			:showAdd="false"
 			rowClickToView
-			@refresh="onRefresh"
-			@sort="onSort"
+			v-on="listListeners"
 			@rowClick="openRun"
-			@view="openRun"
-			@pageChanged="onPageChange">
+			@view="openRun">
 			<template #row-actions="{ row }">
 				<NcButton
 					v-if="canRetry(row)"

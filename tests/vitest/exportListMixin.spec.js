@@ -47,6 +47,23 @@ describe('exportListMixin listBindings', () => {
 	})
 })
 
+describe('exportListMixin listListeners', () => {
+	it('hands refresh, sort and paging to the handlers of the page', () => {
+		const list = {
+			onRefresh: vi.fn(),
+			onSort: vi.fn(),
+			onPageChange: vi.fn(),
+		}
+
+		const listeners = exportListMixin.computed.listListeners.call(list)
+
+		expect(Object.keys(listeners).sort()).toEqual(['pageChanged', 'refresh', 'sort'])
+		expect(listeners.refresh).toBe(list.onRefresh)
+		expect(listeners.sort).toBe(list.onSort)
+		expect(listeners.pageChanged).toBe(list.onPageChange)
+	})
+})
+
 describe('exportListMixin openRowRoute', () => {
 	it('opens the detail route of the clicked row through the router', () => {
 		const $router = {}
