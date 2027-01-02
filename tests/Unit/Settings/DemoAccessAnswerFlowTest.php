@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
+use OCA\Pipelinq\Flow\MailAccountSendNode;
 use OCA\Pipelinq\Flow\SecretSettingNode;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,6 @@ class DemoAccessAnswerFlowTest extends TestCase {
 	private const KEYS = [
 		'openregister.trigger-schedule' => ['cron', 'runAs', 'timezone'],
 		'openregister.object-read'      => ['register', 'schema', 'filters', 'fanOut', 'limit', 'paged', 'output'],
-		'openregister.send-email'       => ['recipients', 'subject', 'body', 'externalRecipients', 'messageCategory'],
 		'openregister.set-fields'       => ['set', 'compute', 'rename', 'remove', 'keepOnlySet', 'count'],
 		'openregister.object-write'     => [
 			'register', 'schema', 'operation', 'fields', 'payloadFrom', 'match', 'replace', 'bulk', 'skipWhen', 'output',
@@ -53,6 +53,7 @@ class DemoAccessAnswerFlowTest extends TestCase {
 		],
 		'openregister.end'              => ['error', 'message', 'next'],
 		SecretSettingNode::NODE_ID      => ['setting', 'field'],
+		MailAccountSendNode::NODE_ID    => ['to', 'subject', 'body'],
 	];
 
 	/**
@@ -151,10 +152,10 @@ class DemoAccessAnswerFlowTest extends TestCase {
 	/**
 	 * The flow runs on a schedule as a named account, and both cron fields agree.
 	 *
-	 * A website lead is written by the disabled pipelinq-system account, and a
-	 * mail step refuses to send as a disabled account, so the flow cannot run
-	 * as the user who created the lead. A schedule may name only the account
-	 * that switches it on, so it names the administrator.
+	 * A schedule tries an unsent lead again on its next run, and does not act
+	 * as the disabled pipelinq-system account that writes a website lead. A
+	 * schedule may name only the account that switches it on, so it names the
+	 * administrator.
 	 *
 	 * @return void
 	 */
@@ -170,7 +171,7 @@ class DemoAccessAnswerFlowTest extends TestCase {
 	}//end testTheFlowRunsOnAScheduleAsANamedAccount()
 
 	/**
-	 * The steps run in order: read, secret, mail, stamp, write, note, end.
+	 * The steps run in order: read, secret, mail, stamp, write, note, end, so only a lead whose mail was sent is stamped.
 	 *
 	 * @return void
 	 */
@@ -180,7 +181,7 @@ class DemoAccessAnswerFlowTest extends TestCase {
 				'openregister.trigger-schedule',
 				'openregister.object-read',
 				SecretSettingNode::NODE_ID,
-				'openregister.send-email',
+				MailAccountSendNode::NODE_ID,
 				'openregister.set-fields',
 				'openregister.object-write',
 				'openregister.object-note',
@@ -217,15 +218,19 @@ class DemoAccessAnswerFlowTest extends TestCase {
 	}//end testTheReadFindsUnansweredDemoAccessLeads()
 
 	/**
-	 * The mail goes to the address on the lead only, and names the sign-in address and every account.
+	 * The mail goes from the Mail app mailbox to the address on the lead, and names the sign-in address and every account.
+	 *
+	 * OpenRegister's own mail step sends through the system mailer, so the flow must not use it.
 	 *
 	 * @return void
 	 */
 	public function testTheMailGoesToTheRequesterWithTheAccessDetails(): void {
-		$config = $this->nodes()['mail-access-details']['config'];
+		$mail = $this->nodes()['mail-access-details'];
+		$config = $mail['config'];
 
-		$this->assertSame('{{ submitterEmail }}', $config['recipients']);
-		$this->assertSame('object', $config['externalRecipients']);
+		$this->assertSame(MailAccountSendNode::NODE_ID, $mail['type']);
+		$this->assertNotContains('openregister.send-email', array_column($this->flow()['nodes'], 'type'));
+		$this->assertSame('{{ submitterEmail }}', $config['to']);
 		$this->assertStringContainsString('https://cloud.zuiddrecht.nl', $config['body']);
 		$this->assertStringContainsString('{{ demoPassword }}', $config['body']);
 		foreach (self::ACCOUNTS as $account) {

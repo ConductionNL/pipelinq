@@ -7,7 +7,8 @@ mails the requester of every `demo-access` lead without an answer a Dutch messag
 address https://cloud.zuiddrecht.nl, the demo password and the demo accounts (pieter, marieke, sanne,
 hanneke, communicatie, beheer, nieuw). The flow SHALL send only to the address on the lead, SHALL record
 on the lead when the answer was sent (`autoReplySentAt`) and SHALL add a note to the lead saying so.
-A lead that carries `autoReplySentAt` SHALL NOT be answered again.
+A lead that carries `autoReplySentAt` SHALL NOT be answered again. Each lead SHALL be sent, stamped
+and noted on its own: a lead whose mail fails SHALL stay unstamped and SHALL NOT stop the others.
 
 #### Scenario: A request gets an answer
 - **GIVEN** the `demo-access` web form of pipelinq is installed on cloud.conduction.nl and zuiddrecht.nl posts to it
@@ -27,6 +28,33 @@ A lead that carries `autoReplySentAt` SHALL NOT be answered again.
 - **WHEN** the flow runs
 - **THEN** it does not read that lead and sends nothing for it
 - @e2e exclude covered by DemoAccessAnswerFlowTest::testTheReadFindsUnansweredDemoAccessLeads (phpunit)
+
+#### Scenario: One failed mail does not resend the others
+- **GIVEN** two unanswered requests, and the mail to the first one fails
+- **WHEN** the flow runs
+- **THEN** the second requester gets the answer and that lead is stamped, the first lead stays unstamped, and the next run tries only the first again
+- @e2e exclude covered by MailAccountSendNodeTest::testEachLeadIsSentAndPassedOnByItself and DemoAccessAnswerFlowTest::testTheStepsRunInOrder (phpunit)
+
+### Requirement: The answer is sent from a mailbox in the Mail app
+
+The flow SHALL send the answer from the Nextcloud Mail app mailbox whose address is the pipelinq
+setting `flow_mail_sender_address` (support@conduction.nl when unset), held by the Nextcloud user in
+`flow_mail_sender_user`, through Nextcloud's mail provider API. It SHALL NOT send through the system
+mailer or the instance's SMTP settings, and SHALL NOT fall back to them. When no mail provider is
+installed, the setting `flow_mail_sender_user` is empty, that user does not exist, or the user has no
+mailbox for the address, the step SHALL fail before it sends anything, and no lead SHALL be stamped.
+
+#### Scenario: The answer comes from the support mailbox
+- **GIVEN** `flow_mail_sender_user` names the user whose Mail app holds support@conduction.nl
+- **WHEN** the flow answers a request
+- **THEN** the mail is sent from support@conduction.nl through that mailbox, and the lead is stamped
+- @e2e exclude covered by MailAccountSendNodeTest::testAFoundMailboxSendsEachLeadAndPassesItOn (phpunit); a live send needs the Mail app account on the instance
+
+#### Scenario: No mailbox, no mail, no stamp
+- **GIVEN** no mail provider, no `flow_mail_sender_user`, an unknown user, or a user without a mailbox for the address
+- **WHEN** the flow finds an unanswered request
+- **THEN** the step fails with a message saying what is missing, nothing is sent, the lead stays unstamped, and the next run tries again
+- @e2e exclude covered by MailAccountSendNodeTest::testNoProviderFailsBeforeSending, testNoUserSettingFailsBeforeSending, testAnUnknownUserFailsBeforeSending and testAnUnknownAddressFailsBeforeSending (phpunit)
 
 ### Requirement: The access details come from a secret setting on the instance
 

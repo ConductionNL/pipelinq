@@ -17,18 +17,27 @@ public anywhere. Tracked in pipelinq#7112.
 - A new flow step, `pipelinq.secret-setting`, puts one secret pipelinq setting on the items so the
   mail can name it. It reads only settings named `flow_secret_<name>`. The password lives in the
   setting `flow_secret_demo_access_password` on the instance, never in a repository or in the flow.
+- A new flow step, `pipelinq.mail-account-send`, sends one mail per item from a mailbox in the
+  Nextcloud Mail app, through Nextcloud's mail provider API (`OCP\Mail\Provider\IManager`, NC 30+),
+  the way Calendar sends an invitation from the organiser's own account. The mailbox is the address in
+  `flow_mail_sender_address` (default support@conduction.nl), held by the Nextcloud user in
+  `flow_mail_sender_user`. Only the items whose mail was sent continue to the stamp and the note.
 
 ## Decisions
-- **A flow shipped in pipelinq, not n8n and not a mailer in pipelinq** (Ruben, 2 Jan 2027).
-- **A schedule, not `object.created`.** A website lead is written by the `pipelinq-system` account,
-  which is disabled by design. A flow fired by that write runs as that account, and OpenRegister's
-  mail step refuses to send as a disabled account. So the flow runs every five minutes.
+- **A flow shipped in pipelinq, not n8n** (Ruben, 2 Jan 2027).
+- **Sent from the support@conduction.nl mailbox in the Mail app, never through the system mailer or
+  SMTP settings** (Ruben, 2 Jan 2027). OpenRegister's own mail step sends through the system mailer, so
+  the flow uses `pipelinq.mail-account-send` instead. A missing provider, user or mailbox stops the step
+  before anything is sent; there is no fallback.
+- **Send and stamp per lead.** A lead whose mail fails does not reach the stamp, and is tried again on
+  the next run. A lead whose mail went out is stamped, whatever happened to the others.
+- **A schedule, not `object.created`.** A schedule tries an unsent lead again on its next run. It also
+  keeps the run from acting as `pipelinq-system`, the disabled account that writes a website lead.
+  The flow runs every five minutes.
 - **It runs as `admin`.** OpenRegister lets a schedule name only the account that switches it on,
   unless that account holds a delegation grant, and a grant expires. The administrator who adopts and
   enables the flow is therefore the account it runs as, as with the competitor-watch flow. The
   identity sits in the shipped definition, so an upgrade of pipelinq does not wipe it.
-- **The sender** is the instance's system mail address. OpenRegister's mail step has no sender field.
-  On cloud.conduction.nl that address is support@conduction.nl.
 - **Earlier requests.** A `demo-access` lead from before the flow was switched on has no
   `autoReplySentAt` either, so it gets the answer on the first run. Those people asked for access.
 

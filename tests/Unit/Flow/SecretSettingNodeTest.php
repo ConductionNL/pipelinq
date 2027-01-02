@@ -176,20 +176,4 @@ class SecretSettingNodeTest extends TestCase {
 			)
 		);
 	}//end testAnUnsetSettingStopsTheRun()
-
-	/**
-	 * A value a message template would escape is refused rather than mailed changed.
-	 *
-	 * @return void
-	 */
-	public function testAValueWithAnEscapedCharacterStopsTheRun(): void {
-		$this->expectException(RuntimeException::class);
-		$this->nodeAnswering(value: 'Fish&Chips')->execute(
-			new FlowNodeCall(
-				items: [['json' => ['uuid' => 'a']]],
-				config: ['setting' => 'demo_access_password', 'field' => 'demoPassword'],
-				context: []
-			)
-		);
-	}//end testAValueWithAnEscapedCharacterStopsTheRun()
 }//end class

@@ -2,7 +2,7 @@
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2027 Conduction B.V.",
-    "description": "demo-access-answer-flow (pipelinq#7112). `autoReplySentAt` records when an automatic answer went to the person who sent the form; the flow below fills it, and its empty value is what the flow looks for. The flow `Answer a demo access request` mails the access details of the Zuiddrecht demo to the requester of every `demo-access` lead that has no answer yet, then stamps the lead and adds a note. It runs on a schedule and not on `object.created`, because a website lead is written by the disabled `pipelinq-system` account and a mail step refuses to send as a disabled account. The schedule acts as `admin`, like the competitor-watch flow: OpenRegister lets a schedule name only the account that switches it on, unless a delegation grant exists, so the administrator who adopts and enables the flow is the account it runs as. The password is the pipelinq setting `flow_secret_demo_access_password`, read by the `pipelinq.secret-setting` step, and never part of this file. The flow arrives disabled and ownerless and is published as version 1 on import (OpenRegister adoption contract)."
+    "description": "demo-access-answer-flow (pipelinq#7112). `autoReplySentAt` records when an automatic answer went to the person who sent the form; the flow below fills it, and its empty value is what the flow looks for. The flow `Answer a demo access request` mails the access details of the Zuiddrecht demo to the requester of every `demo-access` lead that has no answer yet, then stamps the lead and adds a note. It runs on a schedule and not on `object.created`, so a lead whose mail failed is tried again on the next run, and so the run does not act as the disabled `pipelinq-system` account that writes a website lead. The schedule acts as `admin`, like the competitor-watch flow: OpenRegister lets a schedule name only the account that switches it on, unless a delegation grant exists, so the administrator who adopts and enables the flow is the account it runs as. The mail leaves from the Mail app mailbox in the pipelinq settings `flow_mail_sender_address` (default support@conduction.nl) and `flow_mail_sender_user`, through Nextcloud's mail provider API (`pipelinq.mail-account-send`), never through the system mailer. Each lead is sent, stamped and noted on its own: a lead whose mail fails leaves the run unstamped and is tried again. The password is the pipelinq setting `flow_secret_demo_access_password`, read by the `pipelinq.secret-setting` step, and never part of this file. The flow arrives disabled and ownerless and is published as version 1 on import (OpenRegister adoption contract)."
   },
   "components": {
     "schemas": {
@@ -21,7 +21,7 @@
             {
               "name": "Answer a demo access request",
               "app": "pipelinq",
-              "description": "Mails the access details of the Zuiddrecht demo to the requester of every demo-access lead without an answer, then records on the lead when it was sent (demo-access-answer-flow). Runs every five minutes as admin. Needs the pipelinq setting flow_secret_demo_access_password. Off until an administrator adopts and enables it.",
+              "description": "Mails the access details of the Zuiddrecht demo to the requester of every demo-access lead without an answer, then records on the lead when it was sent (demo-access-answer-flow). Runs every five minutes as admin. Sends from the Mail app mailbox in flow_mail_sender_address and flow_mail_sender_user. Needs the pipelinq setting flow_secret_demo_access_password. Off until an administrator adopts and enables it.",
               "trigger": "schedule",
               "cron": "*/5 * * * *",
               "enabled": false,
@@ -59,11 +59,9 @@
                 },
                 {
                   "id": "mail-access-details",
-                  "type": "openregister.send-email",
+                  "type": "pipelinq.mail-account-send",
                   "config": {
-                    "recipients": "{{ submitterEmail }}",
-                    "externalRecipients": "object",
-                    "messageCategory": "account",
+                    "to": "{{ submitterEmail }}",
                     "subject": "Uw toegang tot de demo van Zuiddrecht",
                     "body": "Goedendag,\n\nU vroeg toegang tot de demo van de gemeente Zuiddrecht. Hieronder staan uw gegevens.\n\nInloggen: https://cloud.zuiddrecht.nl\nWachtwoord: {{ demoPassword }}\n\nKies een van deze accounts. Elk account toont de werkplek vanuit een andere rol:\npieter, marieke, sanne, hanneke, communicatie, beheer, nieuw\n\nAlles in de demo is verzonnen. Anderen zien wat u invoert, dus gebruik geen echte persoonsgegevens.\n\nLog in en kies het account dat het best bij uw werk past. Een vraag? Beantwoord dan deze mail.\n\nMet vriendelijke groet,\nConduction"
                   }

@@ -81,13 +81,6 @@ class SecretSettingNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	private const NAME_PATTERN = '/^[A-Za-z][A-Za-z0-9_]{0,63}$/';
 
 	/**
-	 * Characters a message template escapes, which would reach the reader changed.
-	 *
-	 * @var array<int, string>
-	 */
-	public const ESCAPED_CHARACTERS = ['&', '<', '>', '"', "'"];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IL10N         $l10n      Palette strings and refusals.
@@ -213,7 +206,7 @@ class SecretSettingNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @return array The items, each carrying the value.
 	 *
 	 * @throws UnexpectedValueException When the config is invalid.
-	 * @throws RuntimeException When the setting is unset or holds an escaped character.
+	 * @throws RuntimeException When the setting is unset.
 	 *
 	 * @spec openspec/changes/demo-access-answer-flow/specs/website-enquiry-intake/spec.md#requirement-the-access-details-come-from-a-secret-setting-on-the-instance
 	 */
@@ -240,13 +233,13 @@ class SecretSettingNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	}//end execute()
 
 	/**
-	 * The value of `flow_secret_<setting>`, refused when empty or when a template would change it.
+	 * The value of `flow_secret_<setting>`, refused when empty.
 	 *
 	 * @param string $setting The setting name without its prefix.
 	 *
 	 * @return string The value.
 	 *
-	 * @throws RuntimeException When the setting is unset or holds an escaped character.
+	 * @throws RuntimeException When the setting is unset.
 	 */
 	private function secret(string $setting): string {
 		$key   = self::KEY_PREFIX.$setting;
@@ -255,14 +248,6 @@ class SecretSettingNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			throw new RuntimeException(
 				'The pipelinq setting '.$key.' is not set. Set it with: occ config:app:set pipelinq '.$key.' --sensitive --value=...'
 			);
-		}
-
-		foreach (self::ESCAPED_CHARACTERS as $character) {
-			if (str_contains($value, $character) === true) {
-				throw new RuntimeException(
-					'The pipelinq setting '.$key.' holds one of & < > " \', which a message would show escaped. Choose a value without them.'
-				);
-			}
 		}
 
 		return $value;
