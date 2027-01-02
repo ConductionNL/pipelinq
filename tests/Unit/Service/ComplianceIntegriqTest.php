@@ -228,7 +228,10 @@ class ComplianceIntegriqTest extends TestCase {
 	}//end testAWithdrawalIntegriqTookTransitionsTheQueueAndIsLogged()
 
 	public function testAConfirmedListSubscriptionIsAListConsentInIntegriq(): void {
-		$this->service->recordListConsent(contactId: 'c-2', listId: 'nieuws', channel: 'email', lawfulBasis: 'consent', consentSource: 'double-opt-in', evidence: ['confirmedAt' => '2026-10-05']);
+		$this->service->recordListConsent(
+			subject: ['contactId' => 'c-2', 'listId' => 'nieuws', 'channel' => 'email'],
+			grounds: ['lawfulBasis' => 'consent', 'consentSource' => 'double-opt-in', 'evidence' => ['confirmedAt' => '2026-10-05']]
+		);
 
 		self::assertSame([], $this->store->ofSchema('consentRecord'));
 		self::assertTrue($this->service->hasConsentForList(contactId: 'c-2', listId: 'nieuws'));
@@ -237,7 +240,10 @@ class ComplianceIntegriqTest extends TestCase {
 
 	public function testARefusedListConsentStaysInPipelinq(): void {
 		$this->integriq->changeMode = FakeIntegriq::MODE_UNHANDLED;
-		$this->service->recordListConsent(contactId: 'c-2', listId: 'nieuws', channel: 'email', lawfulBasis: 'consent', consentSource: 'double-opt-in', evidence: []);
+		$this->service->recordListConsent(
+			subject: ['contactId' => 'c-2', 'listId' => 'nieuws', 'channel' => 'email'],
+			grounds: ['lawfulBasis' => 'consent', 'consentSource' => 'double-opt-in', 'evidence' => []]
+		);
 
 		self::assertCount(1, $this->store->ofSchema('consentRecord'));
 	}//end testARefusedListConsentStaysInPipelinq()
