@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Quote;
 
-use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -130,7 +130,7 @@ class QuoteSigningDocument {
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestAttachments::freeName is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) TicketUploads::freeName is a pure stateless helper.
 	 */
 	public function storeSigned(string $quoteId, string $registerId, string $fileRef): string {
 		$signed = $this->fileById(fileRef: $fileRef);
@@ -141,7 +141,7 @@ class QuoteSigningDocument {
 		try {
 			$files = $this->container->get(self::FILE_SERVICE);
 			$taken = self::names(files: $files->getFiles($quoteId));
-			$name  = PortalRequestAttachments::freeName(name: self::originalName(name: $signed->getName()), taken: $taken);
+			$name  = TicketUploads::freeName(name: self::originalName(name: $signed->getName()), taken: $taken);
 			$files->addFile(
 				objectEntity: $quoteId,
 				registerId: $registerId,

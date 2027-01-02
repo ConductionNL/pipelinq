@@ -100,10 +100,7 @@ describe('portal shell', () => {
 		const { wrapper } = await mountApp()
 
 		expect(wrapper.find('.portal-brand').text()).toBe('Gemeente Zuiddrecht')
-		expect(wrapper.findAll('nav a').map((a) => a.attributes('href'))).toEqual([
-			'/dashboard',
-			'/requests',
-		])
+		expect(wrapper.find('nav').exists()).toBe(false)
 		expect(wrapper.find('nav button').exists()).toBe(false)
 	})
 })

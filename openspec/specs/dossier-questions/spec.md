@@ -176,7 +176,7 @@ someone else SHALL answer 404, the same as one that does not exist.
 - AND its subject reference holds the dossier title and the three publication titles with links
 
 #### Scenario: A resident names someone else's dossier
-@e2e exclude covered by DossierQuestionServiceTest::testSomeoneElsesDossierIsNotFoundAndNothingIsWritten and PortalQuestionControllerTest::testSomeoneElsesDossierIsNotFound (phpunit): 404 and no ticket written
+@e2e exclude covered by DossierQuestionServiceTest::testSomeoneElsesDossierIsNotFoundAndNothingIsWritten and EndpointQuestionControllerTest::testSomeoneElsesDossierIsNotFound (phpunit): 404 and no ticket written
 
 - GIVEN a signed-in resident and a dossier owned by another resident
 - WHEN they ask a question about that dossier
@@ -184,7 +184,7 @@ someone else SHALL answer 404, the same as one that does not exist.
 - AND no ticket is created
 
 #### Scenario: A call without a valid assertion
-@e2e exclude covered by PortalQuestionControllerTest::testNoValidAssertionIsUnauthorisedAndCounted (phpunit): a missing, wrongly signed or malformed assertion answers 401 and never reaches ask or reply
+@e2e exclude covered by EndpointQuestionControllerTest::testNoValidAssertionIsUnauthorisedAndCounted (phpunit): a missing, wrongly signed or malformed assertion answers 401 and never reaches ask or reply
 
 - GIVEN a request to the ask endpoint without a signed portal assertion
 - WHEN it arrives

@@ -3,10 +3,9 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 
 "What the resident sees" on a request ticket (portal-resident-view-preview).
-It shows the ticket as the resident portal renders it, and, where portaliq is
-installed and the ticket belongs to an organisation, what that organisation's
-contact reads there. Both panels come from GET /api/tickets/{id}/resident-view,
-which builds them with the portal's own code. One line says everything else
+Where portaliq is installed and the ticket belongs to an organisation, it shows
+what that organisation's contact reads there. The panel comes from
+GET /api/tickets/{id}/resident-view, which builds it with the portal's own code. One line says everything else
 stays internal, with the internal field names on demand. Complaint and
 interaction tickets get nothing: the portal does not serve them.
 
@@ -23,32 +22,6 @@ interaction tickets get nothing: the portal does not serve them.
 		</p>
 		<template v-else-if="view">
 			<div class="resident-view__panels">
-				<div v-if="view.bespoke" class="resident-view__panel">
-					<h4>{{ t('pipelinq', 'In the resident portal') }}</h4>
-					<dl>
-						<template v-for="row in bespokeRows" :key="row.label">
-							<dt>{{ row.label }}</dt>
-							<dd>{{ row.value }}</dd>
-						</template>
-					</dl>
-					<h5 v-if="view.bespoke.notes && view.bespoke.notes.length > 0">
-						{{ t('pipelinq', 'Messages') }}
-					</h5>
-					<ul
-						v-if="view.bespoke.notes && view.bespoke.notes.length > 0"
-						class="resident-view__notes">
-						<li v-for="(note, index) in view.bespoke.notes" :key="index">
-							<strong
-								>{{
-									note.author === 'handler'
-										? t('pipelinq', 'You')
-										: t('pipelinq', 'Resident')
-								}}:</strong
-							>
-							{{ note.message }}
-						</li>
-					</ul>
-				</div>
 				<div
 					v-if="view.portaliq"
 					class="resident-view__panel"
@@ -96,8 +69,6 @@ import axios from '@nextcloud/axios'
 import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon } from '@nextcloud/vue'
-import { longDate } from '../services/cellFormatters.js'
-import { getStatusLabel } from '../services/requestStatus.js'
 
 /** The event-bus channel the page-level Refresh action broadcasts on. */
 const PAGE_REFRESH_CHANNEL = 'cn:page:refresh'
@@ -148,34 +119,6 @@ export default {
 		 */
 		isRequest() {
 			return this.ticketType === 'request'
-		},
-
-		/**
-		 * The resident portal's fields, in the order the portal shows them.
-		 *
-		 * @return {Array<{label: string, value: string}>} The rows.
-		 * @spec openspec/specs/resident-view-preview/spec.md#requirement-a-request-ticket-previews-the-residents-view-req-rvp-001
-		 */
-		bespokeRows() {
-			const b = (this.view && this.view.bespoke) || {}
-			const rows = [
-				{ label: this.t('pipelinq', 'Number'), value: b.number },
-				{ label: this.t('pipelinq', 'Subject'), value: b.subject },
-				{ label: this.t('pipelinq', 'Category'), value: b.category },
-				{
-					label: this.t('pipelinq', 'Status'),
-					value: b.status ? getStatusLabel(b.status) : b.status,
-				},
-				{ label: this.t('pipelinq', 'Date'), value: longDate(b.date) },
-				{ label: this.t('pipelinq', 'Description'), value: b.body },
-			]
-			if (b.assigneeHidden !== true) {
-				rows.push({
-					label: this.t('pipelinq', 'Handler'),
-					value: b.assignee,
-				})
-			}
-			return rows.map((row) => ({ ...row, value: this.display(row.value) }))
 		},
 
 		/**
