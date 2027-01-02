@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationServiceInterface;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
