@@ -338,24 +338,12 @@ class StoreController extends Controller {
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function install(string $slug): JSONResponse {
 		if (preg_match(self::SLUG_PATTERN, $slug) !== 1) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Malformed item slug.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->refusal(message: 'Malformed item slug.', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			$item = $this->storeService->resolve(descriptor: $this->descriptor(), slug: $slug);
-		} catch (Throwable $e) {
-			$this->logger->error('Pipelinq store: resolve failed: ' . $e->getMessage());
-			$item = null;
-		}
-
+		$item = $this->resolveItem(slug: $slug);
 		if ($item === null) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'The store item could not be resolved.'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return $this->refusal(message: 'The store item could not be resolved.', status: Http::STATUS_NOT_FOUND);
 		}
 
 		$report = $this->installComponents(components: $this->components(item: $item));
@@ -365,6 +353,34 @@ class StoreController extends Controller {
 
 		return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);
 	}//end install()
+
+	/**
+	 * Resolve a store item by slug, logging and swallowing a failure.
+	 *
+	 * @param string $slug The item slug.
+	 *
+	 * @return array<string, mixed>|null The item, or null when it could not be resolved.
+	 */
+	private function resolveItem(string $slug): ?array {
+		try {
+			return $this->storeService->resolve(descriptor: $this->descriptor(), slug: $slug);
+		} catch (Throwable $e) {
+			$this->logger->error('Pipelinq store: resolve failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end resolveItem()
+
+	/**
+	 * The answer for an install that cannot start.
+	 *
+	 * @param string $message Why it cannot.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refusal(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['success' => false, 'message' => $message], statusCode: $status);
+	}//end refusal()
 
 	/**
 	 * The local configuration a store item of a kind may carry, for the publish dialog.

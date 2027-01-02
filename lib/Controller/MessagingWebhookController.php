@@ -127,33 +127,50 @@ class MessagingWebhookController extends Controller {
 	#[AnonRateLimit(limit: 300, period: 60)]
 	public function sms(string $providerId): JSONResponse {
 		$rawBody = $this->readRawBody();
-		$signatureRaw = $this->request->getHeader('X-Twilio-Signature');
-		if ($signatureRaw === '') {
-			$signatureRaw = $this->request->getHeader('messagebird-signature');
-		}
-
-		if ($signatureRaw === '') {
-			$signatureRaw = $this->request->getHeader('X-Cmcom-Signature');
-		}
-
-		$signature = (string)$signatureRaw;
-
 		try {
 			$result = $this->smsAdapter->handleInboundWebhook(
 				rawBody: $rawBody,
-				signature: $signature,
+				signature: $this->smsSignature(),
 				providerId: $providerId,
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'MessagingWebhookController.sms: processing failed',
-				['providerId' => $providerId, 'exception' => $e->getMessage()]
-			);
-			return new JSONResponse(['error' => 'processingFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->processingFailed(providerId: $providerId, failure: $e);
 		}
 
 		return $this->respondForResult(result: $result);
 	}//end sms()
+
+	/**
+	 * The signature header the SMS provider sent: Twilio, MessageBird or CM, in that order.
+	 *
+	 * @return string The signature, '' when none of the headers is present.
+	 */
+	private function smsSignature(): string {
+		foreach (['X-Twilio-Signature', 'messagebird-signature', 'X-Cmcom-Signature'] as $header) {
+			$signature = (string)$this->request->getHeader($header);
+			if ($signature !== '') {
+				return $signature;
+			}
+		}
+
+		return '';
+	}//end smsSignature()
+
+	/**
+	 * Log a failed inbound SMS and answer it.
+	 *
+	 * @param string    $providerId The provider the webhook came from.
+	 * @param Throwable $failure    What went wrong.
+	 *
+	 * @return JSONResponse The 500 answer.
+	 */
+	private function processingFailed(string $providerId, Throwable $failure): JSONResponse {
+		$this->logger->warning(
+			'MessagingWebhookController.sms: processing failed',
+			['providerId' => $providerId, 'exception' => $failure->getMessage()]
+		);
+		return new JSONResponse(['error' => 'processingFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end processingFailed()
 
 	/**
 	 * Translate an adapter result into an HTTP response.

@@ -218,34 +218,45 @@ class BookingLinkAppointmentPageController extends Controller {
 	 * @return TemplateResponse The page.
 	 */
 	private function page(string $token, string $ref, array $found, int $status=Http::STATUS_OK): TemplateResponse {
-		$appointment = (array)$found['appointment'];
-		$zone = (string)$found['zone'];
 		$state = match ((string)$found['state']) {
 			BookingLinkAppointments::OPEN => 'appointment',
 			BookingLinkAppointments::CANCELLED_NOW => 'cancelled',
 			default => 'closed',
 		};
-		$slot = ['start' => (string)$appointment['start'], 'end' => (string)$appointment['end']];
+		$parameters = $this->parameters(token: $token, ref: $ref, found: $found, state: $state);
 
-		$response = new TemplateResponse(
-			AppIdentity::APP_ID,
-			self::TEMPLATE,
-			[
-				'state' => $state,
-				'owner' => (string)$found['owner'],
-				'zone' => $zone,
-				'slot' => $this->text->slot(slot: $slot, zone: $zone),
-				'howLine' => $this->text->how(channel: (string)$appointment['channel']),
-				'subject' => (string)$appointment['subject'],
-				'wasCancelled' => ((string)$found['state'] === BookingLinkAppointments::CANCELLED),
-				'changeAction' => $this->urls->linkToRoute('pipelinq.bookingLinkAppointmentPage.change', ['token' => $token, 'ref' => $ref]),
-				'weekUrl' => $this->urls->linkToRoute('pipelinq.bookingLinkPage.show', ['token' => $token]),
-			],
-			TemplateResponse::RENDER_AS_GUEST
-		);
+		$response = new TemplateResponse(AppIdentity::APP_ID, self::TEMPLATE, $parameters, TemplateResponse::RENDER_AS_GUEST);
 		$response->setStatus($status);
 		return $response;
 	}//end page()
+
+	/**
+	 * The template parameters of the appointment page.
+	 *
+	 * @param string               $token The token from the link.
+	 * @param string               $ref   The appointment reference.
+	 * @param array<string, mixed> $found The appointment lookup result.
+	 * @param string               $state The page state.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function parameters(string $token, string $ref, array $found, string $state): array {
+		$appointment = (array)$found['appointment'];
+		$zone = (string)$found['zone'];
+		$slot = ['start' => (string)$appointment['start'], 'end' => (string)$appointment['end']];
+
+		return [
+			'state' => $state,
+			'owner' => (string)$found['owner'],
+			'zone' => $zone,
+			'slot' => $this->text->slot(slot: $slot, zone: $zone),
+			'howLine' => $this->text->how(channel: (string)$appointment['channel']),
+			'subject' => (string)$appointment['subject'],
+			'wasCancelled' => ((string)$found['state'] === BookingLinkAppointments::CANCELLED),
+			'changeAction' => $this->urls->linkToRoute('pipelinq.bookingLinkAppointmentPage.change', ['token' => $token, 'ref' => $ref]),
+			'weekUrl' => $this->urls->linkToRoute('pipelinq.bookingLinkPage.show', ['token' => $token]),
+		];
+	}//end parameters()
 
 	/**
 	 * The page for a link or reference nobody holds; counts towards brute-force throttling.

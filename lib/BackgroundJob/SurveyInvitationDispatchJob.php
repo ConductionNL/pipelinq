@@ -131,36 +131,58 @@ class SurveyInvitationDispatchJob extends TimedJob {
 		$scheduled = $this->dispatchService->read(filters: ['status' => 'scheduled']);
 
 		foreach ($this->plan(invitations: $scheduled, now: $now) as $step) {
-			$invitation = $step['invitation'];
-			$uuid = (string)($invitation['id'] ?? $invitation['uuid'] ?? '');
-
-			if ($step['act'] === 'expire') {
-				$invitation['status'] = 'expired';
-				$this->dispatchService->write(invitation: $invitation, uuid: $uuid);
-				continue;
-			}
-
-			try {
-				$sent = $this->sender->send(invitation: $invitation);
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'SurveyInvitationDispatchJob: the channel hand-off threw',
-					['uuid' => $uuid, 'exception' => $e->getMessage()]
-				);
-				$sent = false;
-			}
-
-			// `failed`, not a silent retry: an invitation that never went out
-			// is a fact the response rate has to be able to see.
-			$invitation['status'] = 'failed';
-			if ($sent === true) {
-				$invitation['status'] = 'sent';
-				$invitation['sentAt'] = $now->format(DateTimeInterface::ATOM);
-			}
-
-			$this->dispatchService->write(invitation: $invitation, uuid: $uuid);
+			$this->applyStep(step: $step, now: $now);
 		}
 	}//end run()
+
+	/**
+	 * Expire or send one planned invitation and store the outcome.
+	 *
+	 * @param array<string, mixed> $step The planned step (`act` and `invitation`).
+	 * @param DateTimeImmutable    $now  The moment to judge at.
+	 *
+	 * @return void
+	 */
+	private function applyStep(array $step, DateTimeImmutable $now): void {
+		$invitation = $step['invitation'];
+		$uuid = (string)($invitation['id'] ?? $invitation['uuid'] ?? '');
+
+		if ($step['act'] === 'expire') {
+			$invitation['status'] = 'expired';
+			$this->dispatchService->write(invitation: $invitation, uuid: $uuid);
+			return;
+		}
+
+		// `failed`, not a silent retry: an invitation that never went out
+		// is a fact the response rate has to be able to see.
+		$invitation['status'] = 'failed';
+		if ($this->trySend(invitation: $invitation, uuid: $uuid) === true) {
+			$invitation['status'] = 'sent';
+			$invitation['sentAt'] = $now->format(DateTimeInterface::ATOM);
+		}
+
+		$this->dispatchService->write(invitation: $invitation, uuid: $uuid);
+	}//end applyStep()
+
+	/**
+	 * Hand one invitation to the channel; a throwing channel counts as not sent.
+	 *
+	 * @param array<string, mixed> $invitation The invitation.
+	 * @param string               $uuid       Its id, for the log.
+	 *
+	 * @return bool Whether the channel accepted it.
+	 */
+	private function trySend(array $invitation, string $uuid): bool {
+		try {
+			return $this->sender->send(invitation: $invitation) === true;
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'SurveyInvitationDispatchJob: the channel hand-off threw',
+				['uuid' => $uuid, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end trySend()
 
 	/**
 	 * Whether a stored instant has passed.

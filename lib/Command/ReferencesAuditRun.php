@@ -124,18 +124,8 @@ class ReferencesAuditRun {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md
 	 */
 	public function indexOwners(): void {
-		$owners = [];
-
 		try {
-			foreach ($this->readAll(self::OWNER_REGISTER, self::OWNER_SCHEMA) as $row) {
-				$owner = $this->payload($row);
-				$key = trim((string)($owner[self::IDENTITY_KEY] ?? ''));
-				if ($key === '') {
-					continue;
-				}
-
-				$owners[$key][] = (string)($owner['id'] ?? '');
-			}
+			$owners = $this->ownersByIdentity();
 		} catch (Throwable $e) {
 			// An absent shillinq is a normal state, not a fault. Say so
 			// plainly: with no owner register there is nothing to resolve
@@ -145,7 +135,7 @@ class ReferencesAuditRun {
 				.'Nothing can be resolved or backfilled; reporting presence only.</comment>'
 			);
 			return;
-		}//end try
+		}
 
 		$this->owners = $owners;
 		foreach ($owners as $ids) {
@@ -154,6 +144,26 @@ class ReferencesAuditRun {
 			}
 		}
 	}//end indexOwners()
+
+	/**
+	 * The owner ids grouped by their identity key; rows without a key are skipped.
+	 *
+	 * @return array<string, array<int, string>> The ids per identity key.
+	 */
+	private function ownersByIdentity(): array {
+		$owners = [];
+		foreach ($this->readAll(self::OWNER_REGISTER, self::OWNER_SCHEMA) as $row) {
+			$owner = $this->payload($row);
+			$key = trim((string)($owner[self::IDENTITY_KEY] ?? ''));
+			if ($key === '') {
+				continue;
+			}
+
+			$owners[$key][] = (string)($owner['id'] ?? '');
+		}
+
+		return $owners;
+	}//end ownersByIdentity()
 
 	/**
 	 * Classify every satellite row, writing the unambiguous ones when allowed.

@@ -57,6 +57,17 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
  */
 class ReportingController extends Controller {
+
+	/**
+	 * The content type of each binary export format.
+	 *
+	 * @var array<string, string>
+	 */
+	private const EXPORT_CONTENT_TYPES = [
+		'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+		'pdf' => 'application/pdf',
+	];
+
 	/**
 	 * Constructor.
 	 *
@@ -309,24 +320,12 @@ class ReportingController extends Controller {
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
 	private function documentExport(mixed $format, string $from, string $to): DataDownloadResponse|JSONResponse {
-		$types = [
-			'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			'pdf' => 'application/pdf',
-		];
-		if (is_string($format) === false || isset($types[$format]) === false) {
+		if (is_string($format) === false || isset(self::EXPORT_CONTENT_TYPES[$format]) === false) {
 			return new JSONResponse(['message' => 'Unsupported format. Use csv, xlsx or pdf'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$filter = new ContactReportFilter(
-			team: $this->request->getParam('team', ''),
-			channel: $this->request->getParam('channel', ''),
-			employee: $this->request->getParam('employee', ''),
-		);
 		try {
-			$data = match ($format) {
-				'xlsx' => $this->contactReport->workbook(from: $from, to: $to, filter: $filter),
-				default => $this->contactReport->document(from: $from, to: $to, filter: $filter),
-			};
+			$data = $this->reportContents(format: $format, from: $from, to: $to);
 		} catch (\Throwable) {
 			return new JSONResponse(['message' => 'Operation failed'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -334,9 +333,30 @@ class ReportingController extends Controller {
 		return new DataDownloadResponse(
 			data: $data,
 			filename: sprintf('rapportage-%s-%s.%s', $this->dayOf(date: $from), $this->dayOf(date: $to), $format),
-			contentType: $types[$format]
+			contentType: self::EXPORT_CONTENT_TYPES[$format]
 		);
 	}//end documentExport()
+
+	/**
+	 * The contact report as a workbook (xlsx) or a document (pdf), filtered by the request.
+	 *
+	 * @param string $format `xlsx` or `pdf`.
+	 * @param string $from   First day of the period.
+	 * @param string $to     Last day of the period.
+	 *
+	 * @return string The file contents.
+	 */
+	private function reportContents(string $format, string $from, string $to): string {
+		$filter = new ContactReportFilter(
+			team: $this->request->getParam('team', ''),
+			channel: $this->request->getParam('channel', ''),
+			employee: $this->request->getParam('employee', ''),
+		);
+		return match ($format) {
+			'xlsx' => $this->contactReport->workbook(from: $from, to: $to, filter: $filter),
+			default => $this->contactReport->document(from: $from, to: $to, filter: $filter),
+		};
+	}//end reportContents()
 
 	/**
 	 * The export's rows: the KPIs, then the contacts per channel, then each agent's metrics.
