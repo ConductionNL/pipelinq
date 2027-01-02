@@ -67,6 +67,28 @@ export async function saveLoggedVisit(store, { ticket, task }, onStored) {
 }
 
 /**
+ * Run a visit save for a dialog host: `saving` is set while `work` runs,
+ * a failure lands in the host's `error` (its own message, else a generic
+ * one), and the host's `saving` is cleared at the end.
+ *
+ * @param {{saving: boolean, error: string}} host The component holding the state.
+ * @param {() => Promise<void>} work The save, which throws on failure.
+ * @return {Promise<void>}
+ * @spec openspec/specs/mobile-experience/spec.md#requirement-a-visit-is-logged-in-one-small-sheet-req-mob-003
+ */
+export async function runVisitSave(host, work) {
+	host.saving = true
+	host.error = ''
+	try {
+		await work()
+	} catch (e) {
+		host.error = e?.message || t('pipelinq', 'The visit could not be saved.')
+	} finally {
+		host.saving = false
+	}
+}
+
+/**
  * Save the follow-up task; false when it did not land.
  *
  * @param {object} store The object store.

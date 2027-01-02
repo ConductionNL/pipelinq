@@ -61,13 +61,13 @@ import { NcLoadingIcon } from '@nextcloud/vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import XWikiArticleList from './XWikiArticleList.vue'
 import debouncedRefreshMixin from '../../mixins/debouncedRefreshMixin.js'
-import xwikiScopeMixin from '../../mixins/xwikiScopeMixin.js'
+import xwikiSearchMixin from '../../mixins/xwikiSearchMixin.js'
 import { useXwikiStore } from '../../store/modules/xwiki.js'
 
 export default {
 	name: 'XWikiWidget',
 	components: { Magnify, NcLoadingIcon, XWikiArticleList },
-	mixins: [debouncedRefreshMixin, xwikiScopeMixin],
+	mixins: [debouncedRefreshMixin, xwikiSearchMixin],
 	props: {
 		query: {
 			type: String,
@@ -128,12 +128,7 @@ export default {
 
 	methods: {
 		async refresh() {
-			await this.store.search({
-				q: this.localQuery,
-				space: this.space,
-				tags: this.tags,
-				limit: this.limit + 1,
-			})
+			await this.searchArticles(this.localQuery, this.limit + 1)
 		},
 	},
 }

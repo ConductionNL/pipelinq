@@ -25,7 +25,7 @@ import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import LogVisitDialog from '../dialogs/LogVisitDialog.vue'
 import leadModalMixin from '../mixins/leadModalMixin.js'
-import { saveLoggedVisit, visitPayloadsFor } from '../services/visitSave.js'
+import { runVisitSave, saveLoggedVisit, visitPayloadsFor } from '../services/visitSave.js'
 import { useObjectStore } from '../store/modules/object.js'
 
 export default {
@@ -69,9 +69,7 @@ export default {
 		 */
 		async save(input) {
 			const store = useObjectStore()
-			this.saving = true
-			this.error = ''
-			try {
+			await runVisitSave(this, async () => {
 				const payloads = visitPayloadsFor(
 					input,
 					await this.clientOfLead(),
@@ -81,12 +79,7 @@ export default {
 					emit('cn:page:refresh', {})
 					this.$emit('close')
 				})
-			} catch (e) {
-				this.error =
-					e?.message || t('pipelinq', 'The visit could not be saved.')
-			} finally {
-				this.saving = false
-			}
+			})
 		},
 	},
 }
