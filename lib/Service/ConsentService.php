@@ -317,12 +317,8 @@ class ConsentService implements ConsentServiceInterface {
 	/**
 	 * Append an `opted-in` consent record.
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $channel `whatsapp` or `sms`.
-	 * @param string $source Enum value (webform / chat-reply / ...).
-	 * @param string $evidence Free-text audit-trail evidence.
-	 * @param string $legalBasis GDPR legal basis (consent / legitimate-interest / ...).
-	 * @param string $address The number the wish is for; looked up when empty.
+	 * @param ConsentSubject $subject The contact, the channel and the number (looked up when empty).
+	 * @param array{source: string, evidence: string, legalBasis?: string} $grounds Source, evidence and legal basis.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
@@ -330,29 +326,23 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	#[Override]
-	public function recordOptIn(
-		string $contactId,
-		string $channel,
-		string $source,
-		string $evidence,
-		string $legalBasis = 'consent',
-		string $address = '',
-	): ?array {
+	public function recordOptIn(ConsentSubject $subject, array $grounds): ?array {
 		return $this->record(
-			wish: new ConsentWish(state: 'opted-in', source: $source, evidence: $evidence, legalBasis: $legalBasis),
-			subject: new ConsentSubject(contactId: $contactId, channel: $channel, address: $address)
+			wish: new ConsentWish(
+				state: 'opted-in',
+				source: $grounds['source'],
+				evidence: $grounds['evidence'],
+				legalBasis: ($grounds['legalBasis'] ?? 'consent')
+			),
+			subject: $subject
 		);
 	}//end recordOptIn()
 
 	/**
 	 * Append an `opted-out` consent record.
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $channel `whatsapp` or `sms`.
-	 * @param string $source Enum value (keyword-stop / admin-override / ...).
-	 * @param string $evidence Free-text audit-trail evidence.
-	 * @param string $legalBasis GDPR legal basis (consent / legitimate-interest / ...).
-	 * @param string $address The number the wish is for; looked up when empty.
+	 * @param ConsentSubject $subject The contact, the channel and the number (looked up when empty).
+	 * @param array{source: string, evidence: string, legalBasis?: string} $grounds Source, evidence and legal basis.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
@@ -360,17 +350,15 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	#[Override]
-	public function recordOptOut(
-		string $contactId,
-		string $channel,
-		string $source,
-		string $evidence,
-		string $legalBasis = 'consent',
-		string $address = '',
-	): ?array {
+	public function recordOptOut(ConsentSubject $subject, array $grounds): ?array {
 		return $this->record(
-			wish: new ConsentWish(state: 'opted-out', source: $source, evidence: $evidence, legalBasis: $legalBasis),
-			subject: new ConsentSubject(contactId: $contactId, channel: $channel, address: $address)
+			wish: new ConsentWish(
+				state: 'opted-out',
+				source: $grounds['source'],
+				evidence: $grounds['evidence'],
+				legalBasis: ($grounds['legalBasis'] ?? 'consent')
+			),
+			subject: $subject
 		);
 	}//end recordOptOut()
 

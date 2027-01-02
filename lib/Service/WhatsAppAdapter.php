@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WhatsAppAdapterInterface;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\Provider\InboundWebhookDelivery;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\WhatsAppInbound;
@@ -1085,11 +1086,11 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function recordInboundOptOut(array $result, WhatsAppInbound $inbound): array {
 		$result['optOutRecorded'] = $this->consentService->recordOptOut(
-			contactId: $inbound->contactId,
-			channel: 'whatsapp',
-			source: 'keyword-stop',
-			evidence: sprintf('Inbound WhatsApp body "%s" matched STOP keyword', $inbound->body),
-			address: $inbound->from,
+			subject: new ConsentSubject(contactId: $inbound->contactId, channel: 'whatsapp', address: $inbound->from),
+			grounds: [
+				'source' => 'keyword-stop',
+				'evidence' => sprintf('Inbound WhatsApp body "%s" matched STOP keyword', $inbound->body)
+			],
 		) !== null;
 		if ($result['optOutRecorded'] === true) {
 			// Free-form acknowledgement is allowed under WhatsApp's
@@ -1132,11 +1133,11 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		}
 
 		$this->consentService->recordOptIn(
-			contactId: $inbound->contactId,
-			channel: 'whatsapp',
-			source: 'chat-reply',
-			evidence: sprintf('Inbound WhatsApp body "%s" matched opt-in keyword', $inbound->body),
-			address: $inbound->from,
+			subject: new ConsentSubject(contactId: $inbound->contactId, channel: 'whatsapp', address: $inbound->from),
+			grounds: [
+				'source' => 'chat-reply',
+				'evidence' => sprintf('Inbound WhatsApp body "%s" matched opt-in keyword', $inbound->body)
+			],
 		);
 
 		return true;

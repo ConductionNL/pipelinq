@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\Messaging\ConsentChange;
 use OCA\Pipelinq\Service\Messaging\MessageContent;
 use OCA\Pipelinq\Service\Messaging\MessageRoute;
@@ -356,21 +357,23 @@ class MessagingController extends Controller {
 	private function recordConsent(ConsentChange $change): void {
 		if ($change->action === 'opt-in') {
 			$this->consentService->recordOptIn(
-				contactId: $change->contactId,
-				channel: $change->channel,
-				source: $change->source,
-				evidence: $change->evidence,
-				legalBasis: $change->legalBasis
+				subject: new ConsentSubject(contactId: $change->contactId, channel: $change->channel),
+				grounds: [
+					'source' => $change->source,
+					'evidence' => $change->evidence,
+					'legalBasis' => $change->legalBasis
+				],
 			);
 			return;
 		}
 
 		$this->consentService->recordOptOut(
-			contactId: $change->contactId,
-			channel: $change->channel,
-			source: $change->source,
-			evidence: $change->evidence,
-			legalBasis: $change->legalBasis
+			subject: new ConsentSubject(contactId: $change->contactId, channel: $change->channel),
+			grounds: [
+				'source' => $change->source,
+				'evidence' => $change->evidence,
+				'legalBasis' => $change->legalBasis
+			],
 		);
 	}//end recordConsent()
 

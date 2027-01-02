@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SmsAdapterInterface;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\Provider\InboundWebhookDelivery;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\SmsInbound;
@@ -580,11 +581,11 @@ class SmsAdapter implements SmsAdapterInterface {
 	 */
 	private function recordInboundOptOut(SmsInbound $inbound): bool {
 		return $this->consentService->recordOptOut(
-			contactId: $inbound->contactId,
-			channel: 'sms',
-			source: 'keyword-stop',
-			evidence: sprintf('Inbound SMS body "%s" matched STOP keyword', $inbound->body),
-			address: $inbound->from,
+			subject: new ConsentSubject(contactId: $inbound->contactId, channel: 'sms', address: $inbound->from),
+			grounds: [
+				'source' => 'keyword-stop',
+				'evidence' => sprintf('Inbound SMS body "%s" matched STOP keyword', $inbound->body)
+			],
 		) !== null;
 	}//end recordInboundOptOut()
 
@@ -618,11 +619,11 @@ class SmsAdapter implements SmsAdapterInterface {
 		}
 
 		$this->consentService->recordOptIn(
-			contactId: $inbound->contactId,
-			channel: 'sms',
-			source: 'chat-reply',
-			evidence: sprintf('Inbound SMS body "%s" matched opt-in keyword', $inbound->body),
-			address: $inbound->from,
+			subject: new ConsentSubject(contactId: $inbound->contactId, channel: 'sms', address: $inbound->from),
+			grounds: [
+				'source' => 'chat-reply',
+				'evidence' => sprintf('Inbound SMS body "%s" matched opt-in keyword', $inbound->body)
+			],
 		);
 		return true;
 	}//end recordInboundOptIn()
