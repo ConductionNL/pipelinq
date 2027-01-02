@@ -358,13 +358,18 @@ class LetterControllerTest extends TestCase
         $this->filinqPresent();
         $this->letters->expects($this->once())->method('render')
             ->with(
-                'tpl-1',
                 [
-                    ['register' => '7', 'schema' => 'client', 'id' => self::CLIENT],
-                    ['register' => '7', 'schema' => 'contact', 'id' => self::CONTACT],
-                    ['register' => '7', 'schema' => 'ticket', 'id' => self::TICKET],
+                    'templateId' => 'tpl-1',
+                    'dataRefs'   => [
+                        ['register' => '7', 'schema' => 'client', 'id' => self::CLIENT],
+                        ['register' => '7', 'schema' => 'contact', 'id' => self::CONTACT],
+                        ['register' => '7', 'schema' => 'ticket', 'id' => self::TICKET],
+                    ],
                 ],
-                $this->stringStartsWith('Appointment letter Bakkerij de Jong ')
+                $this->callback(
+                    static fn (array $output): bool => str_starts_with($output['filename'], 'Appointment letter Bakkerij de Jong ')
+                        && $output['mode'] === 'both'
+                )
             )
             ->willReturn(['content' => '%PDF-1.7 letter', 'fileId' => 4711, 'path' => '/DocuDesk/Appointment letter.pdf', 'warnings' => ['client.salutation is empty']]);
 
@@ -411,7 +416,10 @@ class LetterControllerTest extends TestCase
     {
         $this->filinqPresent();
         $this->letters->expects($this->once())->method('render')
-            ->with('tpl-1', $this->anything(), $this->anything(), 'return')
+            ->with(
+                $this->callback(static fn (array $letter): bool => $letter['templateId'] === 'tpl-1'),
+                $this->callback(static fn (array $output): bool => $output['mode'] === 'return')
+            )
             ->willReturn(['content' => '%PDF-1.7 letter', 'fileId' => null, 'path' => null, 'warnings' => []]);
         $this->tickets->expects($this->never())->method('save');
 

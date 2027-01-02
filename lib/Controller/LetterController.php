@@ -326,10 +326,8 @@ class LetterController extends Controller
 
         try {
             return $this->letters->render(
-                templateId: $run->templateId,
-                dataRefs: $run->records['refs'],
-                filename: $run->filename,
-                outputMode: $outputMode
+                letter: ['templateId' => $run->templateId, 'dataRefs' => $run->records['refs']],
+                output: ['filename' => $run->filename, 'mode' => $outputMode]
             );
         } catch (RuntimeException $e) {
             return new JSONResponse(['message' => 'filinq could not make the letter.', 'reason' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);

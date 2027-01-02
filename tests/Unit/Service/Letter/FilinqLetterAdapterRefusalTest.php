@@ -199,7 +199,7 @@ class FilinqLetterAdapterRefusalTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('filinq_render_failed: render down');
 
-        $this->adapter(service: $this->refusing())->render('tpl-1', [], 'Letter');
+        $this->adapter(service: $this->refusing())->render(letter: ['templateId' => 'tpl-1', 'dataRefs' => []], output: ['filename' => 'Letter']);
 
     }//end testARefusedRenderIsNamed()
 

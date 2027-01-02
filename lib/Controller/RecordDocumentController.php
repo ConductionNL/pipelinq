@@ -230,11 +230,12 @@ class RecordDocumentController extends Controller
         try {
             $dataRef  = ['register' => $this->reader->register(), 'schema' => $pdf['schema'], 'id' => $pdf['id']];
             $document = $this->documents->render(
-                templateId: $template['id'],
-                dataRefs: [$dataRef],
-                filename: $filename,
-                outputMode: 'return',
-                listRefs: $this->listRefs(lists: $pdf['lists'], dataRef: $dataRef)
+                letter: ['templateId' => $template['id'], 'dataRefs' => [$dataRef]],
+                output: [
+                    'filename' => $filename,
+                    'mode'     => 'return',
+                    'listRefs' => $this->listRefs(lists: $pdf['lists'], dataRef: $dataRef),
+                ]
             );
         } catch (RuntimeException $e) {
             return new JSONResponse(['message' => 'filinq could not make the document.', 'reason' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);

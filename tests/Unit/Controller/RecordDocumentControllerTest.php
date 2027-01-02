@@ -189,10 +189,10 @@ class RecordDocumentControllerTest extends TestCase
         $this->reader->method('readFromSchema')->with(self::QUOTE, 'salesQuote')->willReturn($quote);
         $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'assignee')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
-            'tpl-quote',
-            [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]],
-            $this->stringContains(string: 'OFF-2026-0042'),
-            'return'
+            ['templateId' => 'tpl-quote', 'dataRefs' => [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]]],
+            $this->callback(
+                static fn (array $output): bool => str_contains($output['filename'], 'OFF-2026-0042') && $output['mode'] === 'return'
+            )
         )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
 
         $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
@@ -352,11 +352,11 @@ class RecordDocumentControllerTest extends TestCase
         $this->reader->method('readFromSchema')->willReturn(['number' => 'OFF-1', 'ownerId' => 'pieter']);
         $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
-            'tpl-quote',
-            $this->anything(),
-            $this->anything(),
-            'return',
-            [['register' => 'pipelinq', 'schema' => 'salesQuoteLine', 'filter' => ['quote' => self::QUOTE], 'as' => 'lines']]
+            $this->callback(static fn (array $letter): bool => $letter['templateId'] === 'tpl-quote'),
+            $this->callback(
+                static fn (array $output): bool => $output['mode'] === 'return'
+                    && $output['listRefs'] === [['register' => 'pipelinq', 'schema' => 'salesQuoteLine', 'filter' => ['quote' => self::QUOTE], 'as' => 'lines']]
+            )
         )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
 
         $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
@@ -391,11 +391,12 @@ class RecordDocumentControllerTest extends TestCase
             ],
         ];
         $this->documents->expects($this->once())->method('render')->with(
-            '4f1c0d6e-9b2a-4c3d-8e5f-6a7b8c9d0e1f',
-            [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]],
-            $this->stringContains(string: 'OFF-2026-0042'),
-            'return',
-            $listRefs
+            ['templateId' => '4f1c0d6e-9b2a-4c3d-8e5f-6a7b8c9d0e1f', 'dataRefs' => [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]]],
+            $this->callback(
+                static fn (array $output): bool => str_contains($output['filename'], 'OFF-2026-0042')
+                    && $output['mode'] === 'return'
+                    && $output['listRefs'] === $listRefs
+            )
         )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
 
         $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
@@ -446,8 +447,8 @@ class RecordDocumentControllerTest extends TestCase
             }
         );
         $this->documents->method('render')->willReturnCallback(
-            static function (string $templateId, array $dataRefs, string $filename, string $outputMode, array $listRefs = []) use (&$calls, &$failing): array {
-                $calls[] = ['render', $templateId, $dataRefs, $filename, $outputMode, $listRefs];
+            static function (array $letter, array $output) use (&$calls, &$failing): array {
+                $calls[] = ['render', $letter['templateId'], $letter['dataRefs'], $output['filename'], $output['mode'], ($output['listRefs'] ?? [])];
                 if ($failing === true) {
                     throw new \RuntimeException('filinq down');
                 }
