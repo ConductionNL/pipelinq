@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\RefusesInvalidWebhookSignature;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
@@ -86,6 +87,8 @@ use Throwable;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class BlastWebhookController extends Controller {
+	use RefusesInvalidWebhookSignature;
+
 	/**
 	 * App-config key prefix for per-provider webhook secrets.
 	 */
@@ -426,12 +429,7 @@ class BlastWebhookController extends Controller {
 			return null;
 		}
 
-		$this->logger->warning(
-			'BlastWebhookController.'.$provider.': invalid signature',
-			['ip' => $this->request->getRemoteAddress()]
-		);
-
-		return new JSONResponse(['error' => 'Invalid webhook signature'], Http::STATUS_UNPROCESSABLE_ENTITY);
+		return $this->invalidSignatureRefusal(logMessage: 'BlastWebhookController.'.$provider.': invalid signature');
 	}//end signatureRefusal()
 
 	/**
