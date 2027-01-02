@@ -41,6 +41,7 @@ use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
+use OCA\Pipelinq\Service\Support\BookingConfigKeys;
 use OCA\Pipelinq\Service\Support\ByteTruncate;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\EntityIdOf;
@@ -99,7 +100,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const SERVICE_SCHEMA_KEY = 'service_schema';
+	public const SERVICE_SCHEMA_KEY = BookingConfigKeys::SERVICE_SCHEMA_KEY;
 
 	/**
 	 * App-config key for the customer schema id/slug.
@@ -110,7 +111,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const CUSTOMER_SCHEMA_KEY = 'contact_schema';
+	public const CUSTOMER_SCHEMA_KEY = BookingConfigKeys::CUSTOMER_SCHEMA_KEY;
 
 	/**
 	 * Allowed status values (matches schema enum in 45-appointment-booking.json).
@@ -139,7 +140,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const ACTOR_SYSTEM = 'system';
+	public const ACTOR_SYSTEM = BookingConfigKeys::ACTOR_SYSTEM;
 
 	/**
 	 * Optional payment seam (member 08).
