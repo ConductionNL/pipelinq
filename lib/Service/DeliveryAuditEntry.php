@@ -53,4 +53,22 @@ final class DeliveryAuditEntry {
 		public readonly string $actor,
 	) {
 	}//end __construct()
+
+	/**
+	 * Copy of this entry carrying another event name.
+	 *
+	 * @param string $event The event name.
+	 *
+	 * @return self
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-AUDIT-009
+	 */
+	public function withEvent(string $event): self {
+		return new self(
+			messageId: $this->messageId,
+			event: $event,
+			payloadHash: $this->payloadHash,
+			retentionUntil: $this->retentionUntil,
+			actor: $this->actor
+		);
+	}//end withEvent()
 }//end class
