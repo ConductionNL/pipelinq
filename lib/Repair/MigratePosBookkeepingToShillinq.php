@@ -314,20 +314,17 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 * @return void
 	 */
 	private function projectPosted(array $store, array $posted): void {
-		['objectService' => $objectService, 'register' => $register] = $store;
-		['zReport' => $zReport, 'journalEntryId' => $journalEntryId] = $posted;
-		$zReport['bookkeepingStatus'] = 'raised';
-		$zReport['shillinqJournalEntryId'] = $journalEntryId;
+		$zReport = array_merge($posted['zReport'], ['bookkeepingStatus' => 'raised', 'shillinqJournalEntryId' => $posted['journalEntryId']]);
 		unset($zReport['@self']);
 
 		try {
-			$objectService
-				->setRegister($register)
+			$store['objectService']
+				->setRegister($store['register'])
 				->setSchema(self::ZREPORT_SCHEMA)
 				->saveObject(
 					object: $zReport,
 					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: self::ZREPORT_SCHEMA),
+						target: new ObjectFindTarget(register: $store['register'], schema: self::ZREPORT_SCHEMA),
 						uuid: (string)($zReport['id'] ?? $zReport['uuid'] ?? '')
 					)
 				);

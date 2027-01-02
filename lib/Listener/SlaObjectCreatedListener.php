@@ -270,14 +270,13 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 * @return void
 	 */
 	private function armSlaStatus(array $target, array $data): void {
-		['uuid' => $uuid, 'schemaId' => $schemaId, 'matchType' => $matchType] = $target;
 		$metadata = $this->extractMetadata(data: $data);
 		$engine = $this->container->get(SlaEngineServiceInterface::class);
-		$policy = $engine->resolvePolicyForObject($matchType, $uuid, $metadata);
+		$policy = $engine->resolvePolicyForObject($target['matchType'], $target['uuid'], $metadata);
 		if ($policy === null) {
 			$this->logger->debug(
 				'SlaObjectCreatedListener: no matching policy',
-				['type' => $matchType, 'tier' => ($metadata['tier'] ?? '')]
+				['type' => $target['matchType'], 'tier' => ($metadata['tier'] ?? '')]
 			);
 			return;
 		}
@@ -285,7 +284,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$data['slaStatus'] = $engine->initialiseStatus($policy, $now);
 
-		$this->persist(uuid: $uuid, schemaId: $schemaId, data: $data);
+		$this->persist(uuid: $target['uuid'], schemaId: $target['schemaId'], data: $data);
 	}//end armSlaStatus()
 
 	/**

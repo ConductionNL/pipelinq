@@ -229,19 +229,16 @@ class RenameDutchPipelinqValues implements IRepairStep {
 	 * @return int Rows affected.
 	 */
 	private function rewrite(array $cell, array $values): int {
-		['table' => $table, 'column' => $column] = $cell;
-		['old' => $old, 'new' => $new]           = $values;
-
-		$sql = 'UPDATE ' . $this->quote(identifier: $table)
-			. ' SET ' . $this->quote(identifier: $column) . ' = ?'
-			. ' WHERE ' . $this->quote(identifier: $column) . ' = ?';
+		$sql = 'UPDATE ' . $this->quote(identifier: $cell['table'])
+			. ' SET ' . $this->quote(identifier: $cell['column']) . ' = ?'
+			. ' WHERE ' . $this->quote(identifier: $cell['column']) . ' = ?';
 
 		try {
-			return $this->db->executeStatement($sql, [$new, $old]);
+			return $this->db->executeStatement($sql, [$values['new'], $values['old']]);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'RenameDutchPipelinqValues: value rewrite failed.',
-				['table' => $table, 'column' => $column, 'exception' => $e->getMessage()]
+				['table' => $cell['table'], 'column' => $cell['column'], 'exception' => $e->getMessage()]
 			);
 			return 0;
 		}

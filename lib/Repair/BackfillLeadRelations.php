@@ -196,11 +196,8 @@ class BackfillLeadRelations implements IRepairStep {
 			return;
 		}
 
-		$context = ['register' => $register, 'schema' => $leadSchema];
-		$this->backfillAll(
-			store: ['objectService' => $objectService, 'context' => $context, 'pipelineSchema' => $pipelineSchema],
-			output: $output
-		);
+		$store = ['objectService' => $objectService, 'context' => ['register' => $register, 'schema' => $leadSchema], 'pipelineSchema' => $pipelineSchema];
+		$this->backfillAll(store: $store, output: $output);
 	}//end run()
 
 	/**
@@ -225,9 +222,8 @@ class BackfillLeadRelations implements IRepairStep {
 		$pipelines = $this->readPipelines(objectService: $objectService, register: $context['register'], pipelineSchema: $pipelineSchema);
 
 		$pipeline = $this->pickPipeline(pipelines: $pipelines);
-		$actingAdmin = $this->actingAdmin();
 		$target = new SchemaWriteTarget(
-			objectService: $objectService, register: $context['register'], schema: $context['schema'], actingAdmin: $actingAdmin
+			objectService: $objectService, register: $context['register'], schema: $context['schema'], actingAdmin: $this->actingAdmin()
 		);
 		$pass = new LeadBackfillPass(target: $target, pipeline: $pipeline, pipelines: $pipelines, output: $output);
 
