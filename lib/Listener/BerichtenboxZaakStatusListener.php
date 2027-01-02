@@ -319,12 +319,8 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 	 * @return string
 	 */
 	private function resolveBsnViaContactmoment(string $interactionId): string {
-		if ($interactionId === '') {
-			return '';
-		}
-
-		$tickets = $this->container->get(TicketServiceInterface::class);
-		if ($tickets->isConfigured() === false) {
+		$tickets = $this->configuredTickets(interactionId: $interactionId);
+		if ($tickets === null) {
 			return '';
 		}
 
@@ -338,6 +334,27 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 			return '';
 		}//end try
 	}//end resolveBsnViaContactmoment()
+
+	/**
+	 * The ticket service, or null when there is no contact moment or tickets are not configured.
+	 *
+	 * @param string $interactionId Contactmoment (ticket) uuid.
+	 *
+	 * @return TicketServiceInterface|null
+	 */
+	private function configuredTickets(string $interactionId): ?TicketServiceInterface {
+		if ($interactionId === '') {
+			return null;
+		}
+
+		$tickets = $this->container->get(TicketServiceInterface::class);
+
+		if ($tickets->isConfigured() === false) {
+			return null;
+		}
+
+		return $tickets;
+	}//end configuredTickets()
 
 	/**
 	 * Read the BSN stored on a contact moment.
