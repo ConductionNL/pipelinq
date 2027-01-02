@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionQueryServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\ListTokenService;
 use OCA\Pipelinq\Service\SubscriptionState;
@@ -70,7 +71,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped, session-free object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped, session-free object access.
 	 * @param ComplianceService $compliance The consent ledger.
 	 * @param ListTokenService $tokens Signs the per-recipient unsubscribe link.
 	 * @param RecipientNameReader $names Names a membership's contact.
@@ -78,7 +79,7 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-pending-subscription-never-receives-a-blast
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private ComplianceService $compliance,
 		private ListTokenService $tokens,
 		private RecipientNameReader $names,

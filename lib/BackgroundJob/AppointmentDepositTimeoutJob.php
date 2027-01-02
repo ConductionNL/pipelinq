@@ -34,8 +34,8 @@ namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Support\BookingConfigKeys;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -164,7 +164,7 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
-			BookingServiceInterface::BOOKING_SCHEMA_KEY,
+			BookingConfigKeys::BOOKING_SCHEMA_KEY,
 			''
 		);
 		if ($register === '' || $schema === '') {

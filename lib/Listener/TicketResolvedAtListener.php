@@ -26,10 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use Override;
 
 /**
@@ -43,7 +39,7 @@ use Override;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-it-was-resolved
  */
-class TicketResolvedAtListener extends TicketSaveListener {
+class TicketResolvedAtListener extends ClockedTicketSaveListener {
 
 	/**
 	 * The property that holds the moment.
@@ -58,18 +54,6 @@ class TicketResolvedAtListener extends TicketSaveListener {
 	 * @var list<string>
 	 */
 	public const RESOLVED = ['completed', 'resolved'];
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IAppConfig   $appConfig App config, source of the ticket schema id.
-	 * @param ITimeFactory $time      The clock.
-	 */
-	public function __construct(
-		private readonly IAppConfig $appConfig,
-		private readonly ITimeFactory $time,
-	) {
-	}//end __construct()
 
 	/**
 	 * Write the moment on the event when the ticket is resolved and holds none.
@@ -93,18 +77,6 @@ class TicketResolvedAtListener extends TicketSaveListener {
 			return;
 		}
 
-		$save->merge(fields: [self::FIELD => (new DateTimeImmutable('@'.$this->time->getTime()))->format(DateTimeInterface::ATOM)]);
+		$save->merge(fields: [self::FIELD => $this->now()]);
 	}//end record()
-
-	/**
-	 * The app configuration that names the ticket schema.
-	 *
-	 * @return IAppConfig The app configuration.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-it-was-resolved
-	 */
-	#[Override]
-	protected function config(): IAppConfig {
-		return $this->appConfig;
-	}//end config()
 }//end class

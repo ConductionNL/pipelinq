@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Search;
 
 use OCA\Pipelinq\Kernel\Contracts\KeywordTargetServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 use UnexpectedValueException;
@@ -100,13 +100,13 @@ class KeywordTargetService implements KeywordTargetServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 * @param ITimeFactory $time Time factory for the confirmation stamp.
 	 *
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-a-proposal-becomes-a-keyword-target-only-when-a-person-confirms-it
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private ITimeFactory $time,
 	) {
 	}//end __construct()

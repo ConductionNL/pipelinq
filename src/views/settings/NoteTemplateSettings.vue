@@ -145,6 +145,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import RowEditDeleteButtons from '../../components/admin/RowEditDeleteButtons.vue'
+import settingsListSaveMixin from '../../mixins/settingsListSaveMixin.js'
 import {
 	addNoteTemplate,
 	CONFIG_KEY,
@@ -154,7 +155,6 @@ import {
 	templateProblem,
 	updateNoteTemplate,
 } from '../../services/noteTemplates.js'
-import { useSettingsStore } from '../../store/modules/settings.js'
 
 /**
  * The note templates an admin manages (board PqAdmin, Notitiesjablonen).
@@ -174,6 +174,8 @@ export default {
 		NcTextField,
 		RowEditDeleteButtons,
 	},
+
+	mixins: [settingsListSaveMixin],
 
 	props: {
 		/** The app configuration the page read. */
@@ -321,26 +323,15 @@ export default {
 		 * @return {Promise<boolean>} Whether it was saved.
 		 */
 		async store(templates) {
-			this.saving = true
-			this.error = ''
 			const value = serialiseNoteTemplates(templates)
-			try {
-				const settingsStore = useSettingsStore()
-				const config = await settingsStore.saveSettings({
-					[CONFIG_KEY]: value,
-				})
-				if (!config) {
-					throw new Error(settingsStore.error || '')
-				}
-				this.templates = parseNoteTemplates(value)
-				this.$emit('saved', { [CONFIG_KEY]: value })
-				return true
-			} catch {
-				this.error = t('pipelinq', 'The note templates could not be saved.')
-				return false
-			} finally {
-				this.saving = false
-			}
+			return this.persistListSetting({
+				key: CONFIG_KEY,
+				value,
+				failedText: t('pipelinq', 'The note templates could not be saved.'),
+				onSaved: () => {
+					this.templates = parseNoteTemplates(value)
+				},
+			})
 		},
 	},
 }

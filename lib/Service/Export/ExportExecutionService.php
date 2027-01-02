@@ -157,6 +157,22 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			);
 		}
 
+		return $this->completeOnJob(
+			pending: $pending,
+			outcome: $this->extractAndUpload(pending: $pending, job: $job, destination: $destination)
+		);
+	}//end runLocked()
+
+	/**
+	 * Read the job's sources as its owner and upload the files to the destination.
+	 *
+	 * @param PendingExportRun     $pending     The pending run.
+	 * @param array<string, mixed> $job         The job.
+	 * @param array<string, mixed> $destination The job's destination.
+	 *
+	 * @return array<string, mixed> The outcome of the extraction and upload.
+	 */
+	private function extractAndUpload(PendingExportRun $pending, array $job, array $destination): array {
 		// Thread the destination compression onto the job for extraction.
 		$extraction = new ExportExtraction(
 			pending: $pending,
@@ -170,11 +186,9 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			files: $extraction->files,
 			context: self::uploadContext(pending: $pending, job: $job)
 		);
-		return $this->completeOnJob(
-			pending: $pending,
-			outcome: $this->outcomeOf(extraction: $extraction, upload: $upload)
-		);
-	}//end runLocked()
+
+		return $this->outcomeOf(extraction: $extraction, upload: $upload);
+	}//end extractAndUpload()
 
 	/**
 	 * Complete the run with its outcome and record it on the job.

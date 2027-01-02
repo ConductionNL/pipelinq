@@ -84,15 +84,12 @@
 			</p>
 		</div>
 		<template #actions>
-			<NcButton :disabled="saving" @click="$emit('close')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="saving || !canSubmit"
-				@click="submit">
-				{{ saving ? t('pipelinq', 'Saving…') : t('pipelinq', 'Add tender') }}
-			</NcButton>
+			<PosDialogActions
+				:submitLabel="t('pipelinq', 'Add tender')"
+				:saving="saving"
+				:blocked="!canSubmit"
+				@cancel="$emit('close')"
+				@submit="submit" />
 		</template>
 	</CnDialog>
 </template>
@@ -103,12 +100,13 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import PosDialogActions from '../components/pos/PosDialogActions.vue'
 import { posRecordId } from '../services/posRecordId.js'
 import { formatEur } from '../services/posTotals.js'
 
 export default {
 	name: 'AddTenderDialog',
-	components: { NcButton, CnDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField, PosDialogActions },
 	props: {
 		transactionId: {
 			type: String,

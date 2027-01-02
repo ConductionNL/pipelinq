@@ -102,20 +102,14 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->resolvedRegisterId();
-		if ($register === '') {
-			$output->info('BackfillContactChannelArrays: pipelinq register not configured, skipping');
-			return;
-		}
-
-		$objectService = $this->objectServiceFor(output: $output);
-		if ($objectService === null) {
+		$run = $this->openBackfill(output: $output, skipMessage: 'BackfillContactChannelArrays: pipelinq register not configured, skipping');
+		if ($run === null) {
 			return;
 		}
 
 		$actingAdmin = $this->actingAdmin();
 
-		$totals = $this->backfillAllTypes(objectService: $objectService, register: $register, actingAdmin: $actingAdmin);
+		$totals = $this->backfillAllTypes(objectService: $run['objectService'], register: $run['register'], actingAdmin: $actingAdmin);
 
 		$output->info(
 			sprintf(

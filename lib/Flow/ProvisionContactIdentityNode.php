@@ -62,6 +62,7 @@ use UnexpectedValueException;
  * Resolves the addressbook identity a client or contact object needs.
  */
 class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys {
+	use AppFlowNodePalette;
 
 	/**
 	 * The node type identifier.
@@ -123,34 +124,6 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 		return 'Find or create the addressbook contact a client or contact object must point at, '
 			. 'and put its UID on the item.';
 	}//end getDescription()
-
-	/**
-	 * The palette icon.
-	 *
-	 * @return string The icon URL.
-	 *
-	 * @spec openspec/specs/website-enquiry-intake/spec.md
-	 */
-	#[Override]
-	public function getIcon(): string {
-		return $this->urls->getAbsoluteURL($this->urls->imagePath('pipelinq', 'app.svg'));
-	}//end getIcon()
-
-	/**
-	 * Available in every scope: an addressbook identity is tenant-local either way.
-	 *
-	 * @param int $scope The scope constant.
-	 *
-	 * @return bool Whether it is available.
-	 *
-	 * @spec openspec/specs/website-enquiry-intake/spec.md
-	 */
-	#[Override]
-	public function isAvailableForScope(int $scope): bool {
-		unset($scope);
-
-		return true;
-	}//end isAvailableForScope()
 
 	/**
 	 * The configuration keys this node reads.

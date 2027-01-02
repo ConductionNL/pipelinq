@@ -44,7 +44,7 @@ use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
 use OCA\Pipelinq\Service\Competitor\CompetitorWatchService;
 use OCA\Pipelinq\Service\Competitor\FediverseWatchReader;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 
@@ -110,14 +110,14 @@ class ConnectionAuditService implements ConnectionAuditServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 * @param ConnectorEgress $egress The single outbound seam.
 	 * @param ITimeFactory $time Time factory for the audit stamp.
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-answers-only-what-an-api-will-say
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private ConnectorEgress $egress,
 		private ITimeFactory $time,
 	) {

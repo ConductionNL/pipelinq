@@ -37,7 +37,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\CampaignReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 
@@ -64,7 +64,7 @@ class CampaignReportService implements CampaignReportServiceInterface {
 	 *
 	 * @param CampaignService $campaigns Reads the campaign.
 	 * @param CampaignAttributionService $attribution The models, the close and the touchpoint log.
-	 * @param ListObjectStore $store Reads the campaign's blasts.
+	 * @param ConfiguredListObjectStoreInterface $store Reads the campaign's blasts.
 	 * @param ITimeFactory $time Closes an open window at today.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
@@ -72,7 +72,7 @@ class CampaignReportService implements CampaignReportServiceInterface {
 	public function __construct(
 		private CampaignService $campaigns,
 		private CampaignAttributionService $attribution,
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private ITimeFactory $time,
 	) {
 	}//end __construct()

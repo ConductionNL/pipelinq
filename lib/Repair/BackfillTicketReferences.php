@@ -35,7 +35,6 @@ use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Walks the tickets in batches and draws a reference number for every request
@@ -87,20 +86,12 @@ class BackfillTicketReferences extends TicketBackfillStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		if ($this->ticketService->isConfigured() === false) {
-			$output->info('Ticket surface not configured — skipping the ticket reference backfill.');
-			return;
-		}
-
-		$tally = ['numbered' => 0, 'unchanged' => 0, 'failed' => 0];
-		$this->eachTicket(
-			visit: function (array $row) use (&$tally): void {
-				$tally[$this->backfill(row: $row)]++;
-			}
-		);
-
-		$output->info(
-			sprintf(
+		$this->backfillTickets(
+			output: $output,
+			skipNotice: 'Ticket surface not configured — skipping the ticket reference backfill.',
+			tally: ['numbered' => 0, 'unchanged' => 0, 'failed' => 0],
+			backfill: fn (array $row): string => $this->backfill(row: $row),
+			summary: static fn (array $tally): string => sprintf(
 				'Ticket references: %d numbered, %d unchanged, %d failed.',
 				$tally['numbered'],
 				$tally['unchanged'],
@@ -117,19 +108,16 @@ class BackfillTicketReferences extends TicketBackfillStep {
 	 * @return string `numbered`, `unchanged` or `failed`.
 	 */
 	private function backfill(array $row): string {
-		$uuid = (string) ($row['id'] ?? ($row['uuid'] ?? ''));
+		$uuid = $this->ticketUuid(row: $row);
 		if ($uuid === '' || $this->needsReference(ticket: $row) === false) {
 			return 'unchanged';
 		}
 
-		try {
+		$numbered = function () use ($row): array {
 			$row['reference'] = $this->sequence->next();
-			$this->saveTicket(row: $row, uuid: $uuid);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'BackfillTicketReferences: failed to number ticket',
-				['uuid' => $uuid, 'exception' => $e->getMessage()]
-			);
+			return $row;
+		};
+		if ($this->trySaveTicket(uuid: $uuid, label: 'BackfillTicketReferences', prepare: $numbered) === false) {
 			return 'failed';
 		}
 

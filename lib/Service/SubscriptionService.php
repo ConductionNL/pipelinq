@@ -39,7 +39,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentWithdrawalRequest;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\Support\SubscriptionContactKey;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
@@ -142,7 +142,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped, session-free object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped, session-free object access.
 	 * @param ListTokenService $tokens Signed-link minting and verification.
 	 * @param MailingListService $lists The lists memberships belong to.
 	 * @param ComplianceService $compliance The consent ledger.
@@ -153,7 +153,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-self-service-subscribe-creates-a-pending-subscription
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private ListTokenService $tokens,
 		private MailingListService $lists,
 		private ComplianceService $compliance,

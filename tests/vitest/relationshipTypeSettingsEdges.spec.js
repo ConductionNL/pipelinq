@@ -62,6 +62,11 @@ function section(config = {}, usageCheck = null) {
 	for (const [name, def] of Object.entries(component.computed)) {
 		Object.defineProperty(ctx, name, { get: () => def.call(ctx) })
 	}
+	for (const mixin of component.mixins ?? []) {
+		for (const [name, method] of Object.entries(mixin.methods ?? {})) {
+			ctx[name] = method.bind(ctx)
+		}
+	}
 	for (const [name, method] of Object.entries(component.methods)) {
 		ctx[name] = method.bind(ctx)
 	}

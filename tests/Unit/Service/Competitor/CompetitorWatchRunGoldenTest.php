@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\Competitor\RelevanceScorer;
 use OCA\Pipelinq\Service\Competitor\SearchWatchReader;
 use OCA\Pipelinq\Service\Competitor\SitemapWatchReader;
 use OCA\Pipelinq\Service\Competitor\WatchOutcome;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
@@ -217,6 +218,7 @@ class CompetitorWatchRunGoldenTest extends TestCase {
 
 		$doubles = [
 			ListObjectStore::class => $store,
+			ConfiguredListObjectStoreInterface::class => $store,
 			ITimeFactory::class => $time,
 			LoggerInterface::class => $logger,
 			RelevanceScorer::class => $scorer,
