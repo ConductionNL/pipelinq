@@ -137,7 +137,7 @@ class WebChatService {
 	public function send(string $token, string $conversationId, string $secret, array $turn): array {
 		[$channel, $conversation] = $this->records->access->chatOrRefuse(token: $token, conversationId: $conversationId, secret: $secret);
 		if (($conversation['status'] ?? 'open') === 'closed') {
-			throw new WebChatRefusal(message: 'This chat has ended.', status: 409);
+			throw new WebChatEnded();
 		}
 
 		$turn = $this->validTurn(turn: $turn);
@@ -184,11 +184,11 @@ class WebChatService {
 	private function refuseUnusableTurn(array $turn): void {
 		$email = $turn['email'];
 		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
+			throw new WebChatInvalidInput(message: 'This email address is not valid.');
 		}
 
 		if ($turn['text'].$email === '' && $turn['handover'] === false) {
-			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
+			throw new WebChatInvalidInput(message: 'Type a message first.');
 		}
 	}//end refuseUnusableTurn()
 
@@ -291,7 +291,7 @@ class WebChatService {
 		$conversation = $this->records->access->openReadableOrRefuse(conversationId: $conversationId);
 		$text         = mb_substr(trim($text), 0, self::TEXT_LIMIT, 'UTF-8');
 		if ($text === '') {
-			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
+			throw new WebChatInvalidInput(message: 'Type a message first.');
 		}
 
 		$firstName = trim((string)strtok(trim($displayName), ' '));
