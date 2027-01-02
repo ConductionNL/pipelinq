@@ -20,46 +20,21 @@
 		:canSend="Boolean(quote && recipient && !result)"
 		:sending="sending"
 		:error="error"
+		:recipientText="recipientText"
+		:noRecipientText="noRecipientText"
 		@close="$emit('close')"
 		@send="send">
-		<template v-if="!result">
-			<p v-if="recipient" data-testid="signing-recipient">
-				{{
-					t(
-						'pipelinq',
-						'Quote {number} goes to {name} ({email}) to sign. They get a link by email and sign in the portal.',
-						{
-							number: quoteNumber,
-							name: recipient.name || recipient.email,
-							email: recipient.email,
-						},
-					)
-				}}
-			</p>
-			<p
-				v-else
-				class="waiting-quote-dialog__error"
-				role="alert"
-				data-testid="signing-no-recipient">
-				{{
-					t(
-						'pipelinq',
-						'This lead has no contact or client with an email address. Add one, then send the quote for signing.',
-					)
-				}}
-			</p>
-			<p
-				v-if="quote.signingStatus === 'requested'"
-				data-testid="signing-already">
-				{{
-					t(
-						'pipelinq',
-						'This quote was already sent for signing. Sending it again makes a new signing link.',
-					)
-				}}
-			</p>
-		</template>
-		<p v-else role="status" data-testid="signing-done">
+		<p
+			v-if="!result && quote.signingStatus === 'requested'"
+			data-testid="signing-already">
+			{{
+				t(
+					'pipelinq',
+					'This quote was already sent for signing. Sending it again makes a new signing link.',
+				)
+			}}
+		</p>
+		<p v-else-if="result" role="status" data-testid="signing-done">
 			{{
 				t('pipelinq', 'Quote {number} was sent to {email} to sign.', {
 					number: result.number,
@@ -80,6 +55,32 @@ export default {
 	components: { WaitingQuoteDialog },
 	mixins: [waitingQuoteSendMixin],
 	emits: ['close'],
+
+	computed: {
+		/** @return {string} Who signs, empty without a recipient. */
+		recipientText() {
+			if (!this.recipient) {
+				return ''
+			}
+			return t(
+				'pipelinq',
+				'Quote {number} goes to {name} ({email}) to sign. They get a link by email and sign in the portal.',
+				{
+					number: this.quoteNumber,
+					name: this.recipient.name || this.recipient.email,
+					email: this.recipient.email,
+				},
+			)
+		},
+
+		/** @return {string} The line shown when the lead has no recipient. */
+		noRecipientText() {
+			return t(
+				'pipelinq',
+				'This lead has no contact or client with an email address. Add one, then send the quote for signing.',
+			)
+		},
+	},
 
 	methods: {
 		/**

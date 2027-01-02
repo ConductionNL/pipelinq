@@ -4,8 +4,9 @@
   -
   - WaitingQuoteDialog is the dialog the waiting-quote modals (Send for
   - signing, Send reminder) share: the title, the line shown while there is
-  - no quote to send, the error line and the button row. The host fills the
-  - default slot with what it says about the quote that waits.
+  - no quote to send, the line naming who the send goes to (or that nobody
+  - can be reached), the error line and the button row. The host fills the
+  - default slot with the rest of what it says about the quote that waits.
   -->
 <template>
 	<CnDialog
@@ -17,7 +18,23 @@
 				v-if="loading || !quote"
 				:loading="loading"
 				:testidPrefix="testidPrefix" />
-			<slot v-else />
+			<template v-else>
+				<template v-if="!sent">
+					<p
+						v-if="recipientText"
+						:data-testid="`${testidPrefix}-recipient`">
+						{{ recipientText }}
+					</p>
+					<p
+						v-else
+						class="waiting-quote-dialog__error"
+						role="alert"
+						:data-testid="`${testidPrefix}-no-recipient`">
+						{{ noRecipientText }}
+					</p>
+				</template>
+				<slot />
+			</template>
 			<p v-if="error" class="waiting-quote-dialog__error" role="alert">
 				{{ error }}
 			</p>
@@ -59,6 +76,10 @@ export default {
 		canSend: { type: Boolean, default: false },
 		/** Whether the send is under way. */
 		sending: { type: Boolean, default: false },
+		/** The line naming who the send goes to, empty when nobody can be reached. */
+		recipientText: { type: String, default: '' },
+		/** The line shown instead of the recipient line when nobody can be reached. */
+		noRecipientText: { type: String, default: '' },
 		/** The error line, empty for none. */
 		error: { type: String, default: '' },
 	},
