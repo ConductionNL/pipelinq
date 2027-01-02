@@ -101,28 +101,24 @@ class ProgrammeController extends Controller {
 	/**
 	 * Link a piece of work to a programme.
 	 *
+	 * Read from the request: `domainObjectType` (the `<app>:<schema>` literal),
+	 * `domainObjectRef` (the object's uuid) and `title` (the object's title as it
+	 * reads now).
+	 *
 	 * @param string $programmeId The programme.
-	 * @param string $domainObjectType The `<app>:<schema>` literal.
-	 * @param string $domainObjectRef The object's uuid.
-	 * @param string $title The object's title as it reads now.
 	 *
 	 * @return JSONResponse The item, or the refusal naming the holder.
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
 	#[NoAdminRequired]
-	public function linkWork(
-		string $programmeId,
-		string $domainObjectType = '',
-		string $domainObjectRef = '',
-		string $title = '',
-	): JSONResponse {
+	public function linkWork(string $programmeId): JSONResponse {
 		return $this->respond(
 			result: $this->portfolio->linkWork(
 				programmeId: $programmeId,
-				domainObjectType: $domainObjectType,
-				domainObjectRef: $domainObjectRef,
-				title: $title,
+				domainObjectType: (string) $this->request->getParam('domainObjectType', ''),
+				domainObjectRef: (string) $this->request->getParam('domainObjectRef', ''),
+				title: (string) $this->request->getParam('title', ''),
 			)
 		);
 	}//end linkWork()

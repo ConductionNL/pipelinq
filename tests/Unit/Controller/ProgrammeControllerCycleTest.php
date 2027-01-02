@@ -82,10 +82,17 @@ class ProgrammeControllerCycleTest extends TestCase {
 	/**
 	 * The controller under test.
 	 *
+	 * @param array<string, string> $requestParams The request parameters the action reads.
+	 *
 	 * @return ProgrammeController
 	 */
-	private function controller(): ProgrammeController {
-		return new ProgrammeController($this->createMock(IRequest::class), $this->portfolio, $this->estimation, $this->objects, $this->apps);
+	private function controller(array $requestParams = []): ProgrammeController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $requestParams[$key] ?? $default
+		);
+
+		return new ProgrammeController($request, $this->portfolio, $this->estimation, $this->objects, $this->apps);
 	}//end controller()
 
 	/**
@@ -157,7 +164,7 @@ class ProgrammeControllerCycleTest extends TestCase {
 			->with(programmeId: 'p-1', domainObjectType: 'decidiq.motion', domainObjectRef: 'm-9', title: 'Motion 9')
 			->willReturn(['status' => 201, 'workItem' => ['id' => 'w-1']]);
 
-		$response = $this->controller()->linkWork('p-1', 'decidiq.motion', 'm-9', 'Motion 9');
+		$response = $this->controller(['domainObjectType' => 'decidiq.motion', 'domainObjectRef' => 'm-9', 'title' => 'Motion 9'])->linkWork('p-1');
 
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame(['workItem' => ['id' => 'w-1']], $response->getData());
