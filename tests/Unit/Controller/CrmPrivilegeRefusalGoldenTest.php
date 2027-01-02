@@ -19,10 +19,13 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Tests\Unit\Support\Autowire;
 use OCA\Pipelinq\Tests\Unit\Support\ComparesGolden;
 use OCA\Pipelinq\Tests\Unit\Support\NextcloudDispatch;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -304,7 +307,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 		// The doubles' neutral arrays lack the keys real services answer with.
 		set_error_handler(static fn (): bool => true, (E_WARNING | E_NOTICE));
 		try {
-			$response = NextcloudDispatch::call(controller: $subject, method: $action, params: $params);
+			$response = $this->dispatched(subject: $subject, action: $action, params: $params, doubles: $doubles);
 			$result = ['class' => get_class($response), 'status' => $response->getStatus()];
 			if ($response instanceof JSONResponse) {
 				$result['data'] = $this->plain(value: $response->getData());
@@ -317,6 +320,28 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 
 		return $result + ['trace' => $this->trace];
 	}//end runCase()
+
+	/**
+	 * Dispatch the action as Nextcloud does: CrmPrivilegeMiddleware first, so an
+	 * action marked #[CrmPrivileged] is refused there and counts as guarded.
+	 *
+	 * @param object               $subject The controller.
+	 * @param string               $action  The action.
+	 * @param array<string, mixed> $params  The request parameters.
+	 * @param array<string, mixed> $doubles The doubles the controller was built from.
+	 *
+	 * @return Response
+	 */
+	private function dispatched(object $subject, string $action, array $params, array $doubles): Response {
+		$middleware = Autowire::build(class: CrmPrivilegeMiddleware::class, doubles: $doubles);
+		try {
+			$middleware->beforeController($subject, $action);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($subject, $action, $refused);
+		}
+
+		return NextcloudDispatch::call(controller: $subject, method: $action, params: $params);
+	}//end dispatched()
 
 	/**
 	 * A value for each of the action's parameters, by type.

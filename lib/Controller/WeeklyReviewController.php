@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\Contracts\WeeklyReviewServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,7 +46,6 @@ class WeeklyReviewController extends Controller {
 	 * @param string $appName App id.
 	 * @param IRequest $request The request.
 	 * @param WeeklyReviewServiceInterface $reviews The review composer.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
@@ -54,7 +53,6 @@ class WeeklyReviewController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly WeeklyReviewServiceInterface $reviews,
-		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -67,12 +65,8 @@ class WeeklyReviewController extends Controller {
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function show(): JSONResponse {
-		$denied = $this->privilege->refusal();
-		if ($denied !== null) {
-			return $denied;
-		}
-
 		$review = $this->reviews->latest();
 		if ($review === null) {
 			// Never an empty page. A tenant that has not run the agent yet
@@ -94,12 +88,8 @@ class WeeklyReviewController extends Controller {
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function generate(string $weekStarting = ''): JSONResponse {
-		$denied = $this->privilege->refusal();
-		if ($denied !== null) {
-			return $denied;
-		}
-
 		// A week that is not a date would silently become this week's review.
 		if ($this->isDateOrEmpty(day: $weekStarting) === false) {
 			return new JSONResponse(['error' => 'weekStarting must be a date (YYYY-MM-DD)'], Http::STATUS_BAD_REQUEST);

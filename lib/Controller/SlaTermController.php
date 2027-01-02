@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -51,13 +51,11 @@ class SlaTermController extends Controller {
 	 *
 	 * @param IRequest          $request   The request.
 	 * @param SlaTerm           $terms     The term a new ticket of a kind gets.
-	 * @param CrmPrivilegeCheck $privilege Only CRM staff ask.
 	 * @param LoggerInterface   $logger    Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private SlaTerm $terms,
-		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -73,12 +71,8 @@ class SlaTermController extends Controller {
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(unauthenticated: ['error' => 'notAuthenticated'], forbidden: ['error' => 'forbidden'])]
 	public function term(): JSONResponse {
-		$refusal = $this->privilege->refusalWith(['error' => 'notAuthenticated'], ['error' => 'forbidden']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			return new JSONResponse(['term' => $this->terms->termFor(ticketType: (string)$this->request->getParam('type', ''))]);
 		} catch (Throwable $e) {

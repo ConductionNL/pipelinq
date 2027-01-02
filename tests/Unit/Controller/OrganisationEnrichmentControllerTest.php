@@ -22,8 +22,11 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\OrganisationEnrichmentController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\OrganisationEnrichmentService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -39,7 +42,17 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Pipelinq\Controller\OrganisationEnrichmentController::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\CrmPrivilegeRefused::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\CrmPrivileged::class)]
 class OrganisationEnrichmentControllerTest extends TestCase {
+
+	/**
+	 * The privilege middleware of the controller built last.
+	 *
+	 * @var CrmPrivilegeMiddleware
+	 */
+	private CrmPrivilegeMiddleware $middleware;
 	/**
 	 * A controller for a signed-in user.
 	 *
@@ -56,13 +69,38 @@ class OrganisationEnrichmentControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$this->middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(
+				userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
+				policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged])
+			),
+			l10n: $l10n
+		);
+
 		return new OrganisationEnrichmentController(
 			$request,
 			$service,
-			new CrmPrivilegeCheck($this->createConfiguredMock(IUserSession::class, ['getUser' => $user]), $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 			$l10n,
 		);
 	}//end controller()
+
+	/**
+	 * The middleware's refusal of an action, as Nextcloud dispatches it, or null when it lets the action run.
+	 *
+	 * @param OrganisationEnrichmentController $controller The controller.
+	 * @param string                           $action     The action.
+	 *
+	 * @return Response|null The refusal.
+	 */
+	private function refusal(OrganisationEnrichmentController $controller, string $action): ?Response {
+		try {
+			$this->middleware->beforeController($controller, $action);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $this->middleware->afterException($controller, $action, $refused);
+		}
+
+		return null;
+	}//end refusal()
 
 	/**
 	 * A user without the CRM capability is refused before any lookup or write.
@@ -76,8 +114,8 @@ class OrganisationEnrichmentControllerTest extends TestCase {
 
 		$controller = $this->controller(service: $service, privileged: false, param: ['c1']);
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->propose()->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->apply()->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->refusal(controller: $controller, action: 'propose')?->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->refusal(controller: $controller, action: 'apply')?->getStatus());
 	}//end testAUserWithoutTheCrmCapabilityIsRefused()
 
 	/**

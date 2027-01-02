@@ -36,6 +36,7 @@ use OCA\Pipelinq\Lifecycle\LifecycleRegistrar;
 use OCA\Pipelinq\Listener\ListenerRegistrar;
 use OCA\Pipelinq\Mcp\PipelinqScannableServices;
 use OCA\Pipelinq\Middleware\ApiContractMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
 use OCA\Pipelinq\Middleware\ParameterRangeMiddleware;
 use OCA\Pipelinq\Notification\NotificationRegistrar;
 use OCA\Pipelinq\Portal\PortalRegistrar;
@@ -116,6 +117,9 @@ class Application extends App implements IBootstrap {
 		// Nextcloud range-checks every int parameter named `limit` (1..500) before
 		// the controller runs; out of range is a 400, not a bare 500 page.
 		$context->registerMiddleware(class: ParameterRangeMiddleware::class);
+		// A controller method marked #[CrmPrivileged] is refused to a caller
+		// without the CRM privilege before it runs (pipelinq#7053).
+		$context->registerMiddleware(class: CrmPrivilegeMiddleware::class);
 
 		// ADR-084: services type-hint OpenRegister's PUBLISHED interface, never its
 		// concrete class, so this app's unit tests can mock a type they are able to

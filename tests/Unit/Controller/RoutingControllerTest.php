@@ -35,12 +35,15 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\Pipelinq\Controller\RoutingController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -289,7 +292,6 @@ class RoutingControllerTest extends TestCase {
 				objectService: $this->objects,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
 		);
 	}//end buildController()
@@ -385,10 +387,20 @@ class RoutingControllerTest extends TestCase {
 	public function testGetSuggestionsRequiresAuthentication(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->getSuggestions();
+		$controller = $this->buildController();
+		$middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(userSession: $this->userSession, policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true])),
+			l10n: $this->createStub(type: IL10N::class)
+		);
+		try {
+			$middleware->beforeController($controller, 'getSuggestions');
+			$this->fail(message: 'getSuggestions() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($controller, 'getSuggestions', $refused);
+		}
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame(['message' => 'Authentication required'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Authentication required'], actual: $response->getData());
 	}//end testGetSuggestionsRequiresAuthentication()
 
 	/**
@@ -593,7 +605,6 @@ class RoutingControllerTest extends TestCase {
 				objectService: $failing,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
 		);
 
@@ -632,7 +643,6 @@ class RoutingControllerTest extends TestCase {
 				objectService: $objects,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
 		);
 

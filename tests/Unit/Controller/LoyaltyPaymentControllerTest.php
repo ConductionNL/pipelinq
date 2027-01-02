@@ -22,6 +22,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\LoyaltyPaymentController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\LoyaltyPaymentService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -35,6 +37,13 @@ use RuntimeException;
  * Points as a payment part, through the API.
  */
 class LoyaltyPaymentControllerTest extends TestCase {
+
+	/**
+	 * The privilege middleware of the controller built last.
+	 *
+	 * @var CrmPrivilegeMiddleware
+	 */
+	private CrmPrivilegeMiddleware $middleware;
 
 	/**
 	 * Build the controller.
@@ -59,13 +68,13 @@ class LoyaltyPaymentControllerTest extends TestCase {
 		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$this->middleware = new CrmPrivilegeMiddleware(check: new CrmPrivilegeCheck(userSession: $session, policy: $policy), l10n: $l10n);
+
 		return new LoyaltyPaymentController(
 			appName: 'pipelinq',
 			request: $request,
 			service: $service,
-			privilege: new CrmPrivilegeCheck($session, $policy),
 			l10n: $l10n
-		
 		);
 
 	}//end controller()
@@ -99,10 +108,16 @@ class LoyaltyPaymentControllerTest extends TestCase {
 		$service = $this->createMock(type: LoyaltyPaymentService::class);
 		$service->expects($this->never())->method('payWithPoints');
 
-		$response = $this->controller(service: $service, privileged: false, params: ['points' => '200', 'posTransactionId' => 'tx-1'])
-			->pay(accountId: 'acc-1');
+		$controller = $this->controller(service: $service, privileged: false, params: ['points' => '200', 'posTransactionId' => 'tx-1']);
+		try {
+			$this->middleware->beforeController($controller, 'pay');
+			$this->fail(message: 'pay() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $this->middleware->afterException($controller, 'pay', $refused);
+		}
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
 
 	}//end testPayIsRefusedWithoutTheCapability()
 

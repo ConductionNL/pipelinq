@@ -27,8 +27,11 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\RapportageController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\RapportageService;
 use OCP\AppFramework\Http;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -97,7 +100,7 @@ class RapportageControllerTest extends TestCase {
 			'avgDaysToClose' => 0.0,
 		]);
 
-		$controller = new RapportageController($this->request, $this->service, new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])));
+		$controller = new RapportageController($this->request, $this->service);
 		$response = $controller->getPipelineStats();
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$data = $response->getData();
@@ -116,9 +119,20 @@ class RapportageControllerTest extends TestCase {
 	public function testGetPipelineStatsReturnsUnauthorizedWithoutSession(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$controller = new RapportageController($this->request, $this->service, new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])));
-		$response = $controller->getPipelineStats();
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$controller = new RapportageController($this->request, $this->service);
+		$middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(userSession: $this->userSession, policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true])),
+			l10n: $this->createStub(type: IL10N::class)
+		);
+		try {
+			$middleware->beforeController($controller, 'getPipelineStats');
+			$this->fail(message: 'getPipelineStats() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($controller, 'getPipelineStats', $refused);
+		}
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Authentication required'], actual: $response->getData());
 
 	}//end testGetPipelineStatsReturnsUnauthorizedWithoutSession()
 
@@ -136,7 +150,7 @@ class RapportageControllerTest extends TestCase {
 
 		$this->service->method('getStageValues')->willThrowException(new \RuntimeException('boom'));
 
-		$controller = new RapportageController($this->request, $this->service, new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])));
+		$controller = new RapportageController($this->request, $this->service);
 		$response = $controller->getPipelineStats();
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$data = $response->getData();
@@ -177,7 +191,7 @@ class RapportageControllerTest extends TestCase {
 				return ['w'];
 			});
 
-			$controller = new RapportageController($request, $service, new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])));
+			$controller = new RapportageController($request, $service);
 			$response = $controller->getPipelineStats();
 
 			$this->assertSame(['stageValues' => ['s'], 'sourcePerformance' => ['p'], 'agingBuckets' => ['a'], 'winLoss' => ['w']], $response->getData());

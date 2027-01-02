@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Controller\LoyaltyReportingController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
@@ -48,7 +50,9 @@ use OCA\Pipelinq\Tests\Unit\Service\LoyaltyTemplateEngineFake;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -62,6 +66,13 @@ use Psr\Log\LoggerInterface;
  *  and the collaborators it aggregates over.
  */
 class LoyaltyReportingControllerTest extends TestCase {
+
+	/**
+	 * The privilege check of the controller built last.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $privilegeCheck;
 	/**
 	 * Build the controller over a given reporting service.
 	 *
@@ -87,19 +98,42 @@ class LoyaltyReportingControllerTest extends TestCase {
 			$userSession->method('getUser')->willReturn(null);
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$this->privilegeCheck = new CrmPrivilegeCheck(
+			userSession: $userSession,
+			policy: $this->createConfiguredMock(
+				type: ObjectOwnerAccessPolicy::class,
+				configuration: ['isPrivileged' => $privileged, 'mayAccess' => $privileged]
+			)
+		);
+
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default)
 		);
 
-		return new LoyaltyReportingController($request,
-			$reportingService,
-			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(
-				ObjectOwnerAccessPolicy::class,
-				['isPrivileged' => $privileged, 'mayAccess' => $privileged]
-			))
-		);
+		return new LoyaltyReportingController(request: $request, reportingService: $reportingService);
 	}//end buildController()
+
+	/**
+	 * Run an action as Nextcloud dispatches it: CrmPrivilegeMiddleware first,
+	 * with the privilege check of the last buildController() call.
+	 *
+	 * @param LoyaltyReportingController $controller The controller.
+	 * @param string                     $method     The action's name.
+	 * @param callable                   $call       Calls the action on the controller.
+	 *
+	 * @return Response The middleware's refusal, or the action's answer.
+	 */
+	private function dispatch(LoyaltyReportingController $controller, string $method, callable $call): Response {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->privilegeCheck, l10n: $this->createStub(type: IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $call($controller);
+	}//end dispatch()
 
 	/**
 	 * Build an IAppConfig stub mapping every *_schema key to itself.
@@ -273,7 +307,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$service = $this->createMock(LoyaltyReportingService::class);
 		$service->expects($this->never())->method('getLiabilitySnapshot');
 
-		$response = $this->buildController($service, authenticated: false)->liability(programmeId: 'prog-1');
+		$controller = $this->buildController($service, authenticated: false);
+		$response   = $this->dispatch(controller: $controller, method: 'liability', call: static fn (LoyaltyReportingController $c): Response => $c->liability(programmeId: 'prog-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -298,11 +333,12 @@ class LoyaltyReportingControllerTest extends TestCase {
 			programme: ['pointValue' => 0.05]
 		);
 
-		$response = $this->buildController(
+		$controller = $this->buildController(
 			$service,
 			uid: 'random-customer',
 			privileged: false
-		)->liability(programmeId: 'prog-1');
+		);
+		$response   = $this->dispatch(controller: $controller, method: 'liability', call: static fn (LoyaltyReportingController $c): Response => $c->liability(programmeId: 'prog-1'));
 
 		// Contract: programme finance is management data, not customer data.
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
@@ -462,7 +498,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$service = $this->createMock(LoyaltyReportingService::class);
 		$service->expects($this->never())->method('getTierReport');
 
-		$response = $this->buildController($service, authenticated: false)->tierDistribution(programmeId: 'prog-1');
+		$controller = $this->buildController($service, authenticated: false);
+		$response   = $this->dispatch(controller: $controller, method: 'tierDistribution', call: static fn (LoyaltyReportingController $c): Response => $c->tierDistribution(programmeId: 'prog-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -562,7 +599,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$service = $this->createMock(LoyaltyReportingService::class);
 		$service->expects($this->never())->method('getExpiryForecast');
 
-		$response = $this->buildController($service, authenticated: false)->expiryForecast(programmeId: 'prog-1');
+		$controller = $this->buildController($service, authenticated: false);
+		$response   = $this->dispatch(controller: $controller, method: 'expiryForecast', call: static fn (LoyaltyReportingController $c): Response => $c->expiryForecast(programmeId: 'prog-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -705,7 +743,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$service = $this->createMock(LoyaltyReportingService::class);
 		$service->expects($this->never())->method('getKpis');
 
-		$response = $this->buildController($service, authenticated: false)->kpis(programmeId: 'prog-1');
+		$controller = $this->buildController($service, authenticated: false);
+		$response   = $this->dispatch(controller: $controller, method: 'kpis', call: static fn (LoyaltyReportingController $c): Response => $c->kpis(programmeId: 'prog-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());

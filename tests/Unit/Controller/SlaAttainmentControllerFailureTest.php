@@ -22,8 +22,11 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\SlaAttainmentController;
 use OCA\Pipelinq\Kernel\Contracts\SlaAttainmentServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -79,7 +82,7 @@ class SlaAttainmentControllerFailureTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 
-		$this->controller = new SlaAttainmentController($request, $this->attainment, $this->privilege, $this->logger);
+		$this->controller = new SlaAttainmentController(request: $request, attainment: $this->attainment, logger: $this->logger);
 	}//end setUp()
 
 	/**
@@ -123,6 +126,12 @@ class SlaAttainmentControllerFailureTest extends TestCase {
 			->willReturn($refusal);
 		$this->attainment->expects($this->never())->method('compute');
 
-		$this->assertSame($refusal, $this->controller->attainment());
+		$middleware = new CrmPrivilegeMiddleware(check: $this->privilege, l10n: $this->createStub(type: IL10N::class));
+		try {
+			$middleware->beforeController($this->controller, 'attainment');
+			$this->fail(message: 'attainment() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$this->assertSame(expected: $refusal, actual: $middleware->afterException($this->controller, 'attainment', $refused));
+		}
 	}//end testARefusedCallerComputesNothing()
 }//end class

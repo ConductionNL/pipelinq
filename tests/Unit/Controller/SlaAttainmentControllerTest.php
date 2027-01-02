@@ -30,12 +30,15 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\SlaAttainmentController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaAttainmentService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -246,7 +249,6 @@ class SlaAttainmentControllerTest extends TestCase {
 				logger: $logger,
 				container: $container,
 			),
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
 		);
 	}//end buildController()
@@ -324,10 +326,20 @@ class SlaAttainmentControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->withParams([]);
 
-		$response = $this->buildController()->attainment();
+		$controller = $this->buildController();
+		$middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(userSession: $this->userSession, policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true])),
+			l10n: $this->createStub(type: IL10N::class)
+		);
+		try {
+			$middleware->beforeController($controller, 'attainment');
+			$this->fail(message: 'attainment() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($controller, 'attainment', $refused);
+		}
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame(['error' => 'notAuthenticated'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'notAuthenticated'], actual: $response->getData());
 	}//end testAttainmentRequiresAuthentication()
 
 	/**

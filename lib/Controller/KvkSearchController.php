@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KvkApiClientInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -45,13 +45,11 @@ class KvkSearchController extends Controller {
 	 *
 	 * @param IRequest              $request   The request.
 	 * @param KvkApiClientInterface $kvk       The Handelsregister lookup.
-	 * @param CrmPrivilegeCheck     $privilege The session user and the CRM privilege check.
 	 * @param IL10N                 $l10n      Translations.
 	 */
 	public function __construct(
 		IRequest $request,
 		private KvkApiClientInterface $kvk,
-		private CrmPrivilegeCheck $privilege,
 		private IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -69,12 +67,8 @@ class KvkSearchController extends Controller {
 	 * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function search(): JSONResponse {
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$query = trim((string)$this->request->getParam('q', ''));
 		if ($query === '') {
 			return new JSONResponse(['error' => $this->l10n->t('Type a company name or KVK number')], Http::STATUS_BAD_REQUEST);

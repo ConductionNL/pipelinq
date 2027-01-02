@@ -111,7 +111,7 @@
                 ]
             },
             {
-                "MessagingServiceInterface::loadContact": [
+                "MessagingContactReaderInterface::loadContact": [
                     "sample-contactId"
                 ]
             }

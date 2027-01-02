@@ -25,7 +25,10 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\CtiEscalationQueueController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\CtiService;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -37,6 +40,13 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
  */
 class CtiEscalationQueueControllerTest extends TestCase {
+
+	/**
+	 * The privilege middleware of the controller built last.
+	 *
+	 * @var CrmPrivilegeMiddleware
+	 */
+	private CrmPrivilegeMiddleware $middleware;
 	/**
 	 * The controller for a signed-in user, privileged or not.
 	 *
@@ -52,10 +62,14 @@ class CtiEscalationQueueControllerTest extends TestCase {
 		$cti = $this->createMock(CtiService::class);
 		$cti->method('escalationQueues')->willReturn([['id' => 'vergunningen', 'label' => 'Vergunningen, tweede lijn']]);
 
+		$this->middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(userSession: $session, policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged])),
+			l10n: $this->createStub(type: IL10N::class)
+		);
+
 		return new CtiEscalationQueueController(
 			request: $this->createMock(IRequest::class),
 			ctiService: $cti,
-			privilege: new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 		);
 	}//end controller()
 
@@ -77,6 +91,15 @@ class CtiEscalationQueueControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOthersAreRefused(): void {
-		self::assertSame(403, $this->controller(privileged: false)->index()->getStatus());
+		$controller = $this->controller(privileged: false);
+		try {
+			$this->middleware->beforeController($controller, 'index');
+			self::fail(message: 'index() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $this->middleware->afterException($controller, 'index', $refused);
+		}
+
+		self::assertSame(expected: 403, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
 	}//end testOthersAreRefused()
 }//end class

@@ -24,8 +24,11 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\WeeklyReviewController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\Marketing\WeeklyReviewService;
 use OCP\AppFramework\Http;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -171,15 +174,20 @@ class WeeklyReviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothEndpointsRefuseAnUnprivilegedCaller(): void {
-		$controller = new WeeklyReviewController(
-			'pipelinq',
-			$this->createMock(IRequest::class),
-			$this->reviews,
-			new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => false])),
-		);
+		$controller = $this->controller();
+		$check      = new CrmPrivilegeCheck(userSession: $this->userSession, policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => false]));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $this->createStub(type: IL10N::class));
+		foreach (['show', 'generate'] as $action) {
+			try {
+				$middleware->beforeController($controller, $action);
+				$this->fail(message: $action.' must be refused before it runs.');
+			} catch (CrmPrivilegeRefused $refused) {
+				$response = $middleware->afterException($controller, $action, $refused);
+			}
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->show()->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->generate()->getStatus());
+			$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+			$this->assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
+		}
 	}//end testBothEndpointsRefuseAnUnprivilegedCaller()
 
 	/**
@@ -192,7 +200,6 @@ class WeeklyReviewControllerTest extends TestCase {
 			'pipelinq',
 			$this->createMock(IRequest::class),
 			$this->reviews,
-			new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true])),
 		);
 	}//end controller()
 }//end class
