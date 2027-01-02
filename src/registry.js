@@ -169,6 +169,7 @@ import {
 } from './components/products/productCards.js'
 import ContactAwareObjectListWidget from './components/widgets/ContactAwareObjectListWidget.js'
 import { sectionWidget } from './components/widgets/sectionWidget.js'
+import { workspaceTabWidget } from './components/widgets/workspaceTabWidget.js'
 // --- KCC Werkplek (pipelinq-werkplek-declarative): unified KCC agent workspace
 //     rendered as a declarative type:"dashboard" page. Requests, Tasks, the
 //     active-interaction form, the summary-driven knowledge base and the client
@@ -654,6 +655,14 @@ const SearchQueriesView = lazyComponent(
 	() => import('./views/marketing/SearchQueries.vue'),
 	'SearchQueriesView',
 )
+const ConnectionAuditSection = lazyComponent(
+	() => import('./components/marketing/ConnectionAuditSection.vue'),
+	'ConnectionAuditSection',
+)
+const KeywordIntelligenceView = lazyComponent(
+	() => import('./views/marketing/KeywordIntelligence.vue'),
+	'KeywordIntelligenceView',
+)
 const WeeklyReviewView = lazyComponent(
 	() => import('./views/marketing/WeeklyReview.vue'),
 	'WeeklyReviewView',
@@ -661,10 +670,6 @@ const WeeklyReviewView = lazyComponent(
 const MessagingConversationSection = lazyComponent(
 	() => import('./views/messaging/MessagingConversationSection.vue'),
 	'MessagingConversationSection',
-)
-const PipelineBoardView = lazyComponent(
-	() => import('./views/pipeline/PipelineBoard.vue'),
-	'PipelineBoardView',
 )
 const PosRefundFormView = lazyComponent(
 	() => import('./views/pos/PosRefundForm.vue'),
@@ -815,12 +820,6 @@ const registry = {
 		_note: 'In-body sortable per-agent leaderboard + team-summary footer for the declarative AgentPerformanceView dashboard (no headline KPIs — the summary is derived from the same agents map). Reads @workspace.period and self-fetches /api/rapportage/agents.',
 	},
 
-	// --- Pipeline board (kanban + list with in-memory search). ---
-	PipelineBoardView: {
-		kind: 'page',
-		component: PipelineBoardView,
-		_note: 'Pipeline kanban/list board with in-memory title search (REQ-PIPE-022). Restored after migrate-pipeline-to-deck-leaf; coexists with Deck integration.',
-	},
 
 	// --- Forecast roll-up dashboards. ---
 	ForecastDashboardView: {
@@ -1608,10 +1607,49 @@ const registry = {
 		component: CompetitorWatchesView,
 		_note: 'Competitor watches and their events (marketing-search-intelligence). Custom rather than a declarative index over watchEvent because the page joins three schemas in one read and shows each watch\'s LAST OUTCOME next to it, which is what tells "they published nothing" apart from "we could not read it"; a plain event list renders both as an empty table. It also carries a per-watch run action, and renders an unscored event as "not scored" rather than as a zero.',
 	},
-	SearchQueriesView: {
-		kind: 'section',
-		component: SearchQueriesView,
-		_note: 'Body section of the declarative type:"dashboard" SearchQueries page (marketing-campaign-attribution): the Search Console top queries, one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries, with the keyword proposals, the competitor watches and the connection audit below. A section rather than an index widget because the table shows an aggregation and the empty state points at the Marketing traffic settings. The page owns the header.',
+	// @custom-widget-ratchet exclude replaces the SearchQueriesView body section (same host code, now the Search queries tab); no built-in table tells an unconnected Search Console property apart from an empty period
+	SearchQueriesWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'SearchQueriesWidget',
+			section: SearchQueriesView,
+			mapProps: ({ workspace }) => ({ days: Number(workspace.days) || 28 }),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The Search queries tab of the declared SearchQueries dashboard (marketing-campaign-attribution): the Search Console top queries, one row per query with clicks and impressions summed and an impression-weighted position over the period the page filter `days` picks, from GET /api/marketing/search-queries, with Download. Kept a component rather than an endpoint-bound object-table because the empty state tells an unconnected property apart from an empty period and points at the Marketing traffic settings.',
+	},
+	// @custom-widget-ratchet exclude replaces the connection audit card of the SearchQueriesView body section (same host code, now a tab); no built-in widget re-runs an audit endpoint and shows its first rows
+	SearchConnectionAuditWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'SearchConnectionAuditWidget',
+			section: ConnectionAuditSection,
+			mapProps: () => ({}),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The first rows of the stored follow audit with Check again, as the Connection audit tab of the SearchQueries dashboard. The full list is the declared ConnectionAudit index page.',
+	},
+	// @custom-widget-ratchet exclude replaces the keyword proposals card of the SearchQueriesView body section (same KeywordIntelligence code, now a tab); no built-in widget draws the keyword buckets
+	SearchKeywordsWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'SearchKeywordsWidget',
+			section: KeywordIntelligenceView,
+			mapProps: ({ workspace }) => ({ embedded: true, days: Number(workspace.days) || 28 }),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The keyword proposals (KeywordIntelligence, embedded) as the Keywords tab of the SearchQueries dashboard. The period comes from the page filter `days` through the workspace context, so the tab follows the period the reader picked in the header.',
+	},
+	// @custom-widget-ratchet exclude replaces the competitor watches card of the SearchQueriesView body section (same CompetitorWatches code, now a tab); no built-in widget joins watches with their last outcome and runs one
+	SearchCompetitorsWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'SearchCompetitorsWidget',
+			section: CompetitorWatchesView,
+			mapProps: () => ({ embedded: true }),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The competitor watches (CompetitorWatches, embedded) as the Competitors tab of the SearchQueries dashboard. The full page stays on /marketing/competitors.',
 	},
 
 	// --- Mobile timer (time-entry-mobile-offline 2.1, board PqMobile). ---

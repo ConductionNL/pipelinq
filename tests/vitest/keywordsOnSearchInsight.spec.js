@@ -53,18 +53,21 @@ describe('keyword proposals on Search insight', () => {
 		)
 	})
 
-	it('no longer registers the view as a page', () => {
-		expect(read('registry.js')).not.toMatch(/KeywordIntelligenceView/)
+	it('no longer registers the view as a page, only as the Keywords tab widget', () => {
+		const registry = read('registry.js')
+		expect(registry).not.toMatch(/KeywordIntelligenceView: \{/)
+		expect(registry).toMatch(/SearchKeywordsWidget: \{\s*kind: 'widget'/)
 	})
 
-	it('keeps the proposals as the Keywords section of Search insight', () => {
+	it('keeps the proposals as the Keywords tab of Search insight', () => {
 		const searchInsight = manifests
 			.flatMap((manifest) => manifest.pages ?? [])
 			.find((page) => page.id === 'SearchQueries')
 		expect(searchInsight.route).toBe('/marketing/search-queries')
-		const view = read('views/marketing/SearchQueries.vue')
-		expect(view).toContain('data-testid="search-insight-keywords"')
-		expect(view).toMatch(/<KeywordIntelligence embedded :days="days" \/>/)
+		const tabs = searchInsight.config.widgets.find((widget) => widget.type === 'tabs')
+		const keywordsTab = tabs.content.tabs.find((tab) => tab.label === 'Keywords')
+		const keywordsWidget = searchInsight.config.widgets.find((widget) => widget.id === keywordsTab.widgetId)
+		expect(keywordsWidget.type).toBe('SearchKeywordsWidget')
 	})
 
 	it('sends an old /marketing/keywords link to Search insight', () => {
