@@ -34,6 +34,7 @@ use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
 use OCA\Pipelinq\Service\Provider\TransientSmsProviderException;
+use OCA\Pipelinq\Service\OutboundMessage;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\SmsProviderFactory;
 use OCP\IAppConfig;
@@ -1016,7 +1017,7 @@ class SmsAdapterTest extends TestCase {
 		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'sid-1'));
 		$this->contactmoments->expects($this->once())
 			->method('recordOutboundMessage')
-			->with($this->identicalTo('sms'))
+			->with($this->callback(static fn (OutboundMessage $message): bool => $message->channel === 'sms'))
 			->willReturn(null);
 
 		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactmomentService;
+use OCA\Pipelinq\Service\OutboundMessage;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
@@ -170,14 +171,14 @@ class ContactmomentServiceTest extends TestCase {
 			}
 		);
 
-		$uuid = $this->service->recordOutboundMessage(
+		$uuid = $this->service->recordOutboundMessage(message: new OutboundMessage(
 			channel: 'sms',
 			subject: 'Outbound SMS',
 			summary: 'Your request is being handled.',
 			channelMetadata: ['platform' => 'sms', 'direction' => 'outbound'],
 			clientId: 'client-1',
 			agent: 'agent-1',
-		);
+		));
 
 		$this->assertSame('ticket-uuid-1', $uuid);
 		$this->assertCount(1, $saves);
@@ -225,12 +226,12 @@ class ContactmomentServiceTest extends TestCase {
 
 		$this->assertSame(
 			'ticket-uuid-2',
-			$this->service->recordOutboundMessage(
+			$this->service->recordOutboundMessage(message: new OutboundMessage(
 				channel: 'sms',
 				subject: 'Outbound SMS',
 				summary: 'Your request is being handled.',
 				channelMetadata: ['platform' => 'sms', 'direction' => 'outbound'],
-			)
+			))
 		);
 	}//end testRecordOutboundMessageReturnsTheUuidWhenSaveReturnsAnEntity()
 
@@ -248,12 +249,12 @@ class ContactmomentServiceTest extends TestCase {
 		// the write itself — which is the thing that must not happen.
 		$this->objectService->expects($this->never())->method('saveObject');
 
-		$this->assertNull($this->service->recordOutboundMessage(
+		$this->assertNull($this->service->recordOutboundMessage(message: new OutboundMessage(
 				channel: 'sms',
 				subject: 'Outbound SMS',
 				summary: 'Body',
 				channelMetadata: [],
-			)
+			))
 		);
 	}//end testRecordOutboundMessageSkipsWhenUnconfigured()
 

@@ -347,18 +347,20 @@ class SmsAdapter implements SmsAdapterInterface {
 		}
 
 		$auditor->recordOutboundMessage(
-			channel: 'sms',
-			subject: 'Outbound SMS',
-			summary: $message->body,
-			channelMetadata: [
-				'platform' => 'sms',
-				'direction' => 'outbound',
-				'messageId' => $messageId,
-				'conversationId' => (string)($persisted['conversationId'] ?? ''),
-				'contactId' => $message->contactId,
-			],
-			clientId: (string)($message->context['clientId'] ?? ''),
-			agent: (string)($message->context['agent'] ?? ''),
+			message: new OutboundMessage(
+				channel: 'sms',
+				subject: 'Outbound SMS',
+				summary: $message->body,
+				channelMetadata: [
+					'platform' => 'sms',
+					'direction' => 'outbound',
+					'messageId' => $messageId,
+					'conversationId' => (string)($persisted['conversationId'] ?? ''),
+					'contactId' => $message->contactId,
+				],
+				clientId: (string)($message->context['clientId'] ?? ''),
+				agent: (string)($message->context['agent'] ?? ''),
+			),
 		);
 
 		return $messageId;
