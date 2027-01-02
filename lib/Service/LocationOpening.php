@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use DateTimeImmutable;
+
 /**
  * Opening window and resource rules of one appointment location.
  *
@@ -46,7 +48,7 @@ final class LocationOpening {
 			return null;
 		}
 
-		$weekDay = strtolower((new \DateTimeImmutable($date))->format('l'));
+		$weekDay = strtolower((new DateTimeImmutable($date))->format('l'));
 		$entry = $this->entryFor(entries: (array)($location['openingHours'] ?? []), weekDay: $weekDay);
 		if ($entry === null) {
 			return null;
