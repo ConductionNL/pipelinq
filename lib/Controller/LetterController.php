@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Kernel\Contracts\LetterLogInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Letter\LetterRenderRequest;
 use OCA\Pipelinq\Service\Letter\LoggedLetter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -326,10 +327,12 @@ class LetterController extends Controller
 
         try {
             return $this->letters->render(
-                templateId: $run->templateId,
-                dataRefs: $run->records['refs'],
-                filename: $run->filename,
-                outputMode: $outputMode
+                request: new LetterRenderRequest(
+                    templateId: $run->templateId,
+                    dataRefs: $run->records['refs'],
+                    filename: $run->filename,
+                    outputMode: $outputMode,
+                )
             );
         } catch (RuntimeException $e) {
             return new JSONResponse(['message' => 'filinq could not make the letter.', 'reason' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);

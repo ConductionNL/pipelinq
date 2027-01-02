@@ -30,6 +30,7 @@ use OCA\Pipelinq\Controller\LetterController;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Letter\LetterLog;
+use OCA\Pipelinq\Service\Letter\LetterRenderRequest;
 use OCA\Pipelinq\Service\Letter\LoggedLetter;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
@@ -358,13 +359,15 @@ class LetterControllerTest extends TestCase
         $this->filinqPresent();
         $this->letters->expects($this->once())->method('render')
             ->with(
-                'tpl-1',
-                [
-                    ['register' => '7', 'schema' => 'client', 'id' => self::CLIENT],
-                    ['register' => '7', 'schema' => 'contact', 'id' => self::CONTACT],
-                    ['register' => '7', 'schema' => 'ticket', 'id' => self::TICKET],
-                ],
-                $this->stringStartsWith('Appointment letter Bakkerij de Jong ')
+                $this->callback(
+                    fn (LetterRenderRequest $request): bool => $request->templateId === 'tpl-1'
+                    && $request->dataRefs === [
+                        ['register' => '7', 'schema' => 'client', 'id' => self::CLIENT],
+                        ['register' => '7', 'schema' => 'contact', 'id' => self::CONTACT],
+                        ['register' => '7', 'schema' => 'ticket', 'id' => self::TICKET],
+                    ]
+                    && str_starts_with($request->filename, 'Appointment letter Bakkerij de Jong ')
+                )
             )
             ->willReturn(['content' => '%PDF-1.7 letter', 'fileId' => 4711, 'path' => '/DocuDesk/Appointment letter.pdf', 'warnings' => ['client.salutation is empty']]);
 
@@ -411,7 +414,7 @@ class LetterControllerTest extends TestCase
     {
         $this->filinqPresent();
         $this->letters->expects($this->once())->method('render')
-            ->with('tpl-1', $this->anything(), $this->anything(), 'return')
+            ->with($this->callback(fn (LetterRenderRequest $request): bool => $request->templateId === 'tpl-1' && $request->outputMode === 'return'))
             ->willReturn(['content' => '%PDF-1.7 letter', 'fileId' => null, 'path' => null, 'warnings' => []]);
         $this->tickets->expects($this->never())->method('save');
 

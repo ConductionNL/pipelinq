@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Letter\LetterRenderRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -230,11 +231,13 @@ class RecordDocumentController extends Controller
         try {
             $dataRef  = ['register' => $this->reader->register(), 'schema' => $pdf['schema'], 'id' => $pdf['id']];
             $document = $this->documents->render(
-                templateId: $template['id'],
-                dataRefs: [$dataRef],
-                filename: $filename,
-                outputMode: 'return',
-                listRefs: $this->listRefs(lists: $pdf['lists'], dataRef: $dataRef)
+                request: new LetterRenderRequest(
+                    templateId: $template['id'],
+                    dataRefs: [$dataRef],
+                    filename: $filename,
+                    outputMode: 'return',
+                    listRefs: $this->listRefs(lists: $pdf['lists'], dataRef: $dataRef),
+                )
             );
         } catch (RuntimeException $e) {
             return new JSONResponse(['message' => 'filinq could not make the document.', 'reason' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);
