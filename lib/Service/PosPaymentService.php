@@ -274,7 +274,26 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	public function getProviderConfig(string $name, bool $includeMaskedSecrets = true): array {
 		$this->assertKnownProvider(name: $name);
 
-		$config = [
+		$config = $this->storedProviderConfig(name: $name);
+
+		if ($includeMaskedSecrets === true) {
+			$config += $this->maskedSecrets(name: $name);
+		}
+
+		return $config;
+	}//end getProviderConfig()
+
+	/**
+	 * A provider's stored settings, without its secrets.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return array<string, mixed> The settings.
+	 *
+	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
+	 */
+	private function storedProviderConfig(string $name): array {
+		return [
 			'name' => $name,
 			'displayName' => $this->displayNameFor(name: $name),
 			'type' => $this->typeFor(name: $name),
@@ -288,13 +307,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			// needs it back to show which credential is selected.
 			'credentialId' => $this->readString(setting: $this->settingKey(name: $name, key: 'credentialId'), default: ''),
 		];
-
-		if ($includeMaskedSecrets === true) {
-			$config += $this->maskedSecrets(name: $name);
-		}
-
-		return $config;
-	}//end getProviderConfig()
+	}//end storedProviderConfig()
 
 	/**
 	 * The sensitive fields of a provider: the mask when a value is stored, else an empty string.
