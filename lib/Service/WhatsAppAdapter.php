@@ -715,10 +715,12 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		if ($templateSend->templateName !== '') {
 			return $this->providerClient->sendTemplate(
 				channelProvider: $attempt->row,
-				phoneNumber: $message->toNumber,
-				templateName: $templateSend->templateName,
-				language: $templateSend->language,
-				parameters: $templateSend->parameters,
+				send: [
+					'phoneNumber' => $message->toNumber,
+					'templateName' => $templateSend->templateName,
+					'language' => $templateSend->language,
+					'parameters' => $templateSend->parameters,
+				],
 			);
 		}
 
