@@ -122,32 +122,42 @@ class ReportMailRun {
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
 	 */
 	public function deliver(array $job, array $destination): array {
-		$outcomes = [];
-		$rows = 0;
-		$bytes = 0;
-		$files = 0;
-		foreach ($this->recipientIds(recipients: $destination['recipients'] ?? []) as $uid) {
-			$sent = $this->deliverTo(job: $job, userId: $uid);
-			$outcomes[] = $sent['outcome'];
-			$rows += $sent['rows'];
-			$bytes += $sent['bytes'];
-			$files += $sent['files'];
-		}
-
-		$failed = array_values(array_filter($outcomes, static fn (array $sent): bool => $sent['status'] !== ReportMailDelivery::DELIVERED));
+		$sent   = $this->deliverToAll(job: $job, recipients: $destination['recipients'] ?? []);
+		$failed = array_values(array_filter($sent['outcomes'], static fn (array $outcome): bool => $outcome['status'] !== ReportMailDelivery::DELIVERED));
 		if ($failed !== []) {
 			$this->notifyOwner(job: $job, failed: $failed);
 		}
 
 		return [
-			'status'       => $this->statusOf(total: count($outcomes), failed: count($failed)),
-			'rowCount'     => $rows,
-			'byteCount'    => $bytes,
-			'fileCount'    => $files,
-			'manifest'     => $outcomes,
+			'status'       => $this->statusOf(total: count($sent['outcomes']), failed: count($failed)),
+			'rowCount'     => $sent['rows'],
+			'byteCount'    => $sent['bytes'],
+			'fileCount'    => $sent['files'],
+			'manifest'     => $sent['outcomes'],
 			'errorMessage' => $this->reasonOf(failed: $failed),
 		];
 	}//end deliver()
+
+	/**
+	 * Mail every recipient their own rows and add up what was sent.
+	 *
+	 * @param array<string, mixed> $job        The export job.
+	 * @param mixed                $recipients The destination's recipients, in any of the shapes recipientIds() reads.
+	 *
+	 * @return array{outcomes: list<array{userId: string, status: string, reason: string}>, rows: int, bytes: int, files: int}
+	 */
+	private function deliverToAll(array $job, mixed $recipients): array {
+		$total = ['outcomes' => [], 'rows' => 0, 'bytes' => 0, 'files' => 0];
+		foreach ($this->recipientIds(recipients: $recipients) as $uid) {
+			$sent = $this->deliverTo(job: $job, userId: $uid);
+			$total['outcomes'][] = $sent['outcome'];
+			$total['rows']      += $sent['rows'];
+			$total['bytes']     += $sent['bytes'];
+			$total['files']     += $sent['files'];
+		}
+
+		return $total;
+	}//end deliverToAll()
 
 	/**
 	 * Extract the job's schemas as one person and mail them the result.
