@@ -136,7 +136,7 @@ class EntityActivityControllerTest extends TestCase
     {
         $this->signIn();
         $this->service->method('isAllowedEntityType')->willReturn(true);
-        $this->service->expects($this->once())->method('getActivity')->with('lead', 'l1', 'all', 1, 20)
+        $this->service->expects($this->once())->method('getActivity')->with(['entityType' => 'lead', 'entityId' => 'l1', 'type' => 'all'], ['page' => 1, 'limit' => 20])
             ->willReturn(['results' => []]);
 
         $response = $this->controller()->index('lead', 'l1');
@@ -154,7 +154,7 @@ class EntityActivityControllerTest extends TestCase
     {
         $this->signIn();
         $this->service->method('isAllowedEntityType')->willReturn(true);
-        $this->service->expects($this->once())->method('getActivity')->with('client', 'c1', 'notes', 3, 50)
+        $this->service->expects($this->once())->method('getActivity')->with(['entityType' => 'client', 'entityId' => 'c1', 'type' => 'notes'], ['page' => 3, 'limit' => 50])
             ->willReturn(['results' => [1]]);
 
         $this->controller(['type' => 'notes', '_page' => '3', '_limit' => '50'])->index('client', 'c1');

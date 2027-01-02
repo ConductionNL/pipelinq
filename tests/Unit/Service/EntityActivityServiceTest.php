@@ -101,7 +101,7 @@ class EntityActivityServiceTest extends TestCase {
 		$service = $this->service(register: 'reg-1');
 
 		try {
-			$service->getActivity('invoice', 'e-1', 'all', 1, 20);
+			$service->getActivity(['entityType' => 'invoice', 'entityId' => 'e-1', 'type' => 'all'], ['page' => 1, 'limit' => 20]);
 			$this->fail('an unknown entity type must be refused');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('Invalid entity type', $e->getMessage());
@@ -121,11 +121,11 @@ class EntityActivityServiceTest extends TestCase {
 
 		$this->assertSame(
 			['total' => 0, 'page' => 3, 'pages' => 1, 'results' => []],
-			$this->service(register: '')->getActivity('client', 'e-1', 'all', 3, 20)
+			$this->service(register: '')->getActivity(['entityType' => 'client', 'entityId' => 'e-1', 'type' => 'all'], ['page' => 3, 'limit' => 20])
 		);
 		$this->assertSame(
 			['total' => 0, 'page' => 1, 'pages' => 1, 'results' => []],
-			$this->service(register: '')->getActivity('client', 'e-1', 'all', -4, 20)
+			$this->service(register: '')->getActivity(['entityType' => 'client', 'entityId' => 'e-1', 'type' => 'all'], ['page' => -4, 'limit' => 20])
 		);
 		$this->assertSame([], $this->queries);
 	}//end testWithoutARegisterTheFeedIsEmpty()
@@ -147,7 +147,7 @@ class EntityActivityServiceTest extends TestCase {
 			'not a note',
 		];
 
-		$feed = $this->service(register: 'reg-1')->getActivity('client', 'c-9', 'all', 1, 20);
+		$feed = $this->service(register: 'reg-1')->getActivity(['entityType' => 'client', 'entityId' => 'c-9', 'type' => 'all'], ['page' => 1, 'limit' => 20]);
 
 		$this->assertSame(
 			[
@@ -177,8 +177,8 @@ class EntityActivityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinkFieldAndSchemaFollowTheEntityType(): void {
-		$this->service(register: 'reg-1')->getActivity('request', 'r-1', 'all', 1, 20);
-		$this->service(register: 'reg-1')->getActivity('lead', 'l-1', 'all', 1, 20);
+		$this->service(register: 'reg-1')->getActivity(['entityType' => 'request', 'entityId' => 'r-1', 'type' => 'all'], ['page' => 1, 'limit' => 20]);
+		$this->service(register: 'reg-1')->getActivity(['entityType' => 'lead', 'entityId' => 'l-1', 'type' => 'all'], ['page' => 1, 'limit' => 20]);
 
 		$this->assertSame(
 			[['filters' => ['register' => 'reg-1', 'schema' => 'ticket-schema', 'ticketType' => TicketService::TYPE_CONTACTMOMENT, 'parentTicket' => 'r-1'], 'limit' => 500]],
@@ -195,13 +195,13 @@ class EntityActivityServiceTest extends TestCase {
 	public function testTheTypeFilterNarrowsTheSources(): void {
 		$service = $this->service(register: 'reg-1');
 
-		$service->getActivity('client', 'c-1', 'notes', 1, 20);
+		$service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'notes'], ['page' => 1, 'limit' => 20]);
 		$this->assertSame([[], 1], [$this->queries, count($this->finds)]);
 
-		$service->getActivity('client', 'c-1', ' ContactMomenten ', 1, 20);
+		$service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => ' ContactMomenten '], ['page' => 1, 'limit' => 20]);
 		$this->assertSame([1, 1], [count($this->queries), count($this->finds)]);
 
-		$service->getActivity('client', 'c-1', 'everything', 1, 20);
+		$service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'everything'], ['page' => 1, 'limit' => 20]);
 		$this->assertSame([2, 2], [count($this->queries), count($this->finds)]);
 	}//end testTheTypeFilterNarrowsTheSources()
 
@@ -217,17 +217,17 @@ class EntityActivityServiceTest extends TestCase {
 		}
 
 		$service = $this->service(register: 'reg-1');
-		$second = $service->getActivity('client', 'c-1', 'contactmomenten', 2, 10);
+		$second = $service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'contactmomenten'], ['page' => 2, 'limit' => 10]);
 		$this->assertSame([25, 2, 3], [$second['total'], $second['page'], $second['pages']]);
 		$this->assertSame(['m-15', 'm-6'], [$second['results'][0]['id'], $second['results'][9]['id']]);
 
-		$beyond = $service->getActivity('client', 'c-1', 'contactmomenten', 9, 10);
+		$beyond = $service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'contactmomenten'], ['page' => 9, 'limit' => 10]);
 		$this->assertSame([3, ['m-5', 'm-4', 'm-3', 'm-2', 'm-1']], [$beyond['page'], array_column($beyond['results'], 'id')]);
 
-		$default = $service->getActivity('client', 'c-1', 'contactmomenten', 1, 0);
+		$default = $service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'contactmomenten'], ['page' => 1, 'limit' => 0]);
 		$this->assertSame([2, 20], [$default['pages'], count($default['results'])]);
 
-		$max = $service->getActivity('client', 'c-1', 'contactmomenten', 1, 1000);
+		$max = $service->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'contactmomenten'], ['page' => 1, 'limit' => 1000]);
 		$this->assertSame([1, 25], [$max['pages'], count($max['results'])]);
 	}//end testThePageEnvelope()
 
@@ -239,7 +239,7 @@ class EntityActivityServiceTest extends TestCase {
 	public function testAnEmptyFeedHasOnePage(): void {
 		$this->assertSame(
 			['total' => 0, 'page' => 1, 'pages' => 1, 'results' => []],
-			$this->service(register: 'reg-1')->getActivity('client', 'c-1', 'all', 4, 20)
+			$this->service(register: 'reg-1')->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'all'], ['page' => 4, 'limit' => 20])
 		);
 	}//end testAnEmptyFeedHasOnePage()
 
@@ -252,7 +252,7 @@ class EntityActivityServiceTest extends TestCase {
 		$this->findAllFails = true;
 		$this->findFails = true;
 
-		$feed = $this->service(register: 'reg-1')->getActivity('client', 'c-1', 'all', 1, 20);
+		$feed = $this->service(register: 'reg-1')->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'all'], ['page' => 1, 'limit' => 20]);
 
 		$this->assertSame(0, $feed['total']);
 		$this->assertSame(
@@ -270,7 +270,7 @@ class EntityActivityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutSchemasNothingIsRead(): void {
-		$this->assertSame(0, $this->service(register: 'reg-1', schemas: false)->getActivity('client', 'c-1', 'all', 1, 20)['total']);
+		$this->assertSame(0, $this->service(register: 'reg-1', schemas: false)->getActivity(['entityType' => 'client', 'entityId' => 'c-1', 'type' => 'all'], ['page' => 1, 'limit' => 20])['total']);
 		$this->assertSame([[], []], [$this->queries, $this->finds]);
 	}//end testWithoutSchemasNothingIsRead()
 

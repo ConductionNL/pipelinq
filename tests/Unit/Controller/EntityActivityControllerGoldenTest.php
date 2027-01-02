@@ -124,8 +124,8 @@ class EntityActivityControllerGoldenTest extends TestCase {
 			}
 		);
 		$service->method('getActivity')->willReturnCallback(
-			function (string $entityType, string $entityId, string $type, int $page, int $limit) use (&$calls, $given): array {
-				$calls[] = ['get', $entityType, $entityId, $type, $page, $limit];
+			function (array $entity, array $paging) use (&$calls, $given): array {
+				$calls[] = ['get', $entity['entityType'], $entity['entityId'], $entity['type'], $paging['page'], $paging['limit']];
 				if ($given['service'] instanceof Throwable) {
 					throw $given['service'];
 				}
