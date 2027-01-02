@@ -62,11 +62,9 @@ interface OpenMailServiceInterface {
 	 * The target is read as the caller first: a record they may not see is
 	 * a record they may not log on.
 	 *
-	 * @param string $entityType `contact` or `client`.
-	 * @param string $entityId The record's id.
-	 * @param string $subject The mail's subject.
-	 * @param string $sentAt When the mail was sent, any ISO 8601 instant.
-	 * @param string $preview The opening of the mail's text.
+	 * @param array{entityType: string, entityId: string} $target The record to log on: its type (`contact` or `client`) and id.
+	 * @param array{subject: string, sentAt: string, preview: string} $mail The mail's subject, when it was sent (any ISO 8601 instant)
+	 *        and the opening of its text.
 	 *
 	 * @return array<string, string> The contact moment's id and the fields written.
 	 *
@@ -75,7 +73,7 @@ interface OpenMailServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-a-mail-can-be-logged-as-a-contact-moment-req-mai-003
 	 */
-	public function logMail(string $entityType, string $entityId, string $subject, string $sentAt, string $preview): array;
+	public function logMail(array $target, array $mail): array;
 
 	/**
 	 * The records a sender's address belongs to, as far as the caller may
