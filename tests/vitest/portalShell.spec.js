@@ -32,7 +32,6 @@ vi.mock('../../src/views/portal/BookingPortal.vue', () => view('BookingPortal'))
 vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () =>
 	view('PublicSurveyForm'),
 )
-)
 
 const { installPortalGuard, isAuthenticated, portalRoutes } =
 	await import('../../src/portal/portalRoutes.js')

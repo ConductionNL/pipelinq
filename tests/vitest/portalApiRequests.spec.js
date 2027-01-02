@@ -76,9 +76,7 @@ describe('portalFetch', () => {
 
 	it('sends no token, tenant or body when there are none', async () => {
 		const fetchMock = answer(200, [1])
-		expect(await portalFetch({ method: 'GET', path: '/requests' })).toEqual([
-			1,
-		])
+		expect(await portalFetch({ method: 'GET', path: '/requests' })).toEqual([1])
 		expect(fetchMock).toHaveBeenCalledWith(
 			'/index.php/apps/pipelinq/portal/api/requests',
 			{
