@@ -572,6 +572,21 @@ class GiftCardService implements GiftCardServiceInterface {
 			return [];
 		}
 
+		$rows = $this->cardsOf(customerId: $customerId, register: $register, schema: $schema);
+
+		return array_map([$this, 'toArray'], $rows);
+	}//end listForKlant()
+
+	/**
+	 * The gift card rows of a customer; a failed read answers no rows.
+	 *
+	 * @param string $customerId The customer id.
+	 * @param string $register   The gift card register.
+	 * @param string $schema     The gift card schema.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function cardsOf(string $customerId, string $register, string $schema): array {
 		try {
 			$rows = $this->getObjectService()->findAll(
 				config: [
@@ -587,13 +602,12 @@ class GiftCardService implements GiftCardServiceInterface {
 			return [];
 		}
 
-		$rowList = [];
 		if (is_array($rows) === true) {
-			$rowList = array_values($rows);
+			return array_values($rows);
 		}
 
-		return array_map([$this, 'toArray'], $rowList);
-	}//end listForKlant()
+		return [];
+	}//end cardsOf()
 
 	/**
 	 * Verify a plaintext PIN against a bcrypt hash.
