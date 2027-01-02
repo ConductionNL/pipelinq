@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SegmentSignalsInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -53,6 +54,7 @@ class SegmentController extends Controller {
 	 * @param IUserSession $userSession Current user session.
 	 * @param ObjectOwnerAccessPolicy $policy Per-object owner access policy.
 	 * @param ComplianceServiceInterface $complianceService Consent per member, for a send.
+	 * @param SegmentSignalsInterface $signals The signals a rule may use, for the segment builder.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -60,6 +62,7 @@ class SegmentController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly ObjectOwnerAccessPolicy $policy,
 		private readonly ComplianceServiceInterface $complianceService,
+		private readonly SegmentSignalsInterface $signals,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -110,8 +113,8 @@ class SegmentController extends Controller {
 		}
 
 		return new JSONResponse([
-			'catalogue' => $this->segmentService->signalCatalogue(),
-			'availability' => $this->segmentService->signalAvailability(),
+			'catalogue' => $this->signals->signalCatalogue(),
+			'availability' => $this->signals->signalAvailability(),
 		]);
 	}//end signals()
 

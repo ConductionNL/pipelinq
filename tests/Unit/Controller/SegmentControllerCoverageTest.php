@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
+use OCA\Pipelinq\Kernel\Contracts\SegmentSignalsInterface;
 use OCA\Pipelinq\Controller\SegmentController;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
@@ -70,6 +71,7 @@ class SegmentControllerCoverageTest extends TestCase {
 			$this->createConfiguredMock(IUserSession::class, ['getUser' => $user]),
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
 			$this->createMock(ComplianceServiceInterface::class),
+			$this->createMock(SegmentSignalsInterface::class)
 		);
 	}//end controller()
 

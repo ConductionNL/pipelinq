@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
+use OCA\Pipelinq\Kernel\Contracts\SegmentSignalsInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -109,7 +110,8 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(type: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class),
+			$this->segmentService
 		);
 	}//end setUp()
 
@@ -249,7 +251,8 @@ class SegmentControllerTest extends TestCase {
 			$service,
 			$session,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(type: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class),
+			$this->createMock(SegmentSignalsInterface::class)
 		);
 	}//end wiredController()
 
@@ -562,7 +565,8 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(type: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class),
+			$this->createMock(SegmentSignalsInterface::class)
 		);
 
 		$response = $controller->preview();
@@ -700,7 +704,8 @@ class SegmentControllerTest extends TestCase {
 			$this->getWiredService($objects),
 			$this->wiredSession(),
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(type: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class),
+			$this->createMock(SegmentSignalsInterface::class)
 		);
 
 		$response = $controller->update('seg-1');
@@ -816,7 +821,8 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true]),
-			$compliance
+			$compliance,
+			$this->createMock(SegmentSignalsInterface::class)
 		);
 
 		$data = $controller->compliance(id: 'seg-1', channel: 'email')->getData();
@@ -854,7 +860,8 @@ class SegmentControllerTest extends TestCase {
 			segmentService: $this->segmentService,
 			userSession: $this->userSession,
 			policy: $policy,
-			complianceService: $this->createMock(type: ComplianceService::class)
+			complianceService: $this->createMock(type: ComplianceService::class),
+			signals: $this->createMock(type: SegmentSignalsInterface::class)
 		);
 	}//end controllerWithPolicy()
 

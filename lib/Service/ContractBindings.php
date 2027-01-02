@@ -228,6 +228,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaSlugMapInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SegmentSignalsInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
@@ -804,6 +805,7 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart14(IRegistrationContext $context): void {
 		$context->registerServiceAlias(SegmentServiceInterface::class, SegmentService::class);
+		$context->registerServiceAlias(SegmentSignalsInterface::class, SegmentService::class);
 		$context->registerServiceAlias(SemanticHandoffServiceInterface::class, SemanticHandoffService::class);
 		$context->registerServiceAlias(SettingsServiceInterface::class, SettingsService::class);
 		$context->registerServiceAlias(ShillinqApServiceInterface::class, ShillinqApService::class);
