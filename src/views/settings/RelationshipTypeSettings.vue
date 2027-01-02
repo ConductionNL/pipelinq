@@ -131,6 +131,7 @@
 <script>
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import settingsListSaveMixin from '../../mixins/settingsListSaveMixin.js'
 import {
 	addRelationshipPair,
 	BETWEEN_OPTIONS,
@@ -143,7 +144,6 @@ import {
 	removeRelationshipPair,
 	serialiseRelationshipTypes,
 } from '../../services/relationshipTypes.js'
-import { useSettingsStore } from '../../store/modules/settings.js'
 
 /**
  * The relationship types an admin manages (board PqAdmin, Relatietypen).
@@ -160,6 +160,8 @@ export default {
 		NcSelect,
 		NcTextField,
 	},
+
+	mixins: [settingsListSaveMixin],
 
 	props: {
 		/** The app configuration the page read. */
@@ -335,29 +337,18 @@ export default {
 		 * @return {Promise<boolean>} Whether it was saved.
 		 */
 		async store(types) {
-			this.saving = true
-			this.error = ''
 			const value = serialiseRelationshipTypes(types)
-			try {
-				const settingsStore = useSettingsStore()
-				const config = await settingsStore.saveSettings({
-					[CONFIG_KEY]: value,
-				})
-				if (!config) {
-					throw new Error(settingsStore.error || '')
-				}
-				this.types = parseRelationshipTypes(value)
-				this.$emit('saved', { [CONFIG_KEY]: value })
-				return true
-			} catch {
-				this.error = t(
+			return this.persistListSetting({
+				key: CONFIG_KEY,
+				value,
+				failedText: t(
 					'pipelinq',
 					'The relationship types could not be saved.',
-				)
-				return false
-			} finally {
-				this.saving = false
-			}
+				),
+				onSaved: () => {
+					this.types = parseRelationshipTypes(value)
+				},
+			})
 		},
 	},
 }
