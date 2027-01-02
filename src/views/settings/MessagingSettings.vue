@@ -67,33 +67,27 @@
 				defaultGroup="pipelinq-messaging-service" />
 
 			<hr class="messaging-settings__hair" />
-			<div class="messaging-settings__head">
-				<div class="messaging-settings__head-text">
-					<h3>{{ t('pipelinq', 'Providers') }}</h3>
-					<p>
-						{{
-							t(
-								'pipelinq',
-								'WhatsApp and SMS senders. Credentials live on the OpenConnector source (sourceId) — never here.',
-							)
-						}}
-					</p>
-				</div>
-				<span class="messaging-settings__head-actions">
-					<NcButton :disabled="loadingProviders" @click="fetchProviders">
-						<template #icon>
-							<Refresh :size="20" />
-						</template>
-						{{ t('pipelinq', 'Refresh') }}
-					</NcButton>
-					<NcButton variant="primary" @click="startNewProvider">
-						<template #icon>
-							<Plus :size="20" />
-						</template>
-						{{ t('pipelinq', 'Add provider') }}
-					</NcButton>
-				</span>
-			</div>
+			<SettingsSubHead
+				:heading="t('pipelinq', 'Providers')"
+				:description="
+					t(
+						'pipelinq',
+						'WhatsApp and SMS senders. Credentials live on the OpenConnector source (sourceId) — never here.',
+					)
+				">
+				<NcButton :disabled="loadingProviders" @click="fetchProviders">
+					<template #icon>
+						<Refresh :size="20" />
+					</template>
+					{{ t('pipelinq', 'Refresh') }}
+				</NcButton>
+				<NcButton variant="primary" @click="startNewProvider">
+					<template #icon>
+						<Plus :size="20" />
+					</template>
+					{{ t('pipelinq', 'Add provider') }}
+				</NcButton>
+			</SettingsSubHead>
 
 			<NcLoadingIcon v-if="loadingProviders" :size="28" />
 
@@ -289,36 +283,30 @@
 			</div>
 
 			<hr class="messaging-settings__hair" />
-			<div class="messaging-settings__head">
-				<div class="messaging-settings__head-text">
-					<h3>{{ t('pipelinq', 'Send budgets') }}</h3>
-					<p>
-						{{
-							t(
-								'pipelinq',
-								'Per-provider send caps. Hard-stop refuses further sends past the cap; alert-only just notifies once per period.',
-							)
-						}}
-					</p>
-				</div>
-				<span class="messaging-settings__head-actions">
-					<NcButton :disabled="loadingBudgets" @click="fetchBudgets">
-						<template #icon>
-							<Refresh :size="20" />
-						</template>
-						{{ t('pipelinq', 'Refresh') }}
-					</NcButton>
-					<NcButton
-						variant="primary"
-						:disabled="providers.length === 0"
-						@click="startNewBudget">
-						<template #icon>
-							<Plus :size="20" />
-						</template>
-						{{ t('pipelinq', 'Add budget') }}
-					</NcButton>
-				</span>
-			</div>
+			<SettingsSubHead
+				:heading="t('pipelinq', 'Send budgets')"
+				:description="
+					t(
+						'pipelinq',
+						'Per-provider send caps. Hard-stop refuses further sends past the cap; alert-only just notifies once per period.',
+					)
+				">
+				<NcButton :disabled="loadingBudgets" @click="fetchBudgets">
+					<template #icon>
+						<Refresh :size="20" />
+					</template>
+					{{ t('pipelinq', 'Refresh') }}
+				</NcButton>
+				<NcButton
+					variant="primary"
+					:disabled="providers.length === 0"
+					@click="startNewBudget">
+					<template #icon>
+						<Plus :size="20" />
+					</template>
+					{{ t('pipelinq', 'Add budget') }}
+				</NcButton>
+			</SettingsSubHead>
 
 			<NcLoadingIcon v-if="loadingBudgets" :size="28" />
 
@@ -499,27 +487,21 @@
 			</div>
 
 			<hr class="messaging-settings__hair" />
-			<div class="messaging-settings__head">
-				<div class="messaging-settings__head-text">
-					<h3>{{ t('pipelinq', 'Templates') }}</h3>
-					<p>
-						{{
-							t(
-								'pipelinq',
-								'Local mirror of provider-side WhatsApp HSM templates. Approval status and sync time come from the provider; templates are synced, not authored here.',
-							)
-						}}
-					</p>
-				</div>
-				<span class="messaging-settings__head-actions">
-					<NcButton :disabled="loadingTemplates" @click="fetchTemplates">
-						<template #icon>
-							<Refresh :size="20" />
-						</template>
-						{{ t('pipelinq', 'Refresh') }}
-					</NcButton>
-				</span>
-			</div>
+			<SettingsSubHead
+				:heading="t('pipelinq', 'Templates')"
+				:description="
+					t(
+						'pipelinq',
+						'Local mirror of provider-side WhatsApp HSM templates. Approval status and sync time come from the provider; templates are synced, not authored here.',
+					)
+				">
+				<NcButton :disabled="loadingTemplates" @click="fetchTemplates">
+					<template #icon>
+						<Refresh :size="20" />
+					</template>
+					{{ t('pipelinq', 'Refresh') }}
+				</NcButton>
+			</SettingsSubHead>
 
 			<NcLoadingIcon v-if="loadingTemplates" :size="28" />
 
@@ -598,6 +580,7 @@ import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import ServiceAccountPicker from '../../components/admin/ServiceAccountPicker.vue'
+import SettingsSubHead from '../../components/admin/SettingsSubHead.vue'
 import ConfirmDialog from '../../dialogs/ConfirmDialog.vue'
 import { formatLocalTimestamp } from '../../services/localeUtils.js'
 import { useObjectStore } from '../../store/modules/object.js'
@@ -671,6 +654,7 @@ export default {
 		Plus,
 		Refresh,
 		ServiceAccountPicker,
+		SettingsSubHead,
 	},
 
 	data() {
@@ -1173,38 +1157,6 @@ export default {
 	margin: 6px 0;
 	border: 0;
 	border-top: 1px solid var(--color-border);
-}
-
-/* A sub-head inside the card: a 17px title and its line, the actions at the
-   end of the row, as the board draws Providers, Send budgets and Templates. */
-.messaging-settings__head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px 16px;
-}
-
-.messaging-settings__head-text {
-	flex: 1 1 420px;
-	min-width: 0;
-}
-
-.messaging-settings__head-text h3 {
-	margin: 0;
-	font-size: 17px;
-	font-weight: 700;
-}
-
-.messaging-settings__head-text p {
-	margin: 4px 0 0;
-	color: var(--color-text-maxcontrast);
-}
-
-.messaging-settings__head-actions {
-	display: inline-flex;
-	flex-wrap: wrap;
-	gap: 8px;
 }
 
 .messaging-settings__table {
