@@ -128,11 +128,25 @@ class ProductCatalogController extends Controller {
 			throw new OCSNotFoundException($this->l10n->t('No product found for barcode %s', [$barcode]));
 		}
 
-		// The matched variant index is null on a top-level match.
-		$variantIndex = isset($product['matchedVariantIndex']) === true ? (int)$product['matchedVariantIndex'] : null;
-
-		return new JSONResponse(['product' => $product, 'variantIndex' => $variantIndex]);
+		return new JSONResponse(['product' => $product, 'variantIndex' => self::matchedVariantIndex(product: $product)]);
 	}//end lookupAnswer()
+
+	/**
+	 * The index of the variant a scan matched, or null on a top-level match.
+	 *
+	 * @param array<string, mixed> $product The matched product.
+	 *
+	 * @return int|null The zero-based variant index, or null.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
+	 */
+	private static function matchedVariantIndex(array $product): ?int {
+		if (isset($product['matchedVariantIndex']) === true) {
+			return (int)$product['matchedVariantIndex'];
+		}
+
+		return null;
+	}//end matchedVariantIndex()
 
 	/**
 	 * Resolve the server-authoritative effective unit price for a product.
