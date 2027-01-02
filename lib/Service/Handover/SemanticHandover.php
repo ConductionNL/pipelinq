@@ -121,34 +121,58 @@ class SemanticHandover {
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
 	public function convert(string $id, array $conversion): array {
-		$request     = $conversion['request'];
-		$unavailable = $this->conversionUnavailable(request: $request);
-		if ($unavailable !== null) {
-			return $unavailable;
+		$request = $conversion['request'];
+		$blocked = $this->conversionBlocked(id: $id, request: $request, caseType: trim($conversion['caseType']));
+		if ($blocked !== null) {
+			return $blocked;
 		}
 
-		$caseTypeError = $this->recordRequestedCaseType(id: $id, request: $request, caseType: trim($conversion['caseType']));
-		if ($caseTypeError !== null) {
-			return $caseTypeError;
-		}
-
-		$result = $this->handoffService->handoff(
-			register: $this->registerSlug(),
-			schema: $this->ticketSchema(),
-			id: $id,
-			handoffId: self::HANDOFF_CONVERT_TO_CASE
-		);
+		$result = $this->runHandoff(schema: $this->ticketSchema(), id: $id, handoffId: self::HANDOFF_CONVERT_TO_CASE);
 		if ($result['ok'] !== true) {
-			return ['status' => Http::STATUS_BAD_GATEWAY, 'body' => ['status' => 'handoff-failed', 'reason' => (string)$result['reason']]];
+			return $this->handoffFailure(result: $result);
 		}
 
-		return $this->closeConvertedRequest(
-			id: $id,
-			request: $request,
-			result: $result,
-			options: ['keepOpen' => $conversion['keepOpen'], 'informCustomer' => $conversion['informCustomer']]
-		);
+		$options = array_intersect_key($conversion, ['keepOpen' => true, 'informCustomer' => true]);
+
+		return $this->closeConvertedRequest(id: $id, request: $request, result: $result, options: $options);
 	}//end convert()
+
+	/**
+	 * The response that stops a conversion, or null when it may go on.
+	 *
+	 * @param string               $id       Request-ticket UUID.
+	 * @param array<string, mixed> $request  The request, updated in place.
+	 * @param string               $caseType The chosen case type, '' for none.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null
+	 */
+	private function conversionBlocked(string $id, array &$request, string $caseType): ?array {
+		return $this->conversionUnavailable(request: $request) ?? $this->recordRequestedCaseType(id: $id, request: $request, caseType: $caseType);
+	}//end conversionBlocked()
+
+	/**
+	 * Run one handoff through the handoff service.
+	 *
+	 * @param string $schema    The schema of the object.
+	 * @param string $id        The object UUID.
+	 * @param string $handoffId The handoff to run.
+	 *
+	 * @return array<string, mixed> The handoff result.
+	 */
+	private function runHandoff(string $schema, string $id, string $handoffId): array {
+		return $this->handoffService->handoff(register: $this->registerSlug(), schema: $schema, id: $id, handoffId: $handoffId);
+	}//end runHandoff()
+
+	/**
+	 * The bad-gateway response for a handoff that did not succeed.
+	 *
+	 * @param array<string, mixed> $result The handoff result.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function handoffFailure(array $result): array {
+		return ['status' => Http::STATUS_BAD_GATEWAY, 'body' => ['status' => 'handoff-failed', 'reason' => (string)$result['reason']]];
+	}//end handoffFailure()
 
 	/**
 	 * The conflict response when a request cannot be converted, or null when it can.
@@ -184,6 +208,32 @@ class SemanticHandover {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
 	 */
 	public function invoice(string $id, string $uid, array $contract): array {
+		$blocked = $this->invoiceUnavailable(contract: $contract);
+		if ($blocked !== null) {
+			return $blocked;
+		}
+
+		$result = $this->runHandoff(schema: $this->contractSchema(), id: $id, handoffId: self::HANDOFF_SEND_TO_INVOICING);
+		if ($result['ok'] !== true) {
+			return $this->handoffFailure(result: $result);
+		}
+
+		$this->recordInvoice(id: $id, uid: $uid, contract: $contract, result: $result);
+
+		return [
+			'status' => Http::STATUS_OK,
+			'body'   => ['status' => 'sent', 'invoiceReference' => (string)$result['targetUuid'], 'correlationId' => (string)$result['correlationId']],
+		];
+	}//end invoice()
+
+	/**
+	 * The conflict response when a contract cannot be sent to invoicing, or null when it can.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null
+	 */
+	private function invoiceUnavailable(array $contract): ?array {
 		if (in_array((string)($contract['status'] ?? ''), self::INVOICEABLE_STATUSES, true) === false) {
 			return [
 				'status' => Http::STATUS_CONFLICT,
@@ -195,23 +245,8 @@ class SemanticHandover {
 			return ['status' => Http::STATUS_CONFLICT, 'body' => ['status' => 'not-available']];
 		}
 
-		$result = $this->handoffService->handoff(
-			register: $this->registerSlug(),
-			schema: $this->contractSchema(),
-			id: $id,
-			handoffId: self::HANDOFF_SEND_TO_INVOICING
-		);
-		if ($result['ok'] !== true) {
-			return ['status' => Http::STATUS_BAD_GATEWAY, 'body' => ['status' => 'handoff-failed', 'reason' => (string)$result['reason']]];
-		}
-
-		$this->recordInvoice(id: $id, uid: $uid, contract: $contract, result: $result);
-
-		return [
-			'status' => Http::STATUS_OK,
-			'body'   => ['status' => 'sent', 'invoiceReference' => (string)$result['targetUuid'], 'correlationId' => (string)$result['correlationId']],
-		];
-	}//end invoice()
+		return null;
+	}//end invoiceUnavailable()
 
 	/**
 	 * A contract by id, or null when absent. Loads; the caller authorises.
