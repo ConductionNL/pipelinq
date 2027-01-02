@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
+use OCA\Pipelinq\Service\Consent\DeceasedContactCheck;
 use OCA\Pipelinq\Service\Consent\SegmentConsentRun;
 use OCA\Pipelinq\Service\Consent\SendPermitRequest;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
@@ -139,6 +140,13 @@ class ComplianceService implements ComplianceServiceInterface {
 	public const REASON_SUPPRESSED = 'suppressed_dunning';
 
 	/**
+	 * The gate refused because the BRP reported the contact deceased.
+	 *
+	 * @var string
+	 */
+	public const REASON_DECEASED = 'deceased';
+
+	/**
 	 * Lawful-basis values that are recorded on a ConsentRecord but do
 	 * NOT permit a marketing send. The list is consulted explicitly so
 	 * an audit-log line surfaces every blocked "imported" send.
@@ -157,6 +165,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @param SegmentSignalService $signals Derived signals, for the dunning state.
 	 * @param IntegriqMarketingConsent $integriq The consent question after the cutover.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param DeceasedContactCheck|null $deceased Refuses every send to a deceased contact; null skips it.
 	 *
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
 	 */
@@ -168,6 +177,7 @@ class ComplianceService implements ComplianceServiceInterface {
 		private SegmentSignalService $signals,
 		private IntegriqMarketingConsent $integriq,
 		private readonly RegisterResolverServiceInterface $registerResolver,
+		private readonly ?DeceasedContactCheck $deceased = null,
 	) {
 	}//end __construct()
 
@@ -187,11 +197,17 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @param string|null $listId The list, when the send is list-scoped.
 	 *
 	 * @return array{allowed: bool, reason: string} `reason` is empty when allowed,
-	 *         otherwise `no_consent` or `suppressed_dunning`.
+	 *         otherwise `deceased`, `no_consent` or `suppressed_dunning`.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-promotional-send-skips-a-customer-in-dunning
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
 	 */
 	public function permitsSend(string $contactId, string $channel, string $intent = self::INTENT_PROMOTIONAL, ?string $listId = null): array {
+		// No intent reaches a person the BRP reported deceased, not even a service message.
+		if ($this->deceased?->isDeceased(contactId: $contactId) === true) {
+			return ['allowed' => false, 'reason' => self::REASON_DECEASED];
+		}
+
 		$request = new SendPermitRequest(contactId: $contactId, channel: $channel, intent: $intent, listId: $listId);
 		if ($this->integriq->isActive() === true) {
 			return $this->permitsSendViaIntegriq(request: $request);

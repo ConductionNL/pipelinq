@@ -22,7 +22,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\Pipelinq\Listener\BrpMutationWebhookListener;
+use DateTimeImmutable;
 use OCA\Pipelinq\Service\BrpCacheService;
+use OCA\Pipelinq\Service\BrpDeathRecorder;
 use OCA\Pipelinq\Service\BsnAuditService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -162,4 +164,87 @@ class BrpMutationWebhookListenerTest extends TestCase {
 		$out = $this->listener->handle($body, $sig);
 		self::assertSame(BrpMutationWebhookListener::RESULT_BAD_REQUEST, $out['result']);
 	}//end testMissingBsnReturnsBadRequest()
+	/**
+	 * A listener with a death recorder and the given secret configured.
+	 *
+	 * @param string           $secret   The webhook secret.
+	 * @param BrpDeathRecorder $recorder The death recorder.
+	 *
+	 * @return BrpMutationWebhookListener
+	 */
+	private function listenerWithRecorder(string $secret, BrpDeathRecorder $recorder): BrpMutationWebhookListener {
+		$this->appConfig
+			->method('getValueString')
+			->willReturnCallback(static function (string $app, string $key, string $default = '') use ($secret) {
+				return $key === 'brp.webhook_secret' ? $secret : $default;
+			});
+
+		return new BrpMutationWebhookListener($this->appConfig, $this->cache, $this->audit, $this->logger, $recorder);
+	}//end listenerWithRecorder()
+
+	/**
+	 * A reported death is recorded for the BSN with its date (REQ-BSN-008-03).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	public function testReportedDeathIsRecordedWithItsDate(): void {
+		$recorder = $this->createMock(BrpDeathRecorder::class);
+		$recorder->expects(self::once())
+			->method('record')
+			->with('123456782', self::callback(static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2026-12-01'))
+			->willReturn(1);
+		$listener = $this->listenerWithRecorder(secret: 'death-secret', recorder: $recorder);
+
+		$body = '{"burgerservicenummer":"123456782","overlijden":{"datum":{"datum":"2026-12-01"}}}';
+		$out = $listener->handle($body, hash_hmac('sha256', $body, 'death-secret'));
+		self::assertSame(BrpMutationWebhookListener::RESULT_OK, $out['result']);
+	}//end testReportedDeathIsRecordedWithItsDate()
+
+	/**
+	 * The flat datumOverlijden field is read as well.
+	 *
+	 * @return void
+	 */
+	public function testFlatDeathDateIsRead(): void {
+		$recorder = $this->createMock(BrpDeathRecorder::class);
+		$recorder->expects(self::once())
+			->method('record')
+			->with('123456782', self::callback(static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2025-02-28'));
+		$listener = $this->listenerWithRecorder(secret: 'flat-secret', recorder: $recorder);
+
+		$body = '{"bsn":"123456782","datumOverlijden":"2025-02-28"}';
+		$listener->handle($body, hash_hmac('sha256', $body, 'flat-secret'));
+	}//end testFlatDeathDateIsRead()
+
+	/**
+	 * A mutation without a death, or with a date that does not exist, records nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoOrInvalidDeathDateRecordsNothing(): void {
+		$recorder = $this->createMock(BrpDeathRecorder::class);
+		$recorder->expects(self::never())->method('record');
+		$listener = $this->listenerWithRecorder(secret: 'none-secret', recorder: $recorder);
+
+		foreach (['{"bsn":"123456782"}', '{"bsn":"123456782","datumOverlijden":"2025-02-30"}', '{"bsn":"123456782","datumOverlijden":"gisteren"}'] as $body) {
+			$out = $listener->handle($body, hash_hmac('sha256', $body, 'none-secret'));
+			self::assertSame(BrpMutationWebhookListener::RESULT_OK, $out['result']);
+		}
+	}//end testNoOrInvalidDeathDateRecordsNothing()
+
+	/**
+	 * A bad signature records no death.
+	 *
+	 * @return void
+	 */
+	public function testBadSignatureRecordsNoDeath(): void {
+		$recorder = $this->createMock(BrpDeathRecorder::class);
+		$recorder->expects(self::never())->method('record');
+		$listener = $this->listenerWithRecorder(secret: 'sig-secret', recorder: $recorder);
+
+		$out = $listener->handle('{"bsn":"123456782","datumOverlijden":"2026-12-01"}', 'deadbeef');
+		self::assertSame(BrpMutationWebhookListener::RESULT_FORBIDDEN, $out['result']);
+	}//end testBadSignatureRecordsNoDeath()
 }//end class
