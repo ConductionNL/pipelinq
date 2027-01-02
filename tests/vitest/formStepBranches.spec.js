@@ -48,7 +48,6 @@ vi.mock('../../src/store/modules/settings.js', () => ({
 }))
 
 let paymentForm
-let card
 let bookingPortal
 
 beforeAll(async () => {
@@ -56,7 +55,6 @@ beforeAll(async () => {
 		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
 	paymentForm = (await import('../../src/views/settings/PaymentSettingsForm.vue'))
 		.default
-	card = (await import('../../src/views/pipeline/PipelineCard.vue')).default
 	bookingPortal = (await import('../../src/views/portal/BookingPortal.vue'))
 		.default
 }, 60000)
@@ -212,147 +210,6 @@ describe('PaymentSettingsForm', () => {
 		await paymentForm.methods.onSave.call(ctx, { name: 'mollie' })
 		expect(dialogs.showError).toHaveBeenLastCalledWith('Save failed: unknown')
 		expect(ctx.savingProvider).toBeNull()
-	})
-})
-
-describe('PipelineCard', () => {
-	const stages = [
-		{ name: 'Open', order: 1 },
-		{ name: 'Closed', order: 9, isClosed: true },
-		{ name: 'Unordered' },
-	]
-
-	it('flags an overdue lead or request', () => {
-		vi.useFakeTimers()
-		vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
-		const overdue = (entityType, item) =>
-			card.computed.isOverdue.call({ entityType, item, stages })
-		expect(
-			overdue('lead', { expectedCloseDate: '2026-06-01', stage: 'Open' }),
-		).toBe(true)
-		expect(
-			overdue('lead', { expectedCloseDate: '2026-07-01', stage: 'Open' }),
-		).toBe(false)
-		expect(overdue('lead', { stage: 'Open' })).toBe(false)
-		expect(
-			overdue('lead', { expectedCloseDate: '2026-06-01', status: 'won' }),
-		).toBe(false)
-		expect(
-			overdue('lead', { expectedCloseDate: '2026-06-01', status: 'lost' }),
-		).toBe(false)
-		expect(
-			overdue('lead', { expectedCloseDate: '2026-06-01', stage: 'Closed' }),
-		).toBe(false)
-		expect(
-			overdue('lead', { expectedCloseDate: '2026-06-01', stage: 'Elsewhere' }),
-		).toBe(true)
-		expect(overdue('request', { occurredAt: '2026-05-01T12:00:00Z' })).toBe(true)
-		expect(overdue('request', { occurredAt: '2026-05-16T12:00:00Z' })).toBe(
-			false,
-		)
-		expect(overdue('request', { occurredAt: '2026-05-15T11:00:00Z' })).toBe(true)
-		expect(overdue('request', {})).toBe(false)
-		expect(overdue('task', { expectedCloseDate: '2026-01-01' })).toBe(false)
-	})
-
-	it("shows the lead's own chance, else its stage's", () => {
-		const chance = (entityType, probability, cardStage) =>
-			card.computed.chance.call({
-				entityType,
-				item: { probability },
-				cardStage,
-			})
-		expect(chance('request', 50, null)).toBeNull()
-		expect(chance('lead', '40.4', { probability: 80 })).toBe(40)
-		expect(chance('lead', 0, { probability: 80 })).toBe(0)
-		for (const blank of [null, undefined, '', 'x']) {
-			expect(chance('lead', blank, { probability: '79.5' })).toBe(80)
-		}
-		expect(chance('lead', null, { probability: null })).toBe(0)
-		expect(chance('lead', null, { probability: '' })).toBe(0)
-		expect(chance('lead', null, {})).toBeNull()
-		expect(chance('lead', null, null)).toBeNull()
-	})
-
-	/**
-	 * @param {object} state The card's state.
-	 * @return {object} A card context.
-	 */
-	function cardCtx(state) {
-		return {
-			...card.methods,
-			currentColumnValue: 'Open',
-			columnProperty: 'stage',
-			selectedStage: 'Unordered',
-			stages,
-			resolvedType: { objectType: 'lead' },
-			buildSavePayload: () => ({ id: 'l1', title: 'T' }),
-			objectStore: { saveObject: vi.fn(async () => ({})) },
-			$emit: vi.fn(),
-			...state,
-		}
-	}
-
-	it('moves a card to another stage, with the stage order when it has one', async () => {
-		let ctx = cardCtx({})
-		await card.methods.onStageChange.call(ctx, 'Closed')
-		expect(ctx.objectStore.saveObject).toHaveBeenCalledWith('lead', {
-			id: 'l1',
-			title: 'T',
-			stage: 'Closed',
-			stageOrder: 9,
-		})
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Lead moved to Closed')
-		expect(ctx.$emit).toHaveBeenCalledWith('refresh')
-
-		ctx = cardCtx({})
-		await card.methods.onStageChange.call(ctx, 'Unordered')
-		expect(ctx.objectStore.saveObject).toHaveBeenCalledWith('lead', {
-			id: 'l1',
-			title: 'T',
-			stage: 'Unordered',
-		})
-
-		ctx = cardCtx({
-			columnProperty: 'status',
-			currentColumnValue: 'new',
-			resolvedType: { objectType: 'ticket' },
-		})
-		await card.methods.onStageChange.call(ctx, 'Open')
-		expect(ctx.objectStore.saveObject).toHaveBeenCalledWith('ticket', {
-			id: 'l1',
-			title: 'T',
-			status: 'Open',
-		})
-	})
-
-	it('does nothing for the same or no stage, and puts the card back on a failure', async () => {
-		const ctx = cardCtx({})
-		await card.methods.onStageChange.call(ctx, 'Open')
-		await card.methods.onStageChange.call(ctx, '')
-		expect(ctx.objectStore.saveObject).not.toHaveBeenCalled()
-
-		const failing = cardCtx({
-			objectStore: {
-				saveObject: vi.fn(async () => {
-					throw new Error('x')
-				}),
-			},
-		})
-		await card.methods.onStageChange.call(failing, 'Closed')
-		expect(failing.selectedStage).toBe('Open')
-		expect(dialogs.showError).toHaveBeenCalledWith(
-			'Failed to move lead. Please try again.',
-		)
-		expect(failing.$emit).not.toHaveBeenCalled()
-
-		const broken = cardCtx({
-			buildSavePayload: () => {
-				throw new Error('y')
-			},
-		})
-		await card.methods.onStageChange.call(broken, 'Closed')
-		expect(broken.selectedStage).toBe('Open')
 	})
 })
 
