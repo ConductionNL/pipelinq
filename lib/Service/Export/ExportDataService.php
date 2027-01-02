@@ -558,23 +558,40 @@ class ExportDataService extends AbstractExportService {
 	public function addTombstoneMarker(array $rows): array {
 		$marked = [];
 		foreach ($rows as $row) {
-			$deleted = false;
-			foreach (['_deleted', 'deleted', 'deletedAt', 'deleted_at'] as $field) {
-				if (array_key_exists($field, $row) === true) {
-					$value = $row[$field];
-					if ($value === true || ($value !== null && $value !== false && $value !== '')) {
-						$deleted = true;
-						break;
-					}
-				}
-			}
-
-			$row['_deleted'] = $deleted;
+			$row['_deleted'] = $this->isTombstoned(row: $row);
 			$marked[] = $row;
 		}
 
 		return $marked;
 	}//end addTombstoneMarker()
+
+	/**
+	 * Whether a row carries a non-empty soft-delete field.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return bool
+	 */
+	private function isTombstoned(array $row): bool {
+		foreach (['_deleted', 'deleted', 'deletedAt', 'deleted_at'] as $field) {
+			if (array_key_exists($field, $row) === true && $this->isDeletionValue(value: $row[$field]) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isTombstoned()
+
+	/**
+	 * Whether a soft-delete field's value marks the row deleted: anything but null, false or ''.
+	 *
+	 * @param mixed $value The field's value.
+	 *
+	 * @return bool
+	 */
+	private function isDeletionValue(mixed $value): bool {
+		return $value === true || ($value !== null && $value !== false && $value !== '');
+	}//end isDeletionValue()
 
 	/**
 	 * The maximum value of the watermark column across the rows.
