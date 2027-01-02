@@ -40,14 +40,9 @@ interface EntityActivityServiceInterface {
 	/**
 	 * Build the activity feed for an entity.
 	 *
-	 * @param string $entityType The entity type
-	 *                           (`client|contact|lead|request`).
-	 * @param string $entityId The OR object UUID.
-	 * @param string $type The activity filter
-	 *                     (`all|notes|contactmomenten`).
-	 * @param int $page 1-based page number.
-	 * @param int $limit Page size; clamped to
-	 *                   `[1, MAX_LIMIT]`.
+	 * @param array{entityType: string, entityId: string, type: string} $entity The entity type
+	 *        (`client|contact|lead|request`), the OR object UUID and the activity filter (`all|notes|contactmomenten`).
+	 * @param array{page: int, limit: int} $paging The 1-based page number and the page size, clamped to `[1, MAX_LIMIT]`.
 	 *
 	 * @return array{total:int,page:int,pages:int,results:array<int,array<string,mixed>>}
 	 *
@@ -55,13 +50,7 @@ interface EntityActivityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-entity-notes/tasks.md#task-2
 	 */
-	public function getActivity(
-		string $entityType,
-		string $entityId,
-		string $type,
-		int $page,
-		int $limit,
-	): array;
+	public function getActivity(array $entity, array $paging): array;
 
 	/**
 	 * Whether an entity type is one the endpoint may expose.

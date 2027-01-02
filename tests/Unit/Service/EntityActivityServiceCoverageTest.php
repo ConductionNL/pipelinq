@@ -56,7 +56,7 @@ class EntityActivityServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotesWithoutSchemaAreEmpty(): void {
-		$result = $this->service(['register' => 'reg'], [])->getActivity('lead', 'l1', 'notes', 1, 10);
+		$result = $this->service(['register' => 'reg'], [])->getActivity(['entityType' => 'lead', 'entityId' => 'l1', 'type' => 'notes'], ['page' => 1, 'limit' => 10]);
 		self::assertSame(['total' => 0, 'page' => 1, 'pages' => 1, 'results' => []], $result);
 	}//end testNotesWithoutSchemaAreEmpty()
 
@@ -71,7 +71,7 @@ class EntityActivityServiceCoverageTest extends TestCase {
 		$plain->title = 'Gebeld';
 		$plain->occurredAt = '2026-12-01T10:00:00Z';
 
-		$result = $this->service(['register' => 'reg'], ['not-a-row', 42, $plain])->getActivity('client', 'c1', 'contactmomenten', 1, 10);
+		$result = $this->service(['register' => 'reg'], ['not-a-row', 42, $plain])->getActivity(['entityType' => 'client', 'entityId' => 'c1', 'type' => 'contactmomenten'], ['page' => 1, 'limit' => 10]);
 
 		self::assertSame(1, $result['total']);
 		self::assertSame('cm-1', $result['results'][0]['id']);
@@ -95,6 +95,6 @@ class EntityActivityServiceCoverageTest extends TestCase {
 		$objects->expects($this->once())->method('find')->willReturn($entity);
 
 		$service = new EntityActivityService($appConfig, $this->createMock(LoggerInterface::class), $this->createMock(TicketService::class), $objects);
-		self::assertSame(0, $service->getActivity('lead', 'l1', 'notes', 1, 10)['total']);
+		self::assertSame(0, $service->getActivity(['entityType' => 'lead', 'entityId' => 'l1', 'type' => 'notes'], ['page' => 1, 'limit' => 10])['total']);
 	}//end testNotesThatAreNotAListAreEmpty()
 }//end class

@@ -131,11 +131,8 @@ class EntityActivityController extends Controller {
 
 		try {
 			$result = $this->service->getActivity(
-				entityType: $entityType,
-				entityId: $entityId,
-				type: $type,
-				page: $page,
-				limit: $limit
+				entity: ['entityType' => $entityType, 'entityId' => $entityId, 'type' => $type],
+				paging: ['page' => $page, 'limit' => $limit]
 			);
 			return new JSONResponse($result);
 		} catch (\InvalidArgumentException $e) {
