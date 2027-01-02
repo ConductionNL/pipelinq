@@ -37,26 +37,35 @@ final class VcardWrite {
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $mintKey;
+	public private(set) ?string $mintKey = null;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $properties  The vCard properties.
 	 * @param string|null          $existingUid The linked card UID, if any.
-	 * @param string|null          $mintKey     The object id a fresh UID is derived from when the linked card is gone; null or empty keeps the UID.
 	 */
 	public function __construct(
 		public readonly array $properties,
 		public readonly ?string $existingUid,
-		?string $mintKey=null,
 	) {
-		if ($mintKey === '') {
-			$mintKey = null;
+	}//end __construct()
+
+	/**
+	 * The same write, minting a fresh UID from this object id when the linked card is gone.
+	 *
+	 * @param string $objectId The Pipelinq object id; empty keeps the UID.
+	 *
+	 * @return self The write with the key set.
+	 */
+	public function withMintKey(string $objectId): self {
+		$copy = clone $this;
+		if ($objectId !== '') {
+			$copy->mintKey = $objectId;
 		}
 
-		$this->mintKey = $mintKey;
-	}//end __construct()
+		return $copy;
+	}//end withMintKey()
 
 	/**
 	 * The UID of the replacement for a linked card that is gone.

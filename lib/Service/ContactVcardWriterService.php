@@ -74,7 +74,8 @@ class ContactVcardWriterService {
 	 */
 	public function writeToAddressBook(array $properties, array $objData, string $objectType): ?string {
 		$existingUid = $objData['contactsUid'] ?? null;
-		$write = new VcardWrite(properties: $properties, existingUid: $existingUid, mintKey: (string)($objData['id'] ?? $objData['@self']['id'] ?? ''));
+		$objectId = (string)($objData['id'] ?? $objData['@self']['id'] ?? '');
+		$write = (new VcardWrite(properties: $properties, existingUid: $existingUid))->withMintKey(objectId: $objectId);
 		$target = $this->writableTarget(write: $write, noBooksMessage: 'Pipelinq: No addressbooks available for sync');
 		if ($target === null) {
 			return null;
