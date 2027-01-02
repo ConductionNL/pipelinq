@@ -542,6 +542,19 @@ class SocialPostService implements SocialPostServiceInterface {
 			return ['error' => $refusal];
 		}
 
+		return $this->republished(publication: $publication);
+	}//end retryPublication()
+
+	/**
+	 * Publish a failed publication's post to its account again and settle the post.
+	 *
+	 * @param array<string, mixed> $publication The failed publication.
+	 *
+	 * @return array<string, mixed> The publication, or an error when it has no post.
+	 *
+	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
+	 */
+	private function republished(array $publication): array {
 		$postId = (string)($publication['postId'] ?? '');
 		$post = $this->getPost(postId: $postId);
 		if ($post === null) {
@@ -552,7 +565,7 @@ class SocialPostService implements SocialPostServiceInterface {
 		$this->settle(postId: $postId, post: $post);
 
 		return ['publication' => ($row ?? $publication)];
-	}//end retryPublication()
+	}//end republished()
 
 	/**
 	 * Why a publication may not be retried by this user, or null when it may.

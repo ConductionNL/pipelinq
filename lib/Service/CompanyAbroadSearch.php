@@ -122,11 +122,25 @@ class CompanyAbroadSearch implements CompanyAbroadSearchInterface {
 			return $viaLeaf;
 		}
 
+		$body = $this->fetchRegister(name: $name, jurisdiction: $jurisdiction);
+
+		return $this->companiesOf(body: $body);
+	}//end rows()
+
+	/**
+	 * Ask the open register API over HTTP; a failure is logged and reads as no answer.
+	 *
+	 * @param string $name         The name to search.
+	 * @param string $jurisdiction The jurisdiction code.
+	 *
+	 * @return array<string, mixed> The decoded answer; empty when the register did not answer.
+	 */
+	private function fetchRegister(string $name, string $jurisdiction): array {
 		$url = $this->apiBase() . '/companies/search?' . http_build_query(
 			data: ['q' => $name, 'jurisdiction_code' => $jurisdiction, 'per_page' => (string)self::LIMIT, 'order' => 'score']
 		);
 		try {
-			$body = (new CompanyRegistryHttp(clientService: $this->clientService))->getJson(url: $url);
+			return (new CompanyRegistryHttp(clientService: $this->clientService))->getJson(url: $url);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: the company register abroad could not be searched',
@@ -134,7 +148,16 @@ class CompanyAbroadSearch implements CompanyAbroadSearchInterface {
 			);
 			return [];
 		}
+	}//end fetchRegister()
 
+	/**
+	 * The company objects of a register answer.
+	 *
+	 * @param array<string, mixed> $body The decoded answer.
+	 *
+	 * @return array<int, array<string, mixed>> The companies.
+	 */
+	private function companiesOf(array $body): array {
 		$companies = [];
 		foreach ((array)($body['results']['companies'] ?? []) as $entry) {
 			if (is_array($entry) === true && is_array($entry['company'] ?? null) === true) {
@@ -143,7 +166,7 @@ class CompanyAbroadSearch implements CompanyAbroadSearchInterface {
 		}
 
 		return $companies;
-	}//end rows()
+	}//end companiesOf()
 
 	/**
 	 * One company as a new organisation needs it, or null without a name or number.

@@ -153,16 +153,30 @@ class QuoteService {
 	 */
 	public function recipient(?array $contact, ?array $client): ?array {
 		foreach (['contact' => $contact, 'client' => $client] as $source => $party) {
-			$email = trim((string) ($party['email'] ?? ''));
-			if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-				continue;
+			$email = self::validEmailOf(party: $party);
+			if ($email !== null) {
+				return ['email' => $email, 'name' => self::nameOf(party: (array) $party), 'source' => $source];
 			}
-
-			return ['email' => $email, 'name' => self::nameOf(party: (array) $party), 'source' => $source];
 		}
 
 		return null;
 	}//end recipient()
+
+	/**
+	 * A party's email address when it is a valid one, else null.
+	 *
+	 * @param array<string, mixed>|null $party The contact or client.
+	 *
+	 * @return string|null The trimmed address.
+	 */
+	private static function validEmailOf(?array $party): ?string {
+		$email = trim((string) ($party['email'] ?? ''));
+		if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			return null;
+		}
+
+		return $email;
+	}//end validEmailOf()
 
 	/**
 	 * A line's net amount in cents precision.

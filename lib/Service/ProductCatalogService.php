@@ -643,7 +643,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 			return ['product' => $direct[0], 'variantIndex' => null];
 		}
 
-		return $this->variantMatch(products: $products, barcode: $barcode);
+		return $this->firstVariantMatch(products: $products, barcode: $barcode);
 	}//end matchProductByBarcode()
 
 	/**
@@ -677,18 +677,36 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
-	private function variantMatch(array $products, string $barcode): ?array {
+	private function firstVariantMatch(array $products, string $barcode): ?array {
 		foreach ($products as $product) {
-			$variantIndex = $this->matchActiveVariantIndex(product: $product, barcode: $barcode);
-			if ($variantIndex !== null) {
-				$variant = ((array)($product['variants'] ?? []))[$variantIndex];
-				$product['matchedVariantSku'] = (string)($variant['sku'] ?? '');
-				$product['matchedVariantIndex'] = $variantIndex;
-				return ['product' => $product, 'variantIndex' => $variantIndex];
+			$match = $this->variantMatch(product: $product, barcode: $barcode);
+			if ($match !== null) {
+				return $match;
 			}
 		}
 
 		return null;
+	}//end firstVariantMatch()
+
+	/**
+	 * The match for a product whose active variant carries the barcode, with
+	 * the variant's sku and index stamped on the product; null when none does.
+	 *
+	 * @param array<string, mixed> $product The product to scan.
+	 * @param string               $barcode The (already validated) barcode.
+	 *
+	 * @return array{product: array<string, mixed>, variantIndex: int}|null
+	 */
+	private function variantMatch(array $product, string $barcode): ?array {
+		$variantIndex = $this->matchActiveVariantIndex(product: $product, barcode: $barcode);
+		if ($variantIndex === null) {
+			return null;
+		}
+
+		$variant = ((array)($product['variants'] ?? []))[$variantIndex];
+		$product['matchedVariantSku'] = (string)($variant['sku'] ?? '');
+		$product['matchedVariantIndex'] = $variantIndex;
+		return ['product' => $product, 'variantIndex' => $variantIndex];
 	}//end variantMatch()
 
 	/**

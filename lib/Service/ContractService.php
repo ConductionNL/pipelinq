@@ -293,15 +293,7 @@ class ContractService implements ContractServiceInterface {
 	 */
 	#[Override]
 	public function buildSuccessorDraft(array $predecessor): array {
-		$successorStart = '';
-		$endDate = (string)($predecessor['endDate'] ?? '');
-		if ($endDate !== '') {
-			$timestamp = strtotime($endDate . ' +1 day');
-			if ($timestamp !== false) {
-				$successorStart = date('Y-m-d', $timestamp);
-			}
-		}
-
+		$successorStart = $this->dayAfter(date: (string)($predecessor['endDate'] ?? ''));
 		$valuePerInterval = (float)($predecessor['valuePerInterval'] ?? 0);
 
 		return [
@@ -322,6 +314,26 @@ class ContractService implements ContractServiceInterface {
 			'noticeReminderSent' => false,
 		];
 	}//end buildSuccessorDraft()
+
+	/**
+	 * The day after a date.
+	 *
+	 * @param string $date The date (Y-m-d).
+	 *
+	 * @return string The next day (Y-m-d), or '' when the date is empty or unreadable.
+	 */
+	private function dayAfter(string $date): string {
+		if ($date === '') {
+			return '';
+		}
+
+		$timestamp = strtotime($date . ' +1 day');
+		if ($timestamp === false) {
+			return '';
+		}
+
+		return date('Y-m-d', $timestamp);
+	}//end dayAfter()
 
 	/**
 	 * Resolve the configured register and contract-schema IDs.

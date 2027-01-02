@@ -327,29 +327,14 @@ class LeadService {
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	private function applyLeadUpdate(string $id, array $changes, array $config): array {
-		$objectService = $this->getObjectService();
-		$lead = $this->records()->stored(
-			find: static fn (): mixed => $objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
-			),
-			subject: 'lead'
-		);
+		$lead = $this->storedLead(id: $id, config: $config);
 		if (isset($lead['error']) === true) {
 			return $lead;
 		}
 
-		$changes = $this->withStageStamp(lead: $lead, changes: $changes);
-
-		$saved = $this->records()->saved(
-			save: static fn (): mixed => $objectService->saveObject(
-				object: array_merge($lead, $changes),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']),
-					uuid: $id
-				)
-			),
-			operation: 'update lead'
+		$saved = $this->saveMergedLead(
+			lead: array_merge($lead, $this->withStageStamp(lead: $lead, changes: $changes)),
+			target: ['uuid' => $id, 'register' => $config['register'], 'schema' => $config['schema']]
 		);
 		if (isset($saved['error']) === true) {
 			return $saved;
@@ -357,6 +342,49 @@ class LeadService {
 
 		return ['lead' => $saved];
 	}//end applyLeadUpdate()
+
+	/**
+	 * Read the stored lead.
+	 *
+	 * @param string               $id     The lead uuid.
+	 * @param array<string, mixed> $config The resolved register and schema.
+	 *
+	 * @return array<string, mixed> The lead, or an MCP error envelope.
+	 */
+	private function storedLead(string $id, array $config): array {
+		$objectService = $this->getObjectService();
+
+		return $this->records()->stored(
+			find: static fn (): mixed => $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
+			),
+			subject: 'lead'
+		);
+	}//end storedLead()
+
+	/**
+	 * Save the lead with its changes merged in.
+	 *
+	 * @param array<string, mixed> $lead   The stored lead with the changes, stage stamp included, merged in.
+	 * @param array<string, mixed> $target The lead uuid and the resolved register and schema.
+	 *
+	 * @return array<string, mixed> The saved lead, or an MCP error envelope.
+	 */
+	private function saveMergedLead(array $lead, array $target): array {
+		$objectService = $this->getObjectService();
+
+		return $this->records()->saved(
+			save: static fn (): mixed => $objectService->saveObject(
+				object: $lead,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
+					uuid: $target['uuid']
+				)
+			),
+			operation: 'update lead'
+		);
+	}//end saveMergedLead()
 
 	/**
 	 * Stamp `stageEnteredAt` when the update moves the lead to another stage.

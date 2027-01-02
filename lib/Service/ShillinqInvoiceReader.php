@@ -158,15 +158,7 @@ class ShillinqInvoiceReader {
 		}
 
 		try {
-			$schema = $this->invoiceSchema();
-			if ($schema === null) {
-				return false;
-			}
-
-			return $this->mayRead(
-				handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
-				schema: $schema
-			);
+			return $this->grantedOnInvoiceSchema();
 		} catch (Throwable $e) {
 			$this->logger->warning(self::READ_RIGHT_UNCHECKED, ['exception' => $e->getMessage()]);
 			return false;
@@ -174,9 +166,28 @@ class ShillinqInvoiceReader {
 	}//end callerMayRead()
 
 	/**
+	 * Whether OpenRegister grants the caller read on the invoice schema; false when the register holds none.
+	 *
+	 * @return bool True when the right is granted.
+	 *
+	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+	 */
+	private function grantedOnInvoiceSchema(): bool {
+		$schema = $this->invoiceSchema();
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->mayRead(
+			handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
+			schema: $schema
+		);
+	}//end grantedOnInvoiceSchema()
+
+	/**
 	 * The invoice schema of the Shillinq register, or null when the register
 	 * holds none or cannot be read. A failed read logs the same warning as
-	 * callerMayRead(), its only caller, so one failure logs once.
+	 * callerMayRead(), so one failure logs once.
 	 *
 	 * @return mixed The schema entity.
 	 */

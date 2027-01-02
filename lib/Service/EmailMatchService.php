@@ -531,24 +531,34 @@ class EmailMatchService implements EmailMatchServiceInterface {
 
 		foreach ($messages as $msg) {
 			$scanned++;
-			try {
-				$linked += $this->matchAndLinkMessage(
-					message: new MailMessageKey(mailAccountId: $accountId, mailMessageId: $msg['id']),
-					userId: $userId
-				);
-				if ($msg['id'] > $maxId) {
-					$maxId = $msg['id'];
-				}
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq: email match per-message failure',
-					['messageId' => $msg['id']]
-				);
+			$count = $this->scanOne(key: new MailMessageKey(mailAccountId: $accountId, mailMessageId: $msg['id']), userId: $userId);
+			if ($count === null) {
+				continue;
 			}
+
+			$linked += $count;
+			$maxId   = max($maxId, $msg['id']);
 		}
 
 		return ['linked' => $linked, 'scanned' => $scanned, 'maxId' => $maxId];
 	}//end scanMessages()
+
+	/**
+	 * Match and link one message; a failure is logged and leaves the message out of the scan's progress.
+	 *
+	 * @param MailMessageKey $key    The message.
+	 * @param string         $userId The owning user.
+	 *
+	 * @return int|null The number of links made, or null when the message failed.
+	 */
+	private function scanOne(MailMessageKey $key, string $userId): ?int {
+		try {
+			return $this->matchAndLinkMessage(message: $key, userId: $userId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: email match per-message failure', ['messageId' => $key->mailMessageId]);
+			return null;
+		}
+	}//end scanOne()
 
 	/**
 	 * Read the matching settings for a user.

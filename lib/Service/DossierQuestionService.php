@@ -162,16 +162,11 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 		$snapshot = $this->snapshot(collectionId: $collectionId, collection: $dossier['collection']);
 		$saved = $this->tickets->save(
 			schemaKey: self::TICKET,
-			data: [
-				'ticketType' => TicketService::TYPE_REQUEST,
+			data: $this->questionTicket(text: [
+				'subject' => $subjectRef,
 				'title' => $this->subjectLine(title: $title, snapshot: $snapshot),
-				'description' => $question,
-				'channel' => self::CHANNEL_PORTAL,
-				'status' => 'new',
-				'occurredAt' => $this->time->getDateTime()->format(DATE_ATOM),
-				'portalSubject' => $subjectRef,
-				'subjectReference' => $snapshot,
-			],
+				'question' => $question,
+			], snapshot: $snapshot),
 			// The question belongs to the organisation that holds the dossier,
 			// which is the portal's: Mijn vragen reads within that organisation.
 			organisation: $dossier['organisation']
@@ -182,6 +177,27 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 			'status' => (string)($saved['status'] ?? 'new'),
 		];
 	}//end ask()
+
+	/**
+	 * The ticket a resident's question is saved as.
+	 *
+	 * @param array<string, string> $text     The dossier subject reference, the ticket title and the question.
+	 * @param array<string, mixed>  $snapshot The dossier snapshot.
+	 *
+	 * @return array<string, mixed> The ticket data.
+	 */
+	private function questionTicket(array $text, array $snapshot): array {
+		return [
+			'ticketType' => TicketService::TYPE_REQUEST,
+			'title' => $text['title'],
+			'description' => $text['question'],
+			'channel' => self::CHANNEL_PORTAL,
+			'status' => 'new',
+			'occurredAt' => $this->time->getDateTime()->format(DATE_ATOM),
+			'portalSubject' => $text['subject'],
+			'subjectReference' => $snapshot,
+		];
+	}//end questionTicket()
 
 	/**
 	 * The subject line of a question: the resident's own, else the dossier title.
