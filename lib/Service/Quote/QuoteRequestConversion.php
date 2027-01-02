@@ -106,34 +106,50 @@ class QuoteRequestConversion {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public static function requestFrom(string $quoteId, array $quote, array $lines): array {
-		$title  = trim((string) ($quote['title'] ?? ''));
-		$number = trim((string) ($quote['number'] ?? ''));
-
-		$heading = $title;
-		if ($heading === '') {
-			$heading = 'Quote';
-		}
-
-		if ($number !== '') {
-			$heading .= ' ('.$number.')';
-		}
-
+		$title   = trim((string) ($quote['title'] ?? ''));
 		$request = [
-			'title'       => $heading,
+			'title'       => self::heading(title: $title, number: trim((string) ($quote['number'] ?? ''))),
 			'description' => self::description(title: $title, lines: $lines, currency: (string) ($quote['currency'] ?? 'EUR')),
 			'status'      => 'new',
 			'priority'    => 'normal',
 			'quote'       => $quoteId,
 		];
+
+		return $request + self::references(quote: $quote);
+	}//end requestFrom()
+
+	/**
+	 * The request's title: the quote title (or 'Quote') and its number in brackets.
+	 *
+	 * @param string $title  The quote title, trimmed.
+	 * @param string $number The quote number, trimmed.
+	 *
+	 * @return string The heading.
+	 */
+	private static function heading(string $title, string $number): string {
+		$heading = ($title === '') ? 'Quote' : $title;
+
+		return ($number === '') ? $heading : ($heading.' ('.$number.')');
+	}//end heading()
+
+	/**
+	 * The client, contact and lead the quote names, as references.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return array<string, string> The references that are not empty, by field.
+	 */
+	private static function references(array $quote): array {
+		$found = [];
 		foreach (['client', 'contact', 'lead'] as $field) {
 			$value = self::reference(value: $quote[$field] ?? '');
 			if ($value !== '') {
-				$request[$field] = $value;
+				$found[$field] = $value;
 			}
 		}
 
-		return $request;
-	}//end requestFrom()
+		return $found;
+	}//end references()
 
 	/**
 	 * The request's description: the quote title and one row per line.
