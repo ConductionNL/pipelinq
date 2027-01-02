@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Service\PersonLookup;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\Bsn\BsnHash;
 
 /**
  * The query, the acting role, the request moment and the fetch of one lookup.
@@ -78,11 +78,11 @@ class LookupRun {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure static hashing utility.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of() is a pure static hashing utility.
 	 */
 	private function requestFields(string $actor): array {
 		return [
-			'bsnHash' => BsnValidationService::hash($this->query->rawBsn),
+			'bsnHash' => BsnHash::of($this->query->rawBsn),
 			'verzoekreden' => $this->query->reason->verzoekreden,
 			'purposeBinding' => $this->query->reason->purposeBinding,
 			'basis' => $this->query->basis,

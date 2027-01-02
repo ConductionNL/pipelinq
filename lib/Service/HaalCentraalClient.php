@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
+use OCA\Pipelinq\Service\Bsn\BsnMask;
 use OCP\App\IAppManager;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -107,7 +108,7 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-003-01
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnValidationService::mask is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnMask::of is a pure stateless helper.
 	 */
 	#[Override]
 	public function lookupPersoon(
@@ -115,7 +116,7 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 		string $bsn,
 		?string $requestIdContext = null,
 	): ?array {
-		$lookup = new BsnLookup(bsn: $bsn, maskedBsn: BsnValidationService::mask($bsn));
+		$lookup = new BsnLookup(bsn: $bsn, maskedBsn: BsnMask::of($bsn));
 
 		$viaOr = null;
 		if ($this->isConfigured() === true) {

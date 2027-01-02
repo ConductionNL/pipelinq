@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Service\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\Bsn\BsnHash;
 use Override;
 use RuntimeException;
 use SensitiveParameter;
@@ -54,13 +54,13 @@ trait BsnHashRows {
 	 *
 	 * @return mixed The findAll answer.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of is a pure stateless helper.
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function rowsForBsn(#[SensitiveParameter] string $rawBsn): mixed {
 		[$register, $schema] = $this->config();
-		$hash = BsnValidationService::hash($rawBsn);
+		$hash = BsnHash::of($rawBsn);
 		return $this->getObjectService()->findAll(
 			config: [
 				'filters' => [
