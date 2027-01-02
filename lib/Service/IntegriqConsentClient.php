@@ -32,7 +32,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\Consent\ConsentQuestion;
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -702,7 +702,7 @@ class IntegriqConsentClient {
 	 * @return string|null The class.
 	 */
 	private function eventClass(string $relative): ?string {
-		foreach (FleetAppId::classCandidates(canonical: 'integriq', relative: $relative) as $candidate) {
+		foreach (FleetAppServices::classCandidates(canonical: 'integriq', relative: $relative) as $candidate) {
 			if (class_exists($candidate) === true) {
 				return $candidate;
 			}

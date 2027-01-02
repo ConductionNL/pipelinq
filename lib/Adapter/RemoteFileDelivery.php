@@ -35,7 +35,7 @@ namespace OCA\Pipelinq\Adapter;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -200,7 +200,7 @@ class RemoteFileDelivery {
 	 * @throws RuntimeException When Integriq is not installed or has no such client.
 	 */
 	private function client(): object {
-		$client = FleetAppId::getService(container: $this->container, canonical: 'integriq', relative: self::CLIENT);
+		$client = FleetAppServices::getService(container: $this->container, canonical: 'integriq', relative: self::CLIENT);
 		if ($client === null || method_exists($client, 'deliver') === false) {
 			throw new RuntimeException('Integriq\'s remote-file client is not available, so no file can be written to an SFTP server.');
 		}

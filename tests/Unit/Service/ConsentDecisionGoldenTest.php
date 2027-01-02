@@ -76,7 +76,7 @@ if (class_exists('OCA\\Integriq\\Event\\ConsentDecisionGoldenNotAnEvent') === fa
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentSubject::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentWish::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ContactAddressLookup::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
