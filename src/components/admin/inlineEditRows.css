@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The in-place row form of the skills and agent profiles admin sections: a
- * labelled field and the Cancel / Save bar. Each section loads it as a scoped
+ * row layout, labelled field and the Cancel / Save bar. Each section loads it as a scoped
  * style before its own.
  */
 
@@ -22,4 +22,45 @@
 	display: flex;
 	gap: 4px;
 	justify-content: flex-end;
+}
+
+.skill-settings,
+.agent-settings {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.skill-item,
+.agent-item {
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	padding: 12px 16px;
+}
+
+.skill-item__display,
+.agent-item__display {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.skill-item__actions,
+.agent-item__actions {
+	display: flex;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+.skill-item__edit,
+.agent-item__edit {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.skill-add,
+.agent-add {
+	margin-top: 8px;
 }
