@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Controller\LoyaltyReportingController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Service\LoyaltyAccountService;
+use OCA\Pipelinq\Service\Loyalty\LoyaltyExpiryForecast;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
@@ -73,6 +73,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		bool $authenticated = true,
 		string $uid = 'programme-manager',
 		bool $privileged = true,
+		?LoyaltyExpiryForecast $forecast = null,
 	): LoyaltyReportingController {
 		$userSession = $this->createStub(IUserSession::class);
 		if ($authenticated === true) {
@@ -88,7 +89,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(
 				ObjectOwnerAccessPolicy::class,
 				['isPrivileged' => $privileged, 'mayAccess' => $privileged]
-			))
+			)),
+			($forecast ?? $this->createMock(LoyaltyExpiryForecast::class))
 		);
 	}//end buildController()
 
@@ -113,6 +115,31 @@ class LoyaltyReportingControllerTest extends TestCase {
 	}//end appConfig()
 
 	/**
+	 * Wire the REAL expiry forecast over the fake engine, seeded accounts and programme.
+	 *
+	 * @param array<int, array<string, mixed>> $accounts The seeded accounts.
+	 * @param array<string, mixed> $programme The seeded programme.
+	 *
+	 * @return LoyaltyExpiryForecast
+	 */
+	private function realForecast(array $accounts, array $programme): LoyaltyExpiryForecast {
+		$programmeService = $this->createStub(LoyaltyProgrammeService::class);
+		$programmeService->method('getProgramme')->willReturn($programme);
+
+		$templates = $this->createStub(ObjectServiceInterface::class);
+		$templates->method('searchObjectsBySlug')->willReturn([LoyaltyTemplateEngineFake::shippedTemplate()]);
+
+		return new LoyaltyExpiryForecast(
+			reader: new LoyaltyKpiReader(
+				objectService: $templates,
+				generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'prog-1', accounts: $accounts, entriesByType: []),
+				parameters: new ReportParameters()
+			),
+			programmes: $programmeService
+		);
+	}//end realForecast()
+
+	/**
 	 * Wire the REAL reporting service over seeded accounts and programme.
 	 *
 	 * The AggregationRunner is INJECTED (ADR-083/084) rather than pulled from
@@ -132,9 +159,6 @@ class LoyaltyReportingControllerTest extends TestCase {
 		?AggregationRunner $runner = null,
 		array $tierRules = [],
 	): LoyaltyReportingService {
-		$accountService = $this->createStub(LoyaltyAccountService::class);
-		$accountService->method('listAccountsForProgramme')->willReturn($accounts);
-
 		$programmeService = $this->createStub(LoyaltyProgrammeService::class);
 		$programmeService->method('getProgramme')->willReturn($programme);
 
@@ -143,7 +167,6 @@ class LoyaltyReportingControllerTest extends TestCase {
 
 		return new LoyaltyReportingService(
 			appConfig: $this->appConfig(),
-			accountService: $accountService,
 			ledgerService: $this->createMock(PointsLedgerService::class),
 			programmeService: $programmeService,
 			objectService: $this->createMock(ObjectServiceInterface::class),
@@ -340,11 +363,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTierDistributionCountsWithoutTheAggregationRunner(): void {
-		// The runner is injected now (ADR-083), so "unavailable" can no longer
-		// be modelled by a container that refuses to resolve it. It is modelled
-		// where the service actually observes it: getTierReport() falls back
-		// only when runAdhocByRef() RAISES, which is what an unreachable
-		// OpenRegister aggregation backend does.
+		// The runner is unreachable, and the tier report never needed it: the
+		// counts come from the engine's render of the loyalty template.
 		$runner = $this->createStub(AggregationRunner::class);
 		$runner->method('runAdhocByRef')
 			->willThrowException(new \RuntimeException('OpenRegister aggregation unavailable'));
@@ -370,6 +390,26 @@ class LoyaltyReportingControllerTest extends TestCase {
 
 		$this->assertSame(['gold' => 2, 'silver' => 1, 'unassigned' => 1], $byTier);
 	}//end testTierDistributionCountsWithoutTheAggregationRunner()
+
+	/**
+	 * When the engine cannot render (the loyalty template is not installed) each
+	 * report answers 503 with the reason, not an uncaught exception.
+	 *
+	 * @return void
+	 */
+	public function testAnEngineThatCannotRenderAnswersServiceUnavailable(): void {
+		$service = $this->createMock(LoyaltyReportingService::class);
+		$failure = new \RuntimeException('The report template loyalty is not installed');
+		$service->method('getKpis')->willThrowException($failure);
+		$service->method('getLiabilitySnapshot')->willThrowException($failure);
+		$service->method('getTierReport')->willThrowException($failure);
+		$controller = $this->buildController($service);
+
+		foreach ([$controller->kpis(programmeId: 'prog-1'), $controller->liability(programmeId: 'prog-1'), $controller->tierDistribution(programmeId: 'prog-1')] as $response) {
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+			$this->assertSame(['message' => 'The report template loyalty is not installed'], $response->getData());
+		}
+	}//end testAnEngineThatCannotRenderAnswersServiceUnavailable()
 
 	/**
 	 * The tier report names each tier after its rule and lists every tier of
@@ -468,7 +508,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$stale = (new \DateTimeImmutable('-24 months', new \DateTimeZone('UTC')))->format('c');
 		$recent = (new \DateTimeImmutable('-1 month', new \DateTimeZone('UTC')))->format('c');
 
-		$service = $this->realReportingService(
+		$forecast = $this->realForecast(
 			accounts: [
 				['@self' => ['id' => 'acc-1'], 'programmeId' => 'prog-1', 'currentBalance' => 400, 'lastActivityDate' => $stale],
 				['@self' => ['id' => 'acc-2'], 'programmeId' => 'prog-1', 'currentBalance' => 250, 'lastActivityDate' => $recent],
@@ -477,7 +517,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 			programme: ['expiryPolicy' => ['type' => 'inactivityMonths', 'value' => 12]]
 		);
 
-		$response = $this->buildController($service)->expiryForecast(programmeId: 'prog-1', days: 30);
+		$response = $this->buildController($this->createMock(LoyaltyReportingService::class), forecast: $forecast)->expiryForecast(programmeId: 'prog-1', days: 30);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 
@@ -500,12 +540,12 @@ class LoyaltyReportingControllerTest extends TestCase {
 	public function testExpiryForecastIsZeroWithoutAnExpiryPolicy(): void {
 		$stale = (new \DateTimeImmutable('-24 months', new \DateTimeZone('UTC')))->format('c');
 
-		$service = $this->realReportingService(
+		$forecast = $this->realForecast(
 			accounts: [['@self' => ['id' => 'acc-1'], 'programmeId' => 'prog-1', 'currentBalance' => 400, 'lastActivityDate' => $stale]],
 			programme: ['expiryPolicy' => ['type' => 'none']]
 		);
 
-		$response = $this->buildController($service)->expiryForecast(programmeId: 'prog-1');
+		$response = $this->buildController($this->createMock(LoyaltyReportingService::class), forecast: $forecast)->expiryForecast(programmeId: 'prog-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(0, $response->getData()['points']);
@@ -521,12 +561,12 @@ class LoyaltyReportingControllerTest extends TestCase {
 	public function testExpiryForecastWindowWidensTheHorizon(): void {
 		$elevenMonthsAgo = (new \DateTimeImmutable('-11 months', new \DateTimeZone('UTC')))->format('c');
 
-		$service = $this->realReportingService(
+		$forecast = $this->realForecast(
 			accounts: [['@self' => ['id' => 'acc-1'], 'programmeId' => 'prog-1', 'currentBalance' => 900, 'lastActivityDate' => $elevenMonthsAgo]],
 			programme: ['expiryPolicy' => ['type' => 'inactivityMonths', 'value' => 12]]
 		);
 
-		$controller = $this->buildController($service);
+		$controller = $this->buildController($this->createMock(LoyaltyReportingService::class), forecast: $forecast);
 
 		$narrow = $controller->expiryForecast(programmeId: 'prog-1', days: 1);
 		$wide = $controller->expiryForecast(programmeId: 'prog-1', days: 90);
@@ -543,10 +583,10 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpiryForecastRequiresAuthentication(): void {
-		$service = $this->createMock(LoyaltyReportingService::class);
-		$service->expects($this->never())->method('getExpiryForecast');
+		$forecast = $this->createMock(LoyaltyExpiryForecast::class);
+		$forecast->expects($this->never())->method('forecast');
 
-		$response = $this->buildController($service, authenticated: false)->expiryForecast(programmeId: 'prog-1');
+		$response = $this->buildController($this->createMock(LoyaltyReportingService::class), authenticated: false, forecast: $forecast)->expiryForecast(programmeId: 'prog-1');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());

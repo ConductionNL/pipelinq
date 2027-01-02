@@ -94,6 +94,7 @@ class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
 			foreach ($filters as $field => $wanted) {
 				$ok = match (true) {
 					is_array($wanted) && isset($wanted['gt']) => ((float)($row[$field] ?? 0) > (float)$wanted['gt']),
+					is_array($wanted) && isset($wanted['lt']) => (($row[$field] ?? '') !== '' && (string)$row[$field] < (string)$wanted['lt']),
 					is_array($wanted) => in_array($row[$field] ?? null, $wanted['in'], true),
 					default => (($row[$field] ?? null) === $wanted),
 				};

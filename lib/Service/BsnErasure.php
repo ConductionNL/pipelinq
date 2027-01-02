@@ -55,13 +55,17 @@ class BsnErasure {
 	 * Delete the person and opt-out rows of a BSN, then pseudonymise its audit records.
 	 *
 	 * The audit step runs last, and a failed delete throws before it, so a person
-	 * row is never left whose audit trail can no longer be traced.
+	 * row is never left whose audit trail can no longer be traced. A missing
+	 * pseudonym secret refuses the erasure before any row is deleted, and a
+	 * failed pseudonymisation throws, so an erasure is never reported as done
+	 * while the audit records can still be traced back to the BSN.
 	 *
 	 * @param string $rawBsn Raw BSN of the citizen whose erasure request was granted.
 	 *
 	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
 	 *
-	 * @throws \Throwable When a delete fails; nothing is pseudonymised then.
+	 * @throws \Throwable When the pseudonym secret is missing (nothing is deleted), a delete fails
+	 *                    (nothing is pseudonymised) or the pseudonymisation fails.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
@@ -69,6 +73,9 @@ class BsnErasure {
 		#[SensitiveParameter]
 		string $rawBsn,
 	): array {
+		// A BSN whose audit trail cannot be pseudonymised is not erased at all.
+		$this->audit->assertPseudonymisable();
+
 		$persons = $this->persons->erase(rawBsn: $rawBsn);
 		$optOuts = $this->optOuts->erase(rawBsn: $rawBsn);
 		$audit   = $this->audit->pseudonymise(rawBsn: $rawBsn);

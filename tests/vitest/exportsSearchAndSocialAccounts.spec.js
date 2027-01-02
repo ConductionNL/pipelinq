@@ -81,6 +81,8 @@ const { default: ExportTestRunModal } =
 	await import('../../src/modals/ExportTestRunModal.vue')
 const { default: SearchQueries } =
 	await import('../../src/views/marketing/SearchQueries.vue')
+const { default: ConnectionAuditSection } =
+	await import('../../src/components/marketing/ConnectionAuditSection.vue')
 const { default: SocialAccountsView } =
 	await import('../../src/views/social/SocialAccountsView.vue')
 const { downloadCsv } = await import('../../src/services/csvExport.js')
@@ -326,7 +328,8 @@ describe('ExportTestRunModal', () => {
 })
 
 describe('SearchQueries', () => {
-	const page = () => context(SearchQueries)
+	const page = (days = 28) => context(SearchQueries, { days })
+	const audit = () => context(ConnectionAuditSection)
 
 	it('loads the queries for the chosen window', async () => {
 		vi.useFakeTimers({ now: new Date('2026-05-29T12:00:00Z'), toFake: ['Date'] })
@@ -352,13 +355,17 @@ describe('SearchQueries', () => {
 			'l',
 			false,
 		])
-		p.setDays('7')
+		const week = page(7)
+		await week.fetchRows()
 		expect(http.get.mock.calls[1][1].params.from).toBe('2026-05-22')
-		p.setDays('nope')
-		expect(p.days).toBe(28)
+		const unknown = page('nope')
+		await unknown.fetchRows()
+		expect(http.get.mock.calls[2][1].params.from).toBe('2026-05-01')
 		http.get.mockResolvedValueOnce({ data: {} })
 		await p.fetchRows()
 		expect([p.rows, p.from, p.configured]).toEqual([[], '', false])
+		SearchQueries.watch.days.call(p)
+		expect(http.get).toHaveBeenCalledTimes(5)
 	})
 
 	it('explains a failed load and an empty list', async () => {
@@ -409,7 +416,7 @@ describe('SearchQueries', () => {
 	})
 
 	it('shows the first five audit rows and reruns the audit on request', async () => {
-		const p = page()
+		const p = audit()
 		http.get.mockResolvedValueOnce({
 			data: {
 				rows: Array.from({ length: 7 }, (_, i) => ({
@@ -441,19 +448,19 @@ describe('SearchQueries', () => {
 		])
 	})
 
-	it('labels networks and percentages, and offers three windows', () => {
+	it('labels networks and percentages', () => {
 		const p = page()
+		const a = audit()
 		expect([
-			p.networkLabel('LinkedIn'),
-			p.networkLabel('myspace'),
-			p.networkLabel(''),
+			a.networkLabel('LinkedIn'),
+			a.networkLabel('myspace'),
+			a.networkLabel(''),
 		]).toEqual(['LinkedIn', 'myspace', '—'])
 		expect([p.percent(0.1234), p.percent(null)]).toEqual(['12.3%', '0.0%'])
-		expect(p.windowOptions.map((o) => o.value)).toEqual([7, 28, 90])
 		expect(
 			p.columns.filter((c) => c.type === 'number').map((c) => c.key),
 		).toEqual(['clicks', 'impressions', 'ctr', 'position', 'pages'])
-		expect(p.auditColumns).toHaveLength(5)
+		expect(a.auditColumns).toHaveLength(5)
 	})
 })
 

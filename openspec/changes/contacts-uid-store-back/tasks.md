@@ -1,0 +1,4 @@
+- [x] OpenSpec change `contacts-uid-store-back` with these scenarios
+- [x] Mint a fresh UID for a missing card in `ContactVcardWriterService`
+- [x] Store the new UID back on the client, without re-triggering the write-back in a loop
+- [x] Tests and the spec link

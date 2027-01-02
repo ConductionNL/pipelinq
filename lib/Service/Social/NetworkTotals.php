@@ -49,6 +49,19 @@ final class NetworkTotals {
 	];
 
 	/**
+	 * The name a network is shown with.
+	 *
+	 * @param string $network The network key, for example `linkedin`.
+	 *
+	 * @return string Its label, or the key with a capital when it is not a known network.
+	 *
+	 * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
+	 */
+	public static function labelOf(string $network): string {
+		return (self::NETWORK_LABELS[$network] ?? ucfirst($network));
+	}//end labelOf()
+
+	/**
 	 * The rows so far, per network.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -165,7 +178,7 @@ final class NetworkTotals {
 	private function emptyTotal(string $network): array {
 		return [
 			'network' => $network,
-			'label' => (self::NETWORK_LABELS[$network] ?? ucfirst($network)),
+			'label' => self::labelOf(network: $network),
 			'published' => 0,
 			'views' => 0,
 			'likes' => 0,

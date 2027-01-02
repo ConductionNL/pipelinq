@@ -25,7 +25,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
@@ -37,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
- * LoyaltyReportingService computes a programme's KPIs, liability, tier report and expiry forecast.
+ * LoyaltyReportingService computes a programme's KPIs, liability, and tier report.
  */
 class LoyaltyReportingServiceTest extends TestCase {
 
@@ -87,8 +86,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => ($configured === true ? $key . '-id' : ''));
 
-		$accounts = $this->createMock(LoyaltyAccountService::class);
-		$accounts->method('listAccountsForProgramme')->willReturnCallback(fn (): array => $this->accounts);
 		$ledger = $this->createMock(PointsLedgerService::class);
 		$ledger->method('getLedgerEntriesForProgramme')->willReturnCallback(fn (string $programmeId, string $type): array => $this->entries[$type]);
 		$programmes = $this->createMock(LoyaltyProgrammeService::class);
@@ -118,7 +115,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 
 		return new LoyaltyReportingService(
 			appConfig: $config,
-			accountService: $accounts,
 			ledgerService: $ledger,
 			programmeService: $programmes,
 			objectService: $objects,
@@ -376,8 +372,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTierReportIsRefusedWithoutTheTemplate(): void {
-		$this->accounts = [['currentTierId' => 'silver'], ['currentTierId' => 'silver'], []];
-
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('The report template loyalty is not installed');
 
@@ -394,42 +388,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 
 		self::assertSame(1, $this->service(configured: false)->getTierReport(programmeId: 'prog-1')[0]['accountCount']);
 	}//end testAnUnconfiguredTierReportAnswersFromTheEngine()
-
-	/**
-	 * Without an inactivity policy nothing is forecast to expire.
-	 *
-	 * @return void
-	 */
-	public function testNoPolicyForecastsNothing(): void {
-		$this->accounts = [['lastActivityDate' => '2001-01-01T00:00:00+00:00', 'currentBalance' => 50]];
-		$this->programme = ['expiryPolicy' => ['type' => 'none']];
-
-		$forecast = $this->service()->getExpiryForecast(programmeId: 'prog-1', days: 30);
-
-		self::assertSame(0, $forecast['points']);
-		self::assertSame(0, $forecast['accounts']);
-	}//end testNoPolicyForecastsNothing()
-
-	/**
-	 * Inactive accounts with points before the cut-off are forecast to expire.
-	 *
-	 * @return void
-	 */
-	public function testInactiveBalancesAreForecast(): void {
-		$this->programme = ['expiryPolicy' => ['type' => 'inactivityMonths', 'value' => 12]];
-		$this->accounts = [
-			['lastActivityDate' => '2001-01-01T00:00:00+00:00', 'currentBalance' => 50],
-			['lastActivityDate' => '2001-01-01T00:00:00+00:00', 'currentBalance' => 0],
-			['lastActivityDate' => gmdate('c'), 'currentBalance' => 80],
-			['currentBalance' => 999],
-		];
-
-		$forecast = $this->service()->getExpiryForecast(programmeId: 'prog-1', days: 30);
-
-		self::assertSame(50, $forecast['points']);
-		self::assertSame(1, $forecast['accounts']);
-		self::assertGreaterThan(gmdate('c'), $forecast['until']);
-	}//end testInactiveBalancesAreForecast()
 
 	/**
 	 * The last-days window ends today and counts at least one day back.

@@ -36,18 +36,6 @@ namespace OCA\Pipelinq\Kernel\Contracts;
 interface LoyaltyReportingServiceInterface {
 
 	/**
-	 * Expiry forecast: how many points are scheduled to expire in the next $days days.
-	 *
-	 * @param string $programmeId The programme UUID.
-	 * @param int $days Window size in days (default 30).
-	 *
-	 * @return array{points: int, accounts: int, until: string}
-	 *
-	 * @spec exclude phpmd mechanical refactor
-	 */
-	public function getExpiryForecast(string $programmeId, int $days = 30): array;
-
-	/**
 	 * Compute the headline KPIs for a programme over a date window.
 	 *
 	 * @param string $programmeId The programme UUID.

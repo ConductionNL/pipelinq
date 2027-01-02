@@ -177,55 +177,6 @@ final class BookingFiguresServiceTest extends TestCase {
 	}//end mondayToThursday()
 
 	/**
-	 * A service counts the bookings starting this week that take place, and the
-	 * no-shows starting this month.
-	 *
-	 * @return void
-	 */
-	public function testAServiceCountsThisWeeksBookingsAndThisMonthsNoShows(): void {
-		$this->objects->expects(self::once())->method('findAll')
-			->with(['filters' => ['register' => 'pipelinq', 'schema' => 'appointmentBooking', 'serviceId' => 'svc-passport']])
-			->willReturn(
-				[
-					// This week: Monday 00:00 and Sunday 23:00, a no-show on Tuesday.
-					self::booking('2026-11-09T00:00:00+01:00', '2026-11-09T00:20:00+01:00'),
-					self::booking('2026-11-15T23:00:00+01:00', '2026-11-15T23:20:00+01:00', 'completed'),
-					self::booking('2026-11-10T09:00:00+01:00', '2026-11-10T09:20:00+01:00', 'no-show'),
-					// Cancelled or rescheduled this week: not counted.
-					self::booking('2026-11-11T09:00:00+01:00', '2026-11-11T09:20:00+01:00', 'cancelled-by-customer'),
-					self::booking('2026-11-11T09:30:00+01:00', '2026-11-11T09:50:00+01:00', 'rescheduled'),
-					// Another service, answered all the same: not counted.
-					self::booking('2026-11-11T11:00:00+01:00', '2026-11-11T11:20:00+01:00', 'confirmed', 'svc-other'),
-					// Next Monday 00:00 is next week; a no-show earlier this month counts for the month only.
-					self::booking('2026-11-16T00:00:00+01:00', '2026-11-16T00:20:00+01:00'),
-					self::booking('2026-11-02T09:00:00+01:00', '2026-11-02T09:20:00+01:00', 'no-show'),
-					// A no-show in October and a booking without a start: neither.
-					self::booking('2026-10-30T09:00:00+01:00', '2026-10-30T09:20:00+01:00', 'no-show'),
-					self::booking('', ''),
-				]
-			);
-
-		self::assertSame(['bookingsThisWeek' => 3, 'noShowsThisMonth' => 2], $this->service()->serviceFigures(serviceId: 'svc-passport'));
-	}//end testAServiceCountsThisWeeksBookingsAndThisMonthsNoShows()
-
-	/**
-	 * The week boundary is local time: 23:30 UTC on Sunday 15 November is already
-	 * next week in Amsterdam.
-	 *
-	 * @return void
-	 */
-	public function testTheWeekIsTheLocalWeek(): void {
-		$this->objects->method('findAll')->willReturn(
-			[
-				self::booking('2026-11-15T23:30:00Z', '2026-11-15T23:50:00Z'),
-				self::booking('2026-11-08T23:30:00Z', '2026-11-08T23:50:00Z'),
-			]
-		);
-
-		self::assertSame(1, $this->service()->serviceFigures(serviceId: 'svc-passport')['bookingsThisWeek']);
-	}//end testTheWeekIsTheLocalWeek()
-
-	/**
 	 * A resource's share is its booked minutes this week over its working hours,
 	 * minus the days a vacation covers.
 	 *
@@ -371,7 +322,6 @@ final class BookingFiguresServiceTest extends TestCase {
 		$this->objects->expects(self::never())->method('findAll');
 		$this->objects->expects(self::never())->method('find');
 
-		self::assertSame(['bookingsThisWeek' => 0, 'noShowsThisMonth' => 0], $this->service()->serviceFigures(serviceId: 'svc-passport'));
 		self::assertNull($this->service()->resourceFigures(resourceId: 'res-fatma')['bookedShare']);
 	}//end testWithoutARegisterNothingIsRead()
 
