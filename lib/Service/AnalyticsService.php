@@ -41,6 +41,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AnalyticsServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Service\Support\WinChanceWeightedValue;
@@ -167,14 +168,14 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig App configuration (register/schema IDs).
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
@@ -189,7 +190,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * TicketService is fail-soft: an unprovisioned schema or an unreachable
 	 * OpenRegister yields an empty row set (logged there).
 	 *
-	 * @param string $ticketType One of the TicketService::TYPE_* constants.
+	 * @param string $ticketType One of the TicketServiceInterface::TYPE_* constants.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -303,8 +304,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$previousStart = $currentStart->modify(sprintf('-%d days', $days));
 
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
-		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
-		$cms = $this->findTickets(ticketType: TicketService::TYPE_CONTACTMOMENT);
+		$requests = $this->findTickets(ticketType: TicketServiceInterface::TYPE_REQUEST);
+		$cms = $this->findTickets(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT);
 		// Survey responses migrated to the OpenRegister forms leaf (NC Forms).
 		// CSAT will be re-sourced from form-link responses once the leaf
 		// exposes a query helper; see openspec/changes/migrate-forms-to-forms-leaf.
@@ -622,7 +623,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @return array{metric: string, period: string, series: array<int, array<string, mixed>>}
 	 */
 	private function buildCategorySeries(string $period): array {
-		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
+		$requests = $this->findTickets(ticketType: TicketServiceInterface::TYPE_REQUEST);
 		$days = self::PERIOD_DAYS[$period];
 		$now = new DateTimeImmutable();
 		$startTs = $now->modify(sprintf('-%d days', $days))->getTimestamp();
@@ -702,7 +703,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	#[Override]
 	public function getFunnels(): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
-		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
+		$requests = $this->findTickets(ticketType: TicketServiceInterface::TYPE_REQUEST);
 
 		$leadCounts = self::statusCounts(rows: $leads, counts: ['open' => 0, 'won' => 0, 'lost' => 0]);
 		$leadTotal = $leadCounts['open'] + $leadCounts['won'] + $leadCounts['lost'];

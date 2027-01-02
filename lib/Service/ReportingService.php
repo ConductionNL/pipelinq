@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Support\ReportingSlaMath;
 use OCP\IAppConfig;
 use Override;
@@ -76,12 +77,12 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService The unified ticket resolver (unify-ticket-supertype).
+	 * @param TicketServiceInterface $ticketService The unified ticket resolver (unify-ticket-supertype).
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 	) {
 	}//end __construct()
 
@@ -738,7 +739,7 @@ class ReportingService implements ReportingServiceInterface {
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#scenario-contactmomenten-reporting-reads-tickets
 	 */
 	private function fetchContactmomenten(string $from, string $to): array {
-		$rows = $this->ticketService->findByType(ticketType: TicketService::TYPE_CONTACTMOMENT);
+		$rows = $this->ticketService->findByType(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT);
 		if ($rows === []) {
 			return [];
 		}

@@ -210,4 +210,15 @@ interface TicketServiceInterface {
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
 	public function save(string $ticketType, array $payload, ?string $uuid = null): object;
+
+	/**
+	 * Read the ticket subtype a free text names.
+	 *
+	 * @param string $text Free text, e.g. a natural-language query.
+	 *
+	 * @return string|null One of the TYPE_* constants, or null when the text names no subtype.
+	 *
+	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
+	 */
+	public function detectTypeInText(string $text): ?string;
 }//end interface

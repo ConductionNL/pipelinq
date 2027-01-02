@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Service;
 
 use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
@@ -94,14 +95,14 @@ class InboundTicketService {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService   $tickets     The ticket register.
+	 * @param TicketServiceInterface   $tickets     The ticket register.
 	 * @param ITimeFactory    $timeFactory The time a message is recorded at.
 	 * @param LoggerInterface $logger      Where a failed intake is logged.
 	 *
 	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
 	 */
 	public function __construct(
-		private readonly TicketService $tickets,
+		private readonly TicketServiceInterface $tickets,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 	) {

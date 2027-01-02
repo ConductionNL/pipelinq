@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RoutingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Override;
@@ -73,14 +74,14 @@ class RoutingService implements RoutingServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig The app config.
-	 * @param TicketService $ticketService The unified ticket resolver.
+	 * @param TicketServiceInterface $ticketService The unified ticket resolver.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterResolverServiceInterface $registerResolver,
@@ -283,7 +284,7 @@ class RoutingService implements RoutingServiceInterface {
 	private function openRequestCount(string $userId): int {
 		$count = 0;
 		$requests = $this->ticketService->findByType(
-			ticketType: TicketService::TYPE_REQUEST,
+			ticketType: TicketServiceInterface::TYPE_REQUEST,
 			extraFilters: ['assignee' => $userId],
 			limit: 999,
 		);

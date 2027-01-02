@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ContactmomentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -56,14 +57,14 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService $ticketService The unified ticket resolver.
+	 * @param TicketServiceInterface $ticketService The unified ticket resolver.
 	 * @param IGroupManager $groupManager The group manager.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param IL10N $l10n Translator for the titles this service writes.
 	 */
 	public function __construct(
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private IGroupManager $groupManager,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
@@ -138,7 +139,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		}
 
 		$payload = [
-			'ticketType' => TicketService::TYPE_CONTACTMOMENT,
+			'ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT,
 			'title' => $message->subject,
 			'description' => $message->summary,
 			'channel' => $message->channel,
@@ -208,7 +209,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	 */
 	private function inboundPayload(array $head, string $body, array $metadata): array {
 		return [
-			'ticketType' => TicketService::TYPE_CONTACTMOMENT,
+			'ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT,
 			'title' => $head['title'],
 			'description' => $body,
 			'channel' => $head['channel'],
@@ -358,7 +359,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 
 		$data = $this->entityToArray(entity: $object);
 
-		if (($data['ticketType'] ?? '') !== TicketService::TYPE_CONTACTMOMENT) {
+		if (($data['ticketType'] ?? '') !== TicketServiceInterface::TYPE_CONTACTMOMENT) {
 			throw new DoesNotExistException(
 				'Contactmoment not found: ' . $id
 			);

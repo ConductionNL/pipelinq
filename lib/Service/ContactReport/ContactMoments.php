@@ -29,7 +29,6 @@ namespace OCA\Pipelinq\Service\ContactReport;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\IGroupManager;
 use OCP\IUser;
 
@@ -67,7 +66,7 @@ class ContactMoments {
 	public function between(string $from, string $to, ContactReportFilter $filter): array {
 		$members = $this->teamMembers(team: $filter->team);
 		$moments = [];
-		foreach ($this->tickets->findByType(ticketType: TicketService::TYPE_CONTACTMOMENT) as $row) {
+		foreach ($this->tickets->findByType(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT) as $row) {
 			$moment = self::momentOf(row: $row);
 			if ($moment === null || self::inWindow(day: $moment['day'], from: $from, to: $to) === false) {
 				continue;

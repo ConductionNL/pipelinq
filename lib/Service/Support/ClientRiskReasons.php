@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Support;
 
 use DateTimeImmutable;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use Throwable;
 
 /**
@@ -107,7 +107,7 @@ trait ClientRiskReasons {
 	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
 	 */
 	private function complaintReasons(array $open): array {
-		$complaints = array_filter($open, static fn (array $t): bool => ($t['ticketType'] ?? '') === TicketService::TYPE_COMPLAINT);
+		$complaints = array_filter($open, static fn (array $t): bool => ($t['ticketType'] ?? '') === TicketServiceInterface::TYPE_COMPLAINT);
 
 		$records    = array_map(fn (array $t): string => $this->rowId(row: $t), array_values($complaints));
 

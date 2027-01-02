@@ -56,6 +56,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NaviServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Override;
@@ -136,14 +137,14 @@ class NaviService implements NaviServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig App configuration (register / schema IDs).
 	 * @param LoggerInterface $logger Logger.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
 	 * @param NaviConversationStore $conversationStore User-scoped store of conversation turns.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly NaviConversationStore $conversationStore,
 		private readonly ObjectServiceInterface $objectService,
 	) {
@@ -313,7 +314,7 @@ class NaviService implements NaviServiceInterface {
 	public function buildContext(string $intent, array $params): array {
 		return match ($intent) {
 			'trend', 'conversion' => $this->findObjects(schemaKey: 'lead_schema'),
-			'breakdown' => $this->findTickets(ticketType: TicketService::TYPE_REQUEST),
+			'breakdown' => $this->findTickets(ticketType: TicketServiceInterface::TYPE_REQUEST),
 			'count' => $this->buildCountContext(
 				query: (string)($params['query'] ?? ''),
 				previousQuery: (string)($params['previousQuery'] ?? '')
@@ -363,7 +364,7 @@ class NaviService implements NaviServiceInterface {
 	 * unreachable OpenRegister yields an empty row set (logged there), which
 	 * processQuery degrades into the "no matching data" response.
 	 *
-	 * @param string $ticketType One of the TicketService::TYPE_* constants.
+	 * @param string $ticketType One of the TicketServiceInterface::TYPE_* constants.
 	 *
 	 * @return array<int, array<string, mixed>> Plain-array rows.
 	 *

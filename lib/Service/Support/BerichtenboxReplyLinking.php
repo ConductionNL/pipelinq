@@ -26,8 +26,8 @@ namespace OCA\Pipelinq\Service\Support;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\DeliveryAuditEntry;
-use OCA\Pipelinq\Service\TicketService;
 use RuntimeException;
 
 /**
@@ -141,7 +141,7 @@ trait BerichtenboxReplyLinking {
 		}
 
 		$saved = $this->ticketService->save(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
+			ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 			payload: $this->replyContactmomentPayload(parent: $parent, reply: $reply),
 			uuid: null
 		);

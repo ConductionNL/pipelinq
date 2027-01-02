@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\CallTranscriptionServiceInterface;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -65,13 +65,13 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService      $ticketService  The ticket schema and OpenRegister.
+	 * @param TicketServiceInterface      $ticketService  The ticket schema and OpenRegister.
 	 * @param CallAudioTranscriber $audio        Fetches the recording and runs the speech-to-text task.
 	 * @param CallSummaryWriter  $summaryWriter  Summarises the transcript through hermiq.
 	 * @param LoggerInterface    $logger         PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly CallAudioTranscriber $audio,
 		private readonly CallSummaryWriter $summaryWriter,
 		private readonly LoggerInterface $logger,
