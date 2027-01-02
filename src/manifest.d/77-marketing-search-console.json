@@ -17,15 +17,22 @@
 	"pages": [
 		{
 			"id": "SearchQueries",
-			"_note": "Search insight, board PqSearchInsights: the Search Console top queries (marketing-campaign-attribution) with the keyword proposals, the competitor watches and the connection audit as sections below them. Custom rather than a declarative type:index over searchQueryDaily because the page shows an AGGREGATION (one row per query, clicks and impressions summed, impression-weighted position over a window) served by GET /api/marketing/search-queries, and an empty state that points to the settings when nothing is connected. Missing primitive: an aggregation-backed index page.",
+			"_note": "Search insight, board PqSearchInsights, as a type:dashboard page with no grid widgets: the Search Console top queries (marketing-campaign-attribution) with the keyword proposals, the competitor watches and the connection audit as sections below them. The page owns the shared header, the description and the documentation link. The body is ONE kind:'section' widget (SearchQueriesView) because the top queries are an AGGREGATION (one row per query, clicks and impressions summed, impression-weighted position over a window) served by GET /api/marketing/search-queries, with an empty state that points to the settings when nothing is connected. Missing primitive: an aggregation-backed index widget that would let the tabs be declared.",
 			"route": "/marketing/search-queries",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Search insight",
-			"component": "SearchQueriesView",
 			"config": {
-				"register": "pipelinq",
-				"schema": "searchQueryDaily",
-				"documentationUrl": "https://pipelinq.conduction.nl"
+				"description": "Where residents find us in search engines, and what others publish · four pages under Marketing",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{
+						"id": "search-queries",
+						"component": "SearchQueriesView",
+						"placement": "after-grid"
+					}
+				]
 			}
 		}
 	]

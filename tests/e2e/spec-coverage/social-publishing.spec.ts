@@ -295,14 +295,12 @@ test.describe('Social performance page', () => {
 	}) => {
 		await gotoAppRoute(page, `${APP}/social-performance`)
 
-		const performance = page.getByTestId('social-performance')
-		await expect(performance).toBeVisible({ timeout: 15000 })
-
-		// The heading and every column header are in the template
-		// unconditionally, so they are painted whether or not the one request
-		// that fills the rows has answered.
-		await expect(performance).toContainText('Engagement rate')
-		await expect(performance).toContainText('Followers')
+		// The page is a manifest dashboard (pipelinq#6879): its table widget
+		// draws its column headers before the one request that fills the rows
+		// has answered.
+		const main = page.locator('#app-content, main').first()
+		await expect(main.getByText('Engagement rate').first()).toBeVisible({ timeout: 15000 })
+		await expect(main.getByText('Followers').first()).toBeVisible()
 		await assertNoHardError(page)
 	})
 })

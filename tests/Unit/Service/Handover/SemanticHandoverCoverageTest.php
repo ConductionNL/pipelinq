@@ -115,7 +115,7 @@ class SemanticHandoverCoverageTest extends TestCase {
 	}
 
 	public function testInvoiceRefusedWhenNoImplementer(): void {
-		$this->handoff->method('hasImplementer')->with(SemanticHandover::KIND_INVOICE)->willReturn(false);
+		$this->handoff->expects($this->once())->method('hasImplementer')->with(SemanticHandover::KIND_INVOICE)->willReturn(false);
 		$this->handoff->expects($this->never())->method('handoff');
 		$out = $this->make()->invoice('c1', 'u', ['status' => 'active']);
 		$this->assertSame(Http::STATUS_CONFLICT, $out['status']);
