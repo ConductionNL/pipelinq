@@ -98,9 +98,25 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			throw new RuntimeException('Opt-in is mandatory for loyalty account creation (REQ-LOY-010-01).');
 		}
 
+		return $this->persist(
+			payload: $this->newAccountPayload(customerId: $customerId, programmeId: $programmeId, termsVersion: $termsVersion),
+			uuid: null
+		);
+	}//end createAccount()
+
+	/**
+	 * The stored fields of a new, opted-in account with an empty balance.
+	 *
+	 * @param string $customerId   The Nextcloud contact UID.
+	 * @param string $programmeId  The programme UUID.
+	 * @param string $termsVersion The version of terms accepted.
+	 *
+	 * @return array<string, mixed> The account payload.
+	 */
+	private function newAccountPayload(string $customerId, string $programmeId, string $termsVersion): array {
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
 
-		$payload = [
+		return [
 			'customerId' => $customerId,
 			'programmeId' => $programmeId,
 			'currentBalance' => 0,
@@ -113,9 +129,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 			'optInTermsVersion' => $termsVersion,
 			'anonymized' => false,
 		];
-
-		return $this->persist(payload: $payload, uuid: null);
-	}//end createAccount()
+	}//end newAccountPayload()
 
 	/**
 	 * Get an account by UUID.
