@@ -43,6 +43,7 @@ use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
+use OCA\Pipelinq\Service\Support\BookingConfigKeys;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -97,21 +98,21 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const BOOKING_SCHEMA_KEY = BookingService::BOOKING_SCHEMA_KEY;
+	public const BOOKING_SCHEMA_KEY = BookingConfigKeys::BOOKING_SCHEMA_KEY;
 
 	/**
 	 * Service schema app-config key.
 	 *
 	 * @var string
 	 */
-	public const SERVICE_SCHEMA_KEY = BookingService::SERVICE_SCHEMA_KEY;
+	public const SERVICE_SCHEMA_KEY = BookingConfigKeys::SERVICE_SCHEMA_KEY;
 
 	/**
 	 * Customer (contact) schema app-config key.
 	 *
 	 * @var string
 	 */
-	public const CUSTOMER_SCHEMA_KEY = BookingService::CUSTOMER_SCHEMA_KEY;
+	public const CUSTOMER_SCHEMA_KEY = BookingConfigKeys::CUSTOMER_SCHEMA_KEY;
 
 	/**
 	 * Resource schema app-config key (read for resource display name in body).
