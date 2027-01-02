@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Controller\LoyaltyController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
@@ -1287,7 +1288,7 @@ class LoyaltyControllerTest extends TestCase {
 		$giftCardService = $this->createMock(GiftCardService::class);
 		$giftCardService->expects($this->once())
 			->method('issueGiftCard')
-			->with(null, 50.0, 365, 'purchased', 'Bram')
+			->with(new GiftCardIssue(null, 50.0, 365, 'purchased', 'Bram'))
 			->willReturn(
 				[
 					'card' => ['@self' => ['id' => 'gc-1'], 'serial' => 'GC-00000042', 'status' => 'issued', 'currentBalance' => 50.0],

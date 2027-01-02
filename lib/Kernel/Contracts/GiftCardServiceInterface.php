@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\GiftCardIssue;
 use RuntimeException;
 
 /**
@@ -52,23 +53,13 @@ interface GiftCardServiceInterface {
 	/**
 	 * Issue a new gift card (status "issued", balance = initial, PIN hashed).
 	 *
-	 * @param ?string $programmeId Optional programme UUID.
-	 * @param float $initialBalance Initial card balance.
-	 * @param int $expiryDays Days until expiry (default 365).
-	 * @param string $channel Issuance channel.
-	 * @param ?string $issuedIn Recipient label.
+	 * @param GiftCardIssue $issue The programme, balance, validity, channel and recipient label.
 	 *
 	 * @return array{card: array<string, mixed>, pin: string} Card + plaintext PIN (returned ONCE).
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-01
 	 */
-	public function issueGiftCard(
-		?string $programmeId,
-		float $initialBalance,
-		int $expiryDays = 365,
-		string $channel = 'purchased',
-		?string $issuedIn = null,
-	): array;
+	public function issueGiftCard(GiftCardIssue $issue): array;
 
 	/**
 	 * Redeem (debit) an amount from a gift card. Supports partial redemption.
