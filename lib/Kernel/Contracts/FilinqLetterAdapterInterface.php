@@ -37,24 +37,8 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface FilinqLetterAdapterInterface {
+interface FilinqLetterAdapterInterface extends LetterTemplateLookupInterface, LetterRenderIntoInterface {
 
-	/**
-	 * One of pipelinq's templates by id, or null when filinq has none by that
-	 * id in the pipelinq namespace.
-	 *
-	 * A template of another app is answered as absent, so this endpoint cannot
-	 * be used to render another app's documents.
-	 *
-	 * @param string $templateId The filinq template id.
-	 *
-	 * @return array{id: string, name: string, description: string, slug?: string}|null The template.
-	 *
-	 * @throws RuntimeException When filinq is absent.
-	 *
-	 * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
-	 */
-	public function findTemplate(string $templateId): ?array;
 
 	/**
 	 * The letter templates that belong to pipelinq, as id, name and description.
@@ -94,29 +78,5 @@ interface FilinqLetterAdapterInterface {
 	 */
 	public function render(LetterRenderRequest $request): array;
 
-	/**
-	 * Have filinq fill a template, return the PDF and keep a copy in the
-	 * user's Files, in the given folder when one is named.
-	 *
-	 * @param string                                                  $templateId The filinq template id.
-	 * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
-	 * @param array<string, mixed>                                    $output     filename, targetPath (folder in Files; null = filinq's)
-	 *                                                                           and adHocData (the values the template reads).
-	 *
-	 * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
-	 *
-	 * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
-	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
-	 */
-	public function renderInto(string $templateId, array $dataRefs, array $output): array;
 
-	/**
-	 * Why filinq cannot make a letter on this instance, or null when it can.
-	 *
-	 * @return string|null The reason, or null when both services resolve.
-	 *
-	 * @spec openspec/specs/client-letters/spec.md#requirement-without-filinq-no-letter-is-offered-or-faked-req-wlt-003
-	 */
-	public function unavailableReason(): ?string;
 }//end interface

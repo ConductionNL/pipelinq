@@ -30,7 +30,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
-use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
+use OCA\Pipelinq\Kernel\Contracts\LetterRenderIntoInterface;
 use OCA\Pipelinq\Service\QuoteService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
@@ -79,7 +79,7 @@ class QuoteSender {
 	 * Constructor.
 	 *
 	 * @param QuoteService                 $quotes        Totals per VAT rate, the number and the recipient.
-	 * @param FilinqLetterAdapterInterface $letters       filinq's side: renders the PDF and files a copy.
+	 * @param LetterRenderIntoInterface $letters       filinq's side: renders the PDF and files a copy.
 	 * @param QuoteMailer                  $mailer        Mails the PDF.
 	 * @param TicketService                $tickets       Stores the contact moment.
 	 * @param CallerObjectReaderInterface  $reader        Reads the client, contact and products as the caller.
@@ -91,7 +91,7 @@ class QuoteSender {
 	 */
 	public function __construct(
 		private readonly QuoteService $quotes,
-		private readonly FilinqLetterAdapterInterface $letters,
+		private readonly LetterRenderIntoInterface $letters,
 		private readonly QuoteMailer $mailer,
 		private readonly TicketService $tickets,
 		private readonly CallerObjectReaderInterface $reader,

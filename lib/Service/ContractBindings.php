@@ -132,6 +132,8 @@ use OCA\Pipelinq\Kernel\Contracts\LandingPageProvisioningServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRelatedSummaryInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LetterLogInterface;
+use OCA\Pipelinq\Kernel\Contracts\LetterRenderIntoInterface;
+use OCA\Pipelinq\Kernel\Contracts\LetterTemplateLookupInterface;
 use OCA\Pipelinq\Kernel\Contracts\LineRollUpInterface;
 use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
 use OCA\Pipelinq\Kernel\Contracts\LogiusConnectorInterface;
@@ -601,6 +603,8 @@ final class ContractBindings {
 		$context->registerServiceAlias(ExportJobServiceInterface::class, ExportJobService::class);
 		$context->registerServiceAlias(ExportRunServiceInterface::class, ExportRunService::class);
 		$context->registerServiceAlias(FilinqLetterAdapterInterface::class, FilinqLetterAdapter::class);
+		$context->registerServiceAlias(LetterRenderIntoInterface::class, FilinqLetterAdapter::class);
+		$context->registerServiceAlias(LetterTemplateLookupInterface::class, FilinqLetterAdapter::class);
 		$context->registerServiceAlias(FirstTicketServiceInterface::class, FirstTicketService::class);
 		$context->registerServiceAlias(ForecastDealServiceInterface::class, ForecastDealService::class);
 		$context->registerServiceAlias(ForecastExportServiceInterface::class, ForecastExportService::class);
