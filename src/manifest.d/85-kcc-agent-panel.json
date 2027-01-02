@@ -37,7 +37,7 @@
 									"key": "title",
 									"label": "Title",
 									"widget": "link",
-									"widgetProps": { "href": "{href}" }
+									"widgetProps": { "href": "{href}", "base": "nextcloud" }
 								},
 								{ "key": "kindLabel", "label": "Kind" },
 								{ "key": "source", "label": "App" }

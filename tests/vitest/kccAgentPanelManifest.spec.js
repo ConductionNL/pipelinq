@@ -39,5 +39,8 @@ describe('the KCC agent panel page', () => {
 		const title = items.columns.find((c) => c.key === 'title')
 		expect(title.widget).toBe('link')
 		expect(title.widgetProps.href).toBe('{href}')
+		// The rows carry app paths (/apps/pipelinq/tickets/...): the link goes through
+		// generateUrl so it keeps the web root and /index.php on instances without pretty URLs.
+		expect(title.widgetProps.base).toBe('nextcloud')
 	})
 })
