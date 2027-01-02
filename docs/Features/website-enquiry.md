@@ -37,6 +37,31 @@ Contact and client pages show the touches under **How they found us** (Dutch: *H
 
 An installation that still has the contact and partner forms as they first shipped (creating tickets) is moved to leads on upgrade. A form you changed is never touched: edit its destination yourself.
 
+## Answer a demo access request automatically
+
+Pipelinq ships an OpenRegister flow, **Answer a demo access request**. Every five minutes it finds the `demo-access` leads that have no answer yet. It mails each requester the sign-in address https://cloud.zuiddrecht.nl, the demo password and the demo accounts. Then it stamps **Automatic answer sent at** (`autoReplySentAt`) on the lead and adds a note. A stamped lead is never mailed again. A request made before you switched the flow on gets the answer on the first run.
+
+The mail leaves from a mailbox in the Nextcloud Mail app, support@conduction.nl unless you set another, through Nextcloud's mail provider API. It never goes through the system mailer. Each lead is mailed and stamped on its own: a lead whose mail fails stays unstamped and is tried again on the next run, and the others are not mailed twice. The flow runs as the administrator account `admin`.
+
+The flow arrives switched off. To switch it on, signed in as `admin`:
+
+1. Set the password, which lives only on the instance.
+
+   ```sh
+   occ config:app:set pipelinq flow_secret_demo_access_password --sensitive --value='<password>'
+   ```
+
+2. Name the Nextcloud user whose Mail app holds the support@conduction.nl account. The flow sends as that mailbox. Set `flow_mail_sender_address` as well only when the mailbox is another address.
+
+   ```sh
+   occ config:app:set pipelinq flow_mail_sender_user --value='<user>'
+   ```
+
+3. Open the flow in OpenRegister's flows and check it has a published version (`GET /index.php/apps/openregister/api/flows/<id>/versions`). It is published as version 1 on import.
+4. Adopt the flow (`POST /index.php/apps/openregister/api/flows/<id>/adopt`), then enable it (`PUT /index.php/apps/openregister/api/flows/<id>` with `{"enabled": true}`). A schedule may only run as the account that switches it on, so do both as `admin`.
+
+Change the password with the same `occ` command. The next run uses the new one. While the password or the mailbox is missing, a run stops before it mails anyone, and the lead waits for the next run.
+
 ## Embed snippet
 
 Put this after your form. It copies the page's own campaign values and address into hidden fields just before the form is sent, so the visitor never types them.

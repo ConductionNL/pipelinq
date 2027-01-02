@@ -25,9 +25,11 @@ use OCA\Pipelinq\Flow\CompetitorWatchRunNode;
 use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
 use OCA\Pipelinq\Flow\ConvertTicketToRequestNode;
 use OCA\Pipelinq\Flow\JourneyActionNode;
+use OCA\Pipelinq\Flow\MailAccountSendNode;
 use OCA\Pipelinq\Flow\PipelinqFlowNodeListener;
 use OCA\Pipelinq\Flow\ProvisionContactIdentityNode;
 use OCA\Pipelinq\Flow\SendContractToInvoicingNode;
+use OCA\Pipelinq\Flow\SecretSettingNode;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -66,7 +68,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 
 
 	/**
-	 * The six nodes, in registration order.
+	 * The eight nodes, in registration order.
 	 *
 	 * @return void
 	 */
@@ -79,6 +81,8 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 				ConvertRequestToCaseNode::class,
 				SendContractToInvoicingNode::class,
 				ConvertTicketToRequestNode::class,
+				SecretSettingNode::class,
+				MailAccountSendNode::class,
 			],
 			PipelinqFlowNodeListener::nodeClasses()
 		);
@@ -96,7 +100,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(6))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
+		$container->expects($this->exactly(8))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$event = $this->recordingEvent();
@@ -133,7 +137,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame(expected: [$first, $third, $third, $third, $third], actual: $this->registered);
+		$this->assertSame(expected: [$first, $third, $third, $third, $third, $third, $third], actual: $this->registered);
 	}//end testSkipsANodeThatCannotBeBuilt()
 
 	/**
