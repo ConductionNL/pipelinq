@@ -35,10 +35,14 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\CampaignController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\CampaignReportService;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\LandingPageProvisioningService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -58,6 +62,13 @@ class CampaignControllerTest extends TestCase {
 	 * @var array<string, mixed>|null
 	 */
 	private ?array $savedPayload = null;
+
+	/**
+	 * The CRM privilege check the last built controller's requests go through.
+	 *
+	 * @var CrmPrivilegeCheck|null
+	 */
+	private ?CrmPrivilegeCheck $check = null;
 
 	/**
 	 * Build a controller over mocked collaborators.
@@ -112,21 +123,43 @@ class CampaignControllerTest extends TestCase {
 		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
+		$this->check = new CrmPrivilegeCheck($session, $policy);
+
 		return new CampaignController(
 			'pipelinq',
 			$request,
 			$reportService,
 			$campaigns,
 			$provisioning,
-			new CrmPrivilegeCheck($session, $policy)
+			$session
 		);
 	}//end build()
+
+	/**
+	 * Call an action as a request does: the CRM privilege middleware runs first, with the real check.
+	 *
+	 * @param CampaignController   $controller The controller.
+	 * @param string               $method     The action.
+	 * @param array<string, mixed> $arguments  The action's arguments.
+	 *
+	 * @return JSONResponse The refusal the middleware answers, or the action's response.
+	 */
+	private function dispatch(CampaignController $controller, string $method, array $arguments = []): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $controller->$method(...$arguments);
+	}//end dispatch()
 
 	/**
 	 * @return void
 	 */
 	public function testAnAnonymousCallerIsRefused(): void {
-		$response = $this->build(signedIn: false)->report(id: 'camp-1');
+		$response = $this->dispatch($this->build(signedIn: false), 'report', ['id' => 'camp-1']);
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testAnAnonymousCallerIsRefused()
@@ -135,7 +168,7 @@ class CampaignControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnprivilegedCallerIsForbidden(): void {
-		$response = $this->build(privileged: false)->report(id: 'camp-1');
+		$response = $this->dispatch($this->build(privileged: false), 'report', ['id' => 'camp-1']);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testAnUnprivilegedCallerIsForbidden()
@@ -146,7 +179,7 @@ class CampaignControllerTest extends TestCase {
 	public function testTheLandingPageActionIsGuardedToo(): void {
 		$this->assertSame(
 			Http::STATUS_FORBIDDEN,
-			$this->build(privileged: false)->createLandingPage(id: 'camp-1')->getStatus()
+			$this->dispatch($this->build(privileged: false), 'createLandingPage', ['id' => 'camp-1'])->getStatus()
 		);
 	}//end testTheLandingPageActionIsGuardedToo()
 
@@ -275,11 +308,11 @@ class CampaignControllerTest extends TestCase {
 	public function testTheWriteRoutesAreGuardedToo(): void {
 		$this->assertSame(
 			Http::STATUS_FORBIDDEN,
-			$this->build(privileged: false)->create()->getStatus()
+			$this->dispatch($this->build(privileged: false), 'create')->getStatus()
 		);
 		$this->assertSame(
 			Http::STATUS_UNAUTHORIZED,
-			$this->build(signedIn: false)->vocabularies()->getStatus()
+			$this->dispatch($this->build(signedIn: false), 'vocabularies')->getStatus()
 		);
 	}//end testTheWriteRoutesAreGuardedToo()
 
