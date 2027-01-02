@@ -653,23 +653,8 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 		$zReport['bookkeepingAttempts'] = $attempts;
 
 		if ($attempts >= $this->maxAttempts()) {
-			$zReport['bookkeepingStatus'] = 'failed';
-
-			$saved = $this->saveZReport(zReport: $zReport);
-
-			$this->sendAlertEmail(
-				subject: 'POS bookkeeping: journaalpost raise naar shillinq permanent gefaald',
-				body: 'Z-report ' . ((string)($zReport['reference'] ?? ($zReport['id'] ?? '')))
-					. ' kon na ' . $attempts . ' pogingen niet naar shillinq worden geraised.'
-			);
-
-			$this->logger->warning(
-				'Pipelinq: POS-day journal raise max-retries exhausted',
-				['zReportId' => (string)($zReport['id'] ?? ''), 'attempts' => $attempts]
-			);
-
-			return $saved;
-		}//end if
+			return $this->giveUpRaise(zReport: $zReport, attempts: $attempts);
+		}
 
 		$zReport['bookkeepingStatus'] = 'pending';
 
@@ -682,6 +667,33 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 
 		return $saved;
 	}//end onRaiseFailure()
+
+	/**
+	 * Mark the Z-report's raise as failed for good, alert by email and log it.
+	 *
+	 * @param array<string, mixed> $zReport  The Z-report with its attempts counted.
+	 * @param int                  $attempts The attempts made.
+	 *
+	 * @return array<string, mixed> The saved Z-report.
+	 */
+	private function giveUpRaise(array $zReport, int $attempts): array {
+		$zReport['bookkeepingStatus'] = 'failed';
+
+		$saved = $this->saveZReport(zReport: $zReport);
+
+		$this->sendAlertEmail(
+			subject: 'POS bookkeeping: journaalpost raise naar shillinq permanent gefaald',
+			body: 'Z-report ' . ((string)($zReport['reference'] ?? ($zReport['id'] ?? '')))
+				. ' kon na ' . $attempts . ' pogingen niet naar shillinq worden geraised.'
+		);
+
+		$this->logger->warning(
+			'Pipelinq: POS-day journal raise max-retries exhausted',
+			['zReportId' => (string)($zReport['id'] ?? ''), 'attempts' => $attempts]
+		);
+
+		return $saved;
+	}//end giveUpRaise()
 
 	/**
 	 * Save a Z-report under its own id.
@@ -725,21 +737,33 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 			'time' => $this->now(),
 			'subject' => (string)($zReport['reference'] ?? $zReportId),
 			'datacontenttype' => 'application/json',
-			'data' => [
-				'idempotencyKey' => $idempotencyKey,
-				'zReportId' => $zReportId,
-				'reference' => (string)($zReport['reference'] ?? ''),
-				'postingDate' => (string)($zReport['reportDate'] ?? ''),
-				'terminalId' => (string)($zReport['terminalId'] ?? ''),
-				'currency' => 'EUR',
-				'subtotal' => (float)($zReport['subtotal'] ?? 0),
-				'totalTax' => (float)($zReport['totalTax'] ?? 0),
-				'total' => (float)($zReport['total'] ?? 0),
-				'taxBreakdown' => (array)($zReport['taxBreakdown'] ?? []),
-				'transactionCount' => (int)($zReport['transactionCount'] ?? 0),
-			],
+			'data' => $this->raiseData(zReport: $zReport, keys: ['idempotencyKey' => $idempotencyKey, 'zReportId' => $zReportId]),
 		];
 	}//end buildRaisePayload()
+
+	/**
+	 * The data block of the journal raise event.
+	 *
+	 * @param array<string, mixed>                              $zReport The Z-report.
+	 * @param array{idempotencyKey: string, zReportId: string} $keys    The idempotency key and the Z-report id.
+	 *
+	 * @return array<string, mixed> The data block.
+	 */
+	private function raiseData(array $zReport, array $keys): array {
+		return [
+			'idempotencyKey' => $keys['idempotencyKey'],
+			'zReportId' => $keys['zReportId'],
+			'reference' => (string)($zReport['reference'] ?? ''),
+			'postingDate' => (string)($zReport['reportDate'] ?? ''),
+			'terminalId' => (string)($zReport['terminalId'] ?? ''),
+			'currency' => 'EUR',
+			'subtotal' => (float)($zReport['subtotal'] ?? 0),
+			'totalTax' => (float)($zReport['totalTax'] ?? 0),
+			'total' => (float)($zReport['total'] ?? 0),
+			'taxBreakdown' => (array)($zReport['taxBreakdown'] ?? []),
+			'transactionCount' => (int)($zReport['transactionCount'] ?? 0),
+		];
+	}//end raiseData()
 
 	/**
 	 * Emit the pipelinq.PosZReport.submitted CloudEvent on Z-report generation.

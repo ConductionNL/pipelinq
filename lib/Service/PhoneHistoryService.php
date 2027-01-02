@@ -168,22 +168,7 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function read(array $filters, int $limit): array {
-		try {
-			$rows = $this->ticketService->getObjectService()->findAll(
-				[
-					'filters' => array_merge(
-						['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
-						$filters
-					),
-					'sort' => ['occurredAt' => 'desc'],
-					'limit' => $limit,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);
-			return [];
-		}
-
+		$rows = $this->findTicketRows(filters: $filters, limit: $limit);
 		$tickets = [];
 		foreach ($rows as $row) {
 			$ticket = $this->toArray(value: $row);
@@ -194,6 +179,42 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 
 		return $tickets;
 	}//end read()
+
+	/**
+	 * Find the newest ticket rows for the filters; a failed read gives none.
+	 *
+	 * @param array<string, mixed> $filters The extra filters.
+	 * @param int                  $limit   The most rows to read.
+	 *
+	 * @return iterable<mixed> The rows.
+	 */
+	private function findTicketRows(array $filters, int $limit): iterable {
+		try {
+			return $this->ticketService->getObjectService()->findAll($this->ticketQuery(filters: $filters, limit: $limit));
+		} catch (Throwable $e) {
+			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+	}//end findTicketRows()
+
+	/**
+	 * The findAll query for the newest ticket rows matching the filters.
+	 *
+	 * @param array<string, mixed> $filters The extra filters.
+	 * @param int                  $limit   The most rows to read.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function ticketQuery(array $filters, int $limit): array {
+		return [
+			'filters' => array_merge(
+				['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
+				$filters
+			),
+			'sort' => ['occurredAt' => 'desc'],
+			'limit' => $limit,
+		];
+	}//end ticketQuery()
 
 	/**
 	 * The ticket's id, or its position-free fingerprint when it has none.

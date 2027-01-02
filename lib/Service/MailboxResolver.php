@@ -99,6 +99,19 @@ class MailboxResolver {
 			return $cached;
 		}
 
+		return $this->resolveFresh(bsn: $bsn, tenantId: $tenantId, bsnHash: $bsnHash);
+	}//end resolve()
+
+	/**
+	 * Check the mailbox with Logius, cache the row and describe it.
+	 *
+	 * @param string $bsn      The plaintext BSN.
+	 * @param string $tenantId The tenant identifier.
+	 * @param string $bsnHash  The HMAC of the BSN.
+	 *
+	 * @return array{mailboxAvailable: bool, optedOut: bool, expiresAt: string, resolvedAt: string, bsnHash: string, source: string}
+	 */
+	private function resolveFresh(#[SensitiveParameter] string $bsn, string $tenantId, string $bsnHash): array {
 		$row = $this->freshRow(
 			lookup: ['bsn' => $bsn, 'tenantId' => $tenantId, 'bsnHash' => $bsnHash, 'available' => $this->mailboxAvailable(bsn: $bsn)]
 		);
@@ -112,7 +125,7 @@ class MailboxResolver {
 			'bsnHash' => $bsnHash,
 			'source' => 'logius',
 		];
-	}//end resolve()
+	}//end resolveFresh()
 
 	/**
 	 * Whether Logius has a mailbox for the BSN; a failed check counts as unavailable.

@@ -320,12 +320,13 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND wanneer OpenRegister bij dit verzoek gegevens aanhoudt (held, withheld) of niet kon wissen (failed), of het verzoek onvolledig noemt, worden de BSN-rijen niet gewist en wordt dat besluit gelogd zonder het BSN
 
 #### Scenario: Overlijden geregistreerd in BRP (REQ-BSN-008-03)
+@e2e exclude covered by BrpMutationWebhookListenerTest::testReportedDeathIsRecordedWithItsDate, testFlatDeathDateIsRead and testNoOrInvalidDeathDateRecordsNothing (the webhook reads `datumOverlijden` or `overlijden.datum`), BrpDeathRecorderTest::testMarksTheLinkedContactDeceasedAndNotToBeContacted, testPersonIsScheduledForDeletionAYearAfterTheDeath and testRetentionDaysAreConfigurable (the contact gets `deceasedOn` and `doNotContact`; the person's `retentionTo` is the death date plus `brp.deceased_retention_days`, default 365), ComplianceDeceasedGateTest::testDeceasedContactIsRefusedForEveryIntent and DeceasedContactCheckTest (every automated send to the contact is refused) and BrpRetentionJobTest::testDeletesTheContactOfADeceasedPerson (the daily job deletes the person and the contact) (phpunit). An inbound webhook and a background job, with no screen of their own.
 
 - GIVEN HaalCentraal-mutatiefeed signaleert overlijden voor BSN `123456782`
 - WHEN de webhook wordt verwerkt
-- THEN wordt Contact gemarkeerd met overledenOp: {datum}
-- AND lopende geautomatiseerde communicaties naar dit Contact worden gestopt
-- AND na 1 jaar (gemeente-instelbaar) wordt volledige persoonsdossier verwijderd (niet alleen BrpPersoon, ook Contact-gerelateerde data)
+- THEN wordt Contact gemarkeerd met `deceasedOn: {datum}` en `doNotContact: true`
+- AND lopende geautomatiseerde communicaties naar dit Contact worden gestopt: de verzendpoort (`ComplianceService::permitsSend`) weigert elke verzending met reden `deceased`
+- AND na 1 jaar (gemeente-instelbaar via `brp.deceased_retention_days`) verwijdert de dagelijkse BrpRetentionJob de BrpPersoon en het Contact
 
 #### Scenario: Heropenen stopt de retentieklok (REQ-BSN-008-04)
 @e2e exclude covered by BrpRequestClosedListenerTest (a ticket leaving a closed status queues a reopen; the deferred reopen saves its persons without `retentionTo`; closing again sets a fresh date from the new closing moment) (phpunit); a background job with no screen of its own.

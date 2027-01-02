@@ -174,25 +174,15 @@ class ForecastOverrideService {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
 	public function createOverride(array $payload, string $managerId): array {
-		$periodId = (string)$payload['period_id'];
 		$ownerId = (string)$payload['override_owner_id'];
-		$level = (string)$payload['level'];
-		$category = (string)$payload['category'];
-
-		$rollUp = $this->forecastService->computeRollUp(ownerId: $ownerId, periodId: $periodId, level: $level);
-		$originalKey = 'original_best_case';
-		if ($category === 'commit') {
-			$originalKey = 'original_commit';
-		}
-
-		$original = (float)($rollUp[$originalKey] ?? 0);
+		$original = $this->originalAmount(payload: $payload);
 
 		$override = [
-			'period_id' => $periodId,
+			'period_id' => (string)$payload['period_id'],
 			'owner_id' => $managerId,
 			'override_owner_id' => $ownerId,
-			'level' => $level,
-			'category' => $category,
+			'level' => (string)$payload['level'],
+			'category' => (string)$payload['category'],
 			'override_amount' => (float)$payload['override_amount'],
 			'original_amount' => $original,
 			'reason' => trim((string)$payload['reason']),
@@ -202,6 +192,27 @@ class ForecastOverrideService {
 
 		return $this->persist(override: $override);
 	}//end createOverride()
+
+	/**
+	 * The calculated amount of the payload's category, from the current roll-up.
+	 *
+	 * @param array<string, mixed> $payload The validated request payload.
+	 *
+	 * @return float The calculated commit or best-case amount.
+	 */
+	private function originalAmount(array $payload): float {
+		$rollUp = $this->forecastService->computeRollUp(
+			ownerId: (string)$payload['override_owner_id'],
+			periodId: (string)$payload['period_id'],
+			level: (string)$payload['level']
+		);
+		$originalKey = 'original_best_case';
+		if ((string)$payload['category'] === 'commit') {
+			$originalKey = 'original_commit';
+		}
+
+		return (float)($rollUp[$originalKey] ?? 0);
+	}//end originalAmount()
 
 	/**
 	 * Fetch an override by id.
