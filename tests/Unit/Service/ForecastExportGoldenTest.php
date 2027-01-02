@@ -88,7 +88,7 @@ class ForecastExportGoldenTest extends TestCase {
 		foreach ($cases as $name => $case) {
 			self::$calls = [];
 			[$periodId, $level, $ownerId, $limit, $offset] = $case['args'];
-			$result = $this->service(case: $case)->exportSnapshots($periodId, $level, $ownerId, $limit, $offset);
+			$result = $this->service(case: $case)->exportSnapshots(['periodId' => $periodId, 'level' => $level, 'ownerId' => $ownerId], ['limit' => $limit, 'offset' => $offset]);
 			$actual[$name] = ['result' => $result, 'calls' => self::$calls];
 		}
 

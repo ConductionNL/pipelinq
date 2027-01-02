@@ -180,11 +180,8 @@ class ForecastController extends Controller {
 	 */
 	private function exportResponse(ForecastSnapshotQuery $query): Response {
 		$page = $this->exportService->exportSnapshots(
-			periodId: $query->periodId(),
-			level: $query->level(),
-			ownerId: $query->ownerId(),
-			limit: $query->limit(),
-			offset: $query->offset()
+			scope: ['periodId' => $query->periodId(), 'level' => $query->level(), 'ownerId' => $query->ownerId()],
+			window: ['limit' => $query->limit(), 'offset' => $query->offset()]
 		);
 
 		if ($query->wantsCsv() === true) {

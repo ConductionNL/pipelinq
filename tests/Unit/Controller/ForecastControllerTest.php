@@ -250,11 +250,8 @@ class ForecastControllerTest extends TestCase {
 		$this->exportService->expects($this->once())
 			->method('exportSnapshots')
 			->with(
-				periodId: 'FY26-Q1',
-				level: 'company',
-				ownerId: null,
-				limit: 200,
-				offset: 0
+				scope: ['periodId' => 'FY26-Q1', 'level' => 'company', 'ownerId' => null],
+				window: ['limit' => 200, 'offset' => 0]
 			)
 			->willReturn(['snapshots' => [], 'total' => 0, 'limit' => 200, 'offset' => 0]);
 
