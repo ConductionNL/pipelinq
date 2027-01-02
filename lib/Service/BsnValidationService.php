@@ -171,18 +171,7 @@ class BsnValidationService {
 		#[SensitiveParameter]
 		string $bsnInput,
 	): string {
-		$length = strlen($bsnInput);
-		if ($length === 0) {
-			return '';
-		}
-
-		if ($length < 5) {
-			return str_repeat('*', $length);
-		}
-
-		// Reveal characters 3..7 (1-indexed): chars at index 3..6.
-		$reveal = substr($bsnInput, 3, 4);
-		return '***' . $reveal . '*';
+		return BsnMask::of(bsnInput: $bsnInput);
 	}//end mask()
 
 	/**
@@ -203,6 +192,6 @@ class BsnValidationService {
 		#[SensitiveParameter]
 		string $bsnInput,
 	): string {
-		return hash('sha256', $bsnInput);
+		return BsnHash::of(bsnInput: $bsnInput);
 	}//end hash()
 }//end class

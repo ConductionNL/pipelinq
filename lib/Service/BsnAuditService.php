@@ -104,7 +104,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005-01
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnMask::of is a pure stateless helper.
 	 */
 	#[Override]
 	public function recordLookup(string $actor, LookupAudit $lookup): string {
@@ -114,7 +114,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		$logContext = [
 			'action' => $lookup->result->action,
 			'actor' => $actor,
-			'bsn' => BsnValidationService::mask($lookup->subject->rawBsn),
+			'bsn' => BsnMask::of(bsnInput: $lookup->subject->rawBsn),
 		];
 
 		try {
@@ -212,7 +212,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @return string The subject hash to store.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper — the same
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of is a pure stateless helper — the same
 	 * justification recordLookup() already carries for the call this was extracted from.
 	 */
 	private function resolveSubjectHash(
@@ -224,7 +224,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 			return $bsnHash;
 		}
 
-		return BsnValidationService::hash($rawBsn);
+		return BsnHash::of(bsnInput: $rawBsn);
 	}//end resolveSubjectHash()
 
 	/**
@@ -269,14 +269,14 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of is a pure stateless helper.
 	 */
 	private function pseudonymiseRecords(
 		#[SensitiveParameter]
 		string $rawBsn,
 	): int {
 		[$register, $schema] = $this->config();
-		$oldHash = BsnValidationService::hash($rawBsn);
+		$oldHash = BsnHash::of(bsnInput: $rawBsn);
 		// Pseudonym = HMAC(bsn, secret) — caller-side; we just bump it once.
 		$secret = $this->pseudonymSecret();
 		if ($secret === '') {

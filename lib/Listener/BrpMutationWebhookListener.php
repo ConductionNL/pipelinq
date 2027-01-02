@@ -33,7 +33,7 @@ use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
 use OCA\Pipelinq\Service\BsnAudit\LookupReason;
 use OCA\Pipelinq\Service\BsnAudit\LookupResult;
 use OCA\Pipelinq\Service\BsnAudit\LookupSubject;
-use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\BsnMask;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -171,7 +171,7 @@ class BrpMutationWebhookListener implements BrpMutationWebhookListenerInterface 
 	 *
 	 * @return array{result: string, invalidated: int}
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask() is a
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnMask::of() is a
 	 *  pure static log-masking helper with no instance state.
 	 */
 	private function invalidate(string $bsn): array {
@@ -179,7 +179,7 @@ class BrpMutationWebhookListener implements BrpMutationWebhookListenerInterface 
 		$this->recordInvalidation(bsn: $bsn);
 		$this->logger->info(
 			'BRP webhook invalidated cache',
-			['bsn' => BsnValidationService::mask($bsn), 'count' => $count]
+			['bsn' => BsnMask::of(bsnInput: $bsn), 'count' => $count]
 		);
 
 		return $this->outcome(result: self::RESULT_OK, invalidated: $count);

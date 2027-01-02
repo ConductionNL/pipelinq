@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Support;
 
 use OCA\Pipelinq\Service\BsnAudit\LookupResult;
-use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\BsnHash;
 use OCA\Pipelinq\Service\HaalCentraalException;
 use OCA\Pipelinq\Service\PersonLookup\LookupQuery;
 use OCA\Pipelinq\Service\PersonLookup\PersonFetch;
@@ -141,12 +141,12 @@ trait BrpRemoteFetch {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure static hashing utility.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of() is a pure static hashing utility.
 	 */
 	private function remotePerson(array $remote, LookupQuery $query): array {
 		unset($remote['_correlationId'], $remote['_responseDurationMs'], $remote['_responseStatus']);
 
-		$remote['bsnHash'] = BsnValidationService::hash($query->rawBsn);
+		$remote['bsnHash'] = BsnHash::of(bsnInput: $query->rawBsn);
 		// `lookupRequestId` is back-filled once the lookup verzoek is saved,
 		// and `gekoppeldContact` is set only when the lookup names a contact:
 		// both are uuids, so an empty string would make the cache write fail.
