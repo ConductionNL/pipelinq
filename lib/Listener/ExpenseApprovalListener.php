@@ -36,6 +36,7 @@ use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
+use OCA\Pipelinq\Util\ChecksOwnDeferredWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -92,6 +93,7 @@ use Throwable;
  *  AP fan-out.
  */
 class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
+	use ChecksOwnDeferredWrite;
 	use ResolvesRegister;
 	use EntityAccessorTrait;
 	use ConfiguredSchemaObjectRead;
@@ -187,11 +189,6 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The event.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DeferredWorkGuard is a process-scoped
-	 *  re-entrancy guard: its `$inFlight` map MUST be shared across every listener
-	 *  instance in the request, which is exactly what an injected per-instance
-	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
 	private function queueApDispatch(ObjectCreatedEvent|ObjectUpdatedEvent $event): void {
 		$dispatchable = $this->resolveDispatchable(event: $event);
@@ -203,7 +200,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 
 		// See the class docblock: our own persist() re-enters this listener
 		// with a payload that passes every check above.
-		if (DeferredWorkGuard::isRunning(key: DeferredWorkGuard::key(handler: self::HANDLER_KEY, uuid: $uuid)) === true) {
+		if ($this->isOwnDeferredWriteRunning(uuid: $uuid) === true) {
 			return;
 		}
 
