@@ -61,23 +61,14 @@ import { NcLoadingIcon } from '@nextcloud/vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import XWikiArticleList from './XWikiArticleList.vue'
 import debouncedRefreshMixin from '../../mixins/debouncedRefreshMixin.js'
+import xwikiScopeMixin from '../../mixins/xwikiScopeMixin.js'
 import { useXwikiStore } from '../../store/modules/xwiki.js'
 
 export default {
 	name: 'XWikiWidget',
 	components: { Magnify, NcLoadingIcon, XWikiArticleList },
-	mixins: [debouncedRefreshMixin],
+	mixins: [debouncedRefreshMixin, xwikiScopeMixin],
 	props: {
-		space: {
-			type: String,
-			default: '',
-		},
-
-		tags: {
-			type: Array,
-			default: () => [],
-		},
-
 		query: {
 			type: String,
 			default: '',
