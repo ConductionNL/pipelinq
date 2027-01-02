@@ -66,11 +66,9 @@ interface CashShiftServiceInterface {
 	 * the current time; the client only supplies the drawer and the declared
 	 * float (which must be non-negative). The new shift starts in status `open`.
 	 *
-	 * @param string $drawer The drawer / register identifier.
-	 * @param float $floatAmount The declared opening float.
+	 * @param array{drawer: string, floatAmount: float, reference?: string, notes?: string} $declared The drawer / register
+	 *        identifier, the declared opening float, and the optional human-readable reference and opening notes.
 	 * @param string $userId The acting operator UID (from the session).
-	 * @param string $reference Optional human-readable reference.
-	 * @param string $notes Optional opening notes.
 	 *
 	 * @return array<string, mixed> The created shift.
 	 *
@@ -79,13 +77,7 @@ interface CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
-	public function openShift(
-		string $drawer,
-		float $floatAmount,
-		string $userId,
-		string $reference = '',
-		string $notes = '',
-	): array;
+	public function openShift(array $declared, string $userId): array;
 
 	/**
 	 * The id of a shift's pending cash difference, so an action on the shift

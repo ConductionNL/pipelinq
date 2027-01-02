@@ -44,7 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 class ConnectorSourceTransportFailureTest extends TestCase {
 
 	/**

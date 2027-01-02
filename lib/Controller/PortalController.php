@@ -205,18 +205,25 @@ class PortalController extends Controller {
 			return new JSONResponse(['error' => 'Booking could not be created'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$bookingId = $created['bookingId'];
-
-		return new JSONResponse(
-			[
-				'bookingId' => $bookingId,
-				'manageLinks' => $this->buildManageLinks(bookingId: $bookingId),
-				'paymentRedirect' => $this->resolvePaymentRedirect(bookingId: $bookingId, created: $created),
-				'message' => 'Booking received',
-			],
-			Http::STATUS_OK
-		);
+		return new JSONResponse($this->bookingConfirmation(created: $created), Http::STATUS_OK);
 	}//end book()
+
+	/**
+	 * The body that confirms a booking made through the portal.
+	 *
+	 * @param array<string, mixed> $created What the booking creation returned.
+	 *
+	 * @return array<string, mixed> The booking id, its manage links and payment redirect.
+	 */
+	private function bookingConfirmation(array $created): array {
+		$bookingId = $created['bookingId'];
+		return [
+			'bookingId' => $bookingId,
+			'manageLinks' => $this->buildManageLinks(bookingId: $bookingId),
+			'paymentRedirect' => $this->resolvePaymentRedirect(bookingId: $bookingId, created: $created),
+			'message' => 'Booking received',
+		];
+	}//end bookingConfirmation()
 
 	/**
 	 * Resolve the payment-redirect URL for a freshly created booking.
@@ -288,10 +295,7 @@ class PortalController extends Controller {
 		try {
 			$session = $this->depositService->createDepositSession(
 				bookingId: $bookingId,
-				amountCents: $deposit['amountCents'],
-				currency: $deposit['currency'],
-				description: $deposit['description'],
-				returnUrl: $deposit['returnUrl']
+				deposit: $deposit
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq portal: deposit session could not be opened', ['booking' => $bookingId]);

@@ -64,8 +64,8 @@ class PortalAccountCloseTest extends TestCase {
 			}
 		);
 		$mail->method('sendTokenLink')->willReturnCallback(
-			function (string ...$args): bool {
-				$this->calls[] = ['link', ...$args];
+			function (string $recipient, array $link): bool {
+				$this->calls[] = ['link', $recipient, $link['route'], $link['token'], $link['subject'], $link['intro']];
 				return true;
 			}
 		);

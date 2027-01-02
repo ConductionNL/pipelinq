@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\LoyaltyController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
@@ -214,28 +215,28 @@ final class LoyaltyPosActionsGoldenTest extends TestCase {
 	 */
 	public function testIssueGiftCard(): void {
 		$issue = static fn (LoyaltyController $c): JSONResponse => $c->issueGiftCard();
-		$this->assertSame(
+		$this->assertEquals(
 			[400, ['error' => 'initialBalance must be a positive amount'], []],
 			$this->outcome($issue, ['initialBalance' => '-1'])
 		);
-		$this->assertSame(
-			[200, ['pin' => '0000'], [['issueGiftCard', [null, 25.0, 365, 'purchased', null]]]],
+		$this->assertEquals(
+			[200, ['pin' => '0000'], [['issueGiftCard', [new GiftCardIssue(null, 25.0, 365, 'purchased', null)]]]],
 			$this->outcome($issue, ['initialBalance' => '25'], ['issueGiftCard' => ['pin' => '0000']])
 		);
-		$this->assertSame(
-			[200, ['pin' => '0000'], [['issueGiftCard', [null, 25.0, 365, 'gifted', null]]]],
+		$this->assertEquals(
+			[200, ['pin' => '0000'], [['issueGiftCard', [new GiftCardIssue(null, 25.0, 365, 'gifted', null)]]]],
 			$this->outcome($issue, ['initialBalance' => 25, 'programmeId' => '', 'expiryDays' => '0', 'channel' => 'gifted', 'issuedIn' => ''], ['issueGiftCard' => ['pin' => '0000']])
 		);
-		$this->assertSame(
-			[200, ['pin' => '0000'], [['issueGiftCard', ['p-1', 10.0, 30, 'purchased', 'store-1']]]],
+		$this->assertEquals(
+			[200, ['pin' => '0000'], [['issueGiftCard', [new GiftCardIssue('p-1', 10.0, 30, 'purchased', 'store-1')]]]],
 			$this->outcome($issue, ['initialBalance' => '10', 'programmeId' => 'p-1', 'expiryDays' => '30', 'issuedIn' => 'store-1'], ['issueGiftCard' => ['pin' => '0000']])
 		);
-		$this->assertSame(
-			[200, ['pin' => '0000'], [['issueGiftCard', [null, 10.0, 365, 'purchased', null]]]],
+		$this->assertEquals(
+			[200, ['pin' => '0000'], [['issueGiftCard', [new GiftCardIssue(null, 10.0, 365, 'purchased', null)]]]],
 			$this->outcome($issue, ['initialBalance' => '10', 'programmeId' => 9, 'expiryDays' => '-5', 'issuedIn' => ['x']], ['issueGiftCard' => ['pin' => '0000']])
 		);
-		$this->assertSame(
-			[400, ['error' => 'No programme'], [['issueGiftCard', [null, 10.0, 365, 'purchased', null]]]],
+		$this->assertEquals(
+			[400, ['error' => 'No programme'], [['issueGiftCard', [new GiftCardIssue(null, 10.0, 365, 'purchased', null)]]]],
 			$this->outcome($issue, ['initialBalance' => '10'], ['issueGiftCard' => new RuntimeException('No programme')])
 		);
 	}//end testIssueGiftCard()

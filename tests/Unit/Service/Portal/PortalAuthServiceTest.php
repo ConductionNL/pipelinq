@@ -141,7 +141,7 @@ class PortalAuthServiceTest extends TestCase {
 	 */
 	public function testSuccessfulLogin(): void {
 		$this->seedAccount();
-		$result = $this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', null, 'ip', 'ua');
+		$result = $this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 
 		$this->assertSame('authenticated', $result['status']);
 		$this->assertArrayHasKey('token', $result);
@@ -156,7 +156,7 @@ class PortalAuthServiceTest extends TestCase {
 	 */
 	public function testSuccessfulLoginCarriesTheSessionExpiry(): void {
 		$this->seedAccount();
-		$result = $this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', null, 'ip', 'ua');
+		$result = $this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 
 		$this->assertSame(
 			expected: (new \DateTime())->setTimestamp($this->now + (8 * 3600))->format(DATE_ATOM),
@@ -172,7 +172,7 @@ class PortalAuthServiceTest extends TestCase {
 	public function testWrongPasswordRejected(): void {
 		$this->seedAccount();
 		try {
-			$this->auth->login('jan@pietersen.nl', 'wrong', 'tenant-a', null, 'ip', 'ua');
+			$this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'wrong', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 			$this->fail('Expected PortalException');
 		} catch (PortalException $e) {
 			$this->assertSame(Http::STATUS_UNAUTHORIZED, $e->getStatus());
@@ -187,7 +187,7 @@ class PortalAuthServiceTest extends TestCase {
 	 */
 	public function testUnknownAccountUniformError(): void {
 		try {
-			$this->auth->login('nobody@nowhere.nl', 'whatever1234', 'tenant-a', null, 'ip', 'ua');
+			$this->auth->login(['email' => 'nobody@nowhere.nl', 'password' => 'whatever1234', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 			$this->fail('Expected PortalException');
 		} catch (PortalException $e) {
 			$this->assertSame('invalidCredentials', $e->getErrorCode());
@@ -202,7 +202,7 @@ class PortalAuthServiceTest extends TestCase {
 	public function testClosedAccountRejected(): void {
 		$this->seedAccount(['status' => 'closed']);
 		try {
-			$this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', null, 'ip', 'ua');
+			$this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 			$this->fail('Expected PortalException');
 		} catch (PortalException $e) {
 			$this->assertSame(Http::STATUS_UNAUTHORIZED, $e->getStatus());
@@ -219,14 +219,14 @@ class PortalAuthServiceTest extends TestCase {
 		$this->seedAccount();
 		for ($i = 0; $i < 5; $i++) {
 			try {
-				$this->auth->login('jan@pietersen.nl', 'wrong', 'tenant-a', null, 'ip', 'ua');
+				$this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'wrong', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 			} catch (PortalException $e) {
 				// expected invalidCredentials
 			}
 		}
 
 		try {
-			$this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', null, 'ip', 'ua');
+			$this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 			$this->fail('Expected lockout');
 		} catch (PortalException $e) {
 			$this->assertSame(Http::STATUS_TOO_MANY_REQUESTS, $e->getStatus());
@@ -241,7 +241,7 @@ class PortalAuthServiceTest extends TestCase {
 	 */
 	public function testSuccessResetsFailureCounter(): void {
 		$this->seedAccount(['failedLoginAttempts' => 3]);
-		$this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', null, 'ip', 'ua');
+		$this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 
 		$account = $this->repository->find('crmPortalAccount', 'acc-1');
 		$this->assertSame(0, $account['failedLoginAttempts']);
@@ -254,7 +254,7 @@ class PortalAuthServiceTest extends TestCase {
 	 */
 	public function testMfaRequiredWithoutCode(): void {
 		$this->seedAccount(['mfaEnabled' => true, 'mfaSecret' => 'enc-secret']);
-		$result = $this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', null, 'ip', 'ua');
+		$result = $this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => null], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 
 		$this->assertSame('mfa-required', $result['status']);
 		$this->assertTrue($result['mfaRequired']);
@@ -268,7 +268,7 @@ class PortalAuthServiceTest extends TestCase {
 	 */
 	public function testMfaSuccess(): void {
 		$this->seedAccount(['mfaEnabled' => true, 'mfaSecret' => 'enc-secret']);
-		$result = $this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', '123456', 'ip', 'ua');
+		$result = $this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => '123456'], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 
 		$this->assertSame('authenticated', $result['status']);
 		$this->assertNotEmpty($result['token']);
@@ -282,7 +282,7 @@ class PortalAuthServiceTest extends TestCase {
 	public function testMfaWrongCodeRejected(): void {
 		$this->seedAccount(['mfaEnabled' => true, 'mfaSecret' => 'enc-secret']);
 		try {
-			$this->auth->login('jan@pietersen.nl', 'geheimwachtwoord123', 'tenant-a', '000000', 'ip', 'ua');
+			$this->auth->login(['email' => 'jan@pietersen.nl', 'password' => 'geheimwachtwoord123', 'tenantId' => 'tenant-a', 'totpCode' => '000000'], ['ipHash' => 'ip', 'userAgentHash' => 'ua']);
 			$this->fail('Expected PortalException');
 		} catch (PortalException $e) {
 			$this->assertSame('invalidMfaCode', $e->getErrorCode());

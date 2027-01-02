@@ -147,7 +147,7 @@ class BrpController extends Controller {
 	public function access(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['error' => $this->l10n->t('Authentication required')], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthenticated();
 		}
 
 		$actor = $user->getUID();
@@ -224,7 +224,7 @@ class BrpController extends Controller {
 	 */
 	private function privilegeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		if ($this->accessPolicy->isPrivileged(uid: $actor) === false) {
-			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-unauthorised', responseCode: Http::STATUS_FORBIDDEN);
+			$this->auditRefusal(actor: $actor, refusal: ['query' => $query, 'outcome' => 'refused-unauthorised', 'responseCode' => Http::STATUS_FORBIDDEN]);
 			return new JSONResponse(
 				['error' => $this->l10n->t('Forbidden')],
 				Http::STATUS_FORBIDDEN
@@ -245,7 +245,7 @@ class BrpController extends Controller {
 	private function formalBsnRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		$validation = $this->validation->validate($query->rawBsn);
 		if ($validation['isFormalValid'] === false) {
-			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-invalid-bsn', responseCode: Http::STATUS_BAD_REQUEST);
+			$this->auditRefusal(actor: $actor, refusal: ['query' => $query, 'outcome' => 'refused-invalid-bsn', 'responseCode' => Http::STATUS_BAD_REQUEST]);
 			return $this->badLookupRequest(errorCode: 'invalid-bsn', message: $validation['errorMessage'] ?? $this->l10n->t('Ongeldig BSN.'));
 		}
 
@@ -262,7 +262,8 @@ class BrpController extends Controller {
 	 */
 	private function purposeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		if ($query->hasPurpose() === false) {
-			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-missing-purpose', responseCode: Http::STATUS_BAD_REQUEST);
+			$refusal = ['query' => $query, 'outcome' => 'refused-missing-purpose', 'responseCode' => Http::STATUS_BAD_REQUEST];
+			$this->auditRefusal(actor: $actor, refusal: $refusal);
 			return $this->badLookupRequest(errorCode: 'doelbinding-missing', message: $this->l10n->t('A request reason and a purpose binding are required.'));
 		}
 
@@ -323,7 +324,7 @@ class BrpController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function refuseLookup(string $actor, LookupQuery $query): JSONResponse {
-		$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-unauthorised', responseCode: Http::STATUS_FORBIDDEN);
+		$this->auditRefusal(actor: $actor, refusal: ['query' => $query, 'outcome' => 'refused-unauthorised', 'responseCode' => Http::STATUS_FORBIDDEN]);
 		return new JSONResponse(
 			[
 				'errorCode' => 'unauthorized',
@@ -336,20 +337,22 @@ class BrpController extends Controller {
 	/**
 	 * Write the audit record of a refused lookup.
 	 *
-	 * @param string      $actor        The session user.
-	 * @param LookupQuery $query        The lookup.
-	 * @param string      $outcome      Why the lookup was refused.
-	 * @param int         $responseCode The status the caller is answered with.
+	 * @param string                                                        $actor   The session user.
+	 * @param array{query: LookupQuery, outcome: string, responseCode: int} $refusal The lookup, why it was refused and the answer status.
 	 *
 	 * @return void
 	 */
-	private function auditRefusal(string $actor, LookupQuery $query, string $outcome, int $responseCode): void {
+	private function auditRefusal(string $actor, array $refusal): void {
 		$this->audit->recordLookup(
 			actor: $actor,
 			lookup: new LookupAudit(
-				subject: new LookupSubject(rawBsn: $query->rawBsn),
-				reason: $query->reason,
-				result: new LookupResult(outcome: $outcome, action: 'brp-lookup-refused', responseCode: $responseCode),
+				subject: new LookupSubject(rawBsn: $refusal['query']->rawBsn),
+				reason: $refusal['query']->reason,
+				result: new LookupResult(
+					outcome: $refusal['outcome'],
+					action: 'brp-lookup-refused',
+					responseCode: $refusal['responseCode']
+				),
 			),
 		);
 	}//end auditRefusal()
@@ -522,12 +525,11 @@ class BrpController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function revealAddress(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => $this->l10n->t('Authentication required')], Http::STATUS_UNAUTHORIZED);
+		$actor = $this->userSession->getUser()?->getUID();
+		if ($actor === null) {
+			return $this->unauthenticated();
 		}
 
-		$actor = $user->getUID();
 		$refusal = $this->roleRefusal(actor: $actor);
 		if ($refusal !== null) {
 			return $refusal;
@@ -537,13 +539,7 @@ class BrpController extends Controller {
 		// payload from the lookup). This endpoint only writes the audit entry.
 		$person = $this->findLatestPersonForContact(contactId: $id);
 		if ($person === null) {
-			return new JSONResponse(
-				[
-					'errorCode' => 'not-found',
-					'errorMessage' => $this->l10n->t('Geen BRP-persoon gekoppeld aan dit contact.'),
-				],
-				Http::STATUS_NOT_FOUND
-			);
+			return $this->noLinkedPerson();
 		}
 
 		// The raw BSN is not reconstructible here, but the persoon in hand carries
@@ -551,7 +547,6 @@ class BrpController extends Controller {
 		// It used to hash the empty string, which stamped every geheimhouding
 		// reveal with the same sha256("") and produced an audit trail that named
 		// no data subject at all.
-		$auditId = $this->recordAddressReveal(actor: $actor, person: $person);
 
 		// 🔴 NO AUDIT RECORD, NO REVEAL.
 		//
@@ -561,17 +556,36 @@ class BrpController extends Controller {
 		// geheimhouding address is the exact thing the audit trail exists to
 		// make impossible, so this fails closed: the caller is told the
 		// disclosure could not be recorded, and gets no address.
-		if ($auditId === '') {
+		if ($this->recordAddressReveal(actor: $actor, person: $person) === '') {
 			return $this->revealNotRecorded();
 		}
 
+		return new JSONResponse(['residence' => ($person['residence'] ?? null)], Http::STATUS_OK);
+	}//end revealAddress()
+
+	/**
+	 * The answer for a caller who is not signed in.
+	 *
+	 * @return JSONResponse The 401 answer.
+	 */
+	private function unauthenticated(): JSONResponse {
+		return new JSONResponse(['error' => $this->l10n->t('Authentication required')], Http::STATUS_UNAUTHORIZED);
+	}//end unauthenticated()
+
+	/**
+	 * The answer for a contact with no BRP person linked to it.
+	 *
+	 * @return JSONResponse The 404 answer.
+	 */
+	private function noLinkedPerson(): JSONResponse {
 		return new JSONResponse(
 			[
-				'residence' => $person['residence'] ?? null,
+				'errorCode' => 'not-found',
+				'errorMessage' => $this->l10n->t('Geen BRP-persoon gekoppeld aan dit contact.'),
 			],
-			Http::STATUS_OK
+			Http::STATUS_NOT_FOUND
 		);
-	}//end revealAddress()
+	}//end noLinkedPerson()
 
 	/**
 	 * Write the audit entry for a geheimhouding address reveal.

@@ -86,32 +86,36 @@ class ProspectSettingsController extends Controller {
 	public function update(): JSONResponse {
 		$data = $this->request->getParams();
 
-		// A count that is not a whole number would silently be stored as 0.
-		foreach (['employeeCountMin', 'employeeCountMax'] as $field) {
-			if (isset($data[$field]) === true && $this->isCount(value: $data[$field]) === false) {
-				return new JSONResponse(
-					data: ['error' => $field.' must be a whole number of 0 or more'],
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
+		$invalid = $this->invalidCountField(data: $data);
+		if ($invalid !== null) {
+			return new JSONResponse(data: ['error' => $invalid.' must be a whole number of 0 or more'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$icpHash = $this->icpConfig->saveSettings(data: $data);
-
-			return new JSONResponse(
-				data: [
-					'status' => 'saved',
-					'icpHash' => $icpHash,
-				]
-			);
+			return new JSONResponse(data: ['status' => 'saved', 'icpHash' => $this->icpConfig->saveSettings(data: $data)]);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: 500
-			);
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
 		}//end try
 	}//end update()
+
+	/**
+	 * The first employee-count field that is not a whole number of 0 or more.
+	 *
+	 * A count that is not a whole number would silently be stored as 0.
+	 *
+	 * @param array<string, mixed> $data The submitted settings.
+	 *
+	 * @return string|null The field name, or null when every count is valid.
+	 */
+	private function invalidCountField(array $data): ?string {
+		foreach (['employeeCountMin', 'employeeCountMax'] as $field) {
+			if (isset($data[$field]) === true && $this->isCount(value: $data[$field]) === false) {
+				return $field;
+			}
+		}
+
+		return null;
+	}//end invalidCountField()
 
 	/**
 	 * Whether a value is a whole number of zero or more.

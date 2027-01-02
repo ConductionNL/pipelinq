@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
@@ -111,12 +113,12 @@ class RedemptionServiceTest extends TestCase {
 			return $ledger;
 		});
 		$ledger->method('debitPoints')->willReturnCallback(
-			function (string $accountId, int $amount, string $redemptionId, array $sourceDocument, string $processedBy) use (&$operation): array {
+			function (PointsPosting $posting, LedgerOrigin $origin) use (&$operation): array {
 				if ($this->debitFails === true) {
 					throw new RuntimeException('Insufficient balance.');
 				}
 
-				$this->debits[] = [$operation, $amount, $redemptionId];
+				$this->debits[] = [$operation, $posting->amount, $posting->redemptionId];
 				return [];
 			}
 		);

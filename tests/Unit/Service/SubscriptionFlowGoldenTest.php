@@ -200,8 +200,11 @@ class SubscriptionFlowGoldenTest extends TestCase {
 
 		$compliance = $this->createMock(ComplianceService::class);
 		$compliance->method('recordListConsent')->willReturnCallback(
-			function (mixed ...$args): void {
-				$this->trace[] = ['recordListConsent', $args];
+			function (array $subject, array $grounds): void {
+				$this->trace[] = [
+					'recordListConsent',
+					[$subject['contactId'], $subject['listId'], $subject['channel'], $grounds['lawfulBasis'], $grounds['consentSource'], $grounds['evidence']],
+				];
 			}
 		);
 

@@ -836,12 +836,8 @@ class ComplianceServiceTest extends TestCase {
 		]);
 
 		$this->service->recordListConsent(
-			'c-back',
-			'list-news',
-			'email',
-			'consent',
-			'double-opt-in',
-			['objectionOffered' => true],
+			['contactId' => 'c-back', 'listId' => 'list-news', 'channel' => 'email'],
+			['lawfulBasis' => 'consent', 'consentSource' => 'double-opt-in', 'evidence' => ['objectionOffered' => true]],
 		);
 
 		$this->assertEmpty($this->objectService->saved, 'an existing record must be reopened, not duplicated');
@@ -1090,8 +1086,8 @@ class ComplianceServiceTest extends TestCase {
 		$this->assertFalse($this->service->hasConsentForChannel('c-1', '  '));
 		$this->assertFalse($this->service->hasConsentForList('c-1', '', 'email'));
 
-		$this->service->recordListConsent('', 'list-1', 'email', 'consent', 'form', []);
-		$this->service->recordListConsent('c-1', 'list-1', ' ', 'consent', 'form', []);
+		$this->service->recordListConsent(['contactId' => '', 'listId' => 'list-1', 'channel' => 'email'], ['lawfulBasis' => 'consent', 'consentSource' => 'form', 'evidence' => []]);
+		$this->service->recordListConsent(['contactId' => 'c-1', 'listId' => 'list-1', 'channel' => ' '], ['lawfulBasis' => 'consent', 'consentSource' => 'form', 'evidence' => []]);
 		$this->assertSame([], $this->objectService->saved);
 		$this->assertSame([], $this->objectService->updates);
 	}//end testABlankContactOrListHasNoConsent()
@@ -1165,7 +1161,7 @@ class ComplianceServiceTest extends TestCase {
 		$this->objectServiceGone = true;
 
 		$this->assertFalse($this->service->hasConsentForChannel('c-1', 'email'));
-		$this->service->recordListConsent('c-1', 'list-1', 'email', 'consent', 'form', []);
+		$this->service->recordListConsent(['contactId' => 'c-1', 'listId' => 'list-1', 'channel' => 'email'], ['lawfulBasis' => 'consent', 'consentSource' => 'form', 'evidence' => []]);
 		$this->assertSame([], $this->objectService->saved);
 	}//end testWithoutOpenRegisterThereIsNoConsentAndNoWrite()
 
@@ -1179,7 +1175,7 @@ class ComplianceServiceTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('ComplianceService.persistConsentObject: write failed', ['id' => null, 'exception' => 'write refused']);
 
-		$this->service->recordListConsent('c-1', 'list-1', 'email', 'consent', 'form', []);
+		$this->service->recordListConsent(['contactId' => 'c-1', 'listId' => 'list-1', 'channel' => 'email'], ['lawfulBasis' => 'consent', 'consentSource' => 'form', 'evidence' => []]);
 
 		$this->assertSame([], $this->objectService->saved);
 	}//end testAFailingConsentWriteIsLogged()

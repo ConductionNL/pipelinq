@@ -216,11 +216,9 @@ class OpenMailService implements OpenMailServiceInterface {
 	 * The target is read as the caller first: a record they may not see is
 	 * a record they may not log on.
 	 *
-	 * @param string $entityType `contact` or `client`.
-	 * @param string $entityId The record's id.
-	 * @param string $subject The mail's subject.
-	 * @param string $sentAt When the mail was sent, any ISO 8601 instant.
-	 * @param string $preview The opening of the mail's text.
+	 * @param array{entityType: string, entityId: string} $target The record to log on: its type (`contact` or `client`) and id.
+	 * @param array{subject: string, sentAt: string, preview: string} $mail The mail's subject, when it was sent (any ISO 8601 instant)
+	 *        and the opening of its text.
 	 *
 	 * @return array<string, string> The contact moment's id and the fields written.
 	 *
@@ -230,11 +228,11 @@ class OpenMailService implements OpenMailServiceInterface {
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-a-mail-can-be-logged-as-a-contact-moment-req-mai-003
 	 */
 	#[Override]
-	public function logMail(string $entityType, string $entityId, string $subject, string $sentAt, string $preview): array {
-		$payload = $this->contactMomentFor(entityType: $entityType, entityId: $entityId);
-		$mail = ['title' => $this->required(value: $subject, field: 'subject'), 'occurredAt' => $this->occurredAt(sentAt: $sentAt)];
+	public function logMail(array $target, array $mail): array {
+		$payload = $this->contactMomentFor(entityType: $target['entityType'], entityId: $target['entityId']);
+		$fields = ['title' => $this->required(value: $mail['subject'], field: 'subject'), 'occurredAt' => $this->occurredAt(sentAt: $mail['sentAt'])];
 
-		return $this->savedMail(payload: $payload, mail: $mail + ['preview' => trim($preview)]);
+		return $this->savedMail(payload: $payload, mail: $fields + ['preview' => trim($mail['preview'])]);
 	}//end logMail()
 
 	/**

@@ -83,35 +83,31 @@ class GiftCardService implements GiftCardServiceInterface {
 	/**
 	 * Issue a new gift card (status "issued", balance = initial, PIN hashed).
 	 *
-	 * @param ?string $programmeId Optional programme UUID.
-	 * @param float $initialBalance Initial card balance.
-	 * @param int $expiryDays Days until expiry (default 365).
-	 * @param string $channel Issuance channel.
-	 * @param ?string $issuedIn Recipient label.
+	 * @param GiftCardIssue $issue The programme, balance, validity, channel and recipient label.
 	 *
 	 * @return array{card: array<string, mixed>, pin: string} Card + plaintext PIN (returned ONCE).
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-01
 	 */
 	#[Override]
-	public function issueGiftCard(
-		?string $programmeId,
-		float $initialBalance,
-		int $expiryDays = 365,
-		string $channel = 'purchased',
-		?string $issuedIn = null,
-	): array {
-		if ($initialBalance <= 0) {
+	public function issueGiftCard(GiftCardIssue $issue): array {
+		if ($issue->initialBalance <= 0) {
 			throw new RuntimeException('Initial balance must be positive.');
 		}
 
 		$serial = $this->generateUniqueSerial();
 		$pin = $this->generatePin();
-		$terms = compact('programmeId', 'initialBalance', 'expiryDays', 'channel', 'issuedIn');
+		$terms = [
+			'programmeId' => $issue->programmeId,
+			'initialBalance' => $issue->initialBalance,
+			'expiryDays' => $issue->expiryDays,
+			'channel' => $issue->channel,
+			'issuedIn' => $issue->issuedIn,
+		];
 		$card = $this->newCard(terms: $terms + ['serial' => $serial], pin: $pin);
 
 		$saved = $this->persistCard(payload: $card, uuid: null);
-		$this->logIssue(saved: $saved, initialBalance: $initialBalance);
+		$this->logIssue(saved: $saved, initialBalance: $issue->initialBalance);
 
 		return ['card' => $saved, 'pin' => $pin];
 	}//end issueGiftCard()

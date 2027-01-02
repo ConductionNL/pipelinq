@@ -5,7 +5,7 @@
  *
  * The filinq app owns document generation for the fleet (hydra ADR-075), so this class
  * holds no rendering of its own. It resolves filinq's TemplateService and
- * DocumentService through {@see FleetAppId}, because the id and the namespace
+ * DocumentService through {@see FleetAppServices}, because the id and the namespace
  * both moved when docudesk became filinq, and it hands filinq references to
  * the client, the contact person and the ticket, never copies of their values.
  * filinq reads them again under its own checks.
@@ -35,7 +35,7 @@ namespace OCA\Pipelinq\Service\Letter;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use OCP\IUserSession;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -534,7 +534,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      */
     private function findTemplateBySlug(string $slug): ?array
     {
-        $resolver = FleetAppId::getService(container: $this->container, canonical: 'filinq', relative: self::SLUG_RESOLVER);
+        $resolver = FleetAppServices::getService(container: $this->container, canonical: 'filinq', relative: self::SLUG_RESOLVER);
         if ($resolver === null) {
             return null;
         }
@@ -579,7 +579,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      */
     private function templateService(): ?object
     {
-        return FleetAppId::getService(container: $this->container, canonical: 'filinq', relative: self::TEMPLATE_SERVICE);
+        return FleetAppServices::getService(container: $this->container, canonical: 'filinq', relative: self::TEMPLATE_SERVICE);
 
     }//end templateService()
 
@@ -590,7 +590,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      */
     private function documentService(): ?object
     {
-        return FleetAppId::getService(container: $this->container, canonical: 'filinq', relative: self::DOCUMENT_SERVICE);
+        return FleetAppServices::getService(container: $this->container, canonical: 'filinq', relative: self::DOCUMENT_SERVICE);
 
     }//end documentService()
 

@@ -80,21 +80,19 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	/**
 	 * Build the paginated snapshot export payload.
 	 *
-	 * @param string $periodId The fiscal period id.
-	 * @param string $level The hierarchy level.
-	 * @param string|null $ownerId Optional owner filter.
-	 * @param int $limit The page size.
-	 * @param int $offset The page offset.
+	 * @param array{periodId: string, level: string, ownerId: string|null} $scope The fiscal period id, the hierarchy level
+	 *        and the optional owner filter.
+	 * @param array{limit: int, offset: int} $window The page size and the page offset.
 	 *
 	 * @return array{snapshots: array<int, array<string, mixed>>, total: int, limit: int, offset: int}
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01, REQ-FRC-010-05
 	 */
 	#[Override]
-	public function exportSnapshots(string $periodId, string $level, ?string $ownerId, int $limit, int $offset): array {
-		$filters = ['period_id' => $periodId, 'level' => $level] + self::ownerFilter(ownerId: $ownerId);
+	public function exportSnapshots(array $scope, array $window): array {
+		$filters = ['period_id' => $scope['periodId'], 'level' => $scope['level']] + self::ownerFilter(ownerId: $scope['ownerId']);
 
-		return $this->snapshotPage(filters: $filters, window: ['limit' => $limit, 'offset' => $offset]);
+		return $this->snapshotPage(filters: $filters, window: ['limit' => $window['limit'], 'offset' => $window['offset']]);
 	}//end exportSnapshots()
 
 	/**

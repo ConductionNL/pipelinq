@@ -91,23 +91,32 @@ class ProductStockController extends Controller {
 
 		$unit = (string)($product['unitOfMeasure'] ?? ($product['unit'] ?? ''));
 		if (($product['stockTracked'] ?? false) !== true) {
-			return new JSONResponse(
-				[
-					'state' => 'untracked',
-					'tracked' => false,
-					'available' => 0,
-					'onHand' => 0,
-					'reserved' => 0,
-					'unit' => $unit,
-					'locations' => [],
-				]
-			);
+			return new JSONResponse($this->untrackedStock(unit: $unit));
 		}
 
 		$stock = $this->reader->stockFor(productId: (string)($product['productId'] ?? ''), sku: (string)($product['sku'] ?? ''));
 
 		return new JSONResponse(array_merge($stock, ['tracked' => true, 'unit' => $unit]));
 	}//end show()
+
+	/**
+	 * The stock answer for a product whose stock is not tracked.
+	 *
+	 * @param string $unit The product's unit of measure.
+	 *
+	 * @return array<string, mixed> The untracked state with zero quantities.
+	 */
+	private function untrackedStock(string $unit): array {
+		return [
+			'state' => 'untracked',
+			'tracked' => false,
+			'available' => 0,
+			'onHand' => 0,
+			'reserved' => 0,
+			'unit' => $unit,
+			'locations' => [],
+		];
+	}//end untrackedStock()
 
 	/**
 	 * Read the product as the caller, or null when it cannot be read.

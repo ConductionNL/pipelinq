@@ -136,6 +136,18 @@ class SegmentRuleTree {
 			return $path;
 		}
 
+		return $this->childPathPastDepth(node: $node, path: $path);
+	}//end pathPastDepthAt()
+
+	/**
+	 * The path of the first descendant that sits too deep, or null when none does.
+	 *
+	 * @param array<string, mixed> $node The group node.
+	 * @param string               $path The node's path.
+	 *
+	 * @return string|null The path of the too-deep node, or null.
+	 */
+	private function childPathPastDepth(array $node, string $path): ?string {
 		foreach ((array)($node['children'] ?? []) as $index => $child) {
 			if (is_array($child) === false) {
 				continue;
@@ -148,7 +160,7 @@ class SegmentRuleTree {
 		}
 
 		return null;
-	}//end pathPastDepthAt()
+	}//end childPathPastDepth()
 
 	/**
 	 * The depth of a node found at a given level.

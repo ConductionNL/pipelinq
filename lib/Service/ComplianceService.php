@@ -725,32 +725,25 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * rather than duplicated, so a person who leaves and comes back has one
 	 * row with a readable history instead of two that disagree.
 	 *
-	 * @param string $contactId Contact UUID / slug, or the address a public
-	 *                          signup was recorded under.
-	 * @param string $listId MailingList UUID / slug.
-	 * @param string $channel "email" or "sms".
-	 * @param string $lawfulBasis GDPR Art. 6 basis.
-	 * @param string $consentSource How the ground was established.
-	 * @param array<string, mixed> $evidence What was shown and when.
+	 * @param array{contactId: string, listId: string, channel: string} $subject The contact (a UUID / slug, or the address a
+	 *        public signup was recorded under), the MailingList UUID / slug and the channel ("email" or "sms").
+	 * @param array{lawfulBasis: string, consentSource: string, evidence: array<string, mixed>} $grounds The GDPR Art. 6 basis,
+	 *        how the ground was established, and what was shown and when.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-confirmation-token-is-verified-before-a-subscription-is-confirmed
 	 */
-	public function recordListConsent(
-		string $contactId,
-		string $listId,
-		string $channel,
-		string $lawfulBasis,
-		string $consentSource,
-		array $evidence,
-	): void {
-		$channel = strtolower(trim($channel));
-		if ($contactId === '' || $listId === '' || $channel === '') {
+	public function recordListConsent(array $subject, array $grounds): void {
+		$channel = strtolower(trim($subject['channel']));
+		if ($subject['contactId'] === '' || $subject['listId'] === '' || $channel === '') {
 			return;
 		}
 
-		$key = new ConsentRecordKey(contactId: $contactId, channel: $channel, listId: $listId);
+		$key = new ConsentRecordKey(contactId: $subject['contactId'], channel: $channel, listId: $subject['listId']);
+		$lawfulBasis = $grounds['lawfulBasis'];
+		$consentSource = $grounds['consentSource'];
+		$evidence = $grounds['evidence'];
 		if ($this->integriqRecordedListConsent(key: $key, lawfulBasis: $lawfulBasis, consentSource: $consentSource, evidence: $evidence) === true) {
 			// Integriq holds it now; pipelinq writes no consentRecord.
 			return;

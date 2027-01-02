@@ -281,10 +281,12 @@ class PortalProfileService implements PortalProfileServiceInterface {
 	private function mailEmailToken(string $newEmail, string $plainToken): void {
 		$this->mail->sendTokenLink(
 			$newEmail,
-			'/index.php/apps/pipelinq/portal/verify-email',
-			$plainToken,
-			$this->l10n->t('Confirm your new email address'),
-			$this->l10n->t('Click the link below to confirm this email address for your portal account.')
+			[
+				'route' => '/index.php/apps/pipelinq/portal/verify-email',
+				'token' => $plainToken,
+				'subject' => $this->l10n->t('Confirm your new email address'),
+				'intro' => $this->l10n->t('Click the link below to confirm this email address for your portal account.'),
+			]
 		);
 	}//end mailEmailToken()
 }//end class

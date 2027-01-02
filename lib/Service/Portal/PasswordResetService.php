@@ -124,10 +124,12 @@ class PasswordResetService implements PasswordResetServiceInterface {
 		// from opt-outs, so the reset mail is never put to integriq.
 		$this->mail->sendTokenLink(
 			$email,
-			'/index.php/apps/pipelinq/portal/password-reset',
-			$token['plain'],
-			$this->l10n->t('Reset your portal password'),
-			$this->l10n->t('Click the link below to choose a new password. This link expires in 30 minutes.')
+			[
+				'route' => '/index.php/apps/pipelinq/portal/password-reset',
+				'token' => $token['plain'],
+				'subject' => $this->l10n->t('Reset your portal password'),
+				'intro' => $this->l10n->t('Click the link below to choose a new password. This link expires in 30 minutes.'),
+			]
 		);
 	}//end requestReset()
 

@@ -45,12 +45,9 @@ interface PortalAuthServiceInterface {
 	 * whether a second factor is still required (half-open session) or the
 	 * login is complete (full session token).
 	 *
-	 * @param string $email The login email.
-	 * @param string $password The plaintext password.
-	 * @param string $tenantId The resolved tenant id.
-	 * @param string|null $totpCode An optional TOTP code provided up-front.
-	 * @param string $ipHash Hash of the client IP.
-	 * @param string $userAgentHash Hash of the client user agent.
+	 * @param array{email: string, password: string, tenantId: string, totpCode: string|null} $credentials The login email, the
+	 *        plaintext password, the resolved tenant id and an optional TOTP code provided up-front.
+	 * @param array{ipHash: string, userAgentHash: string} $client Hash of the client IP and of the client user agent.
 	 *
 	 * @return array{status: string, mfaRequired: bool, accountId: string, token?: string, sessionId?: string}
 	 *
@@ -61,12 +58,5 @@ interface PortalAuthServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function login(
-		string $email,
-		string $password,
-		string $tenantId,
-		?string $totpCode,
-		string $ipHash,
-		string $userAgentHash,
-	): array;
+	public function login(array $credentials, array $client): array;
 }//end interface

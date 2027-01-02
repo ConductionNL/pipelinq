@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
@@ -111,7 +112,7 @@ class GiftCardLedgerEntryTest extends TestCase {
 	public function testThePinIsStoredAsABcryptHashOnly(): void {
 		$this->objects->method('findAll')->willReturn([]);
 
-		$issued = $this->service()->issueGiftCard(programmeId: 'prog-1', initialBalance: 50.0);
+		$issued = $this->service()->issueGiftCard(new GiftCardIssue(programmeId: 'prog-1', initialBalance: 50.0));
 
 		$card = $this->saved['card'][0];
 		$this->assertStringStartsWith(prefix: '$2y$10$', string: $card['pin']);

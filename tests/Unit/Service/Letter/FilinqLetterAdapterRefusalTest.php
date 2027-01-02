@@ -37,7 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * A refusal from filinq is logged and surfaced as a named failure, never swallowed.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Letter\FilinqLetterAdapter::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Letter\FilinqTemplateRows::class)]
 class FilinqLetterAdapterRefusalTest extends TestCase
 {

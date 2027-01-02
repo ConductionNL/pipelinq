@@ -227,8 +227,67 @@ class BookingLinkPageController extends Controller {
 	 * @return TemplateResponse The page.
 	 */
 	private function page(string $state, string $token, array $calendar, array $extra = []): TemplateResponse {
-		$zone = (string)$calendar['zone'];
 		$pageUrl = $this->urls->linkToRoute('pipelinq.bookingLinkPage.show', ['token' => $token]);
+		$parameters = $this->pageParameters(state: $state, token: $token, calendar: $calendar, extra: $extra);
+		$parameters += ['days' => $this->dayList(calendar: $calendar, pageUrl: $pageUrl)];
+		$parameters += $this->weekLinks(calendar: $calendar, pageUrl: $pageUrl);
+
+		return $this->render(parameters: $parameters, status: (int)($extra['status'] ?? Http::STATUS_OK));
+	}//end page()
+
+	/**
+	 * The template parameters of the page apart from its days and week links.
+	 *
+	 * @param string               $state    The page state.
+	 * @param string               $token    The token from the link.
+	 * @param array<string, mixed> $calendar The week from BookingLinkService.
+	 * @param array<string, mixed> $extra    The slot, notice, entered fields and status of the state.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function pageParameters(string $state, string $token, array $calendar, array $extra): array {
+		$zone = (string)$calendar['zone'];
+		return [
+			'state' => $state,
+			'token' => $token,
+			'owner' => (string)$calendar['owner'],
+			'zone' => $zone,
+			'minutes' => (int)$calendar['slotMinutes'],
+			'how' => (string)($calendar['how'] ?? 'phone-or-video'),
+			'weekLabel' => $this->text->dateLabel(date: (string)$calendar['monday'], zone: $zone, width: 'long'),
+			'action' => $this->urls->linkToRoute('pipelinq.bookingLinkPage.book', ['token' => $token]),
+			'slot' => ($extra['slot'] ?? null),
+			'notice' => (string)($extra['notice'] ?? ''),
+			'entered' => (($extra['entered'] ?? []) + ['name' => '', 'email' => '', 'subject' => '', 'channel' => 'phone']),
+		];
+	}//end page()
+
+	/**
+	 * The previous, next and current week links of the page.
+	 *
+	 * @param array<string, mixed> $calendar The week from BookingLinkService.
+	 * @param string               $pageUrl  The page's own URL.
+	 *
+	 * @return array<string, string> `previousUrl`, `nextUrl` and `weekUrl`.
+	 */
+	private function weekLinks(array $calendar, string $pageUrl): array {
+		return [
+			'previousUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['previous']),
+			'nextUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['next']),
+			'weekUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['monday']),
+		];
+	}//end weekLinks()
+
+	/**
+	 * The days of the week with their free slots, each slot a link that picks it.
+	 *
+	 * @param array<string, mixed> $calendar The week from BookingLinkService.
+	 * @param string               $pageUrl  The page's own URL.
+	 *
+	 * @return array<int, array{label: string, slots: array<int, array{time: string, url: string}>}> The days.
+	 */
+	private function dayList(array $calendar, string $pageUrl): array {
+		$zone = (string)$calendar['zone'];
 		$days = [];
 		foreach ($calendar['days'] as $day) {
 			$days[] = [
@@ -243,27 +302,8 @@ class BookingLinkPageController extends Controller {
 			];
 		}
 
-		return $this->render(
-			parameters: [
-				'state' => $state,
-				'token' => $token,
-				'owner' => (string)$calendar['owner'],
-				'zone' => $zone,
-				'minutes' => (int)$calendar['slotMinutes'],
-				'how' => (string)($calendar['how'] ?? 'phone-or-video'),
-				'weekLabel' => $this->text->dateLabel(date: (string)$calendar['monday'], zone: $zone, width: 'long'),
-				'previousUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['previous']),
-				'nextUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['next']),
-				'weekUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['monday']),
-				'days' => $days,
-				'action' => $this->urls->linkToRoute('pipelinq.bookingLinkPage.book', ['token' => $token]),
-				'slot' => ($extra['slot'] ?? null),
-				'notice' => (string)($extra['notice'] ?? ''),
-				'entered' => (($extra['entered'] ?? []) + ['name' => '', 'email' => '', 'subject' => '', 'channel' => 'phone']),
-			],
-			status: (int)($extra['status'] ?? Http::STATUS_OK)
-		);
-	}//end page()
+		return $days;
+	}//end dayList()
 
 	/**
 	 * The page's address for a week, or null when there is no such week.

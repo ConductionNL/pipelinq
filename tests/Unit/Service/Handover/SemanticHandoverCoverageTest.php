@@ -164,7 +164,7 @@ class SemanticHandoverCoverageTest extends TestCase {
 		$this->store->saveThrows = true;
 		$this->logger->expects($this->once())->method('warning')
 			->with('SemanticHandover.saveObject: save failed', ['id' => 'r1', 'error' => 'save boom']);
-		$out = $this->make()->convert('r1', ['status' => 'in_progress'], self::CASE_TYPE, false, false);
+		$out = $this->make()->convert('r1', ['request' => ['status' => 'in_progress'], 'caseType' => self::CASE_TYPE, 'keepOpen' => false, 'informCustomer' => false]);
 		$this->assertSame(Http::STATUS_BAD_GATEWAY, $out['status']);
 		$this->assertSame('case-type-not-saved', $out['body']['reason']);
 	}
@@ -172,7 +172,7 @@ class SemanticHandoverCoverageTest extends TestCase {
 	public function testConvertWithoutObjectServiceIsUnsynced(): void {
 		$this->handoff->method('hasImplementer')->willReturn(true);
 		$this->handoff->method('handoff')->willReturn(['ok' => true, 'targetUuid' => 'case-1', 'correlationId' => 'k']);
-		$out = $this->make(new RuntimeException('no OR'))->convert('r1', ['status' => 'in_progress'], '', true, true);
+		$out = $this->make(new RuntimeException('no OR'))->convert('r1', ['request' => ['status' => 'in_progress'], 'caseType' => '', 'keepOpen' => true, 'informCustomer' => true]);
 		$this->assertSame(Http::STATUS_OK, $out['status']);
 		$this->assertSame(['status' => 'converted-unsynced', 'caseReference' => 'case-1'], $out['body']);
 	}
@@ -181,7 +181,7 @@ class SemanticHandoverCoverageTest extends TestCase {
 		$this->handoff->method('hasImplementer')->willReturn(true);
 		$this->handoff->method('handoff')->willReturn(['ok' => true, 'targetUuid' => 'case-1', 'correlationId' => 'k']);
 		$this->store->findThrows = true;
-		$out = $this->make()->convert('r1', ['status' => 'in_progress', 'portalAnswers' => 'junk'], '', false, true);
+		$out = $this->make()->convert('r1', ['request' => ['status' => 'in_progress', 'portalAnswers' => 'junk'], 'caseType' => '', 'keepOpen' => false, 'informCustomer' => true]);
 		$this->assertSame('converted', $out['body']['status']);
 		$saved = $this->store->saves[0]['object'];
 		$this->assertSame('Your request is now a case. You can follow it on your personal page.', $saved['customerMessage']);
@@ -192,7 +192,7 @@ class SemanticHandoverCoverageTest extends TestCase {
 	public function testConvertInformingCustomerWhenCaseMissing(): void {
 		$this->handoff->method('hasImplementer')->willReturn(true);
 		$this->handoff->method('handoff')->willReturn(['ok' => true, 'targetUuid' => 'case-1', 'correlationId' => 'k']);
-		$this->make()->convert('r1', ['status' => 'in_progress'], '', false, true);
+		$this->make()->convert('r1', ['request' => ['status' => 'in_progress'], 'caseType' => '', 'keepOpen' => false, 'informCustomer' => true]);
 		$this->assertNull($this->store->finds[0]);
 		$this->assertStringStartsWith('Your request is now a case.', $this->store->saves[0]['object']['customerMessage']);
 	}

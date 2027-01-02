@@ -106,7 +106,10 @@ class ChatAssistant {
 			return null;
 		}
 
-		$reply = $this->askEntryPoint(entryPoint: $entryPoint, channelId: $channelId, question: $question, locale: $locale, token: $token);
+		$reply = $this->askEntryPoint(
+			entryPoint: $entryPoint,
+			asked: ['channelId' => $channelId, 'question' => $question, 'locale' => $locale, 'token' => $token]
+		);
 		if ($reply === null) {
 			return null;
 		}
@@ -117,22 +120,20 @@ class ChatAssistant {
 	/**
 	 * Put the question to the entry point; null when it throws, which sends the chat to a person.
 	 *
-	 * @param object $entryPoint The assistant's entry point.
-	 * @param string $channelId  The web chat channel's id.
-	 * @param string $question   The visitor's message.
-	 * @param string $locale     The visitor's language.
-	 * @param string $token      The assistant's conversation token.
+	 * @param object                                                                   $entryPoint The assistant's entry point.
+	 * @param array{channelId: string, question: string, locale: string, token: string} $asked      The web chat channel's id, the visitor's message
+	 *                                                                                              and language, and the assistant's conversation token.
 	 *
 	 * @return mixed The entry point's reply, null when it threw.
 	 */
-	private function askEntryPoint(object $entryPoint, string $channelId, string $question, string $locale, string $token): mixed {
+	private function askEntryPoint(object $entryPoint, array $asked): mixed {
 		try {
 			return $entryPoint->ask(
-				channelKey: $this->channelKey(channelId: $channelId),
-				question: $question,
-				locale: $locale,
+				channelKey: $this->channelKey(channelId: $asked['channelId']),
+				question: $asked['question'],
+				locale: $asked['locale'],
 				sourceScope: self::SOURCE_SCOPE,
-				conversationToken: $token,
+				conversationToken: $asked['token'],
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq web chat: the assistant did not answer; the chat goes to a person', ['exception' => $e->getMessage()]);

@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PointsLedgerServiceInterface;
 use OCA\Pipelinq\Service\Loyalty\LedgerMovement;
 use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
@@ -118,11 +119,8 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	/**
 	 * Credit points to an account (atomic ledger entry + balance update).
 	 *
-	 * @param string $accountId The account UUID.
-	 * @param int $amount Positive integer points to credit.
-	 * @param ?string $ruleId The PointsRule UUID that produced the credit.
-	 * @param array<string, mixed> $sourceDocument Source linkage (transactionId etc.).
-	 * @param string $processedBy Who/what processed it (POS terminal id, system).
+	 * @param PointsPosting $posting The account and the positive points to credit.
+	 * @param LedgerOrigin  $origin  The rule that produced the credit, the source linkage and who processed it.
 	 *
 	 * @return array<string, mixed> The created PointsLedgerEntry.
 	 *
@@ -130,29 +128,20 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002-01
 	 */
-	public function creditPoints(
-		string $accountId,
-		int $amount,
-		?string $ruleId,
-		array $sourceDocument,
-		string $processedBy,
-	): array {
-		self::assertPositive(amount: $amount, message: 'Credit amount must be positive.');
+	public function creditPoints(PointsPosting $posting, LedgerOrigin $origin): array {
+		self::assertPositive(amount: $posting->amount, message: 'Credit amount must be positive.');
 
 		return $this->appendOnce(
-			movement: new LedgerMovement(accountId: $accountId, type: 'credit', signedCount: $amount, lifetimeDelta: $amount),
-			origin: new LedgerOrigin(ruleId: $ruleId, sourceDocument: $sourceDocument, processedBy: $processedBy)
+			movement: new LedgerMovement(accountId: $posting->accountId, type: 'credit', signedCount: $posting->amount, lifetimeDelta: $posting->amount),
+			origin: $origin
 		);
 	}//end creditPoints()
 
 	/**
 	 * Debit points (redemption-style).
 	 *
-	 * @param string $accountId The account UUID.
-	 * @param int $amount Positive integer points to debit.
-	 * @param string $redemptionId The Redemption UUID.
-	 * @param array<string, mixed> $sourceDocument Source linkage.
-	 * @param string $processedBy Who/what processed it.
+	 * @param PointsPosting $posting The account, the positive points to debit and the Redemption UUID.
+	 * @param LedgerOrigin  $origin  The source linkage and who processed it.
 	 *
 	 * @return array<string, mixed> The PointsLedgerEntry.
 	 *
@@ -160,22 +149,19 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004-01
 	 */
-	public function debitPoints(
-		string $accountId,
-		int $amount,
-		string $redemptionId,
-		array $sourceDocument,
-		string $processedBy,
-	): array {
-		self::assertPositive(amount: $amount, message: 'Debit amount must be positive.');
+	public function debitPoints(PointsPosting $posting, LedgerOrigin $origin): array {
+		self::assertPositive(amount: $posting->amount, message: 'Debit amount must be positive.');
 
-		$movement = new LedgerMovement(accountId: $accountId, type: 'debit', signedCount: -$amount, lifetimeDelta: 0);
-		$sourceDocument['redemptionId'] = $redemptionId;
-		$origin = new LedgerOrigin(ruleId: null, sourceDocument: $sourceDocument, processedBy: $processedBy);
+		$movement = new LedgerMovement(accountId: $posting->accountId, type: 'debit', signedCount: -$posting->amount, lifetimeDelta: 0);
+		$debitOrigin = new LedgerOrigin(
+			ruleId: null,
+			sourceDocument: array_merge($origin->sourceDocument, ['redemptionId' => $posting->redemptionId]),
+			processedBy: $origin->processedBy
+		);
 
 		return $this->underAccountLock(
-			accountId: $accountId,
-			write: fn (): array => $this->debitOnce(movement: $movement, origin: $origin)
+			accountId: $posting->accountId,
+			write: fn (): array => $this->debitOnce(movement: $movement, origin: $debitOrigin)
 		);
 	}//end debitPoints()
 

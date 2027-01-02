@@ -294,29 +294,13 @@ class SetupController extends Controller {
 	private function provisionRegister(): DataResponse {
 		if ($this->appManager->isInstalled('openregister') === false) {
 			return new DataResponse(
-				[
-					'success' => false,
-					'message' => 'OpenRegister is not installed — install and enable it, then run this step.',
-				],
+				['success' => false, 'message' => 'OpenRegister is not installed — install and enable it, then run this step.'],
 				Http::STATUS_PRECONDITION_FAILED,
 			);
 		}
 
 		try {
-			$result = $this->settingsService->loadSettings(force: false);
-			$registerCount = count($result['registers'] ?? []);
-			$schemaCount = count($result['schemas'] ?? []);
-
-			$this->settingsService->createDefaultPipelines();
-			$this->settingsService->createDefaultSkills();
-
-			$message = sprintf(
-				'Provisioned %d register(s) and %d schema(s); default pipelines and skills are ready.',
-				$registerCount,
-				$schemaCount,
-			);
-
-			return new DataResponse(['success' => true, 'message' => $message]);
+			return new DataResponse(['success' => true, 'message' => $this->provisionDefaults()]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq setup provisioning failed', ['exception' => $e->getMessage()]);
 			return new DataResponse(
@@ -325,6 +309,26 @@ class SetupController extends Controller {
 			);
 		}//end try
 	}//end provisionRegister()
+
+	/**
+	 * Load the register settings and create the default pipelines and skills.
+	 *
+	 * @return string The message that says what was provisioned.
+	 */
+	private function provisionDefaults(): string {
+		$result = $this->settingsService->loadSettings(force: false);
+		$registerCount = count($result['registers'] ?? []);
+		$schemaCount = count($result['schemas'] ?? []);
+
+		$this->settingsService->createDefaultPipelines();
+		$this->settingsService->createDefaultSkills();
+
+		return sprintf(
+			'Provisioned %d register(s) and %d schema(s); default pipelines and skills are ready.',
+			$registerCount,
+			$schemaCount,
+		);
+	}//end provisionDefaults()
 
 
 	/**

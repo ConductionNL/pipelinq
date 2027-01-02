@@ -80,8 +80,8 @@ class PasswordResetServiceTest extends TestCase {
 
 		$mail = $this->createMock(PortalMailService::class);
 		$mail->method('sendTokenLink')->willReturnCallback(
-			function (string ...$args): bool {
-				$this->mails[] = $args;
+			function (string $recipient, array $link): bool {
+				$this->mails[] = [$recipient, $link['route'], $link['token'], $link['subject'], $link['intro']];
 				return true;
 			}
 		);

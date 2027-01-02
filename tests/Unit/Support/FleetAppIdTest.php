@@ -12,14 +12,12 @@ namespace OCA\Pipelinq\Tests\Unit\Support;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use RuntimeException;
-use stdClass;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Resolving a fleet app by its canonical id when it may still be installed
- * under its former id, and finding its services under either namespace.
+ * under its former id.
  */
 #[CoversClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class FleetAppIdTest extends TestCase {
@@ -102,52 +100,5 @@ class FleetAppIdTest extends TestCase {
 		$this->assertSame('/apps/softwarecatalog/img/app.svg', FleetAppId::appPath(appManager: $apps, canonical: 'stackiq', suffix: '//img/app.svg'));
 		$this->assertSame('/apps/softwarecatalog/js/main.js', FleetAppId::appPath(appManager: $apps, canonical: 'stackiq', suffix: 'js/main.js'));
 		$this->assertNull(FleetAppId::appPath(appManager: $apps, canonical: 'larpinq', suffix: 'img'));
-	}
-
-	public function testClassCandidatesListTheNewNamespaceFirst(): void {
-		$this->assertSame(
-			['OCA\Integriq\Service\ConsentService', 'OCA\OpenConnector\Service\ConsentService'],
-			FleetAppId::classCandidates(canonical: 'integriq', relative: '\Service\ConsentService')
-		);
-		$this->assertSame(['OCA\Thematiq\Theme', 'OCA\NLDesign\Theme'], FleetAppId::classCandidates(canonical: 'thematiq', relative: 'Theme'));
-		$this->assertSame([], FleetAppId::classCandidates(canonical: 'openregister', relative: 'Service\ObjectService'));
-	}
-
-	public function testGetServiceFallsBackToTheFormerNamespace(): void {
-		$service   = new stdClass();
-		$asked     = [];
-		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($service, &$asked): mixed {
-				$asked[] = $id;
-				if ($id === 'OCA\Larpinq\Service\CharacterService') {
-					throw new RuntimeException('not registered');
-				}
-
-				return $service;
-			}
-		);
-
-		$this->assertSame($service, FleetAppId::getService(container: $container, canonical: 'larpinq', relative: 'Service\CharacterService'));
-		$this->assertSame(['OCA\Larpinq\Service\CharacterService', 'OCA\LarpingApp\Service\CharacterService'], $asked);
-	}
-
-	public function testGetServiceSkipsNonObjectsAndGivesUpWithNull(): void {
-		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static function (string $id): mixed {
-				if ($id === 'OCA\Learniq\Service\Course') {
-					return 'not a service';
-				}
-
-				throw new RuntimeException('not registered');
-			}
-		);
-
-		$this->assertNull(FleetAppId::getService(container: $container, canonical: 'learniq', relative: 'Service\Course'));
-
-		$never = $this->createMock(type: ContainerInterface::class);
-		$never->expects($this->never())->method('get');
-		$this->assertNull(FleetAppId::getService(container: $never, canonical: 'openregister', relative: 'Service\ObjectService'));
 	}
 }

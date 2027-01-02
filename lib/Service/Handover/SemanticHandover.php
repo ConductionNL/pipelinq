@@ -112,23 +112,22 @@ class SemanticHandover {
 	/**
 	 * Convert a loaded request ticket into a case.
 	 *
-	 * @param string               $id             Request-ticket UUID.
-	 * @param array<string, mixed> $request        The request.
-	 * @param string               $caseType       The case type chosen (a UUID), '' for none.
-	 * @param bool                 $keepOpen       Whether the request stays open.
-	 * @param bool                 $informCustomer Whether the customer is told the case number.
+	 * @param string $id Request-ticket UUID.
+	 * @param array{request: array<string, mixed>, caseType: string, keepOpen: bool, informCustomer: bool} $conversion The request, the case type
+	 *        chosen (a UUID, '' for none), whether the request stays open and whether the customer is told the case number.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The conversion outcome.
 	 *
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
-	public function convert(string $id, array $request, string $caseType, bool $keepOpen, bool $informCustomer): array {
+	public function convert(string $id, array $conversion): array {
+		$request     = $conversion['request'];
 		$unavailable = $this->conversionUnavailable(request: $request);
 		if ($unavailable !== null) {
 			return $unavailable;
 		}
 
-		$caseTypeError = $this->recordRequestedCaseType(id: $id, request: $request, caseType: trim($caseType));
+		$caseTypeError = $this->recordRequestedCaseType(id: $id, request: $request, caseType: trim($conversion['caseType']));
 		if ($caseTypeError !== null) {
 			return $caseTypeError;
 		}
@@ -147,7 +146,7 @@ class SemanticHandover {
 			id: $id,
 			request: $request,
 			result: $result,
-			options: ['keepOpen' => $keepOpen, 'informCustomer' => $informCustomer]
+			options: ['keepOpen' => $conversion['keepOpen'], 'informCustomer' => $conversion['informCustomer']]
 		);
 	}//end convert()
 

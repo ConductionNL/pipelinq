@@ -188,14 +188,12 @@ class WebhookProcessorJob extends TimedJob {
 	 */
 	private function dispatchRow(array $row): array {
 		try {
-			return $this->dispatchChannel(
-				channel: (string)($row['channel'] ?? ''),
-				inbound: [
-					'rawBody' => (string)($row['rawBody'] ?? ''),
-					'signature' => (string)($row['signature'] ?? ''),
-					'providerId' => (string)($row['providerId'] ?? ''),
-				]
-			);
+			$inbound = [
+				'rawBody' => (string)($row['rawBody'] ?? ''),
+				'signature' => (string)($row['signature'] ?? ''),
+				'providerId' => (string)($row['providerId'] ?? ''),
+			];
+			return $this->dispatchChannel(channel: (string)($row['channel'] ?? ''), inbound: $inbound);
 		} catch (Throwable $e) {
 			return $this->dispatchFailed(row: $row, error: $e);
 		}
@@ -259,26 +257,19 @@ class WebhookProcessorJob extends TimedJob {
 	/**
 	 * Dispatch a webhook to the adapter matching its channel.
 	 *
-	 * @param string $channel Channel identifier.
-	 * @param array{rawBody: string, signature: string, providerId: string} $inbound The raw body, the provider signature header and the message id.
+	 * @param string                $channel Channel identifier.
+	 * @param array<string, string> $inbound `rawBody` (raw request body), `signature` (provider signature header)
+	 *                                      and `providerId` (provider message identifier).
 	 *
 	 * @return array<string, mixed> Adapter result (unknownChannel when unmatched).
 	 */
 	private function dispatchChannel(string $channel, array $inbound): array {
 		if ($channel === 'whatsapp') {
-			return $this->whatsAppAdapter->handleInboundWebhook(
-				rawBody: $inbound['rawBody'],
-				signature: $inbound['signature'],
-				providerId: $inbound['providerId'],
-			);
+			return $this->whatsAppAdapter->handleInboundWebhook(...$inbound);
 		}
 
 		if ($channel === 'sms') {
-			return $this->smsAdapter->handleInboundWebhook(
-				rawBody: $inbound['rawBody'],
-				signature: $inbound['signature'],
-				providerId: $inbound['providerId'],
-			);
+			return $this->smsAdapter->handleInboundWebhook(...$inbound);
 		}
 
 		return ['status' => 'unknownChannel'];

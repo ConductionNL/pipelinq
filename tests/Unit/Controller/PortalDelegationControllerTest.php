@@ -183,7 +183,7 @@ class PortalDelegationControllerTest extends TestCase {
 			]
 		);
 		$this->delegations->expects(self::once())->method('grant')
-			->with('acct-1', 'tenant-1', 'colleague@example.org', [], null)
+			->with(['granterAccountId' => 'acct-1', 'tenantId' => 'tenant-1', 'granteeEmail' => 'colleague@example.org', 'scopes' => [], 'validUntil' => null])
 			->willReturn(['id' => 'd2']);
 
 		$response = $this->controller->create();
@@ -207,7 +207,7 @@ class PortalDelegationControllerTest extends TestCase {
 			]
 		);
 		$this->delegations->expects(self::once())->method('grant')
-			->with('acct-1', 'tenant-1', 'colleague@example.org', ['requests', 'documents'], '2027-01-01')
+			->with(['granterAccountId' => 'acct-1', 'tenantId' => 'tenant-1', 'granteeEmail' => 'colleague@example.org', 'scopes' => ['requests', 'documents'], 'validUntil' => '2027-01-01'])
 			->willReturn(['id' => 'd3']);
 
 		self::assertSame(expected: Http::STATUS_CREATED, actual: $this->controller->create()->getStatus());

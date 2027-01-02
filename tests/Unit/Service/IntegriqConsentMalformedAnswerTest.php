@@ -43,7 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\IntegriqConsentClient::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentQuestion::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 class IntegriqConsentMalformedAnswerTest extends TestCase {
 	/**
 	 * Values of `send` that are not a boolean.

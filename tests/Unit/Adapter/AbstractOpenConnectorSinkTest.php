@@ -32,7 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Pipelinq\Adapter\AbstractOpenConnectorSink::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 class AbstractOpenConnectorSinkTest extends TestCase {
 
 	/**

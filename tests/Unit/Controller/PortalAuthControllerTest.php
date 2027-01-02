@@ -240,12 +240,8 @@ class PortalAuthControllerTest extends TestCase {
 		$auth = $this->createMock(PortalAuthService::class);
 		$auth->expects($this->once())->method('login')
 			->with(
-				email: 'own@example.com',
-				password: 'correct-horse',
-				tenantId: 'tenant-a',
-				totpCode: null,
-				ipHash: $this->anything(),
-				userAgentHash: $this->anything()
+				credentials: ['email' => 'own@example.com', 'password' => 'correct-horse', 'tenantId' => 'tenant-a', 'totpCode' => null],
+				client: $this->callback(static fn (array $client): bool => array_keys($client) === ['ipHash', 'userAgentHash'])
 			)
 			->willReturn(
 				[
@@ -469,8 +465,8 @@ class PortalAuthControllerTest extends TestCase {
 		$mailed = [];
 		$mail = $this->createMock(PortalMailService::class);
 		$mail->method('sendTokenLink')->willReturnCallback(
-			static function (string $to, string $path, string $token) use (&$mailed): bool {
-				$mailed[] = $token;
+			static function (string $to, array $link) use (&$mailed): bool {
+				$mailed[] = $link['token'];
 				return true;
 			}
 		);

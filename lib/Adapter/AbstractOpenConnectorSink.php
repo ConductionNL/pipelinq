@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
-use OCA\Pipelinq\Support\FleetAppId;
+use OCA\Pipelinq\Support\FleetAppServices;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -117,7 +117,7 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	#[Override]
 	public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
 		$result = $this->transfer(
-			connection: ['credentials' => $credentials, 'destination' => $destination],
+			target: ['credentials' => $credentials, 'destination' => $destination],
 			file: ['remotePath' => $remotePath, 'contents' => $contents]
 		);
 
@@ -153,16 +153,16 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	/**
 	 * Transfer the file bytes to the destination via OpenConnector.
 	 *
-	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $connection The resolved credentials and destination.
-	 * @param array{remotePath: string, contents: string} $file The remote object key/path and the bytes to write.
+	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The resolved credentials and the destination.
+	 * @param array{remotePath: string, contents: string}                                  $file   The remote object key/path and the bytes to write.
 	 *
 	 * @return array<string, mixed> The transfer result metadata.
 	 *
 	 * @throws RuntimeException When OpenConnector is unavailable or the write fails.
 	 */
-	protected function transfer(array $connection, array $file): array {
-		$put = $this->uploadService()->put($connection['credentials'], $connection['destination'], $file['remotePath'], $file['contents']);
-		return self::resultOrPath(result: $put, remotePath: $file['remotePath']);
+	protected function transfer(array $target, array $file): array {
+		$result = $this->uploadService()->put($target['credentials'], $target['destination'], $file['remotePath'], $file['contents']);
+		return self::resultOrPath(result: $result, remotePath: $file['remotePath']);
 	}//end transfer()
 
 	/**
@@ -216,13 +216,13 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	 * A container lookup on the wrong one throws, and a thrown lookup is
 	 * indistinguishable from the optional app not being installed — the export
 	 * then reports "CallService is not available" for an instance that has it.
-	 * {@see FleetAppId::getService()} tries every spelling, newest first, and
+	 * {@see FleetAppServices::getService()} tries every spelling, newest first, and
 	 * returns null only when none of them resolves.
 	 *
 	 * @return object|null The CallService instance, or null.
 	 */
 	protected function getCallService(): ?object {
-		return FleetAppId::getService(
+		return FleetAppServices::getService(
 			container: $this->container,
 			canonical: 'integriq',
 			relative: 'Service\CallService'

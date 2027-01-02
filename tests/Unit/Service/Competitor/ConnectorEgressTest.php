@@ -56,7 +56,7 @@ use ReflectionClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Egress\ConnectorEgress::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Egress\ConnectorRead::class)]
 class ConnectorEgressTest extends TestCase {

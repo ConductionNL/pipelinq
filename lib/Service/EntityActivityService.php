@@ -136,14 +136,9 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	/**
 	 * Build the activity feed for an entity.
 	 *
-	 * @param string $entityType The entity type
-	 *                           (`client|contact|lead|request`).
-	 * @param string $entityId The OR object UUID.
-	 * @param string $type The activity filter
-	 *                     (`all|notes|contactmomenten`).
-	 * @param int $page 1-based page number.
-	 * @param int $limit Page size; clamped to
-	 *                   `[1, MAX_LIMIT]`.
+	 * @param array{entityType: string, entityId: string, type: string} $entity The entity type
+	 *        (`client|contact|lead|request`), the OR object UUID and the activity filter (`all|notes|contactmomenten`).
+	 * @param array{page: int, limit: int} $paging The 1-based page number and the page size, clamped to `[1, MAX_LIMIT]`.
 	 *
 	 * @return array{total:int,page:int,pages:int,results:array<int,array<string,mixed>>}
 	 *
@@ -152,19 +147,14 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-entity-notes/tasks.md#task-2
 	 */
 	#[Override]
-	public function getActivity(
-		string $entityType,
-		string $entityId,
-		string $type,
-		int $page,
-		int $limit,
-	): array {
+	public function getActivity(array $entity, array $paging): array {
+		$entityType = $entity['entityType'];
 		if ($this->isAllowedEntityType(entityType: $entityType) === false) {
 			throw new InvalidArgumentException('Invalid entity type');
 		}
 
-		$filterType = $this->normaliseTypeFilter(rawType: $type);
-		$window = new ActivityPage(page: max(1, $page), limit: $this->normaliseLimit(rawLimit: $limit));
+		$filterType = $this->normaliseTypeFilter(rawType: $entity['type']);
+		$window = new ActivityPage(page: max(1, $paging['page']), limit: $this->normaliseLimit(rawLimit: $paging['limit']));
 
 		$registerId = $this->registerId();
 		if ($registerId === '') {
@@ -172,7 +162,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 		}
 
 		$items = $this->collectActivity(
-			query: new EntityActivityQuery(registerId: $registerId, entityType: $entityType, entityId: $entityId),
+			query: new EntityActivityQuery(registerId: $registerId, entityType: $entityType, entityId: $entity['entityId']),
 			filterType: $filterType
 		);
 

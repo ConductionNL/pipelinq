@@ -142,14 +142,8 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 	 * @return array<int, mixed>
 	 */
 	private function loadPendingDeposits(): array {
-		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			BookingServiceInterface::BOOKING_SCHEMA_KEY,
-			''
-		);
-		if ($register === '' || $schema === '') {
-			$this->logger->debug('AppointmentDepositTimeoutJob: no register/schema configured, skipping');
+		$config = $this->pendingDepositQuery();
+		if ($config === null) {
 			return [];
 		}
 
@@ -158,16 +152,33 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 			return [];
 		}
 
-		return $this->pendingDepositRows(
-			objectService: $objectService,
-			config: [
-				'register' => $register,
-				'schema' => $schema,
-				'filters' => ['status' => 'pending-deposit'],
-				'limit' => self::MAX_RELEASES_PER_PASS,
-			]
-		);
+		return $this->pendingDepositRows(objectService: $objectService, config: $config);
 	}//end loadPendingDeposits()
+
+	/**
+	 * The query for pending-deposit bookings, or null when no register/schema is configured (logged).
+	 *
+	 * @return array<string, mixed>|null The query.
+	 */
+	private function pendingDepositQuery(): ?array {
+		$register = $this->registerResolver->resolve();
+		$schema = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			BookingServiceInterface::BOOKING_SCHEMA_KEY,
+			''
+		);
+		if ($register === '' || $schema === '') {
+			$this->logger->debug('AppointmentDepositTimeoutJob: no register/schema configured, skipping');
+			return null;
+		}
+
+		return [
+			'register' => $register,
+			'schema' => $schema,
+			'filters' => ['status' => 'pending-deposit'],
+			'limit' => self::MAX_RELEASES_PER_PASS,
+		];
+	}//end pendingDepositQuery()
 
 	/**
 	 * OpenRegister's ObjectService, or null when it is unavailable (logged).

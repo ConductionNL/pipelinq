@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * Tests for RemoteFileDelivery's source resolution.
  */
 #[CoversClass(\OCA\Pipelinq\Adapter\RemoteFileDelivery::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 class RemoteFileDeliveryTest extends TestCase {
 	/**
 	 * What the remote-file client was asked to deliver, as [source, path, contents].

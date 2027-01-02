@@ -150,7 +150,7 @@ class PortalMailServiceTest extends TestCase {
 		);
 		$this->mailer->method('send')->willReturn([]);
 
-		$this->assertTrue($this->service->sendTokenLink('a@b.test', '/portal/reset', 'a+b/c=', 'Reset', 'Click below.'));
+		$this->assertTrue($this->service->sendTokenLink('a@b.test', ['route' => '/portal/reset', 'token' => 'a+b/c=', 'subject' => 'Reset', 'intro' => 'Click below.']));
 	}//end testSendTokenLink()
 
 	/**

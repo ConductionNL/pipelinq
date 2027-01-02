@@ -149,11 +149,9 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * the current time; the client only supplies the drawer and the declared
 	 * float (which must be non-negative). The new shift starts in status `open`.
 	 *
-	 * @param string $drawer The drawer / register identifier.
-	 * @param float $floatAmount The declared opening float.
+	 * @param array{drawer: string, floatAmount: float, reference?: string, notes?: string} $declared The drawer / register
+	 *        identifier, the declared opening float, and the optional human-readable reference and opening notes.
 	 * @param string $userId The acting operator UID (from the session).
-	 * @param string $reference Optional human-readable reference.
-	 * @param string $notes Optional opening notes.
 	 *
 	 * @return array<string, mixed> The created shift.
 	 *
@@ -163,15 +161,10 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
 	#[Override]
-	public function openShift(
-		string $drawer,
-		float $floatAmount,
-		string $userId,
-		string $reference = '',
-		string $notes = '',
-	): array {
-		$opening = $this->openingFigures(operator: $userId, floatAmount: $floatAmount);
-		$shift = ['reference' => trim($reference), 'drawer' => trim($drawer)] + $opening + ['notes' => trim($notes)];
+	public function openShift(array $declared, string $userId): array {
+		$opening = $this->openingFigures(operator: $userId, floatAmount: $declared['floatAmount']);
+		$shift = ['reference' => trim($declared['reference'] ?? ''), 'drawer' => trim($declared['drawer'])] + $opening
+			+ ['notes' => trim($declared['notes'] ?? '')];
 
 		return $this->saveShift(id: '', shift: $shift);
 	}//end openShift()

@@ -86,8 +86,30 @@ trait TicketClientMunicipality {
 	 * @return string|null
 	 */
 	private function municipalityOfClient(string $clientId, string $schema): ?string {
+		$client = $this->readClient(clientId: $clientId, schema: $schema);
+		if ($client === null) {
+			return null;
+		}
+
+		$municipality = $this->referenceId(value: ($client->getObject()['municipality'] ?? null));
+		if (is_string($municipality) === true && trim($municipality) !== '') {
+			return $municipality;
+		}
+
+		return null;
+	}//end municipalityOfClient()
+
+	/**
+	 * Read the client object, logging and swallowing a failure.
+	 *
+	 * @param string $clientId The client's id.
+	 * @param string $schema   The client's schema.
+	 *
+	 * @return object|null The client object, or null when it is gone or could not be read.
+	 */
+	private function readClient(string $clientId, string $schema): ?object {
 		try {
-			$client = $this->getObjectService()->find(
+			return $this->getObjectService()->find(
 				id: $clientId,
 				options: new ObjectFindOptions(register: $this->getRegisterId(), schema: $schema)
 			);
@@ -98,20 +120,20 @@ trait TicketClientMunicipality {
 			);
 			return null;
 		}
+	}//end readClient()
 
-		if ($client === null) {
-			return null;
+	/**
+	 * The id of a reference that is either an id or an object carrying one.
+	 *
+	 * @param mixed $value The stored municipality value.
+	 *
+	 * @return mixed The id, or the value itself when it is not an array.
+	 */
+	private function referenceId(mixed $value): mixed {
+		if (is_array($value) === true) {
+			return ($value['id'] ?? ($value['@self']['id'] ?? null));
 		}
 
-		$municipality = ($client->getObject()['municipality'] ?? null);
-		if (is_array($municipality) === true) {
-			$municipality = ($municipality['id'] ?? ($municipality['@self']['id'] ?? null));
-		}
-
-		if (is_string($municipality) === true && trim($municipality) !== '') {
-			return $municipality;
-		}
-
-		return null;
-	}//end municipalityOfClient()
+		return $value;
+	}//end referenceId()
 }//end trait

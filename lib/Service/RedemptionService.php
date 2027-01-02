@@ -30,11 +30,13 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Service\Support\ConfiguredSchemaCount;
-use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
+use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
@@ -154,11 +156,12 @@ class RedemptionService implements RedemptionServiceInterface {
 		$redemptionUuid = $this->extractUuid(object: $saved);
 		try {
 			$this->ledgerService->forOperation(operationId: 'redemption:'.(string)$redemptionUuid)->debitPoints(
-				accountId: $reservation['accountId'],
-				amount: $reservation['cost'],
-				redemptionId: (string)$redemptionUuid,
-				sourceDocument: ['optionId' => $reservation['optionId'], 'rewardCode' => $reservation['code']],
-				processedBy: 'redemption-service'
+				posting: new PointsPosting(accountId: $reservation['accountId'], amount: $reservation['cost'], redemptionId: (string)$redemptionUuid),
+				origin: new LedgerOrigin(
+					ruleId: null,
+					sourceDocument: ['optionId' => $reservation['optionId'], 'rewardCode' => $reservation['code']],
+					processedBy: 'redemption-service'
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->rollBack(redemptionUuid: $redemptionUuid, context: ($reservation + ['exception' => $e->getMessage()]));

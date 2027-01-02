@@ -38,17 +38,15 @@ interface ForecastExportServiceInterface {
 	/**
 	 * Build the paginated snapshot export payload.
 	 *
-	 * @param string $periodId The fiscal period id.
-	 * @param string $level The hierarchy level.
-	 * @param string|null $ownerId Optional owner filter.
-	 * @param int $limit The page size.
-	 * @param int $offset The page offset.
+	 * @param array{periodId: string, level: string, ownerId: string|null} $scope The fiscal period id, the hierarchy level
+	 *        and the optional owner filter.
+	 * @param array{limit: int, offset: int} $window The page size and the page offset.
 	 *
 	 * @return array{snapshots: array<int, array<string, mixed>>, total: int, limit: int, offset: int}
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01, REQ-FRC-010-05
 	 */
-	public function exportSnapshots(string $periodId, string $level, ?string $ownerId, int $limit, int $offset): array;
+	public function exportSnapshots(array $scope, array $window): array;
 
 	/**
 	 * Render snapshots as injection-safe CSV.

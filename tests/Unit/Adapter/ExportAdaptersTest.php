@@ -46,7 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Adapter\SftpExportAdapter::class)]
 #[CoversClass(\OCA\Pipelinq\Adapter\SnowflakeExportAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Adapter\AbstractOpenConnectorSink::class)]
-#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppServices::class)]
 class ExportAdaptersTest extends TestCase {
 
 	/**

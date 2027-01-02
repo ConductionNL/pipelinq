@@ -171,8 +171,17 @@ class LoyaltyEngineCreditGoldenTest extends TestCase {
 		);
 		$ledger->method('creditPoints')->willReturnCallback(
 			function (...$args) use ($scenario): array {
-				$entry = ($scenario['entry'] ?? ['count' => $args[1], 'balanceAfter' => 100 + $args[1]]);
-				$this->record(class: PointsLedgerService::class, method: 'creditPoints', args: $args, answer: $entry);
+				[$posting, $origin] = $args;
+				$entry = ($scenario['entry'] ?? ['count' => $posting->amount, 'balanceAfter' => 100 + $posting->amount]);
+				$this->trace[] = [
+					'creditPoints' => [
+						'accountId'      => $posting->accountId,
+						'amount'         => $posting->amount,
+						'ruleId'         => $origin->ruleId,
+						'sourceDocument' => $origin->sourceDocument,
+						'processedBy'    => $origin->processedBy,
+					],
+				];
 				if (($scenario['creditThrows'] ?? false) === true) {
 					throw new RuntimeException('ledger write failed');
 				}
