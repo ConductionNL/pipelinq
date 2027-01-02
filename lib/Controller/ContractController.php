@@ -38,13 +38,14 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContractFiguresServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ContractServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RecurringRevenueServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -63,7 +64,7 @@ class ContractController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param ContractServiceInterface $contractService Contract lifecycle service.
 	 * @param RecurringRevenueServiceInterface $revenueService Recurring-revenue service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 * @param ObjectOwnerAccessPolicy $accessPolicy Per-object owner authorization.
 	 * @param ContainerInterface $container The DI container.
 	 * @param LoggerInterface $logger PSR logger.
@@ -73,7 +74,7 @@ class ContractController extends Controller {
 		IRequest $request,
 		private ContractServiceInterface $contractService,
 		private RecurringRevenueServiceInterface $revenueService,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private ObjectOwnerAccessPolicy $accessPolicy,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
@@ -93,6 +94,7 @@ class ContractController extends Controller {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function create(): JSONResponse {
 		// This controller already authorises per object via
 		// $this->accessPolicy->mayAccess() — but create() has no object yet to
@@ -100,12 +102,7 @@ class ContractController extends Controller {
 		// by any authenticated account. Creating a contract is a CRM
 		// capability; the privileged-group half of the same policy is the
 		// question that CAN be asked before the object exists.
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 
 		$body = $this->request->getParams();
 		unset($body['_route']);
@@ -194,7 +191,7 @@ class ContractController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function figures(string $id): JSONResponse {
-		$uid = $this->privilege->actingUserId();
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
 		if ($uid === '') {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -224,15 +221,11 @@ class ContractController extends Controller {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-recurring-revenue-roll-up
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function summary(): JSONResponse {
 		// Revenue across the whole contract book — no object selector, so
 		// there is nothing to own and the only question is whether this caller
 		// may see company-wide figures at all.
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		return new JSONResponse($this->revenueService->getSummary());
 	}//end summary()
 
@@ -247,14 +240,10 @@ class ContractController extends Controller {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-recurring-revenue-roll-up
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function renewalMetrics(): JSONResponse {
 		// Same shape as summary(): an instance-wide aggregate with no object
 		// selector, so isPrivileged is the only question that can be asked.
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		$from = (string)$this->request->getParam('from', date('Y-m-d', strtotime('-3 months')));
 		$to = (string)$this->request->getParam('to', date('Y-m-d'));
 
