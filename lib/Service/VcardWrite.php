@@ -33,18 +33,46 @@ namespace OCA\Pipelinq\Service;
  */
 final class VcardWrite {
 	/**
+	 * The object id a fresh UID is derived from when the linked card is gone; null keeps the UID.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $mintKey;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $properties  The vCard properties.
 	 * @param string|null          $existingUid The linked card UID, if any.
-	 * @param string|null          $mintKey     The object id a fresh UID is derived from when the linked card is gone; null keeps the UID.
+	 * @param string|null          $mintKey     The object id a fresh UID is derived from when the linked card is gone; null or empty keeps the UID.
 	 */
 	public function __construct(
 		public readonly array $properties,
 		public readonly ?string $existingUid,
-		public readonly ?string $mintKey=null,
+		?string $mintKey=null,
 	) {
+		if ($mintKey === '') {
+			$mintKey = null;
+		}
+
+		$this->mintKey = $mintKey;
 	}//end __construct()
+
+	/**
+	 * The UID of the replacement for a linked card that is gone.
+	 *
+	 * Derived from the object id and the stale UID, so a save whose store-back
+	 * failed finds the card it made (by URI) instead of making a second one.
+	 *
+	 * @return string The new UID (name-based, version 5 layout), different from the stale one.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
+	 */
+	public function freshUid(): string {
+		$hex = substr(sha1('pipelinq-contact:'.$this->mintKey.':'.$this->existingUid), 0, 32);
+		$variant = dechex((hexdec($hex[16]) & 0x3) | 0x8);
+		return substr($hex, 0, 8).'-'.substr($hex, 8, 4).'-5'.substr($hex, 13, 3).'-'.$variant.substr($hex, 17, 3).'-'.substr($hex, 20, 12);
+	}//end freshUid()
 
 	/**
 	 * Whether the write updates a linked card.
