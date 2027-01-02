@@ -61,17 +61,22 @@ class BlastPerformanceController extends Controller {
 	 *
 	 * @param string|null $from Period start `YYYY-MM-DD`; open when empty.
 	 * @param string|null $to   Period end `YYYY-MM-DD`, inclusive; open when empty.
+	 * @param int|null    $days How many days back from today the period starts, used when `from` is empty; 0 or less is open.
 	 *
 	 * @return JSONResponse The overview, or 401/403.
 	 *
 	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
 	 */
 	#[NoAdminRequired]
-	public function overview(?string $from=null, ?string $to=null): JSONResponse {
+	public function overview(?string $from=null, ?string $to=null, ?int $days=null): JSONResponse {
 		// Blasts are a CRM capability; admins bypass via the policy.
 		$uid = $this->callerGate->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
+		}
+
+		if (($from === null || $from === '') && $days !== null && $days > 0) {
+			$from = gmdate('Y-m-d', (time() - ($days * 86400)));
 		}
 
 		return new JSONResponse($this->overview->forPeriod(from: $from, to: $to));

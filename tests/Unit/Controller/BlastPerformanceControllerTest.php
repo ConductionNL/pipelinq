@@ -92,6 +92,30 @@ class BlastPerformanceControllerTest extends TestCase {
 	}//end testACrmUserGetsTheOverviewOfThePeriod()
 
 	/**
+	 * A period given as days back starts that many days ago and stays open at the end.
+	 *
+	 * @return void
+	 */
+	public function testDaysBackBecomeTheStartOfThePeriod(): void {
+		$this->controllerFor(signedIn: true, privileged: true)->overview(null, null, 30);
+
+		$this->assertSame([[gmdate('Y-m-d', (time() - (30 * 86400))), null]], $this->asked);
+	}//end testDaysBackBecomeTheStartOfThePeriod()
+
+	/**
+	 * An explicit start wins over days back, and zero days is an open period.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitStartWinsAndZeroDaysIsOpen(): void {
+		$controller = $this->controllerFor(signedIn: true, privileged: true);
+		$controller->overview('2026-03-01', null, 30);
+		$controller->overview(null, null, 0);
+
+		$this->assertSame([['2026-03-01', null], [null, null]], $this->asked);
+	}//end testAnExplicitStartWinsAndZeroDaysIsOpen()
+
+	/**
 	 * Without a session the answer is 401 and nothing is counted.
 	 *
 	 * @return void

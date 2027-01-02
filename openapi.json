@@ -1487,6 +1487,15 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "days",
+                        "in": "query",
+                        "required": false,
+                        "description": "How many days back from today the period starts, used when `from` is empty; 0 or less is open.",
+                        "schema": {
+                            "type": "integer"
+                        }
                     }
                 ],
                 "responses": {

@@ -563,9 +563,9 @@ const BlastMonitorView = lazyComponent(
 	() => import('./views/blasts/BlastMonitor.vue'),
 	'BlastMonitorView',
 )
-const BlastPerformanceDashboardView = lazyComponent(
-	() => import('./views/blasts/PerformanceDashboard.vue'),
-	'BlastPerformanceDashboardView',
+const BlastPerformanceSection = lazyComponent(
+	() => import('./views/blasts/BlastPerformanceSection.vue'),
+	'BlastPerformanceSection',
 )
 const MyBookingLinkView = lazyComponent(
 	() => import('./views/bookings/MyBookingLink.vue'),
@@ -1532,11 +1532,40 @@ const registry = {
 		component: BlastMonitorView,
 		_note: 'Live blast monitor (marketing-segmentation-and-blast 07): progress bar + ETA, totals grid (queued/sent/delivered/bounced/opened/clicked/unsubscribed/complained), reverse-chronological event timeline (last 50), cancel action while sending; polls /api/blasts/:id every 2 seconds and stops on sent/failed/cancelled.',
 	},
-	BlastPerformanceDashboardView: {
-		kind: 'page',
-		component: BlastPerformanceDashboardView,
-		_note: 'Post-send performance dashboard (marketing-segmentation-and-blast 08): three tabs — Overview (sortable blast table with sent/delivered/open-rate/click-rate/unsubscribed), A/B Testing (side-by-side variant comparison + chi-square p-value once each arm has >=500 delivered and 24h elapsed since send), Attribution (per-blast attributed deal count + summed EUR value from GET /api/blasts/:id/attribution).',
+	// @custom-widget-ratchet exclude replaces a tab of the PerformanceDashboard page body (same data, now one GET /api/blasts/performance); no built-in table draws the A/B verdict or the traffic of a campaign
+	BlastPerformanceOverviewWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'BlastPerformanceOverviewWidget',
+			section: BlastPerformanceSection,
+			mapProps: ({ workspace }) => ({ tab: 'overview', days: Number(workspace.days) || 0 }),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The Overview: the sortable table of the blasts sent in the period, with Download. The period is the page filter `days`.',
 	},
+	// @custom-widget-ratchet exclude replaces a tab of the PerformanceDashboard page body (same data, now one GET /api/blasts/performance); no built-in table draws the A/B verdict or the traffic of a campaign
+	BlastPerformanceAbTestsWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'BlastPerformanceAbTestsWidget',
+			section: BlastPerformanceSection,
+			mapProps: ({ workspace }) => ({ tab: 'ab', days: Number(workspace.days) || 0 }),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The A/B testing: the variants of each pair and the chi-square verdict the server worked out. The period is the page filter `days`.',
+	},
+	// @custom-widget-ratchet exclude replaces a tab of the PerformanceDashboard page body (same data, now one GET /api/blasts/performance); no built-in table draws the A/B verdict or the traffic of a campaign
+	BlastPerformanceAttributionWidget: {
+		kind: 'widget',
+		component: workspaceTabWidget({
+			name: 'BlastPerformanceAttributionWidget',
+			section: BlastPerformanceSection,
+			mapProps: ({ workspace }) => ({ tab: 'attribution', days: Number(workspace.days) || 0 }),
+		}),
+		...PANEL_WIDGET_META,
+		_note: 'The Attribution: deals and value per blast, and the site sessions each campaign brought in. The period is the page filter `days`.',
+	},
+
 	SocialAccountsView: {
 		kind: 'page',
 		component: SocialAccountsView,

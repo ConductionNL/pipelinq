@@ -623,14 +623,153 @@
 		},
 		{
 			"id": "BlastPerformance",
-			"_note": "PerformanceDashboard.vue stays a custom page (pipelinq-dashboards-declarative kept-custom). It is a three-tab post-send analytics surface (Overview / A/B testing / Attribution), not a KPI dashboard: there are no headline metrics to lift into endpoint stat widgets, and the entire body is interactive tabbed content the declarative type:dashboard cannot express. Tab 2 computes a 2x2 chi-square p-value (analytic erfc survival fn) over click rates CLIENT-SIDE per A/B pair and gates the verdict on >=500 delivered + 24h elapsed; Tab 3 does an N+1 fan-out (one GET /api/blasts/:id/attribution per blast) and sums attributed deals/EUR; Tab 1 is a client-sortable table over blast totals with an id->name segment lookup. Missing primitives: (1) a tab-container body primitive (a dashboard cannot host a role=tablist switcher); (2) a client-side derived/statistical widget source (the chi-square significance verdict is not an endpoint scalar); (3) an N+1 per-row enrichment fetch (attribution is one request per listed blast, not a single aggregation endpoint).",
+			"_note": "Blast performance as a declared type:dashboard page (pipelinq#6988). The period is the page filter `days`, written to the workspace; two headline stats read the attribution totals of GET /api/blasts/performance, and the body is one tabs widget over the Overview, A/B testing and Attribution widgets, which read the same answer. The chi-square verdict is computed on the server (AbTestStatistics), so no tab works figures out in the browser. Download lives on the Overview tab, which owns the rows. The endpoint takes from/to (YYYY-MM-DD); the widgets turn `days` into that period.",
 			"route": "/blasts/performance",
-			"type": "custom",
-			"title": "Blast performance",
-			"component": "BlastPerformanceDashboardView",
+			"type": "dashboard",
+			"title": "Results of your sends",
 			"config": {
-				"register": "pipelinq",
-				"schema": "blast"
+				"description": "Opened and clicked from our own measurements, per blast, A/B test and deal",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"pageFilters": [
+					{
+						"key": "days",
+						"label": "Period",
+						"type": "select",
+						"control": "segmented",
+						"placement": "description",
+						"default": 0,
+						"options": [
+							{
+								"value": 0,
+								"label": "All blasts"
+							},
+							{
+								"value": 30,
+								"label": "Last 30 days"
+							},
+							{
+								"value": 90,
+								"label": "Last 90 days"
+							},
+							{
+								"value": 365,
+								"label": "Last year"
+							}
+						]
+					}
+				],
+				"widgets": [
+					{
+						"id": "blast-attributed-deals",
+						"type": "stat",
+						"title": "Attributed deals",
+						"content": {
+							"label": "Attributed deals",
+							"caption": "brought in by a blast",
+							"icon": "Handshake",
+							"format": {
+								"style": "number",
+								"decimals": 0
+							},
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/blasts/performance",
+								"path": "attribution.dealCount",
+								"params": {
+									"days": "@workspace.days"
+								}
+							}
+						}
+					},
+					{
+						"id": "blast-attributed-value",
+						"type": "stat",
+						"title": "Attributed value",
+						"content": {
+							"label": "Attributed value",
+							"caption": "EUR, from deals a blast brought in",
+							"icon": "CurrencyEur",
+							"format": {
+								"style": "number",
+								"decimals": 0
+							},
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/blasts/performance",
+								"path": "attribution.attributedValue",
+								"params": {
+									"days": "@workspace.days"
+								}
+							}
+						}
+					},
+					{
+						"id": "blast-performance-tabs",
+						"type": "tabs",
+						"title": "Results of your sends",
+						"content": {
+							"ariaLabel": "Results of your sends",
+							"tabs": [
+								{
+									"widgetId": "blast-performance-overview",
+									"label": "Overview"
+								},
+								{
+									"widgetId": "blast-performance-ab",
+									"label": "A/B testing"
+								},
+								{
+									"widgetId": "blast-performance-attribution",
+									"label": "Attribution to deals"
+								}
+							]
+						}
+					},
+					{
+						"id": "blast-performance-overview",
+						"type": "BlastPerformanceOverviewWidget",
+						"title": "Overview"
+					},
+					{
+						"id": "blast-performance-ab",
+						"type": "BlastPerformanceAbTestsWidget",
+						"title": "A/B testing"
+					},
+					{
+						"id": "blast-performance-attribution",
+						"type": "BlastPerformanceAttributionWidget",
+						"title": "Attribution to deals"
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "blast-attributed-deals",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "blast-attributed-value",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 3,
+						"widgetId": "blast-performance-tabs",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
 			}
 		},
 		{

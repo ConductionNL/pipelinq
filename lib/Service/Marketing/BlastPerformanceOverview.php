@@ -182,7 +182,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 	 *
 	 * @param array<string, mixed> $totals The totals.
 	 *
-	 * @return array{sent: int, delivered: int, opens: int, clicks: int, openRate: float, clickRate: float}
+	 * @return array{sent: int, delivered: int, opens: int, clicks: int, unsubscribed: int, openRate: float, clickRate: float}
 	 */
 	private function counts(array $totals): array {
 		$delivered = (int)($totals['delivered'] ?? 0);
@@ -194,6 +194,7 @@ final class BlastPerformanceOverview implements BlastPerformanceOverviewInterfac
 			'delivered' => $delivered,
 			'opens' => $opens,
 			'clicks' => $clicks,
+			'unsubscribed' => (int)($totals['unsubscribed'] ?? 0),
 			'openRate' => $this->statistics->rate(count: $opens, delivered: $delivered),
 			'clickRate' => $this->statistics->rate(count: $clicks, delivered: $delivered),
 		];

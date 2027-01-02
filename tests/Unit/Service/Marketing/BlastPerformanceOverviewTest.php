@@ -105,7 +105,7 @@ class BlastPerformanceOverviewTest extends TestCase {
 		$service = $this->overviewOver(
 			[
 				[
-					self::blast('in', '2026-05-15T09:00:00Z', ['sent' => 210, 'delivered' => 200, 'opened' => 50, 'clicked' => 10], ['segmentId' => 'seg-1']),
+					self::blast('in', '2026-05-15T09:00:00Z', ['sent' => 210, 'delivered' => 200, 'opened' => 50, 'clicked' => 10, 'unsubscribed' => 3], ['segmentId' => 'seg-1']),
 					self::blast('before', '2026-04-30T23:59:59Z', ['delivered' => 100]),
 				],
 				[
@@ -128,6 +128,7 @@ class BlastPerformanceOverviewTest extends TestCase {
 				'delivered' => 200,
 				'opens' => 50,
 				'clicks' => 10,
+				'unsubscribed' => 3,
 				'openRate' => 0.25,
 				'clickRate' => 0.05,
 			],
