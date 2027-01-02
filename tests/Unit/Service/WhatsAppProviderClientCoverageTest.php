@@ -84,10 +84,7 @@ class WhatsAppProviderClientCoverageTest extends TestCase {
 		$provider = ['sourceId' => 'whatsapp-cloud-api'];
 		$send = fn (array $response): string => $this->client($response)->sendTemplate(
 			channelProvider: $provider,
-			phoneNumber: '+31611111111',
-			templateName: 'welcome',
-			language: 'nl',
-			parameters: [],
+			send: ['phoneNumber' => '+31611111111', 'templateName' => 'welcome', 'language' => 'nl', 'parameters' => []],
 		)['externalMessageId'];
 
 		self::assertSame('ext-1', $send(['messages' => [['status' => 'x']], 'externalMessageId' => 'ext-1']));

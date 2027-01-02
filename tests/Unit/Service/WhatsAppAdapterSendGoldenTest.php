@@ -176,7 +176,8 @@ class WhatsAppAdapterSendGoldenTest extends TestCase {
 
 		$client = $this->createMock(WhatsAppProviderClient::class);
 		$client->method('sendTemplate')->willReturnCallback(function (...$args) use ($world) {
-			$this->record(WhatsAppProviderClient::class, 'sendTemplate', $args);
+			// The send travels as one array; the golden keeps the five fields it has always recorded.
+			$this->calls[] = ['WhatsAppProviderClient::sendTemplate' => ['channelProvider' => $args[0]] + $args[1]];
 			return $this->clientOutcome(row: $args[0], outcome: $world['outcomes'][$args[0]['uuid']]);
 		});
 		$client->method('sendFreeForm')->willReturnCallback(function (...$args) use ($world) {
