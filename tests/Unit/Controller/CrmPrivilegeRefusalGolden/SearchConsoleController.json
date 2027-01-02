@@ -37,12 +37,7 @@
                 ]
             },
             {
-                "SearchQueryReportServiceInterface::topQueries": [
-                    "sample-from",
-                    "sample-to",
-                    7,
-                    "sample-property"
-                ]
+                "SearchQueryReportServiceInterface::topQueries": []
             },
             {
                 "SearchConsoleImportServiceInterface::hasKey": []

@@ -164,8 +164,10 @@ class BookingLinkPageControllerTest extends TestCase {
 	public function testAChosenSlotOpensTheFormOrFallsBackToTheWeek(): void {
 		$controller = $this->controller();
 
-		$form = $controller->show(token: 'good', week: '2026-11-16', slot: self::SLOT['start'])->getParams();
-		$taken = $controller->show(token: 'good', week: '2026-11-16', slot: '2026-11-17T09:00:00+01:00')->getParams();
+		$this->posted = ['week' => '2026-11-16', 'slot' => self::SLOT['start']];
+		$form         = $controller->show(token: 'good')->getParams();
+		$this->posted = ['week' => '2026-11-16', 'slot' => '2026-11-17T09:00:00+01:00'];
+		$taken        = $controller->show(token: 'good')->getParams();
 
 		$this->assertSame(expected: 'form', actual: $form['state']);
 		$this->assertSame(expected: self::SLOT['start'], actual: $form['slot']['start']);
@@ -185,8 +187,10 @@ class BookingLinkPageControllerTest extends TestCase {
 	public function testTheWeekSaysAnEarlierAppointmentWasCancelled(): void {
 		$controller = $this->controller();
 
-		$moved = $controller->show(token: 'good', moved: '1')->getParams();
-		$plain = $controller->show(token: 'good')->getParams();
+		$this->posted = ['moved' => '1'];
+		$moved        = $controller->show(token: 'good')->getParams();
+		$this->posted = [];
+		$plain        = $controller->show(token: 'good')->getParams();
 
 		$this->assertSame(expected: ['week', 'Your earlier appointment is cancelled. Pick a new moment.'], actual: [$moved['state'], $moved['notice']]);
 		$this->assertSame(expected: '', actual: $plain['notice']);

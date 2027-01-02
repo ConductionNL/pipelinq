@@ -78,10 +78,11 @@ class BookingLinkPageController extends Controller {
 	/**
 	 * The week of free slots, or the form for one chosen slot.
 	 *
+	 * The query holds `week` (any day of the week to show, `YYYY-MM-DD`; empty for this week),
+	 * `slot` (the chosen slot's start, ISO-8601; empty to show the week) and `moved` (`1` when the
+	 * booker just cancelled an appointment to pick a new moment).
+	 *
 	 * @param string $token The token from the link.
-	 * @param string $week  Any day of the week to show, `YYYY-MM-DD`; empty for this week.
-	 * @param string $slot  The chosen slot's start, ISO-8601; empty to show the week.
-	 * @param string $moved `1` when the booker just cancelled an appointment to pick a new moment.
 	 *
 	 * @return TemplateResponse The page.
 	 *
@@ -91,7 +92,11 @@ class BookingLinkPageController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
-	public function show(string $token, string $week = '', string $slot = '', string $moved = ''): TemplateResponse {
+	public function show(string $token): TemplateResponse {
+		$week  = (string)$this->request->getParam('week', '');
+		$slot  = (string)$this->request->getParam('slot', '');
+		$moved = (string)$this->request->getParam('moved', '');
+
 		$calendar = $this->bookings->week(token: $token, date: $week);
 		if ($calendar === null) {
 			return $this->invalid();
